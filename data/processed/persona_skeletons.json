@@ -1,0 +1,2676 @@
+{
+  "schema_version": "1.2",
+  "source_file": "seed_profiles.json",
+  "factor_table": "two_layer_factors.csv",
+  "selection_strategy": "v2_profile_coupled",
+  "persona_count": 20,
+  "occupation_distribution": {
+    "自由撰稿人": 3,
+    "程序员": 5,
+    "游戏主播": 5,
+    "自媒体 UP 主": 2,
+    "短视频创作者": 3,
+    "电商主播": 2
+  },
+  "personas": [
+    {
+      "persona_id": "persona_8613213213689",
+      "seed_id": "seed_8613213213689",
+      "factor_plan": {
+        "L1-1_time_span": "1 月",
+        "L1-1.1_event_scale": "[10, 15]",
+        "L1-1.2_density": "忙闲交替",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "单主线",
+        "L1-3_interleave": null,
+        "L1-3.1_trigger_event": null,
+        "L1-3.2_branch_outcome": null,
+        "L1-4_trend": "逐渐弃用",
+        "L1-5_causal_chain": "多条交叉",
+        "L1-6.1_ticket_dialogue_ratio": "75:25",
+        "L1-6.2_evidence_gap": "5~15",
+        "L1-6.3_L2-15_noise_band": ">50%",
+        "L2-14_missing_forms": [
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 6.0,
+          "daily_sessions": 4.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 5.0
+        },
+        "matched_rules": [
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "自由撰稿人",
+        "persona_summary": "作息偏晚间且以长短视频点播为主，多小区通勤切换时对视频起播与缓冲卡顿敏感。",
+        "speech_style": {
+          "tone": "温和随和、偏生活化",
+          "catchphrases": "顺便问下、这会儿、看着不卡就行",
+          "typical_habits": "喜欢用日常口语表达诉求，偶尔带一点闲聊"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "定向免流"
+          ]
+        },
+        "device_fingerprint": "86761295675584808"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 12
+        },
+        "app_usage_profile": {
+          "vod_streaming": 0.6006,
+          "short_video": 0.3994
+        },
+        "frequent_apps": {
+          "youku_vod": 0.3333,
+          "douyin_svod": 0.1667,
+          "douyin_watch": 0.1667,
+          "bilibili_vod": 0.1667,
+          "kuaishou_svod": 0.0833
+        },
+        "active_hours": {
+          "19": 0.25,
+          "20": 0.25,
+          "21": 0.25,
+          "23": 0.25
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 61.7,
+        "rat_5g_share": 0.9167
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040371D",
+          "time_window": "evening",
+          "observed_count": 3,
+          "dialogue_venue": "家中客厅沙发"
+        },
+        {
+          "ticket_cell_id": "46000404997",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "晚高峰回家地铁车厢"
+        },
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "驻地酒店商务中心"
+        },
+        {
+          "ticket_cell_id": "4600040391C",
+          "time_window": "evening",
+          "observed_count": 1,
+          "dialogue_venue": "小区楼下休闲广场"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "youku_vod": [
+            "优酷",
+            "优酷视频"
+          ],
+          "douyin_svod": [
+            "抖音",
+            "抖音短视频"
+          ],
+          "douyin_watch": [
+            "抖音",
+            "刷抖音"
+          ],
+          "bilibili_vod": [
+            "B站",
+            "小破站",
+            "哔哩哔哩"
+          ],
+          "kuaishou_svod": [
+            "快手"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode",
+        "stall_proxy.qoe_median"
+      ]
+    },
+    {
+      "persona_id": "persona_8613409272151",
+      "seed_id": "seed_8613409272151",
+      "factor_plan": {
+        "L1-1_time_span": "1 月",
+        "L1-1.1_event_scale": "[30, 60]",
+        "L1-1.2_density": "前密后疏",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "主线+多条（2~3）",
+        "L1-3_interleave": "独立交替",
+        "L1-3.1_trigger_event": "异地出差或旅行",
+        "L1-3.2_branch_outcome": "周期性复现",
+        "L1-4_trend": "波动纠正后改回",
+        "L1-5_causal_chain": "无",
+        "L1-6.1_ticket_dialogue_ratio": "50:50",
+        "L1-6.2_evidence_gap": "<5",
+        "L1-6.3_L2-15_noise_band": ">50%",
+        "L2-14_missing_forms": [
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 8.0,
+          "daily_sessions": 4.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 9.0
+        },
+        "matched_rules": [
+          "high_mobility_multi_branch",
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "程序员",
+        "persona_summary": "工作日日间高频使用在线会议与协同办公软件，跨多区域移动办公，要求语音与投屏连续不断流。",
+        "speech_style": {
+          "tone": "直爽干练、略带急切",
+          "catchphrases": "老样子、赶紧、别掉线、稳一点",
+          "typical_habits": "先说遇到的问题和正在用的软件，不喜欢客套长句"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "高铁商旅"
+          ]
+        },
+        "device_fingerprint": "86756336471041746"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 12
+        },
+        "app_usage_profile": {
+          "meeting": 1.0
+        },
+        "frequent_apps": {
+          "tencentmeeting": 0.5833,
+          "dingtalk_meeting": 0.4167
+        },
+        "active_hours": {
+          "8": 0.1667,
+          "9": 0.1667,
+          "10": 0.4167,
+          "11": 0.25
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 87.15,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "地铁早高峰通勤车厢"
+        },
+        {
+          "ticket_cell_id": "4600040391C",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "早高峰主干道班车途中"
+        },
+        {
+          "ticket_cell_id": "4600040393B",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "城际高铁二等座车厢"
+        },
+        {
+          "ticket_cell_id": "4600040394B",
+          "time_window": "morning",
+          "observed_count": 1,
+          "dialogue_venue": "早班机候机廊桥"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "tencentmeeting": [
+            "腾讯会议",
+            "腾会"
+          ],
+          "dingtalk_meeting": [
+            "钉钉会议",
+            "钉钉"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "stall_proxy.qoe_median"
+      ]
+    },
+    {
+      "persona_id": "persona_8613409383368",
+      "seed_id": "seed_8613409383368",
+      "factor_plan": {
+        "L1-1_time_span": "3 月",
+        "L1-1.1_event_scale": "[30, 60]",
+        "L1-1.2_density": "忙闲交替",
+        "L1-2_start_state": "冷启动",
+        "L1-3_branch_topology": "主线+多条（2~3）",
+        "L1-3_interleave": "打断恢复",
+        "L1-3.1_trigger_event": "大型赛事或展会",
+        "L1-3.2_branch_outcome": "周期性复现",
+        "L1-4_trend": "单次迁移覆盖",
+        "L1-5_causal_chain": "1 条短链",
+        "L1-6.1_ticket_dialogue_ratio": "75:25",
+        "L1-6.2_evidence_gap": "5~15",
+        "L1-6.3_L2-15_noise_band": "20%~50%",
+        "L2-14_missing_forms": [
+          "①冷启动全空"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 4.0,
+          "daily_sessions": 3.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 4.0
+        },
+        "matched_rules": [
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "游戏主播",
+        "persona_summary": "晚间高频组队开黑或手游直播，对端到端时延和抖动极其敏感，不接受高丢包。",
+        "speech_style": {
+          "tone": "口语化、随性急躁",
+          "catchphrases": "460了、掉帧、救一下、稳住延迟",
+          "typical_habits": "常用游戏黑话描述卡顿，回复简短"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "移动电竞低时延"
+          ]
+        },
+        "device_fingerprint": "86126211894984183"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 9
+        },
+        "app_usage_profile": {
+          "mobile_game": 0.3504,
+          "voip": 0.3471,
+          "meeting": 0.3025
+        },
+        "frequent_apps": {
+          "sanjiaozhouxingdong_game": 0.3333,
+          "hepingjingying_game": 0.3333,
+          "wangzherongyao_game": 0.1111,
+          "weixin_voip": 0.1111,
+          "tencentmeeting": 0.1111
+        },
+        "active_hours": {
+          "19": 0.1111,
+          "20": 0.2222,
+          "21": 0.1111,
+          "22": 0.2222,
+          "23": 0.3333
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 58.3,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "46000404997",
+          "time_window": "evening",
+          "observed_count": 3,
+          "dialogue_venue": "家中客厅沙发"
+        },
+        {
+          "ticket_cell_id": "4600040391C",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "晚高峰回家地铁车厢"
+        },
+        {
+          "ticket_cell_id": "4600040495D",
+          "time_window": "evening",
+          "observed_count": 1,
+          "dialogue_venue": "驻地酒店商务中心"
+        },
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "evening",
+          "observed_count": 1,
+          "dialogue_venue": "小区楼下休闲广场"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "sanjiaozhouxingdong_game": [
+            "三角洲",
+            "三角洲行动"
+          ],
+          "hepingjingying_game": [
+            "和平精英",
+            "吃鸡"
+          ],
+          "wangzherongyao_game": [
+            "王者",
+            "王者荣耀",
+            "农"
+          ],
+          "tencentmeeting": [
+            "腾讯会议",
+            "腾会"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": []
+    },
+    {
+      "persona_id": "persona_8613419793054",
+      "seed_id": "seed_8613419793054",
+      "factor_plan": {
+        "L1-1_time_span": "1 月",
+        "L1-1.1_event_scale": "[16, 22]",
+        "L1-1.2_density": "前密后疏",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "主线+多条（2~3）",
+        "L1-3_interleave": "打断恢复",
+        "L1-3.1_trigger_event": "突发恶劣天气",
+        "L1-3.2_branch_outcome": "周期性复现",
+        "L1-4_trend": "平稳保持",
+        "L1-5_causal_chain": "无",
+        "L1-6.1_ticket_dialogue_ratio": "50:50",
+        "L1-6.2_evidence_gap": "<5",
+        "L1-6.3_L2-15_noise_band": "<20%",
+        "L2-14_missing_forms": [
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 8.0,
+          "daily_sessions": 5.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 8.0
+        },
+        "matched_rules": [
+          "high_mobility_multi_branch",
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "游戏主播",
+        "persona_summary": "晚间高频组队开黑或手游直播，对端到端时延和抖动极其敏感，不接受高丢包。",
+        "speech_style": {
+          "tone": "口语化、随性急躁",
+          "catchphrases": "460了、掉帧、救一下、稳住延迟",
+          "typical_habits": "常用游戏黑话描述卡顿，回复简短"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "移动电竞低时延"
+          ]
+        },
+        "device_fingerprint": "86344679136248717"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 15
+        },
+        "app_usage_profile": {
+          "mobile_game": 1.0
+        },
+        "frequent_apps": {
+          "sanjiaozhouxingdong_game": 0.4,
+          "hepingjingying_game": 0.3333,
+          "wangzherongyao_game": 0.2667
+        },
+        "active_hours": {
+          "19": 0.3333,
+          "20": 0.1333,
+          "21": 0.1333,
+          "22": 0.2667,
+          "23": 0.1333
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 98.55,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040394B",
+          "time_window": "evening",
+          "observed_count": 4,
+          "dialogue_venue": "家中客厅沙发"
+        },
+        {
+          "ticket_cell_id": "4600040493D",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "晚高峰回家地铁车厢"
+        },
+        {
+          "ticket_cell_id": "4600040383A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "驻地酒店商务中心"
+        },
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "小区楼下休闲广场"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "sanjiaozhouxingdong_game": [
+            "三角洲",
+            "三角洲行动"
+          ],
+          "hepingjingying_game": [
+            "和平精英",
+            "吃鸡"
+          ],
+          "wangzherongyao_game": [
+            "王者",
+            "王者荣耀",
+            "农"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    },
+    {
+      "persona_id": "persona_8613419812206",
+      "seed_id": "seed_8613419812206",
+      "factor_plan": {
+        "L1-1_time_span": "2 周",
+        "L1-1.1_event_scale": "[16, 22]",
+        "L1-1.2_density": "前密后疏",
+        "L1-2_start_state": "冷启动",
+        "L1-3_branch_topology": "主线+1 支线",
+        "L1-3_interleave": "阶段角色转移",
+        "L1-3.1_trigger_event": "突发恶劣天气",
+        "L1-3.2_branch_outcome": "周期性复现",
+        "L1-4_trend": "单次迁移覆盖",
+        "L1-5_causal_chain": "1 条短链",
+        "L1-6.1_ticket_dialogue_ratio": "25:75",
+        "L1-6.2_evidence_gap": "5~15",
+        "L1-6.3_L2-15_noise_band": ">50%",
+        "L2-14_missing_forms": [
+          "①冷启动全空",
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 7.0,
+          "daily_sessions": 4.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 10.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "程序员",
+        "persona_summary": "工作日日间高频使用在线会议与协同办公软件，跨多区域移动办公，要求语音与投屏连续不断流。",
+        "speech_style": {
+          "tone": "直爽干练、略带急切",
+          "catchphrases": "老样子、赶紧、别掉线、稳一点",
+          "typical_habits": "先说遇到的问题和正在用的软件，不喜欢客套长句"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "高铁商旅"
+          ]
+        },
+        "device_fingerprint": "86987439810993727"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 12
+        },
+        "app_usage_profile": {
+          "meeting": 0.5952,
+          "live_streaming": 0.3905,
+          "short_video": 0.0143
+        },
+        "frequent_apps": {
+          "douyin_live": 0.3333,
+          "kuaishou_live": 0.25,
+          "tencentmeeting": 0.1667,
+          "dingtalk_meeting": 0.1667,
+          "hongguo_svod": 0.0833
+        },
+        "active_hours": {
+          "8": 0.0833,
+          "9": 0.25,
+          "10": 0.3333,
+          "11": 0.3333
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 125.55,
+        "rat_5g_share": 0.9167
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "地铁早高峰通勤车厢"
+        },
+        {
+          "ticket_cell_id": "4600040393B",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "早高峰主干道班车途中"
+        },
+        {
+          "ticket_cell_id": "46000404997",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "城际高铁二等座车厢"
+        },
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "morning",
+          "observed_count": 1,
+          "dialogue_venue": "早班机候机廊桥"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "douyin_live": [
+            "抖音直播",
+            "抖音开播"
+          ],
+          "kuaishou_live": [
+            "快手直播",
+            "快手开播"
+          ],
+          "tencentmeeting": [
+            "腾讯会议",
+            "腾会"
+          ],
+          "dingtalk_meeting": [
+            "钉钉会议",
+            "钉钉"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    },
+    {
+      "persona_id": "persona_8613460256444",
+      "seed_id": "seed_8613460256444",
+      "factor_plan": {
+        "L1-1_time_span": "6 月",
+        "L1-1.1_event_scale": "[10, 15]",
+        "L1-1.2_density": "前疏后密",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "单主线",
+        "L1-3_interleave": null,
+        "L1-3.1_trigger_event": null,
+        "L1-3.2_branch_outcome": null,
+        "L1-4_trend": "波动纠正后改回",
+        "L1-5_causal_chain": "1 条短链",
+        "L1-6.1_ticket_dialogue_ratio": "50:50",
+        "L1-6.2_evidence_gap": "5~15",
+        "L1-6.3_L2-15_noise_band": "<20%",
+        "L2-14_missing_forms": [
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 6.0,
+          "daily_sessions": 4.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 7.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "程序员",
+        "persona_summary": "工作日日间高频使用在线会议与协同办公软件，跨多区域移动办公，要求语音与投屏连续不断流。",
+        "speech_style": {
+          "tone": "直爽干练、略带急切",
+          "catchphrases": "老样子、赶紧、别掉线、稳一点",
+          "typical_habits": "先说遇到的问题和正在用的软件，不喜欢客套长句"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "高铁商旅"
+          ]
+        },
+        "device_fingerprint": "86057187986893934"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 12
+        },
+        "app_usage_profile": {
+          "short_video": 0.6668,
+          "watch_live": 0.2237,
+          "meeting": 0.0841,
+          "mobile_game": 0.0254
+        },
+        "frequent_apps": {
+          "kuaishou_watch": 0.1667,
+          "douyin_svod": 0.1667,
+          "kuaishou_svod": 0.1667,
+          "douyin_watch": 0.1667,
+          "tencentmeeting": 0.0833
+        },
+        "active_hours": {
+          "8": 0.0833,
+          "9": 0.3333,
+          "10": 0.25,
+          "11": 0.3333
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 77.2,
+        "rat_5g_share": 0.8333
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "地铁早高峰通勤车厢"
+        },
+        {
+          "ticket_cell_id": "4600040371D",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "早高峰主干道班车途中"
+        },
+        {
+          "ticket_cell_id": "4600040394B",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "城际高铁二等座车厢"
+        },
+        {
+          "ticket_cell_id": "4600040383A",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "早班机候机廊桥"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "douyin_svod": [
+            "抖音",
+            "抖音短视频"
+          ],
+          "kuaishou_svod": [
+            "快手"
+          ],
+          "douyin_watch": [
+            "抖音",
+            "刷抖音"
+          ],
+          "tencentmeeting": [
+            "腾讯会议",
+            "腾会"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    },
+    {
+      "persona_id": "persona_8613460580808",
+      "seed_id": "seed_8613460580808",
+      "factor_plan": {
+        "L1-1_time_span": "2 周",
+        "L1-1.1_event_scale": "[10, 15]",
+        "L1-1.2_density": "忙闲交替",
+        "L1-2_start_state": "冷启动",
+        "L1-3_branch_topology": "主线+1 支线",
+        "L1-3_interleave": "带宽抢占",
+        "L1-3.1_trigger_event": "搬家或入职入学",
+        "L1-3.2_branch_outcome": "转新主线",
+        "L1-4_trend": "单次迁移覆盖",
+        "L1-5_causal_chain": "1 条完整闭环",
+        "L1-6.1_ticket_dialogue_ratio": "50:50",
+        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.3_L2-15_noise_band": "<20%",
+        "L2-14_missing_forms": [
+          "①冷启动全空",
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 5.0,
+          "daily_sessions": 3.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 7.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "自由撰稿人",
+        "persona_summary": "作息偏晚间且以长短视频点播为主，多小区通勤切换时对视频起播与缓冲卡顿敏感。",
+        "speech_style": {
+          "tone": "温和随和、偏生活化",
+          "catchphrases": "顺便问下、这会儿、看着不卡就行",
+          "typical_habits": "喜欢用日常口语表达诉求，偶尔带一点闲聊"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "定向免流"
+          ]
+        },
+        "device_fingerprint": "86117373836951227"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 9
+        },
+        "app_usage_profile": {
+          "vod_streaming": 0.5233,
+          "voip": 0.4767
+        },
+        "frequent_apps": {
+          "weixin_voip": 0.3333,
+          "iqiyi_vod": 0.2222,
+          "qq_voip": 0.2222,
+          "bilibili_vod": 0.1111,
+          "youku_vod": 0.1111
+        },
+        "active_hours": {
+          "19": 0.2222,
+          "20": 0.3333,
+          "21": 0.2222,
+          "22": 0.1111,
+          "23": 0.1111
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 130.3,
+        "rat_5g_share": 0.7778
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "家中客厅沙发"
+        },
+        {
+          "ticket_cell_id": "4600040393B",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "晚高峰回家地铁车厢"
+        },
+        {
+          "ticket_cell_id": "46000404997",
+          "time_window": "evening",
+          "observed_count": 1,
+          "dialogue_venue": "驻地酒店商务中心"
+        },
+        {
+          "ticket_cell_id": "4600040371D",
+          "time_window": "evening",
+          "observed_count": 1,
+          "dialogue_venue": "小区楼下休闲广场"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "bilibili_vod": [
+            "B站",
+            "小破站",
+            "哔哩哔哩"
+          ],
+          "youku_vod": [
+            "优酷",
+            "优酷视频"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode",
+        "stall_proxy.stall_ratio",
+        "stall_proxy.stall_total_s"
+      ]
+    },
+    {
+      "persona_id": "persona_8613462113785",
+      "seed_id": "seed_8613462113785",
+      "factor_plan": {
+        "L1-1_time_span": "3 月",
+        "L1-1.1_event_scale": "[30, 60]",
+        "L1-1.2_density": "忙闲交替",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "单主线",
+        "L1-3_interleave": null,
+        "L1-3.1_trigger_event": null,
+        "L1-3.2_branch_outcome": null,
+        "L1-4_trend": "平稳保持",
+        "L1-5_causal_chain": "无",
+        "L1-6.1_ticket_dialogue_ratio": "25:75",
+        "L1-6.2_evidence_gap": "5~15",
+        "L1-6.3_L2-15_noise_band": ">50%",
+        "L2-14_missing_forms": [
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 7.0,
+          "daily_sessions": 5.33,
+          "workday_share": 1.0,
+          "sessions_with_loss": 11.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "游戏主播",
+        "persona_summary": "晚间高频组队开黑或手游直播，对端到端时延和抖动极其敏感，不接受高丢包。",
+        "speech_style": {
+          "tone": "口语化、随性急躁",
+          "catchphrases": "460了、掉帧、救一下、稳住延迟",
+          "typical_habits": "常用游戏黑话描述卡顿，回复简短"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "移动电竞低时延"
+          ]
+        },
+        "device_fingerprint": "86747130551858651"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 16
+        },
+        "app_usage_profile": {
+          "mobile_game": 0.6902,
+          "watch_live": 0.3098
+        },
+        "frequent_apps": {
+          "wangzherongyao_game": 0.375,
+          "sanjiaozhouxingdong_game": 0.25,
+          "hepingjingying_game": 0.125,
+          "bilibili_watch": 0.125,
+          "douyin_watch": 0.0625
+        },
+        "active_hours": {
+          "19": 0.25,
+          "20": 0.0625,
+          "21": 0.3125,
+          "22": 0.25,
+          "23": 0.125
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 107.25,
+        "rat_5g_share": 0.9375
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "evening",
+          "observed_count": 3,
+          "dialogue_venue": "家中客厅沙发"
+        },
+        {
+          "ticket_cell_id": "4600040495D",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "晚高峰回家地铁车厢"
+        },
+        {
+          "ticket_cell_id": "4600040383A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "驻地酒店商务中心"
+        },
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "小区楼下休闲广场"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "wangzherongyao_game": [
+            "王者",
+            "王者荣耀",
+            "农"
+          ],
+          "sanjiaozhouxingdong_game": [
+            "三角洲",
+            "三角洲行动"
+          ],
+          "hepingjingying_game": [
+            "和平精英",
+            "吃鸡"
+          ],
+          "douyin_watch": [
+            "抖音",
+            "刷抖音"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    },
+    {
+      "persona_id": "persona_8613522947905",
+      "seed_id": "seed_8613522947905",
+      "factor_plan": {
+        "L1-1_time_span": "1 月",
+        "L1-1.1_event_scale": "[16, 22]",
+        "L1-1.2_density": "忙闲交替",
+        "L1-2_start_state": "冷启动",
+        "L1-3_branch_topology": "主线+1 支线",
+        "L1-3_interleave": "打断恢复",
+        "L1-3.1_trigger_event": "突发恶劣天气",
+        "L1-3.2_branch_outcome": "回原主线",
+        "L1-4_trend": "平稳保持",
+        "L1-5_causal_chain": "1 条短链",
+        "L1-6.1_ticket_dialogue_ratio": "75:25",
+        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.3_L2-15_noise_band": "<20%",
+        "L2-14_missing_forms": [
+          "①冷启动全空",
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 8.0,
+          "daily_sessions": 4.33,
+          "workday_share": 1.0,
+          "sessions_with_loss": 5.0
+        },
+        "matched_rules": [
+          "high_mobility_multi_branch",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "自由撰稿人",
+        "persona_summary": "作息偏晚间且以长短视频点播为主，多小区通勤切换时对视频起播与缓冲卡顿敏感。",
+        "speech_style": {
+          "tone": "温和随和、偏生活化",
+          "catchphrases": "顺便问下、这会儿、看着不卡就行",
+          "typical_habits": "喜欢用日常口语表达诉求，偶尔带一点闲聊"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "定向免流"
+          ]
+        },
+        "device_fingerprint": "86869956721375793"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 13
+        },
+        "app_usage_profile": {
+          "vod_streaming": 0.6545,
+          "watch_live": 0.3455
+        },
+        "frequent_apps": {
+          "bilibili_vod": 0.5385,
+          "iqiyi_vod": 0.3077,
+          "youku_vod": 0.0769,
+          "douyin_watch": 0.0769
+        },
+        "active_hours": {
+          "12": 0.3077,
+          "13": 0.1538,
+          "14": 0.5385
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 112.8,
+        "rat_5g_share": 0.8462
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040391C",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "科技园共享办公间"
+        },
+        {
+          "ticket_cell_id": "4600040393B",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "公司独立会议室"
+        },
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "客户现场临时工位"
+        },
+        {
+          "ticket_cell_id": "4600040394B",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "临街咖啡厅办公区"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "bilibili_vod": [
+            "B站",
+            "小破站",
+            "哔哩哔哩"
+          ],
+          "youku_vod": [
+            "优酷",
+            "优酷视频"
+          ],
+          "douyin_watch": [
+            "抖音",
+            "刷抖音"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    },
+    {
+      "persona_id": "persona_8613523296217",
+      "seed_id": "seed_8613523296217",
+      "factor_plan": {
+        "L1-1_time_span": "6 月",
+        "L1-1.1_event_scale": "[16, 22]",
+        "L1-1.2_density": "前疏后密",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "主线+多条（2~3）",
+        "L1-3_interleave": "主次支持",
+        "L1-3.1_trigger_event": "异地出差或旅行",
+        "L1-3.2_branch_outcome": "转新主线",
+        "L1-4_trend": "逐渐弃用",
+        "L1-5_causal_chain": "1 条完整闭环",
+        "L1-6.1_ticket_dialogue_ratio": "25:75",
+        "L1-6.2_evidence_gap": "<5",
+        "L1-6.3_L2-15_noise_band": "20%~50%",
+        "L2-14_missing_forms": [
+          "④特定场景未记录"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 7.0,
+          "daily_sessions": 4.67,
+          "workday_share": 1.0,
+          "sessions_with_loss": 11.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "自媒体 UP 主",
+        "persona_summary": "日常多场景创作与浏览内容，关注基础网络稳定性与常见应用流畅度。",
+        "speech_style": {
+          "tone": "自然口语、就事论事",
+          "catchphrases": "老规矩、稳一点、帮我保一下",
+          "typical_habits": "直接说明当前场景和软件卡顿情况"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": []
+        },
+        "device_fingerprint": "86462232576231662"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 14
+        },
+        "app_usage_profile": {
+          "watch_live": 0.5498,
+          "voip": 0.4502
+        },
+        "frequent_apps": {
+          "kuaishou_watch": 0.4286,
+          "qq_voip": 0.2857,
+          "douyin_watch": 0.1429,
+          "weixin_voip": 0.1429
+        },
+        "active_hours": {
+          "19": 0.2857,
+          "20": 0.2143,
+          "21": 0.2143,
+          "22": 0.1429,
+          "23": 0.1429
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 79.65,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040371D",
+          "time_window": "evening",
+          "observed_count": 3,
+          "dialogue_venue": "家中客厅沙发"
+        },
+        {
+          "ticket_cell_id": "4600040391C",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "晚高峰回家地铁车厢"
+        },
+        {
+          "ticket_cell_id": "46000404997",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "驻地酒店商务中心"
+        },
+        {
+          "ticket_cell_id": "4600040383A",
+          "time_window": "evening",
+          "observed_count": 1,
+          "dialogue_venue": "小区楼下休闲广场"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "douyin_watch": [
+            "抖音",
+            "刷抖音"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": []
+    },
+    {
+      "persona_id": "persona_8613523308471",
+      "seed_id": "seed_8613523308471",
+      "factor_plan": {
+        "L1-1_time_span": "1 月",
+        "L1-1.1_event_scale": "[16, 22]",
+        "L1-1.2_density": "前疏后密",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "单主线",
+        "L1-3_interleave": null,
+        "L1-3.1_trigger_event": null,
+        "L1-3.2_branch_outcome": null,
+        "L1-4_trend": "单次迁移覆盖",
+        "L1-5_causal_chain": "多条交叉",
+        "L1-6.1_ticket_dialogue_ratio": "75:25",
+        "L1-6.2_evidence_gap": "5~15",
+        "L1-6.3_L2-15_noise_band": "<20%",
+        "L2-14_missing_forms": [
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 6.0,
+          "daily_sessions": 4.33,
+          "workday_share": 1.0,
+          "sessions_with_loss": 10.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "短视频创作者",
+        "persona_summary": "全天碎片化刷看并上传短视频素材，关注高清加载速度与突发拥塞时的播放流畅度。",
+        "speech_style": {
+          "tone": "轻快活泼、接地气",
+          "catchphrases": "转圈圈、加载半天、帮我看看",
+          "typical_habits": "习惯随手反馈刷视频或传素材的体感问题"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "定向免流"
+          ]
+        },
+        "device_fingerprint": "86241241916778787"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 13
+        },
+        "app_usage_profile": {
+          "short_video": 0.5968,
+          "instant_message": 0.4032
+        },
+        "frequent_apps": {
+          "douyin_watch": 0.3077,
+          "hongguo_svod": 0.1538,
+          "kuaishou_svod": 0.1538,
+          "dingtalk_im": 0.1538,
+          "qq_im": 0.0769
+        },
+        "active_hours": {
+          "8": 0.2308,
+          "9": 0.0769,
+          "10": 0.3077,
+          "11": 0.3846
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 125.1,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040495D",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "地铁早高峰通勤车厢"
+        },
+        {
+          "ticket_cell_id": "4600040394B",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "早高峰主干道班车途中"
+        },
+        {
+          "ticket_cell_id": "4600040493D",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "城际高铁二等座车厢"
+        },
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "早班机候机廊桥"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "douyin_watch": [
+            "抖音",
+            "刷抖音"
+          ],
+          "kuaishou_svod": [
+            "快手"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    },
+    {
+      "persona_id": "persona_8613525218516",
+      "seed_id": "seed_8613525218516",
+      "factor_plan": {
+        "L1-1_time_span": "3 月",
+        "L1-1.1_event_scale": "[30, 60]",
+        "L1-1.2_density": "前疏后密",
+        "L1-2_start_state": "冷启动",
+        "L1-3_branch_topology": "主线+1 支线",
+        "L1-3_interleave": "主次支持",
+        "L1-3.1_trigger_event": "突发恶劣天气",
+        "L1-3.2_branch_outcome": "回原主线",
+        "L1-4_trend": "单次迁移覆盖",
+        "L1-5_causal_chain": "1 条短链",
+        "L1-6.1_ticket_dialogue_ratio": "0:100",
+        "L1-6.2_evidence_gap": "5~15",
+        "L1-6.3_L2-15_noise_band": "<20%",
+        "L2-14_missing_forms": [
+          "①冷启动全空",
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 8.0,
+          "daily_sessions": 4.33,
+          "workday_share": 1.0,
+          "sessions_with_loss": 11.0
+        },
+        "matched_rules": [
+          "high_mobility_multi_branch",
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "短视频创作者",
+        "persona_summary": "全天碎片化刷看并上传短视频素材，关注高清加载速度与突发拥塞时的播放流畅度。",
+        "speech_style": {
+          "tone": "轻快活泼、接地气",
+          "catchphrases": "转圈圈、加载半天、帮我看看",
+          "typical_habits": "习惯随手反馈刷视频或传素材的体感问题"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "定向免流"
+          ]
+        },
+        "device_fingerprint": "86600060864617114"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 13
+        },
+        "app_usage_profile": {
+          "short_video": 0.9928,
+          "voip": 0.0072
+        },
+        "frequent_apps": {
+          "douyin_watch": 0.4615,
+          "hongguo_svod": 0.3077,
+          "douyin_svod": 0.1538,
+          "weixin_voip": 0.0769
+        },
+        "active_hours": {
+          "19": 0.2308,
+          "20": 0.2308,
+          "21": 0.1538,
+          "22": 0.2308,
+          "23": 0.1538
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 89.85,
+        "rat_5g_share": 0.9231
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "46000404997",
+          "time_window": "evening",
+          "observed_count": 3,
+          "dialogue_venue": "家中客厅沙发"
+        },
+        {
+          "ticket_cell_id": "4600040493D",
+          "time_window": "evening",
+          "observed_count": 3,
+          "dialogue_venue": "晚高峰回家地铁车厢"
+        },
+        {
+          "ticket_cell_id": "4600040383A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "驻地酒店商务中心"
+        },
+        {
+          "ticket_cell_id": "4600040391C",
+          "time_window": "evening",
+          "observed_count": 1,
+          "dialogue_venue": "小区楼下休闲广场"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "douyin_watch": [
+            "抖音",
+            "刷抖音"
+          ],
+          "douyin_svod": [
+            "抖音",
+            "抖音短视频"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    },
+    {
+      "persona_id": "persona_8613525576968",
+      "seed_id": "seed_8613525576968",
+      "factor_plan": {
+        "L1-1_time_span": "6 月",
+        "L1-1.1_event_scale": "[30, 60]",
+        "L1-1.2_density": "忙闲交替",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "主线+1 支线",
+        "L1-3_interleave": "主次支持",
+        "L1-3.1_trigger_event": "法定节假日",
+        "L1-3.2_branch_outcome": "周期性复现",
+        "L1-4_trend": "波动纠正后改回",
+        "L1-5_causal_chain": "多条交叉",
+        "L1-6.1_ticket_dialogue_ratio": "50:50",
+        "L1-6.2_evidence_gap": "<5",
+        "L1-6.3_L2-15_noise_band": "20%~50%",
+        "L2-14_missing_forms": [
+          "④特定场景未记录"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 7.0,
+          "daily_sessions": 4.33,
+          "workday_share": 1.0,
+          "sessions_with_loss": 7.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "游戏主播",
+        "persona_summary": "晚间高频组队开黑或手游直播，对端到端时延和抖动极其敏感，不接受高丢包。",
+        "speech_style": {
+          "tone": "口语化、随性急躁",
+          "catchphrases": "460了、掉帧、救一下、稳住延迟",
+          "typical_habits": "常用游戏黑话描述卡顿，回复简短"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "移动电竞低时延"
+          ]
+        },
+        "device_fingerprint": "86287425559319590"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 13
+        },
+        "app_usage_profile": {
+          "mobile_game": 0.4606,
+          "voip": 0.3835,
+          "live_streaming": 0.1193,
+          "instant_message": 0.0367
+        },
+        "frequent_apps": {
+          "sanjiaozhouxingdong_game": 0.2308,
+          "qq_voip": 0.1538,
+          "weixin_voip": 0.1538,
+          "hepingjingying_game": 0.1538,
+          "weixin_im": 0.0769
+        },
+        "active_hours": {
+          "8": 0.3846,
+          "9": 0.1538,
+          "10": 0.3846,
+          "11": 0.0769
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 114.4,
+        "rat_5g_share": 0.7692
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040383A",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "地铁早高峰通勤车厢"
+        },
+        {
+          "ticket_cell_id": "4600040391C",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "早高峰主干道班车途中"
+        },
+        {
+          "ticket_cell_id": "4600040394B",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "城际高铁二等座车厢"
+        },
+        {
+          "ticket_cell_id": "4600040495D",
+          "time_window": "morning",
+          "observed_count": 1,
+          "dialogue_venue": "早班机候机廊桥"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "sanjiaozhouxingdong_game": [
+            "三角洲",
+            "三角洲行动"
+          ],
+          "hepingjingying_game": [
+            "和平精英",
+            "吃鸡"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": []
+    },
+    {
+      "persona_id": "persona_8613525860212",
+      "seed_id": "seed_8613525860212",
+      "factor_plan": {
+        "L1-1_time_span": "3 月",
+        "L1-1.1_event_scale": "[10, 15]",
+        "L1-1.2_density": "前疏后密",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "单主线",
+        "L1-3_interleave": null,
+        "L1-3.1_trigger_event": null,
+        "L1-3.2_branch_outcome": null,
+        "L1-4_trend": "平稳保持",
+        "L1-5_causal_chain": "1 条短链",
+        "L1-6.1_ticket_dialogue_ratio": "75:25",
+        "L1-6.2_evidence_gap": "<5",
+        "L1-6.3_L2-15_noise_band": "<20%",
+        "L2-14_missing_forms": [
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 6.0,
+          "daily_sessions": 3.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 8.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "程序员",
+        "persona_summary": "工作日日间高频使用在线会议与协同办公软件，跨多区域移动办公，要求语音与投屏连续不断流。",
+        "speech_style": {
+          "tone": "直爽干练、略带急切",
+          "catchphrases": "老样子、赶紧、别掉线、稳一点",
+          "typical_habits": "先说遇到的问题和正在用的软件，不喜欢客套长句"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "高铁商旅"
+          ]
+        },
+        "device_fingerprint": "86719564518636285"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 9
+        },
+        "app_usage_profile": {
+          "meeting": 0.4551,
+          "mobile_game": 0.4304,
+          "watch_live": 0.1145
+        },
+        "frequent_apps": {
+          "dingtalk_meeting": 0.3333,
+          "hepingjingying_game": 0.3333,
+          "bilibili_watch": 0.1111,
+          "kuaishou_watch": 0.1111,
+          "wangzherongyao_game": 0.1111
+        },
+        "active_hours": {
+          "19": 0.1111,
+          "20": 0.1111,
+          "21": 0.3333,
+          "22": 0.3333,
+          "23": 0.1111
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 51.4,
+        "rat_5g_share": 0.7778
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040495D",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "家中客厅沙发"
+        },
+        {
+          "ticket_cell_id": "4600040383A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "晚高峰回家地铁车厢"
+        },
+        {
+          "ticket_cell_id": "4600040394B",
+          "time_window": "evening",
+          "observed_count": 1,
+          "dialogue_venue": "驻地酒店商务中心"
+        },
+        {
+          "ticket_cell_id": "4600040393B",
+          "time_window": "evening",
+          "observed_count": 1,
+          "dialogue_venue": "小区楼下休闲广场"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "dingtalk_meeting": [
+            "钉钉会议",
+            "钉钉"
+          ],
+          "hepingjingying_game": [
+            "和平精英",
+            "吃鸡"
+          ],
+          "wangzherongyao_game": [
+            "王者",
+            "王者荣耀",
+            "农"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode",
+        "stall_proxy.qoe_median"
+      ]
+    },
+    {
+      "persona_id": "persona_8613525897325",
+      "seed_id": "seed_8613525897325",
+      "factor_plan": {
+        "L1-1_time_span": "2 周",
+        "L1-1.1_event_scale": "[10, 15]",
+        "L1-1.2_density": "前疏后密",
+        "L1-2_start_state": "冷启动",
+        "L1-3_branch_topology": "单主线",
+        "L1-3_interleave": null,
+        "L1-3.1_trigger_event": null,
+        "L1-3.2_branch_outcome": null,
+        "L1-4_trend": "波动纠正后改回",
+        "L1-5_causal_chain": "1 条完整闭环",
+        "L1-6.1_ticket_dialogue_ratio": "100:0",
+        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.3_L2-15_noise_band": ">50%",
+        "L2-14_missing_forms": [
+          "①冷启动全空",
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 6.0,
+          "daily_sessions": 3.33,
+          "workday_share": 1.0,
+          "sessions_with_loss": 8.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "短视频创作者",
+        "persona_summary": "全天碎片化刷看并上传短视频素材，关注高清加载速度与突发拥塞时的播放流畅度。",
+        "speech_style": {
+          "tone": "轻快活泼、接地气",
+          "catchphrases": "转圈圈、加载半天、帮我看看",
+          "typical_habits": "习惯随手反馈刷视频或传素材的体感问题"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "定向免流"
+          ]
+        },
+        "device_fingerprint": "86911650841004924"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 10
+        },
+        "app_usage_profile": {
+          "short_video": 0.9137,
+          "live_streaming": 0.0863
+        },
+        "frequent_apps": {
+          "douyin_watch": 0.2,
+          "kuaishou_live": 0.2,
+          "kuaishou_svod": 0.2,
+          "douyin_svod": 0.2,
+          "hongguo_svod": 0.2
+        },
+        "active_hours": {
+          "8": 0.4,
+          "9": 0.3,
+          "10": 0.2,
+          "11": 0.1
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 124.2,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040383A",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "地铁早高峰通勤车厢"
+        },
+        {
+          "ticket_cell_id": "4600040391C",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "早高峰主干道班车途中"
+        },
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "城际高铁二等座车厢"
+        },
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "morning",
+          "observed_count": 1,
+          "dialogue_venue": "早班机候机廊桥"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "douyin_watch": [
+            "抖音",
+            "刷抖音"
+          ],
+          "kuaishou_live": [
+            "快手直播",
+            "快手开播"
+          ],
+          "kuaishou_svod": [
+            "快手"
+          ],
+          "douyin_svod": [
+            "抖音",
+            "抖音短视频"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    },
+    {
+      "persona_id": "persona_8613526661095",
+      "seed_id": "seed_8613526661095",
+      "factor_plan": {
+        "L1-1_time_span": "1 月",
+        "L1-1.1_event_scale": "[30, 60]",
+        "L1-1.2_density": "均匀",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "单主线",
+        "L1-3_interleave": null,
+        "L1-3.1_trigger_event": null,
+        "L1-3.2_branch_outcome": null,
+        "L1-4_trend": "波动纠正后改回",
+        "L1-5_causal_chain": "1 条短链",
+        "L1-6.1_ticket_dialogue_ratio": "75:25",
+        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.3_L2-15_noise_band": ">50%",
+        "L2-14_missing_forms": [
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 9.0,
+          "daily_sessions": 4.33,
+          "workday_share": 1.0,
+          "sessions_with_loss": 11.0
+        },
+        "matched_rules": [
+          "high_mobility_multi_branch",
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "游戏主播",
+        "persona_summary": "晚间高频组队开黑或手游直播，对端到端时延和抖动极其敏感，不接受高丢包。",
+        "speech_style": {
+          "tone": "口语化、随性急躁",
+          "catchphrases": "460了、掉帧、救一下、稳住延迟",
+          "typical_habits": "常用游戏黑话描述卡顿，回复简短"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "移动电竞低时延"
+          ]
+        },
+        "device_fingerprint": "86832327354391227"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 13
+        },
+        "app_usage_profile": {
+          "mobile_game": 0.8091,
+          "live_streaming": 0.1099,
+          "vod_streaming": 0.0811
+        },
+        "frequent_apps": {
+          "sanjiaozhouxingdong_game": 0.3846,
+          "hepingjingying_game": 0.3077,
+          "wangzherongyao_game": 0.1538,
+          "bilibili_vod": 0.0769,
+          "kuaishou_live": 0.0769
+        },
+        "active_hours": {
+          "19": 0.0769,
+          "20": 0.2308,
+          "21": 0.2308,
+          "22": 0.2308,
+          "23": 0.2308
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 108.1,
+        "rat_5g_share": 0.6923
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040394B",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "家中客厅沙发"
+        },
+        {
+          "ticket_cell_id": "4600040495D",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "晚高峰回家地铁车厢"
+        },
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "驻地酒店商务中心"
+        },
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "evening",
+          "observed_count": 2,
+          "dialogue_venue": "小区楼下休闲广场"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "sanjiaozhouxingdong_game": [
+            "三角洲",
+            "三角洲行动"
+          ],
+          "hepingjingying_game": [
+            "和平精英",
+            "吃鸡"
+          ],
+          "wangzherongyao_game": [
+            "王者",
+            "王者荣耀",
+            "农"
+          ],
+          "bilibili_vod": [
+            "B站",
+            "小破站",
+            "哔哩哔哩"
+          ],
+          "kuaishou_live": [
+            "快手直播",
+            "快手开播"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "stall_proxy.stall_ratio",
+        "stall_proxy.stall_total_s"
+      ]
+    },
+    {
+      "persona_id": "persona_8613526735143",
+      "seed_id": "seed_8613526735143",
+      "factor_plan": {
+        "L1-1_time_span": "3 月",
+        "L1-1.1_event_scale": "[30, 60]",
+        "L1-1.2_density": "忙闲交替",
+        "L1-2_start_state": "冷启动",
+        "L1-3_branch_topology": "主线+1 支线",
+        "L1-3_interleave": "打断恢复",
+        "L1-3.1_trigger_event": "法定节假日",
+        "L1-3.2_branch_outcome": "回原主线",
+        "L1-4_trend": "波动纠正后改回",
+        "L1-5_causal_chain": "1 条短链",
+        "L1-6.1_ticket_dialogue_ratio": "25:75",
+        "L1-6.2_evidence_gap": "5~15",
+        "L1-6.3_L2-15_noise_band": "<20%",
+        "L2-14_missing_forms": [
+          "①冷启动全空",
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 10.0,
+          "daily_sessions": 6.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 12.0
+        },
+        "matched_rules": [
+          "high_mobility_multi_branch",
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "程序员",
+        "persona_summary": "工作日日间高频使用在线会议与协同办公软件，跨多区域移动办公，要求语音与投屏连续不断流。",
+        "speech_style": {
+          "tone": "直爽干练、略带急切",
+          "catchphrases": "老样子、赶紧、别掉线、稳一点",
+          "typical_habits": "先说遇到的问题和正在用的软件，不喜欢客套长句"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "高铁商旅"
+          ]
+        },
+        "device_fingerprint": "86866162957468144"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 18
+        },
+        "app_usage_profile": {
+          "meeting": 0.7116,
+          "watch_live": 0.2515,
+          "mobile_game": 0.0331,
+          "voip": 0.0038
+        },
+        "frequent_apps": {
+          "dingtalk_meeting": 0.3333,
+          "bilibili_watch": 0.2778,
+          "tencentmeeting": 0.2778,
+          "hepingjingying_game": 0.0556,
+          "qq_voip": 0.0556
+        },
+        "active_hours": {
+          "12": 0.3333,
+          "13": 0.2778,
+          "14": 0.3889
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 122.5,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040493D",
+          "time_window": "daytime",
+          "observed_count": 3,
+          "dialogue_venue": "科技园共享办公间"
+        },
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "daytime",
+          "observed_count": 3,
+          "dialogue_venue": "公司独立会议室"
+        },
+        {
+          "ticket_cell_id": "46000404997",
+          "time_window": "daytime",
+          "observed_count": 3,
+          "dialogue_venue": "客户现场临时工位"
+        },
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "临街咖啡厅办公区"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "dingtalk_meeting": [
+            "钉钉会议",
+            "钉钉"
+          ],
+          "tencentmeeting": [
+            "腾讯会议",
+            "腾会"
+          ],
+          "hepingjingying_game": [
+            "和平精英",
+            "吃鸡"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    },
+    {
+      "persona_id": "persona_8613526790293",
+      "seed_id": "seed_8613526790293",
+      "factor_plan": {
+        "L1-1_time_span": "3 月",
+        "L1-1.1_event_scale": "[16, 22]",
+        "L1-1.2_density": "前疏后密",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "主线+多条（2~3）",
+        "L1-3_interleave": "带宽抢占",
+        "L1-3.1_trigger_event": "搬家或入职入学",
+        "L1-3.2_branch_outcome": "周期性复现",
+        "L1-4_trend": "波动纠正后改回",
+        "L1-5_causal_chain": "1 条完整闭环",
+        "L1-6.1_ticket_dialogue_ratio": "100:0",
+        "L1-6.2_evidence_gap": "<5",
+        "L1-6.3_L2-15_noise_band": "20%~50%",
+        "L2-14_missing_forms": [
+          "④特定场景未记录"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 7.0,
+          "daily_sessions": 4.67,
+          "workday_share": 1.0,
+          "sessions_with_loss": 7.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "自媒体 UP 主",
+        "persona_summary": "日常多场景创作与浏览内容，关注基础网络稳定性与常见应用流畅度。",
+        "speech_style": {
+          "tone": "自然口语、就事论事",
+          "catchphrases": "老规矩、稳一点、帮我保一下",
+          "typical_habits": "直接说明当前场景和软件卡顿情况"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": []
+        },
+        "device_fingerprint": "86605044995056201"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 14
+        },
+        "app_usage_profile": {
+          "watch_live": 0.4358,
+          "instant_message": 0.3,
+          "vod_streaming": 0.2641
+        },
+        "frequent_apps": {
+          "douyin_watch": 0.2857,
+          "kuaishou_watch": 0.2143,
+          "bilibili_watch": 0.2143,
+          "bilibili_vod": 0.0714,
+          "youku_vod": 0.0714
+        },
+        "active_hours": {
+          "12": 0.2857,
+          "13": 0.5714,
+          "14": 0.1429
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 102.8,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040495D",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "科技园共享办公间"
+        },
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "公司独立会议室"
+        },
+        {
+          "ticket_cell_id": "46000404997",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "客户现场临时工位"
+        },
+        {
+          "ticket_cell_id": "4600040394B",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "临街咖啡厅办公区"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "douyin_watch": [
+            "抖音",
+            "刷抖音"
+          ],
+          "bilibili_vod": [
+            "B站",
+            "小破站",
+            "哔哩哔哩"
+          ],
+          "youku_vod": [
+            "优酷",
+            "优酷视频"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": []
+    },
+    {
+      "persona_id": "persona_8613526867990",
+      "seed_id": "seed_8613526867990",
+      "factor_plan": {
+        "L1-1_time_span": "6 月",
+        "L1-1.1_event_scale": "[16, 22]",
+        "L1-1.2_density": "前密后疏",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "单主线",
+        "L1-3_interleave": null,
+        "L1-3.1_trigger_event": null,
+        "L1-3.2_branch_outcome": null,
+        "L1-4_trend": "波动纠正后改回",
+        "L1-5_causal_chain": "多条交叉",
+        "L1-6.1_ticket_dialogue_ratio": "25:75",
+        "L1-6.2_evidence_gap": "<5",
+        "L1-6.3_L2-15_noise_band": "<20%",
+        "L2-14_missing_forms": [
+          "④特定场景未记录"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 6.0,
+          "daily_sessions": 3.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 5.0
+        },
+        "matched_rules": [
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "电商主播",
+        "persona_summary": "工作日白天高频开展户外或演播室直播带货，对上行带宽和切换稳定性高度敏感。",
+        "speech_style": {
+          "tone": "语速偏快、热情直接",
+          "catchphrases": "这会儿、千万别糊、粉丝等着呢",
+          "typical_habits": "习惯强调画质清晰度和上行不卡顿"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "上行直播加速"
+          ]
+        },
+        "device_fingerprint": "86666629075587708"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 9
+        },
+        "app_usage_profile": {
+          "live_streaming": 1.0
+        },
+        "frequent_apps": {
+          "douyin_live": 0.5556,
+          "kuaishou_live": 0.4444
+        },
+        "active_hours": {
+          "13": 0.3333,
+          "14": 0.6667
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 61.1,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040393B",
+          "time_window": "daytime",
+          "observed_count": 2,
+          "dialogue_venue": "科技园共享办公间"
+        },
+        {
+          "ticket_cell_id": "4600040493D",
+          "time_window": "daytime",
+          "observed_count": 1,
+          "dialogue_venue": "公司独立会议室"
+        },
+        {
+          "ticket_cell_id": "4600040371D",
+          "time_window": "daytime",
+          "observed_count": 1,
+          "dialogue_venue": "客户现场临时工位"
+        },
+        {
+          "ticket_cell_id": "4600040495D",
+          "time_window": "daytime",
+          "observed_count": 1,
+          "dialogue_venue": "临街咖啡厅办公区"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "douyin_live": [
+            "抖音直播",
+            "抖音开播"
+          ],
+          "kuaishou_live": [
+            "快手直播",
+            "快手开播"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": []
+    },
+    {
+      "persona_id": "persona_8613569481238",
+      "seed_id": "seed_8613569481238",
+      "factor_plan": {
+        "L1-1_time_span": "1 月",
+        "L1-1.1_event_scale": "[10, 15]",
+        "L1-1.2_density": "前疏后密",
+        "L1-2_start_state": "热启动",
+        "L1-3_branch_topology": "单主线",
+        "L1-3_interleave": null,
+        "L1-3.1_trigger_event": null,
+        "L1-3.2_branch_outcome": null,
+        "L1-4_trend": "波动纠正后改回",
+        "L1-5_causal_chain": "1 条完整闭环",
+        "L1-6.1_ticket_dialogue_ratio": "50:50",
+        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.3_L2-15_noise_band": "20%~50%",
+        "L2-14_missing_forms": [
+          "③单侧单项 KQI 未提"
+        ]
+      },
+      "factor_selection_audit": {
+        "strategy_version": "v2_profile_coupled",
+        "profile_metrics": {
+          "n_cells": 6.0,
+          "daily_sessions": 4.0,
+          "workday_share": 1.0,
+          "sessions_with_loss": 8.0
+        },
+        "matched_rules": [
+          "signal_loss_causal_chain",
+          "high_daily_sessions_scale",
+          "workday_dominant_hybrid_ratio"
+        ]
+      },
+      "static_profile": {
+        "occupation": "电商主播",
+        "persona_summary": "工作日白天高频开展户外或演播室直播带货，对上行带宽和切换稳定性高度敏感。",
+        "speech_style": {
+          "tone": "语速偏快、热情直接",
+          "catchphrases": "这会儿、千万别糊、粉丝等着呢",
+          "typical_habits": "习惯强调画质清晰度和上行不卡顿"
+        },
+        "plan": {
+          "data_cap_gb": 30,
+          "est_monthly_gb": 6.0,
+          "vip_tier": "标准",
+          "addons": [
+            "上行直播加速"
+          ]
+        },
+        "device_fingerprint": "86875971243630866"
+      },
+      "grounding_anchors": {
+        "observed_window": {
+          "active_days": 3,
+          "n_sessions": 12
+        },
+        "app_usage_profile": {
+          "live_streaming": 0.6435,
+          "instant_message": 0.3565
+        },
+        "frequent_apps": {
+          "kuaishou_live": 0.4167,
+          "douyin_live": 0.25,
+          "weixin_im": 0.1667,
+          "dingtalk_im": 0.0833,
+          "qq_im": 0.0833
+        },
+        "active_hours": {
+          "9": 0.4167,
+          "10": 0.3333,
+          "11": 0.25
+        },
+        "workday_pattern": "workday_dominant",
+        "latency_ms_median": 56.1,
+        "rat_5g_share": 1.0
+      },
+      "cell_venue_isolation": [
+        {
+          "ticket_cell_id": "4600040380A",
+          "time_window": "morning",
+          "observed_count": 3,
+          "dialogue_venue": "地铁早高峰通勤车厢"
+        },
+        {
+          "ticket_cell_id": "4600040493D",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "早高峰主干道班车途中"
+        },
+        {
+          "ticket_cell_id": "4600040393B",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "城际高铁二等座车厢"
+        },
+        {
+          "ticket_cell_id": "4600040386A",
+          "time_window": "morning",
+          "observed_count": 2,
+          "dialogue_venue": "早班机候机廊桥"
+        }
+      ],
+      "aliases": {
+        "app_aliases": {
+          "kuaishou_live": [
+            "快手直播",
+            "快手开播"
+          ],
+          "douyin_live": [
+            "抖音直播",
+            "抖音开播"
+          ]
+        },
+        "sensory_kqi_map": {
+          "别卡": "ServiceDelay/Stalling",
+          "掉帧": "BitRate/Stalling",
+          "460": "Latency>200ms",
+          "转圈圈": "StallingDuration>0",
+          "糊了": "Resolution/BitRate下降",
+          "声音断断续续": "LossUl/Dl上升"
+        }
+      },
+      "unobserved_dims": [
+        "resolution_mode"
+      ]
+    }
+  ]
+}
