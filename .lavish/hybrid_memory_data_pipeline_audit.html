@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="parchment" data-view="scroll">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hybrid_memory_data 数据扩充全流程与产物演变审核报告</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #FBF7F0;
+      --surface: #FFFFFF;
+      --surface-alt: #F5EFE4;
+      --code-bg: #F2ECE1;
+      --border: #DDD3C2;
+      --text: #221E1A;
+      --text-muted: #5F564B;
+      --accent: #8B4513;
+      --accent-soft: #EFE3D2;
+      --ok-bg: #EDF6EE;
+      --ok-border: #6AA874;
+      --warn-bg: #FDF4E6;
+      --warn-border: #C98A2C;
+      --bad-bg: #FCEEEF;
+      --bad-border: #C4515C;
+      --info-bg: #EEF4FA;
+      --info-border: #4A7FB3;
+    }
+    html[data-theme="github"] {
+      --bg: #F6F8FA;
+      --surface: #FFFFFF;
+      --surface-alt: #F0F3F6;
+      --code-bg: #F6F8FA;
+      --border: #D0D7DE;
+      --text: #1F2328;
+      --text-muted: #59636E;
+      --accent: #0969DA;
+      --accent-soft: #DDF4FF;
+      --ok-bg: #DAFBE1;
+      --ok-border: #2DA44E;
+      --warn-bg: #FFF8C5;
+      --warn-border: #BF8700;
+      --bad-bg: #FFEBE9;
+      --bad-border: #CF222E;
+      --info-bg: #DDF4FF;
+      --info-border: #0969DA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Noto Serif SC", "Source Han Serif SC", "Microsoft YaHei", Georgia, serif;
+      line-height: 1.72;
+      font-size: 15px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .step-bar button, .controls button {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .step-bar button.active, .controls button.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 24px auto 60px;
+      padding: 36px 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0 0 8px;
+      color: var(--text);
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 10px;
+    }
+    .meta-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      margin: 14px 0 22px;
+      font-size: 13.5px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 6px 18px;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 30px 0 12px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    h3 {
+      font-size: 16px;
+      margin: 20px 0 8px;
+      color: var(--accent);
+    }
+    p {
+      margin: 8px 0 12px;
+      text-align: justify;
+    }
+    code {
+      font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+      font-size: 12.8px;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+      font-size: 12.4px;
+      line-height: 1.55;
+      color: var(--text);
+      margin: 10px 0 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+    thead th {
+      border-top: 2px solid var(--text);
+      border-bottom: 1.5px solid var(--text);
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+    tbody tr:last-child td {
+      border-bottom: 2px solid var(--text);
+    }
+    .tcolorbox {
+      border-left: 4px solid var(--info-border);
+      background: var(--info-bg);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 15px;
+      margin: 14px 0;
+    }
+    .tcolorbox.warn {
+      border-left-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .tcolorbox.bad {
+      border-left-color: var(--bad-border);
+      background: var(--bad-bg);
+    }
+    .tcolorbox.ok {
+      border-left-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+    .tcolorbox-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 12px 0;
+    }
+    @media (max-width: 860px) {
+      .two-col { grid-template-columns: 1fr; }
+      .container { padding: 20px 18px; }
+    }
+    .figure-wrap {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      padding: 14px;
+      margin: 14px 0 18px;
+      text-align: center;
+    }
+    .figure-caption {
+      text-align: left;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 10px 0 0;
+    }
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-family: "JetBrains Mono", Consolas, monospace;
+    }
+    .tag.add { background: var(--ok-bg); border-color: var(--ok-border); }
+    .tag.drop { background: var(--bad-bg); border-color: var(--bad-border); }
+    .tag.gap { background: var(--warn-bg); border-color: var(--warn-border); }
+    html[data-view="focus"] section.chapter { display: none; }
+    html[data-view="focus"] section.chapter.active { display: block; }
+    @media print {
+      html, body { background: #FFFFFF !important; }
+      .topbar { display: none !important; }
+      .container { border: none; margin: 0; padding: 0; max-width: 100%; }
+      section.chapter { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="step-bar" aria-label="章节导航">
+      <button data-lavish-ui="true" class="active" data-target="sec-overview">总览与文件演变</button>
+      <button data-lavish-ui="true" data-target="sec-step01">Step 0→1 清洗与字段整理</button>
+      <button data-lavish-ui="true" data-target="sec-step2">Step 2 画像与因子</button>
+      <button data-lavish-ui="true" data-target="sec-step3">Step 3 时间线与状态</button>
+      <button data-lavish-ui="true" data-target="sec-step4">Step 4 双载体与对话</button>
+      <button data-lavish-ui="true" data-target="sec-audit">问题核查与参考方案</button>
+    </nav>
+    <div class="controls">
+      <button data-lavish-ui="true" id="btn-theme">切换 GitHub 主题</button>
+      <button data-lavish-ui="true" id="btn-view">切换分章聚焦</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>hybrid_memory_data 数据扩充全流程与产物演变审核报告</h1>
+    <div class="meta-box">
+      <div><strong>目标仓库：</strong><code>C:\lianjieagent\hybrid_memory_data</code>（<code>main</code> @ <code>77176c6</code>）</div>
+      <div><strong>对照参考仓：</strong><code>C:\lianjieagent\cross_data_gen</code>（<code>feature/isolated-dual-rendering</code> @ <code>20781c0</code>）</div>
+      <div><strong>全程追踪样本：</strong><code>user_id = 8613213213689</code>（<code>seed_8613213213689</code> → <code>persona_8613213213689</code>）</div>
+      <div><strong>样本规模与状态：</strong>20 名真实用户 / 493 条记录；LLM 抽样 2 样本（33 个对话节点，<code>deepseek-flash</code>）</div>
+    </div>
+
+    <!-- ==================== 1. 总览 ==================== -->
+    <section id="sec-overview" class="chapter active">
+      <h2>一、全链路流程与产物文件演变总览</h2>
+      <p>
+        当前代码仓将 20 名真实用户的 3 天网元统计画像（<code>user_profiles.json</code>）与 40 项两层维度因子表（<code>two_layer_factors.csv</code>）结合，经 4 个处理阶段逐步扩充为包含历史单据与多轮对话的混合数据集。全链路入口脚本与中间产物对应关系如下：
+      </p>
+
+      <div class="figure-wrap">
+        <div class="mermaid">
+flowchart LR
+  S0["Step 0 原始输入<br/>user_profiles.json<br/>two_layer_factors.csv"] --> S1["Step 1 清洗整理<br/>profile_cleaner.py<br/>seed_profiles.json"]
+  S1 --> S2["Step 2 骨架扩充<br/>persona_enricher.py<br/>persona_skeletons.json"]
+  S2 --> S3["Step 3 时间线外推<br/>timeline_planner.py<br/>timelines.json"]
+  S3 --> S4["Step 4 模板渲染与质检<br/>dual_track_renderer.py<br/>hybrid_dataset.json"]
+  S4 --> S4L["Step 4-LLM 口语改写<br/>llm_dialogue_renderer.py<br/>hybrid_dataset_llm_sample2.json"]
+        </div>
+        <p class="figure-caption">
+          <strong>图 1：hybrid_memory_data 当前四步数据扩充流水线</strong><br/>
+          &emsp;&emsp;从原始 3 天统计画像出发，依次完成空值字段记录、维度因子耦合与静态人设补全、长程时间线与标准记忆状态快照外推、以及网元单据与多轮对话双载体渲染。
+        </p>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>阶段</th>
+            <th>核心模块</th>
+            <th>输出产物（<code>data/processed/</code>）</th>
+            <th>数据粒度与规模</th>
+            <th>该阶段新增的核心信息</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Step 0</td>
+            <td>原始数据</td>
+            <td><code>user_profiles.json</code>（<code>data/raw/</code>）</td>
+            <td>20 名用户，每人 4 维 29 字段</td>
+            <td>真实 3 天统计指标（应用占比、活跃时段、基站/时段计数、时延/丢包/卡顿）</td>
+          </tr>
+          <tr>
+            <td>Step 1</td>
+            <td><code>profile_cleaner.py</code></td>
+            <td><code>seed_profiles.json</code>（84 KB）</td>
+            <td>20 个 <code>seed_*</code> 锚点对象</td>
+            <td>剥离 <code>_source: "pending"</code> 标记；显式提取 <code>unobserved_dims</code> 缺失清单</td>
+          </tr>
+          <tr>
+            <td>Step 2</td>
+            <td><code>persona_enricher.py</code> + <code>factor_registry.py</code></td>
+            <td><code>persona_skeletons.json</code>（84 KB）<br/><code>factor_assignments.json</code>（26 KB）</td>
+            <td>20 个 <code>persona_*</code> 骨架对象</td>
+            <td>14 项 <code>factor_plan</code> 采样、职业推断、说话风格、套餐档位、基站与地点隔离映射表、口语别名表</td>
+          </tr>
+          <tr>
+            <td>Step 3</td>
+            <td><code>timeline_planner.py</code></td>
+            <td><code>timelines.json</code>（1.01 MB）</td>
+            <td>20 条时间线，共 493 个节点</td>
+            <td>每个节点的精确时间戳、载体（<code>ticket</code>/<code>dialogue</code>）、角色（6 类）、位置、操作前后记忆状态快照</td>
+          </tr>
+          <tr>
+            <td>Step 4</td>
+            <td><code>dual_track_renderer.py</code> + <code>qc_validator.py</code></td>
+            <td><code>hybrid_dataset.json</code>（1.44 MB）<br/><code>qc_report.json</code>（20/20 通过）</td>
+            <td>20 样本：244 条单据 + 249 组对话</td>
+            <td>单据侧生成 18 字段 <code>ticket_record</code>；对话侧生成 <code>isolated_views</code> 与模板 <code>dialogue_turns</code></td>
+          </tr>
+          <tr>
+            <td>Step 4-LLM</td>
+            <td><code>llm_dialogue_renderer.py</code></td>
+            <td><code>hybrid_dataset_llm_sample2.json</code>（238 KB）</td>
+            <td>前 2 个含对话样本（33 个对话节点）</td>
+            <td>保留 <code>dialogue_turns_draft</code>，调用 <code>deepseek-flash</code> 生成口语化 <code>dialogue_turns</code>（0 次回退）</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ==================== 2. Step 0 -> Step 1 ==================== -->
+    <section id="sec-step01" class="chapter">
+      <h2>二、Step 0 → Step 1：原始单据画像清洗与缺失字段记录</h2>
+      <p>
+        原始文件 <code>data/raw/user_profiles.json</code> 记录了 20 名用户为期 3 天（<code>active_days = 3</code>）的聚合行为统计。以用户 <code>8613213213689</code> 为例，Step 1（<code>clean_user_profile</code>）不修改任何数值，仅完成结构整理与空值字段记录。
+      </p>
+
+      <div class="two-col">
+        <div>
+          <h3>Step 0 原始输入（<code>user_profiles.json</code> 节选）</h3>
+<pre>{
+  "user_id": "8613213213689",
+  "dim_a_identity": {
+    "user_id": "8613213213689",
+    "device_fingerprint": "86761295675584808"
+  },
+  "dim_b_app_behavior": {
+    "app_usage_profile": {"vod_streaming": 0.6006, "short_video": 0.3994},
+    "frequent_apps": {"youku_vod": 0.3333, "douyin_svod": 0.1667, ...},
+    "app_session_stats": {"sessions": 12, "avg_dur_s": 130.7}
+  },
+  "dim_c_spatio_temporal": {
+    "active_hours": {"19": 0.25, "20": 0.25, "21": 0.25, "23": 0.25},
+    "dependency": {"active_days": 3, "daily_sessions": 4.0},
+    "data_consumption": {"daily_gb": 0.01},
+    "mobility": {"n_cells": 6, "n_tais": 6},
+    "recurrent_cells": {"pairs": {"4600040371D|evening": 3, ...}},
+    "workday_vs_weekend": {"workday_share": 1.0, "pattern": "workday_dominant"}
+  },
+  "dim_d_network_exp": {
+    "latency_profile": {"median_ms": 61.7, "p75_ms": 61.7, "max_ms": 489.2},
+    "resolution_mode": {"mode_value": null},
+    "stall_proxy": {"stall_ratio": 1.0, "stall_total_s": 38.6, "qoe_median": null},
+    "bandwidth_ul_dl_ratio": {"median_ratio": 9.6939, "_source": "pending"}
+  }
+}</pre>
+        </div>
+        <div>
+          <h3>Step 1 清洗整理输出（<code>seed_profiles.json</code> 节选）</h3>
+<pre>{
+  "seed_id": "seed_8613213213689",
+  "source_user_id": "8613213213689",
+  "identity": {
+    "user_id": "8613213213689",
+    "device_fingerprint": "86761295675584808"
+  },
+  "observed_window": {
+    "active_days": 3,
+    "n_sessions": 12
+  },
+  "app_behavior": { "...原样保留 dim_b..." },
+  "spatio_temporal": { "...原样保留 dim_c..." },
+  "network_exp": {
+    "bandwidth_ul_dl_ratio": {"median_ratio": 9.6939}
+  },
+  "audit": {
+    "unobserved_dims": [
+      "resolution_mode",
+      "stall_proxy.qoe_median"
+    ],
+    "pending_metrics": [
+      "bandwidth_ul_dl_ratio",
+      "bandwidth_peak_avg_diff",
+      "delay_ul_dl_diff",
+      "delay_ul_dl_ratio"
+    ]
+  }
+}</pre>
+        </div>
+      </div>
+
+      <div class="tcolorbox">
+        <div class="tcolorbox-title">Step 1 变换规则与字段含义总结</div>
+        1. <span class="tag add">提取观测窗口</span> 把分散的 <code>active_days</code>（活跃天数，如 <code>3</code> 天）和 <code>n_sessions</code>（会话总次数，如 <code>12</code> 次）拎到 <code>observed_window</code>，明确真实单据只覆盖这 3 天，后续需要按这个锚点往更长周期外推。<br/>
+        2. <span class="tag drop">剥离待定标记</span> 扫描 <code>dim_d_network_exp</code> 中带 <code>_source: "pending"</code> 的 4 个复合衍生指标，移除 <code>_source</code> 后记入 <code>audit.pending_metrics</code>：
+        <code>bandwidth_ul_dl_ratio</code>（上下行带宽比，区分推流还是看视频）、<code>bandwidth_peak_avg_diff</code>（峰值与平均带宽差值/峰均比，反映流量突发波动）、<code>delay_ul_dl_diff</code>（无线接入侧与有线侧时延差，定位瓶颈在哪一侧）、<code>delay_ul_dl_ratio</code>（双侧时延比值）。<br/>
+        3. <span class="tag add">记录空值字段</span> 检查 4 个网络体验指标，将原本为 <code>null</code> 的项记入 <code>audit.unobserved_dims</code>（20 人中有 13 人缺画质、3 人缺 QoE）：
+        <code>resolution_mode</code>（常用视频画质众数，如 1080p）、<code>stall_proxy.qoe_median</code>（综合体验分中位数）、<code>stall_proxy.stall_ratio</code>（卡顿会话占比）、<code>stall_proxy.stall_total_s</code>（累计卡顿总秒数）。凡是在此列表里的字段，下游严禁凭空补默认值。
+      </div>
+    </section>
+
+    <!-- ==================== 3. Step 2 ==================== -->
+    <section id="sec-step2" class="chapter">
+      <h2>三、Step 2：维度因子耦合与语义人设骨架扩充</h2>
+      <p>
+        Step 2（<code>enrich_seed_profile</code>）读取 <code>seed_profiles.json</code>、<code>two_layer_factors.csv</code>（40 项因子）与 <code>configs/factor_selection.json</code>，为每个种子生成 <code>persona_skeletons.json</code> 中的完整语义骨架。该阶段发生了 <strong>5 项结构化扩充</strong>：
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>扩充模块</th>
+            <th>输入依据（来自 Step 1）</th>
+            <th>生成逻辑（代码现状）</th>
+            <th>样本 <code>8613213213689</code> 产出结果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. 画像耦合因子规划</strong><br/>(<code>factor_plan</code>)</td>
+            <td><code>n_cells=6</code>, <code>daily_sessions=4.0</code>, <code>workday_share=1.0</code>, <code>sessions_with_loss=5</code></td>
+            <td>命中 <code>factor_selection.json</code> 两条规则（<code>high_daily_sessions_scale</code> 与 <code>workday_dominant_hybrid_ratio</code>），对基础权重做乘法放大后用 SHA-256 确定性加权采样 14 项因子</td>
+            <td><code>L1-1</code>: 1 月；<code>L1-1.1</code>: [10, 15]；<code>L1-1.2</code>: 忙闲交替；<code>L1-2</code>: 热启动；<code>L1-3</code>: 单主线；<code>L1-4</code>: 逐渐弃用；<code>L1-6.1</code>: 75:25；<code>L1-6.3</code>: &gt;50%</td>
+          </tr>
+          <tr>
+            <td><strong>2. 职业与说话风格推断</strong><br/>(<code>static_profile</code>)</td>
+            <td><code>app_usage_profile</code> 主导类别为 <code>vod_streaming</code> (0.6006)</td>
+            <td>查 <code>OCCUPATION_RULES</code> 映射表确定职业、人设摘要与 <code>SPEECH_STYLE_BY_OCCUPATION</code> 语气口头禅</td>
+            <td>职业：<code>自由撰稿人</code>；语气：<code>温和随和、偏生活化</code>；口头禅：<code>顺便问下、这会儿、看着不卡就行</code></td>
+          </tr>
+          <tr>
+            <td><strong>3. 套餐档位匹配</strong><br/>(<code>static_profile.plan</code>)</td>
+            <td><code>daily_gb = 0.01</code></td>
+            <td><code>est_monthly_gb = max(daily_gb, 0.2) * 30 = 6.0</code>，取满足 <code>tier >= est_monthly_gb * 1.5</code> 的最小套餐档</td>
+            <td><code>data_cap_gb: 30</code>，<code>vip_tier: "标准"</code>，<code>addons: ["定向免流"]</code></td>
+          </tr>
+          <tr>
+            <td><strong>4. 单据/对话位置隔离</strong><br/>(<code>cell_venue_isolation</code>)</td>
+            <td><code>recurrent_cells.pairs</code> 前 4 高频项</td>
+            <td>将脱敏基站与时段（如 <code>4600040371D|evening</code>）按序绑定至 <code>WINDOW_VENUE_POOLS</code> 中的真实生活场所</td>
+            <td><code>4600040371D</code> ↔ <code>家中客厅沙发</code>；<br/><code>46000404997</code> ↔ <code>晚高峰回家地铁车厢</code>；<br/><code>4600040380A</code> ↔ <code>驻地酒店商务中心</code></td>
+          </tr>
+          <tr>
+            <td><strong>5. 口语别名与体感词</strong><br/>(<code>aliases</code>)</td>
+            <td><code>frequent_apps</code> 键名 + 固定体感字典</td>
+            <td>查 <code>APP_ALIAS_MAP</code> 与 <code>SENSORY_KQI_MAP</code> 生成样本内固定映射</td>
+            <td><code>youku_vod</code> → <code>["优酷", "优酷视频"]</code>；<br/><code>别卡</code> → <code>ServiceDelay/Stalling</code> 等 6 组</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Step 2 关键输出片段（<code>persona_skeletons.json</code>）</h3>
+<pre>{
+  "persona_id": "persona_8613213213689",
+  "factor_selection_audit": {
+    "strategy_version": "v2_profile_coupled",
+    "matched_rules": ["high_daily_sessions_scale", "workday_dominant_hybrid_ratio"]
+  },
+  "cell_venue_isolation": [
+    {"ticket_cell_id": "4600040371D", "time_window": "evening", "observed_count": 3, "dialogue_venue": "家中客厅沙发"},
+    {"ticket_cell_id": "46000404997", "time_window": "evening", "observed_count": 2, "dialogue_venue": "晚高峰回家地铁车厢"}
+  ],
+  "unobserved_dims": ["resolution_mode", "stall_proxy.qoe_median"]
+}</pre>
+
+      <div class="tcolorbox">
+        <div class="tcolorbox-title">Step 2 变换规则与字段含义总结</div>
+        1. <span class="tag add">因子耦合规划</span> <code>factor_plan</code> 决定样本的时间跨度、总事件数、单据与对话比例、分支变化和干扰噪声占比；<code>factor_selection_audit</code> 记录命中的耦合规则（如高移动性、高丢包、高日均会话触发的加权因子）。<br/>
+        2. <span class="tag add">人设与套餐补全</span> <code>static_profile</code> 根据主用应用推断职业（<code>occupation</code>）、说话语气口头禅（<code>speech_style</code>），并根据日均流量推算月度套餐档位（<code>plan.data_cap_gb</code> 与 <code>addons</code> 附加包）。<br/>
+        3. <span class="tag add">位置与别名隔离</span> <code>cell_venue_isolation</code> 把单据里的脱敏基站编号（<code>ticket_cell_id</code>，如 <code>4600040371D</code>）与对话里的生活场所（<code>dialogue_venue</code>，如“家中客厅沙发”）一一绑定，防止单据出现房间名或对话泄露基站编号；<code>aliases</code> 绑定 App 俗称（<code>app_aliases</code>）与用户口语体感词到网络指标的对应关系（<code>sensory_kqi_map</code>）。
+      </div>
+    </section>
+
+    <!-- ==================== 4. Step 3 ==================== -->
+    <section id="sec-step3" class="chapter">
+      <h2>四、Step 3：长程时间线外推与记忆状态机演变</h2>
+      <p>
+        Step 3（<code>plan_persona_timeline</code>）根据 <code>L1-1</code>（1 月 = 30 天）与 <code>L1-1.1</code>（[10, 15] 确定性采样 <code>n_nodes = 15</code>），为 <code>persona_8613213213689</code> 规划 15 个按时间戳严格递增的事件节点，并同步计算每个节点执行前后的 <code>gold_memory_state</code>。
+      </p>
+
+      <div class="figure-wrap">
+        <div class="mermaid">
+flowchart LR
+  N1["n01 evidence<br/>ticket 01-05 19:00<br/>UPSERT main_app=1"] --> N2["n02 noise<br/>dialogue 01-06 20:07<br/>IGNORE_NOISE"]
+  N2 --> N3["n03 noise<br/>ticket 01-07 21:14<br/>IGNORE_NOISE"]
+  N3 --> N4["n04 evidence<br/>dialogue 01-10 23:21<br/>UPSERT main_app=2"]
+  N4 --> N5["n05..n14 交替<br/>evidence/reinforce/noise<br/>main_app count 递增至 6"]
+  N5 --> N15["n15 correction<br/>ticket 02-04 21:43<br/>latency_target=&lt;=50ms"]
+        </div>
+        <p class="figure-caption">
+          <strong>图 2：样本 <code>persona_8613213213689</code> 在 Step 3 中的 15 节点时间线与状态迁移链</strong><br/>
+          &emsp;&emsp;前 3 个索引落在 <code>seed_3day</code> 观测期，后续节点线性外推至 30 天跨度；所有 <code>noise</code> 节点（共 8 个）被标记为 <code>IGNORE_NOISE</code> 且前后状态快照严格一致。
+        </p>
+      </div>
+
+      <h3>Step 3 状态机规则与真实节点 JSON（<code>timelines.json</code> 节选）</h3>
+      <p>
+        当前版本的状态机（<code>_apply_memory_transition</code>）维护 3 个顶级键：<code>active_preferences</code>（仅包含 <code>main_app</code>、<code>branch_rule</code>、<code>latency_target</code> 三种槽位）、<code>superseded_history</code> 与 <code>unobserved_dims</code>（值恒为 <code>null</code>）。以下为 <code>n01</code>、<code>n02</code> 两个相邻节点的真实数据：
+      </p>
+<pre>{
+  "node_id": "persona_8613213213689_n01",
+  "timestamp": "2026-01-05 19:00:00",
+  "epoch": "seed_3day",
+  "carrier": "ticket",
+  "role": "evidence",
+  "app": "youku_vod",
+  "duration_min": 95,
+  "location": {"cell_id": "4600040371D"},
+  "memory_snapshot_before": {"active_preferences": {}, "superseded_history": [], "unobserved_dims": {"resolution_mode": null, "stall_proxy.qoe_median": null}},
+  "memory_events_after": [{"op": "UPSERT_EVIDENCE", "slot": "main_app", "value": "youku_vod", "count": 1}],
+  "gold_memory_state_after": {
+    "active_preferences": {"main_app": {"value": "youku_vod", "status": "active", "count": 1, "strength": "weak", "source": "ticket"}},
+    "superseded_history": [],
+    "unobserved_dims": {"resolution_mode": null, "stall_proxy.qoe_median": null}
+  }
+}</pre>
+
+      <div class="tcolorbox">
+        <div class="tcolorbox-title">Step 3 变换规则与字段含义总结</div>
+        1. <span class="tag add">时间与载体分配</span> 每个节点标注 <code>epoch</code>（前 3 节点为 <code>seed_3day</code> 实测期，后续为 <code>extrapolated</code> 外推期）、严格递增的 <code>timestamp</code>、载体 <code>carrier</code>（<code>ticket</code> 单据或 <code>dialogue</code> 对话）以及对应位置 <code>location</code>（单据用 <code>cell_id</code>，对话用 <code>venue</code>）。<br/>
+        2. <span class="tag add">节点角色划分</span> <code>role</code> 分为 6 类：<code>evidence</code>（初始行为证据）、<code>reinforce</code>（重复强化）、<code>branch_start</code>/<code>branch_step</code>（临时场景支线开启与推进）、<code>correction</code>（用户显式纠偏或回退）、<code>noise</code>（1~8 分钟短单或闲聊干扰）。<br/>
+        3. <span class="tag add">标准状态快照</span> <code>memory_snapshot_before</code> 与 <code>gold_memory_state_after</code> 记录每一步前后的标准记忆状态，包含 <code>active_preferences</code>（当前生效偏好，累计 ≥3 次从 <code>weak</code> 升为 <code>strong</code>）、<code>superseded_history</code>（已被覆盖或过期的旧偏好）以及保持为 <code>null</code> 的 <code>unobserved_dims</code>。
+      </div>
+    </section>
+
+    <!-- ==================== 5. Step 4 ==================== -->
+    <section id="sec-step4" class="chapter">
+      <h2>五、Step 4：双载体渲染与物理隔离对话生成</h2>
+      <p>
+        Step 4 将时间线节点分别渲染为<strong>网元单据（<code>ticket_record</code>）</strong>或<strong>多轮对话（<code>isolated_views</code> + <code>dialogue_turns</code>）</strong>。以下展示同一样本中真实生成的单据记录与 LLM 改写后的对话记录：
+      </p>
+
+      <div class="two-col">
+        <div>
+          <h3>载体 A：网元单据（<code>n01</code> ticket，18 字段）</h3>
+<pre>{
+  "record_id": "EXP20260105190036890001",
+  "start_time_utc": "2026-01-05T11:00:00Z",
+  "timestamp_local": "2026/01/05 19:00",
+  "gpsi": "8613213213689",
+  "apn": "cmnet",
+  "snssai": "1-FFFFFF",
+  "rat_type": "10",
+  "app_id": "vod_streaming",
+  "sub_app_id": "youku_vod",
+  "tai": "4600040371D",
+  "cell_id": "4600040371D",
+  "sub_app_eff_duration_s": 5700.0,
+  "delay_an_ms": 24.7,
+  "delay_dn_ms": 37.0,
+  "avg_qoe": null,
+  "stalling_duration_s": 12.5,
+  "resolution": null
+}</pre>
+          <p style="font-size:13px; color:var(--text-muted);">
+            注：因 <code>unobserved_dims</code> 含 <code>resolution_mode</code> 与 <code>stall_proxy.qoe_median</code>，故 <code>resolution</code> 与 <code>avg_qoe</code> 严格保持 <code>null</code>，禁止回填；位置仅含 <code>cell_id</code>，不含房间/场所名。
+          </p>
+        </div>
+        <div>
+          <h3>载体 B：LLM 对话（<code>n02</code> noise，<code>deepseek-flash</code>）</h3>
+<pre>"isolated_views": {
+  "user_private_view": {
+    "turn1_allowed_slots": {
+      "scenario": "用户询问宽带光纤移机或家庭路由器组网（域外业务...）"
+    },
+    "turn1_forbidden_values": ["46000"]
+  },
+  "agent_observable_view": {
+    "matched_memory": {},
+    "unobserved_dims": ["resolution_mode", "stall_proxy.qoe_median"]
+  }
+},
+"dialogue_turns": [
+  {"turn_id": 1, "role": "user", "intent": "Chitchat_Or_Noise",
+   "content": "顺便问下，我这宽带光纤想移个机，家里路由器组网这些，你们管不？"},
+  {"turn_id": 2, "role": "assistant", "intent": "Acknowledge",
+   "content": "这块是宽带移机和家里组网的事，不在移动网络保障范围内哈..."}
+]</pre>
+          <p style="font-size:13px; color:var(--text-muted);">
+            注：模板底稿（<code>dialogue_turns_draft</code>）原为“今天天气真不错...”，经 <code>llm_dialogue_renderer.py</code> 结合隔离视图与自由撰稿人语气重写为贴近域外干扰的真实口语。
+          </p>
+        </div>
+      </div>
+
+      <div class="tcolorbox">
+        <div class="tcolorbox-title">Step 4 变换规则与字段含义总结</div>
+        1. <span class="tag add">网元单据字段含义（<code>ticket_record</code>）</span> <code>gpsi</code> 为用户标识；<code>apn</code> 为接入点；<code>snssai</code> 为网络切片标识；<code>rat_type</code> 为接入制式（<code>10</code> 代表 5G，<code>6</code> 代表 4G）；<code>app_id</code>/<code>sub_app_id</code> 为业务大类与具体应用；<code>tai</code>/<code>cell_id</code> 为跟踪区与基站小区编号；<code>sub_app_eff_duration_s</code> 为有效使用秒数；<code>delay_an_ms</code>/<code>delay_dn_ms</code> 分别为无线接入侧与有线侧时延；<code>avg_qoe</code>、<code>stalling_duration_s</code>、<code>resolution</code> 分别对应体验评分、卡顿秒数与画质（若在 <code>unobserved_dims</code> 中则强制保持 <code>null</code>）。<br/>
+        2. <span class="tag add">对话视角隔离（<code>isolated_views</code>）</span> 将信息物理拆分为 <code>user_private_view</code>（用户侧允许透露的槽位与第 1 轮禁说参数 <code>turn1_forbidden_values</code>）和 <code>agent_observable_view</code>（助手侧仅能看到的命中记忆与缺失维度），确保对话不提前泄露内部参数或基站编号。
+      </div>
+    </section>
+
+    <!-- ==================== 6. 问题核查与参考方案 ==================== -->
+    <section id="sec-audit" class="chapter">
+      <h2>六、审核发现的问题清单与参考 <code>cross_data_gen</code> 的修正方案</h2>
+      <p>
+        对照 <code>two_layer_factors.csv</code> 的 40 项设计要求与 <code>C:\lianjieagent\cross_data_gen</code>（已拉取至最新 <code>20781c0</code>）的成熟网络保障素材，当前 <code>hybrid_memory_data</code> 存在以下 <strong>6 项需要确认修改的实质问题</strong>：
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>编号与级别</th>
+            <th>当前代码存在的问题（实测证据）</th>
+            <th>参考 <code>cross_data_gen</code> 素材的建议修正方案</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag drop">P0-1</span><br/>时间密度与启动状态空转</td>
+            <td><code>timeline_planner.py</code> 中 <code>day_offset</code> 一律线性插值，未使用 <code>L1-1.2_density</code>；<code>L1-2</code> 热启动未预置前周期快照，仍从空字典启动。</td>
+            <td>按 <code>L1-1.2</code> 四档生成非均匀日期权重；“热启动”样本在 <code>t &lt; 0</code> 预置 1 个前周期基础偏好快照进 <code>memory_snapshot_before</code>。</td>
+          </tr>
+          <tr>
+            <td><span class="tag drop">P0-2</span><br/>支线状态机与单 App 局限</td>
+            <td>全部 86 个 <code>branch_step</code> 节点都落入 <code>REINFORCE main_app</code>；每用户几十个节点全用第 1 个 <code>top_app</code>；<code>转新主线</code>/<code>周期性复现</code> 无状态迁移。</td>
+            <td>按 <code>frequent_apps</code> 权重抽样多应用（覆盖 3~12 个 App）；为 <code>branch_step</code> 增加独立的支线推进与 <code>L1-3.2</code> 归宿状态迁移（参考 <code>cross_data_gen</code> 的 <code>experience_branching_scenarios.py</code>）。</td>
+          </tr>
+          <tr>
+            <td><span class="tag drop">P0-3</span><br/>缺少评测 Query 与标准答案</td>
+            <td>目前仅产出事件流与过程快照，没有生成 <code>L1-6</code>（萃取 5 类 + 检索 6 类）评测 Query 与 <code>L2-14</code> 拒答/<code>L2-17</code> 跨轮指代测试题。</td>
+            <td>新增 Step 5（<code>eval_query_builder.py</code>），对齐 <code>cross_data_gen</code> 的题型配比与拒答边界，输出带标准答案的评测集。</td>
+          </tr>
+          <tr>
+            <td><span class="tag gap">P1-1</span><br/>单据侧指标静态硬编码</td>
+            <td>同一用户的每条 <code>ticket_record</code> 时延完全相同（如全为 <code>24.7</code>），正常单 <code>stalling_duration_s</code> 写死 <code>12.5</code>、<code>avg_qoe</code> 写死 <code>85</code>、<code>resolution</code> 写死 <code>"1080p"</code>。</td>
+            <td>基于用户 <code>latency_profile</code>（<code>median_ms</code>、<code>p75_ms</code>、<code>max_ms</code>）与 <code>stall_proxy</code> 做确定性分布扰动采样；非噪声单据按场景区分卡顿正常单与异常劣化单。</td>
+          </tr>
+          <tr>
+            <td><span class="tag gap">P1-2</span><br/>对话隔离漏洞与伪默认值</td>
+            <td><code>evidence</code> 节点写入了不存在的 <code>turn2_reveal_slots</code> 且硬编码 <code>&lt;=50ms</code>；<code>reinforce</code> 在无前置目标时注入伪默认值 <code>"默认流畅"</code>。</td>
+            <td>对齐 <code>cross_data_gen/src/generation/isolated_views.py</code>：有追问澄清需求的节点统一构造 4 轮骨架，<code>evidence</code> 不硬编码 <code>&lt;=50ms</code>，未设定目标时不向助手暴露伪默认值。</td>
+          </tr>
+          <tr>
+            <td><span class="tag gap">P1-3</span><br/>职业与场景素材偏少</td>
+            <td><code>OCCUPATION_RULES</code> 仅覆盖 6 类职业；地点池仅 16 个词条。</td>
+            <td>直接复用并映射 <code>cross_data_gen/src/templates/blueprint_specs.py</code> 与 <code>trigger_presets.py</code> 中的高频差旅、高铁弱网、酒店商务中心、家庭组网域外业务等网络保障素材。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tcolorbox ok">
+        <div class="tcolorbox-title">审核确认建议</div>
+        请确认以上 Step 0 → Step 4 产物演变路径是否符合预期，以及是否同意按“第六章”的 6 项修正方案推进代码改造（并补充 Step 5 评测集生成与全量 20 样本的 LLM 渲染）。
+      </div>
+    </section>
+  </main>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: "neutral", flowchart: { curve: "basis" } });
+
+    const root = document.documentElement;
+    const btnTheme = document.getElementById("btn-theme");
+    const btnView = document.getElementById("btn-view");
+    const navButtons = document.querySelectorAll(".step-bar button");
+    const chapters = document.querySelectorAll("section.chapter");
+
+    btnTheme.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "parchment" ? "github" : "parchment";
+      root.setAttribute("data-theme", next);
+      btnTheme.textContent = next === "parchment" ? "切换 GitHub 主题" : "切换米纸主题";
+    });
+
+    btnView.addEventListener("click", () => {
+      const next = root.getAttribute("data-view") === "scroll" ? "focus" : "scroll";
+      root.setAttribute("data-view", next);
+      btnView.textContent = next === "scroll" ? "切换分章聚焦" : "切换长卷通览";
+    });
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        navButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        chapters.forEach((c) => c.classList.toggle("active", c.id === targetId));
+        if (root.getAttribute("data-view") === "scroll") {
+          document.getElementById(targetId).scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

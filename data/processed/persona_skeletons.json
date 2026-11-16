@@ -5,11 +5,12 @@
   "selection_strategy": "v2_profile_coupled",
   "persona_count": 20,
   "occupation_distribution": {
-    "自由撰稿人": 3,
+    "自由撰稿人": 2,
     "程序员": 5,
     "游戏主播": 5,
+    "商务差旅人士": 2,
     "自媒体 UP 主": 2,
-    "短视频创作者": 3,
+    "短视频创作者": 2,
     "电商主播": 2
   },
   "personas": [
@@ -693,7 +694,7 @@
       "seed_id": "seed_8613460256444",
       "factor_plan": {
         "L1-1_time_span": "6 月",
-        "L1-1.1_event_scale": "[10, 15]",
+        "L1-1.1_event_scale": "[16, 22]",
         "L1-1.2_density": "前疏后密",
         "L1-2_start_state": "热启动",
         "L1-3_branch_topology": "单主线",
@@ -841,7 +842,7 @@
         "L1-4_trend": "单次迁移覆盖",
         "L1-5_causal_chain": "1 条完整闭环",
         "L1-6.1_ticket_dialogue_ratio": "50:50",
-        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.2_evidence_gap": "5~15",
         "L1-6.3_L2-15_noise_band": "<20%",
         "L2-14_missing_forms": [
           "①冷启动全空",
@@ -1135,19 +1136,19 @@
         ]
       },
       "static_profile": {
-        "occupation": "自由撰稿人",
-        "persona_summary": "作息偏晚间且以长短视频点播为主，多小区通勤切换时对视频起播与缓冲卡顿敏感。",
+        "occupation": "商务差旅人士",
+        "persona_summary": "跨多个基站与城市高频出差通勤，关注高铁、酒店与机场场景下的会议和视频连续性。",
         "speech_style": {
-          "tone": "温和随和、偏生活化",
-          "catchphrases": "顺便问下、这会儿、看着不卡就行",
-          "typical_habits": "喜欢用日常口语表达诉求，偶尔带一点闲聊"
+          "tone": "礼貌简洁、注重效率",
+          "catchphrases": "我在高铁上、别断流、酒店这边",
+          "typical_habits": "先交代差旅或移动场景，强调稳定性"
         },
         "plan": {
           "data_cap_gb": 30,
           "est_monthly_gb": 6.0,
           "vip_tier": "标准",
           "addons": [
-            "定向免流"
+            "高铁商旅"
           ]
         },
         "device_fingerprint": "86869956721375793"
@@ -1518,19 +1519,19 @@
         ]
       },
       "static_profile": {
-        "occupation": "短视频创作者",
-        "persona_summary": "全天碎片化刷看并上传短视频素材，关注高清加载速度与突发拥塞时的播放流畅度。",
+        "occupation": "商务差旅人士",
+        "persona_summary": "跨多个基站与城市高频出差通勤，关注高铁、酒店与机场场景下的会议和视频连续性。",
         "speech_style": {
-          "tone": "轻快活泼、接地气",
-          "catchphrases": "转圈圈、加载半天、帮我看看",
-          "typical_habits": "习惯随手反馈刷视频或传素材的体感问题"
+          "tone": "礼貌简洁、注重效率",
+          "catchphrases": "我在高铁上、别断流、酒店这边",
+          "typical_habits": "先交代差旅或移动场景，强调稳定性"
         },
         "plan": {
           "data_cap_gb": 30,
           "est_monthly_gb": 6.0,
           "vip_tier": "标准",
           "addons": [
-            "定向免流"
+            "高铁商旅"
           ]
         },
         "device_fingerprint": "86600060864617114"
@@ -1891,7 +1892,7 @@
         "L1-4_trend": "波动纠正后改回",
         "L1-5_causal_chain": "1 条完整闭环",
         "L1-6.1_ticket_dialogue_ratio": "100:0",
-        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.2_evidence_gap": "5~15",
         "L1-6.3_L2-15_noise_band": ">50%",
         "L2-14_missing_forms": [
           "①冷启动全空",
@@ -2559,7 +2560,7 @@
         "L1-4_trend": "波动纠正后改回",
         "L1-5_causal_chain": "1 条完整闭环",
         "L1-6.1_ticket_dialogue_ratio": "50:50",
-        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.2_evidence_gap": "5~15",
         "L1-6.3_L2-15_noise_band": "20%~50%",
         "L2-14_missing_forms": [
           "③单侧单项 KQI 未提"

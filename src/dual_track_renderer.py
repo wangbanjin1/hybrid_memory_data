@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from datetime import datetime, timedelta
@@ -20,12 +21,17 @@ from src.templates.llm_prompts import NOISE_SCENARIO_HINTS
 logger = logging.getLogger(__name__)
 
 
+def _det_unit(key: str) -> float:
+    digest = hashlib.sha256(key.encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "big") / float(1 << 64)
+
+
 def _render_ticket_record(
     node: dict[str, Any],
     persona: dict[str, Any],
     seq_idx: int,
 ) -> dict[str, Any]:
-    """Build one real-EXP-aligned network ticket record without venue leakage."""
+    """Build one real-EXP-aligned network ticket record with realistic variance."""
     anchors = persona["grounding_anchors"]
     unobs = set(persona["unobserved_dims"])
     dt = datetime.strptime(node["timestamp"], "%Y-%m-%d %H:%M:%S")
@@ -36,6 +42,31 @@ def _render_ticket_record(
     rat_5g = float(anchors.get("rat_5g_share") or 0.9)
     latency_med = float(anchors.get("latency_ms_median") or 45.0)
     is_noise = node["role"] == "noise"
+
+    u1 = _det_unit(f"{node['node_id']}:lat")
+    u2 = _det_unit(f"{node['node_id']}:stall")
+    u3 = _det_unit(f"{node['node_id']}:qoe")
+
+    lat_scale = 0.78 + 0.52 * u1
+    if not is_noise and u2 > 0.68:
+        lat_scale += 0.35
+    total_lat = max(12.0, latency_med * lat_scale)
+    an_share = 0.34 + 0.14 * u3
+    delay_an_ms = round(total_lat * an_share, 1)
+    delay_dn_ms = round(total_lat * (1.0 - an_share), 1)
+
+    if is_noise:
+        stalling_s = 0.0
+        qoe_val = int(round(88 + 8 * u3))
+    elif u2 > 0.55:
+        stalling_s = round(3.2 + 24.0 * ((u2 - 0.55) / 0.45), 1)
+        qoe_val = int(round(70 + 14 * (1.0 - u2)))
+    else:
+        stalling_s = 0.0
+        qoe_val = int(round(84 + 10 * u3))
+
+    res_choices = ("1080p", "720p", "1080p")
+    res_val = res_choices[int(u1 * len(res_choices)) % len(res_choices)]
 
     return {
         "record_id": f"EXP2026{dt.strftime('%m%d%H%M')}{persona['seed_id'][-4:]}{seq_idx:04d}",
@@ -50,11 +81,11 @@ def _render_ticket_record(
         "tai": node["location"]["cell_id"][:11],
         "cell_id": node["location"]["cell_id"],
         "sub_app_eff_duration_s": round(node["duration_min"] * 60.0, 1),
-        "delay_an_ms": round(latency_med * 0.4, 1),
-        "delay_dn_ms": round(latency_med * 0.6, 1),
-        "avg_qoe": None if "stall_proxy.qoe_median" in unobs else (85 if not is_noise else 95),
-        "stalling_duration_s": None if "stall_proxy.stall_total_s" in unobs else (0.0 if is_noise else 12.5),
-        "resolution": None if "resolution_mode" in unobs else "1080p",
+        "delay_an_ms": delay_an_ms,
+        "delay_dn_ms": delay_dn_ms,
+        "avg_qoe": None if "stall_proxy.qoe_median" in unobs else qoe_val,
+        "stalling_duration_s": None if "stall_proxy.stall_total_s" in unobs else stalling_s,
+        "resolution": None if "resolution_mode" in unobs else res_val,
     }
 
 
@@ -79,15 +110,16 @@ def _render_dialogue_turns(
 
     if role == "reinforce":
         u1, a1, u2, a2 = REINFORCE_TEMPLATES[0]
-        target = node["memory_snapshot_before"]["active_preferences"].get("latency_target", {}).get("value", "默认流畅")
+        target = node["memory_snapshot_before"]["active_preferences"].get("latency_target", {}).get("value")
+        target_hint = f"（目标时延{target}）" if target else ""
         return [
             {"turn_id": 1, "role": "user", "intent": "Report_Issue", "content": u1.format(venue=venue, app_alias=app_alias, sensory=sensory)},
-            {"turn_id": 2, "role": "assistant", "intent": "Confirm_Slot", "content": a1.format(venue=venue, app_alias=app_alias, target=target)},
+            {"turn_id": 2, "role": "assistant", "intent": "Confirm_Slot", "content": a1.format(venue=venue, app_alias=app_alias, target_hint=target_hint)},
             {"turn_id": 3, "role": "user", "intent": "Confirm", "content": u2},
             {"turn_id": 4, "role": "assistant", "intent": "Acknowledge", "content": a2},
         ]
 
-    if role == "branch_start":
+    if role in ("branch_start", "branch_step"):
         trig = persona["factor_plan"]["L1-3.1_trigger_event"] or "临时出差"
         u_txt, a_txt = BRANCH_TEMPLATES[0]
         return [
@@ -124,7 +156,7 @@ def _build_dialogue_isolated_views(
     role = node["role"]
     unobs = persona["unobserved_dims"]
     snap_before = node["memory_snapshot_before"]["active_preferences"]
-    target = snap_before.get("latency_target", {}).get("value", "默认流畅")
+    target = snap_before.get("latency_target", {}).get("value")
 
     if role == "noise":
         scenario = NOISE_SCENARIO_HINTS[seq_idx % len(NOISE_SCENARIO_HINTS)]
@@ -133,18 +165,23 @@ def _build_dialogue_isolated_views(
             "agent_observable_view": {"matched_memory": {}, "unobserved_dims": unobs},
         }
     if role == "reinforce":
+        matched: dict[str, Any] = {"main_app": node["app"], "app_alias": app_alias}
+        forbidden = ["1080p", "720p", "46000"]
+        if target:
+            matched["latency_target"] = target
+            forbidden.extend([target, "50ms"])
         return {
             "user_private_view": {
                 "turn1_allowed_slots": {"venue": venue, "app_alias": app_alias, "sensory": sensory},
-                "turn1_forbidden_values": [target, "50ms", "1080p", "720p"],
+                "turn1_forbidden_values": forbidden,
                 "turn2_reveal_slots": {"confirm": True},
             },
             "agent_observable_view": {
-                "matched_memory": {"main_app": node["app"], "app_alias": app_alias, "latency_target": target},
+                "matched_memory": matched,
                 "unobserved_dims": unobs,
             },
         }
-    if role == "branch_start":
+    if role in ("branch_start", "branch_step"):
         trig = persona["factor_plan"]["L1-3.1_trigger_event"] or "临时出差"
         return {
             "user_private_view": {"turn1_allowed_slots": {"trigger": trig, "app_alias": app_alias, "venue": venue}, "turn1_forbidden_values": ["46000"]},
@@ -159,8 +196,7 @@ def _build_dialogue_isolated_views(
     return {
         "user_private_view": {
             "turn1_allowed_slots": {"venue": venue, "app_alias": app_alias, "sensory": sensory},
-            "turn1_forbidden_values": ["<=50ms", "50ms", "1080p", "720p"],
-            "turn2_reveal_slots": {"duration_min": node["duration_min"], "latency_target": "<=50ms"},
+            "turn1_forbidden_values": ["<=50ms", "50ms", "1080p", "720p", "46000"],
         },
         "agent_observable_view": {"matched_memory": {}, "unobserved_dims": unobs},
     }

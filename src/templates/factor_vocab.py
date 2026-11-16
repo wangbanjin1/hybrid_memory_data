@@ -34,6 +34,18 @@ OCCUPATION_RULES: list[dict[str, object]] = [
         "persona_summary": "全天碎片化刷看并上传短视频素材，关注高清加载速度与突发拥塞时的播放流畅度。",
         "addons": ["定向免流"],
     },
+    {
+        "category": "high_mobility_commute",
+        "occupation": "商务差旅人士",
+        "persona_summary": "跨多个基站与城市高频出差通勤，关注高铁、酒店与机场场景下的会议和视频连续性。",
+        "addons": ["高铁商旅"],
+    },
+    {
+        "category": "night_mobility_driver",
+        "occupation": "网约车司机",
+        "persona_summary": "全城多区域长时段移动接单，夜间间隙刷视频听音频，关注跨基站切换不掉线。",
+        "addons": ["定向免流"],
+    },
 ]
 
 DEFAULT_OCCUPATION: dict[str, object] = {
@@ -131,5 +143,15 @@ SPEECH_STYLE_BY_OCCUPATION: dict[str, dict[str, str]] = {
         "tone": "自然口语、就事论事",
         "catchphrases": "老规矩、稳一点、帮我保一下",
         "typical_habits": "直接说明当前场景和软件卡顿情况",
+    },
+    "商务差旅人士": {
+        "tone": "礼貌简洁、注重效率",
+        "catchphrases": "我在高铁上、别断流、酒店这边",
+        "typical_habits": "先交代差旅或移动场景，强调稳定性",
+    },
+    "网约车司机": {
+        "tone": "朴实直接、接地气",
+        "catchphrases": "跑单呢、过隧道别卡、听个响",
+        "typical_habits": "习惯随口反馈导航或等单看视频卡顿",
     },
 }

@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import logging
+import math
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,75 @@ logger = logging.getLogger(__name__)
 def _det_int(key: str, low: int, high: int) -> int:
     digest = hashlib.sha256(key.encode("utf-8")).digest()
     return low + (int.from_bytes(digest[:4], "big") % (high - low + 1))
+
+
+def _det_float(key: str) -> float:
+    digest = hashlib.sha256(key.encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "big") / float(1 << 64)
+
+
+def _compute_day_offsets(n_nodes: int, total_days: int, density: str) -> list[int]:
+    """Compute day offsets respecting L1-1.2 density (均匀/忙闲交替/前密后疏/前疏后密)."""
+    offsets: list[int] = []
+    ext_count = max(1, n_nodes - 3)
+    ext_span = max(1, total_days - 3)
+    for idx in range(n_nodes):
+        if idx < 3:
+            offsets.append(idx)
+            continue
+        progress = (idx - 2) / ext_count
+        if density == "前密后疏":
+            warped = math.pow(progress, 1.7)
+        elif density == "前疏后密":
+            warped = math.pow(progress, 0.55)
+        elif density == "忙闲交替":
+            wave = 0.08 * math.sin(progress * 4.0 * math.pi)
+            warped = min(1.0, max(0.0, progress + wave))
+        else:
+            warped = progress
+        offsets.append(3 + int(round(warped * ext_span)))
+    return offsets
+
+
+def _pick_node_app(persona: dict[str, Any], role: str, idx: int) -> str:
+    """Sample node app deterministically from frequent_apps weights."""
+    freq_apps: dict[str, float] = persona["grounding_anchors"].get("frequent_apps") or {}
+    if not freq_apps:
+        return "general_app"
+    items = list(freq_apps.items())
+    if role == "evidence" and idx < 2:
+        return items[0][0]
+    total = sum(max(0.0, float(w)) for _, w in items)
+    if total <= 0.0:
+        return items[idx % len(items)][0]
+    target = _det_float(f"{persona['persona_id']}:app:{idx}") * total
+    acc = 0.0
+    for app_name, weight in items:
+        acc += max(0.0, float(weight))
+        if target <= acc:
+            return app_name
+    return items[-1][0]
+
+
+def _init_memory_state(persona: dict[str, Any]) -> dict[str, Any]:
+    """Initialize memory state for L1-2 cold start vs warm start."""
+    plan = persona["factor_plan"]
+    active_prefs: dict[str, Any] = {}
+    if plan["L1-2_start_state"] == "热启动":
+        freq_apps = persona["grounding_anchors"].get("frequent_apps") or {}
+        top_app = next(iter(freq_apps), "general_app")
+        active_prefs["main_app"] = {
+            "value": top_app,
+            "status": "active",
+            "count": 2,
+            "strength": "weak",
+            "source": "prior_cycle",
+        }
+    return {
+        "active_preferences": active_prefs,
+        "superseded_history": [],
+        "unobserved_dims": {dim: None for dim in persona["unobserved_dims"]},
+    }
 
 
 def _assign_node_roles(
@@ -47,7 +117,6 @@ def _assign_node_roles(
     while len(roles) < n_nodes - n_noise:
         roles.append("reinforce" if len(roles) % 2 == 0 else "branch_step" if has_branch else "reinforce")
 
-    # Insert noise nodes at deterministic non-zero positions
     for idx in range(n_noise):
         pos = _det_int(f"{persona_id}:noise:{idx}", 1, len(roles))
         roles.insert(pos, "noise")
@@ -59,7 +128,6 @@ def _assign_carriers(n_nodes: int, ratio_key: str) -> list[str]:
     ticket_prob = CARRIER_TICKET_RATIO[ratio_key]
     n_tickets = int(round(n_nodes * ticket_prob))
     carriers = ["ticket" if i < n_tickets else "dialogue" for i in range(n_nodes)]
-    # Interleave deterministically when mixed
     if 0 < n_tickets < n_nodes:
         tickets = [c for c in carriers if c == "ticket"]
         dialogues = [c for c in carriers if c == "dialogue"]
@@ -77,44 +145,76 @@ def _apply_memory_transition(
     state: dict[str, Any],
     role: str,
     carrier: str,
+    node_app: str,
     persona: dict[str, Any],
     timestamp: str,
 ) -> list[dict[str, Any]]:
     """Update gold_memory_state and return emitted memory_events_after."""
     events: list[dict[str, Any]] = []
-    anchors = persona["grounding_anchors"]
-    top_app = next(iter(anchors["frequent_apps"]), "general_app")
     plan = persona["factor_plan"]
+    active = state["active_preferences"]
 
     if role == "noise":
         events.append({"op": "IGNORE_NOISE", "reason": "short_or_non_preference", "ts": timestamp})
         return events
 
     if role == "evidence":
-        slot = state["active_preferences"].setdefault(
+        slot = active.setdefault(
             "main_app",
-            {"value": top_app, "status": "active", "count": 0, "strength": "weak", "source": carrier},
+            {"value": node_app, "status": "active", "count": 0, "strength": "weak", "source": carrier},
         )
         slot["count"] += 1
         slot["strength"] = "strong" if slot["count"] >= 3 else "weak"
-        events.append({"op": "UPSERT_EVIDENCE", "slot": "main_app", "value": top_app, "count": slot["count"]})
+        events.append({"op": "UPSERT_EVIDENCE", "slot": "main_app", "value": slot["value"], "count": slot["count"]})
     elif role == "branch_start":
         trig = plan["L1-3.1_trigger_event"] or "临时场景"
-        state["active_preferences"]["branch_rule"] = {
-            "value": f"{trig}_优先保障",
+        active["branch_rule"] = {
+            "value": f"{trig}_{node_app}_优先保障",
             "status": "active",
+            "count": 1,
             "ttl_days": 14,
             "source": carrier,
         }
-        events.append({"op": "ADD_BRANCH", "slot": "branch_rule", "trigger": trig})
+        events.append({"op": "ADD_BRANCH", "slot": "branch_rule", "trigger": trig, "app": node_app})
+    elif role == "branch_step":
+        branch = active.get("branch_rule")
+        if branch and branch.get("status") == "active":
+            branch["count"] = branch.get("count", 1) + 1
+            events.append({"op": "REINFORCE_BRANCH", "slot": "branch_rule", "count": branch["count"]})
+        else:
+            slot = active.setdefault(
+                "main_app",
+                {"value": node_app, "status": "active", "count": 0, "strength": "weak", "source": carrier},
+            )
+            slot["count"] += 1
+            slot["strength"] = "strong" if slot["count"] >= 3 else "weak"
+            events.append({"op": "REINFORCE", "slot": "main_app", "count": slot["count"]})
     elif role == "correction":
-        if "branch_rule" in state["active_preferences"] and plan["L1-3.2_branch_outcome"] == "回原主线":
-            old_val = state["active_preferences"]["branch_rule"]["value"]
-            state["active_preferences"]["branch_rule"]["status"] = "superseded"
+        outcome = plan["L1-3.2_branch_outcome"]
+        branch = active.get("branch_rule")
+        if branch and branch.get("status") == "active" and outcome == "回原主线":
+            old_val = branch["value"]
+            branch["status"] = "superseded"
             state["superseded_history"].append({"slot": "branch_rule", "old_value": old_val, "ts": timestamp})
             events.append({"op": "SUPERSEDE", "slot": "branch_rule", "reason": "回原主线"})
+        elif branch and branch.get("status") == "active" and outcome == "转新主线":
+            old_main = active.get("main_app", {}).get("value")
+            if old_main:
+                state["superseded_history"].append({"slot": "main_app", "old_value": old_main, "ts": timestamp})
+            active["main_app"] = {
+                "value": node_app,
+                "status": "active",
+                "count": branch.get("count", 1) + 1,
+                "strength": "strong",
+                "source": "corrections",
+            }
+            branch["status"] = "promoted"
+            events.append({"op": "PROMOTE_BRANCH", "slot": "main_app", "value": node_app, "reason": "转新主线"})
+        elif branch and branch.get("status") == "active" and outcome == "周期性复现":
+            branch["periodic_recurrence"] = True
+            events.append({"op": "MARK_PERIODIC", "slot": "branch_rule", "reason": "周期性复现"})
         else:
-            state["active_preferences"]["latency_target"] = {
+            active["latency_target"] = {
                 "value": "<=50ms",
                 "status": "active",
                 "source": "corrections",
@@ -122,7 +222,7 @@ def _apply_memory_transition(
             }
             events.append({"op": "CORRECTION", "slot": "latency_target", "value": "<=50ms"})
     else:
-        slot = state["active_preferences"].get("main_app")
+        slot = active.get("main_app")
         if slot:
             slot["count"] += 1
             slot["strength"] = "strong" if slot["count"] >= 3 else "weak"
@@ -143,23 +243,17 @@ def plan_persona_timeline(
 
     roles = _assign_node_roles(n_nodes, plan, pid)
     carriers = _assign_carriers(n_nodes, plan["L1-6.1_ticket_dialogue_ratio"])
+    day_offsets = _compute_day_offsets(n_nodes, total_days, plan["L1-1.2_density"])
 
     base_dt = datetime.strptime(start_date, "%Y-%m-%d")
     active_hours = sorted(int(h) for h in persona["grounding_anchors"].get("active_hours", {"20": 1.0}))
     venues = persona["cell_venue_isolation"] or [{"ticket_cell_id": "CELL_00", "dialogue_venue": "默认场所"}]
-    top_app = next(iter(persona["grounding_anchors"]["frequent_apps"]), "general_app")
-
-    state: dict[str, Any] = {
-        "active_preferences": {},
-        "superseded_history": [],
-        "unobserved_dims": {dim: None for dim in persona["unobserved_dims"]},
-    }
+    state = _init_memory_state(persona)
 
     nodes: list[dict[str, Any]] = []
     prev_ts_dt: datetime | None = None
     for idx in range(n_nodes):
-        # First 3 nodes fall inside the 3-day observed seed epoch
-        day_offset = idx if idx < 3 else 3 + int((idx - 2) * max(1, total_days - 3) / max(1, n_nodes - 3))
+        day_offset = day_offsets[idx]
         hour = active_hours[idx % len(active_hours)]
         ts_dt = base_dt + timedelta(days=day_offset, hours=hour, minutes=(idx * 7) % 55)
         if prev_ts_dt is not None and ts_dt <= prev_ts_dt:
@@ -179,12 +273,13 @@ def plan_persona_timeline(
 
         role = roles[idx]
         carrier = carriers[idx]
+        node_app = _pick_node_app(persona, role, idx)
         venue_entry = venues[idx % len(venues)]
         dur_bounds = NOISE_DURATION_RANGE_MIN if role == "noise" else NORMAL_DURATION_RANGE_MIN
         duration_min = _det_int(f"{pid}:dur:{idx}", dur_bounds[0], dur_bounds[1])
 
         snap_before = copy.deepcopy(state)
-        events_after = _apply_memory_transition(state, role, carrier, persona, ts_str)
+        events_after = _apply_memory_transition(state, role, carrier, node_app, persona, ts_str)
         snap_after = copy.deepcopy(state)
 
         location_payload = (
@@ -200,7 +295,7 @@ def plan_persona_timeline(
                 "epoch": "seed_3day" if idx < 3 else "extrapolated",
                 "carrier": carrier,
                 "role": role,
-                "app": top_app,
+                "app": node_app,
                 "duration_min": duration_min,
                 "location": location_payload,
                 "memory_snapshot_before": snap_before,

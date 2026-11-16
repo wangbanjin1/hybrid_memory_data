@@ -21,6 +21,7 @@ class FactorSpec:
     granularity: str
     domain_raw: str
     constraints_raw: str
+    phase: str = "Phase 1 核心"
 
 
 def load_factor_table(csv_path: Path) -> dict[str, FactorSpec]:
@@ -37,6 +38,7 @@ def load_factor_table(csv_path: Path) -> dict[str, FactorSpec]:
                 granularity=row["粒度"].strip(),
                 domain_raw=row["取值域（枚举 / 区间 / 组合）"].strip(),
                 constraints_raw=row["依赖与约束"].strip(),
+                phase=row.get("实施阶段", "Phase 1 核心").strip(),
             )
     if len(specs) != 40:
         raise ValueError(f"Expected 40 factors in {csv_path}, got {len(specs)}")
@@ -44,14 +46,14 @@ def load_factor_table(csv_path: Path) -> dict[str, FactorSpec]:
 
 
 def parse_l2_1_occupations(specs: dict[str, FactorSpec]) -> tuple[str, ...]:
-    """Extract the 20 official L2-1 occupation classes from the factor table."""
+    """Extract the official L2-1 occupation classes from the factor table."""
     domain = specs["L2-1"].domain_raw
     match = re.search(r"\{([^}]+)\}", domain)
     if not match:
         raise ValueError(f"Cannot parse L2-1 occupations from: {domain}")
     items = tuple(part.strip() for part in match.group(1).split("/") if part.strip())
-    if len(items) != 20:
-        raise ValueError(f"Expected 20 L2-1 occupations, got {len(items)}")
+    if len(items) < 6:
+        raise ValueError(f"Expected >= 6 L2-1 occupations, got {len(items)}")
     return items
 
 
@@ -133,7 +135,12 @@ def sample_factor_plan_with_audit(
     eff_w, matched_rules = _compute_effective_weights(profile_metrics, selection_config)
 
     time_span = _weighted_pick(f"{seed_id}:L1-1", ("2 周", "1 月", "3 月", "6 月"), eff_w.get("L1-1_time_span"))
-    scale_opts = ("[10, 15]", "[16, 22]") if time_span == "2 周" else ("[10, 15]", "[16, 22]", "[30, 60]")
+    if time_span == "2 周":
+        scale_opts: tuple[str, ...] = ("[10, 15]", "[16, 22]")
+    elif time_span == "6 月":
+        scale_opts = ("[16, 22]", "[30, 60]")
+    else:
+        scale_opts = ("[10, 15]", "[16, 22]", "[30, 60]")
     event_scale = _weighted_pick(f"{seed_id}:L1-1.1", scale_opts, eff_w.get("L1-1.1_event_scale"))
     density = _weighted_pick(f"{seed_id}:L1-1.2", ("均匀", "忙闲交替", "前密后疏", "前疏后密"), eff_w.get("L1-1.2_density"))
     start_state = _weighted_pick(f"{seed_id}:L1-2", ("冷启动", "热启动"), eff_w.get("L1-2_start_state"))
@@ -155,7 +162,8 @@ def sample_factor_plan_with_audit(
     trend = _weighted_pick(f"{seed_id}:L1-4", ("平稳保持", "单次迁移覆盖", "逐渐弃用", "波动纠正后改回"), eff_w.get("L1-4_trend"))
     causal_chain = _weighted_pick(f"{seed_id}:L1-5", ("无", "1 条短链", "1 条完整闭环", "多条交叉"), eff_w.get("L1-5_causal_chain"))
     ratio = _weighted_pick(f"{seed_id}:L1-6.1", ("100:0", "75:25", "50:50", "25:75", "0:100"), eff_w.get("L1-6.1_ticket_dialogue_ratio"))
-    evidence_gap = _weighted_pick(f"{seed_id}:L1-6.2", ("<5", "5~15", "15~35"), eff_w.get("L1-6.2_evidence_gap"))
+    gap_opts: tuple[str, ...] = ("<5", "5~15") if event_scale == "[10, 15]" else ("<5", "5~15", "15~35")
+    evidence_gap = _weighted_pick(f"{seed_id}:L1-6.2", gap_opts, eff_w.get("L1-6.2_evidence_gap"))
     noise_band = _weighted_pick(f"{seed_id}:L1-6.3", ("<20%", "20%~50%", ">50%"), eff_w.get("L1-6.3_L2-15_noise_band"))
 
     missing_forms: list[str] = []

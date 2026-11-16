@@ -10,7 +10,7 @@ EVIDENCE_TEMPLATES: list[tuple[str, str]] = [
 REINFORCE_TEMPLATES: list[tuple[str, str, str, str]] = [
     (
         "我还是在{venue}这边用{app_alias}，有点{sensory}。",
-        "收到，请问您是继续按此前{venue}的{app_alias}保障偏好（目标时延{target}）执行吗？",
+        "收到，请问您是继续按此前{venue}的{app_alias}保障偏好{target_hint}执行吗？",
         "对，就按原来的习惯来。",
         "好的，已按您确认的习惯为您持续保障，祝您使用愉快。",
     ),

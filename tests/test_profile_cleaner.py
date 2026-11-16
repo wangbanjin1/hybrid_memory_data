@@ -1,11 +1,11 @@
-"""Unit tests for Step 1 profile normalization."""
+"""Unit tests for Step 1 profile cleaning and unobserved-field tracking."""
 
 from pathlib import Path
 
-from src.profile_normalizer import normalize_profiles_file, normalize_user_profile
+from src.profile_cleaner import clean_profiles_file, clean_user_profile
 
 
-def test_normalize_user_profile_tracks_unobserved_and_pending() -> None:
+def test_clean_user_profile_tracks_unobserved_and_pending() -> None:
     raw = {
         "user_id": "1001",
         "dim_a_identity": {"user_id": "1001", "device_fingerprint": "dev1"},
@@ -18,7 +18,7 @@ def test_normalize_user_profile_tracks_unobserved_and_pending() -> None:
         },
         "meta": {"n_sessions": 10},
     }
-    seed = normalize_user_profile(raw)
+    seed = clean_user_profile(raw)
     assert seed["seed_id"] == "seed_1001"
     assert seed["observed_window"] == {"active_days": 3, "n_sessions": 10}
     assert seed["audit"]["unobserved_dims"] == ["resolution_mode", "stall_proxy.qoe_median"]
@@ -26,9 +26,9 @@ def test_normalize_user_profile_tracks_unobserved_and_pending() -> None:
     assert "_source" not in seed["network_exp"]["delay_ul_dl_ratio"]
 
 
-def test_normalize_profiles_file_end_to_end(tmp_path: Path) -> None:
+def test_clean_profiles_file_end_to_end(tmp_path: Path) -> None:
     raw_path = Path(__file__).resolve().parent.parent / "data" / "raw" / "user_profiles.json"
     out_path = tmp_path / "seed_profiles.json"
-    res = normalize_profiles_file(raw_path, out_path)
+    res = clean_profiles_file(raw_path, out_path)
     assert res["seed_count"] == 20
     assert out_path.exists()

@@ -1,4 +1,4 @@
-"""Step 2: enrich normalized seed profiles into semantic persona skeletons."""
+"""Step 2: enrich cleaned seed profiles into semantic persona skeletons."""
 
 from __future__ import annotations
 
@@ -34,8 +34,12 @@ def _infer_occupation(seed: dict[str, Any], valid_occupations: tuple[str, ...]) 
     app_names = " ".join(freq_apps.keys())
 
     dominant_cat = max(usage, key=usage.get) if usage else "general"
+    n_cells = float(seed.get("spatio_temporal", {}).get("mobility", {}).get("n_cells") or 0.0)
+    workday_share = float(seed.get("spatio_temporal", {}).get("workday_vs_weekend", {}).get("workday_share") or 0.0)
     if "meeting" in app_names and dominant_cat not in ("live_streaming", "mobile_game"):
         dominant_cat = "meeting_office"
+    elif n_cells >= 8 and dominant_cat in ("vod_streaming", "short_video", "general"):
+        dominant_cat = "high_mobility_commute" if workday_share >= 0.8 else "night_mobility_driver"
 
     selected = dict(DEFAULT_OCCUPATION)
     for rule in OCCUPATION_RULES:
@@ -117,7 +121,7 @@ def enrich_seed_profile(
     factor_specs: dict[str, FactorSpec],
     selection_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Convert one normalized seed profile into a grounded semantic persona skeleton."""
+    """Convert one cleaned seed profile into a grounded semantic persona skeleton."""
     valid_occupations = parse_l2_1_occupations(factor_specs)
     occ = _infer_occupation(seed, valid_occupations)
     daily_gb = float(seed["spatio_temporal"].get("data_consumption", {}).get("daily_gb") or 0.0)

@@ -18,17 +18,22 @@ def test_load_factor_table_and_occupations() -> None:
     specs = load_factor_table(FACTOR_CSV)
     assert len(specs) == 40
     assert "L1-1" in specs and "L2-18" in specs
+    assert specs["L1-1"].phase == "Phase 1 核心"
     occs = parse_l2_1_occupations(specs)
-    assert len(occs) == 20
-    assert "程序员" in occs and "游戏主播" in occs
+    assert len(occs) == 8
+    assert "程序员" in occs and "商务差旅人士" in occs
 
 
 def test_sample_factor_plan_constraints() -> None:
     specs = load_factor_table(FACTOR_CSV)
-    for i in range(30):
+    for i in range(40):
         plan = sample_factor_plan(f"seed_{i}", specs, unobserved_dims=["resolution_mode"])
         if plan["L1-1_time_span"] == "2 周":
             assert plan["L1-1.1_event_scale"] != "[30, 60]"
+        if plan["L1-1_time_span"] == "6 月":
+            assert plan["L1-1.1_event_scale"] != "[10, 15]"
+        if plan["L1-1.1_event_scale"] == "[10, 15]":
+            assert plan["L1-6.2_evidence_gap"] != "15~35"
         if plan["L1-3_branch_topology"] == "单主线":
             assert plan["L1-3.1_trigger_event"] is None
             assert plan["L1-3.2_branch_outcome"] is None

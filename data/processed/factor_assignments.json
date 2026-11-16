@@ -10,9 +10,9 @@
       "6 月": 4
     },
     "L1-1.1_event_scale": {
-      "[10, 15]": 6,
+      "[10, 15]": 5,
       "[30, 60]": 7,
-      "[16, 22]": 7
+      "[16, 22]": 8
     },
     "L1-1.2_density": {
       "忙闲交替": 7,
@@ -71,9 +71,9 @@
       "100:0": 2
     },
     "L1-6.2_evidence_gap": {
-      "5~15": 8,
+      "5~15": 11,
       "<5": 7,
-      "15~35": 5
+      "15~35": 2
     },
     "L1-6.3_L2-15_noise_band": {
       ">50%": 6,
@@ -286,7 +286,7 @@
       },
       "factor_plan": {
         "L1-1_time_span": "6 月",
-        "L1-1.1_event_scale": "[10, 15]",
+        "L1-1.1_event_scale": "[16, 22]",
         "L1-1.2_density": "前疏后密",
         "L1-2_start_state": "热启动",
         "L1-3_branch_topology": "单主线",
@@ -331,7 +331,7 @@
         "L1-4_trend": "单次迁移覆盖",
         "L1-5_causal_chain": "1 条完整闭环",
         "L1-6.1_ticket_dialogue_ratio": "50:50",
-        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.2_evidence_gap": "5~15",
         "L1-6.3_L2-15_noise_band": "<20%",
         "L2-14_missing_forms": [
           "①冷启动全空",
@@ -377,7 +377,7 @@
     },
     {
       "persona_id": "persona_8613522947905",
-      "occupation": "自由撰稿人",
+      "occupation": "商务差旅人士",
       "factor_selection_audit": {
         "strategy_version": "v2_profile_coupled",
         "profile_metrics": {
@@ -486,7 +486,7 @@
     },
     {
       "persona_id": "persona_8613525218516",
-      "occupation": "短视频创作者",
+      "occupation": "商务差旅人士",
       "factor_selection_audit": {
         "strategy_version": "v2_profile_coupled",
         "profile_metrics": {
@@ -621,7 +621,7 @@
         "L1-4_trend": "波动纠正后改回",
         "L1-5_causal_chain": "1 条完整闭环",
         "L1-6.1_ticket_dialogue_ratio": "100:0",
-        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.2_evidence_gap": "5~15",
         "L1-6.3_L2-15_noise_band": ">50%",
         "L2-14_missing_forms": [
           "①冷启动全空",
@@ -803,7 +803,7 @@
         "L1-4_trend": "波动纠正后改回",
         "L1-5_causal_chain": "1 条完整闭环",
         "L1-6.1_ticket_dialogue_ratio": "50:50",
-        "L1-6.2_evidence_gap": "15~35",
+        "L1-6.2_evidence_gap": "5~15",
         "L1-6.3_L2-15_noise_band": "20%~50%",
         "L2-14_missing_forms": [
           "③单侧单项 KQI 未提"

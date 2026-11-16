@@ -1,4 +1,4 @@
-"""Normalize raw network-element user profiles into clean seed anchors."""
+"""Clean raw network-element user profiles into seed anchors and record unobserved fields."""
 
 from __future__ import annotations
 
@@ -35,8 +35,8 @@ def _collect_unobserved(dim_d: dict[str, Any]) -> list[str]:
     return unobserved
 
 
-def normalize_user_profile(raw_user: dict[str, Any]) -> dict[str, Any]:
-    """Normalize one raw user record into a structured seed profile."""
+def clean_user_profile(raw_user: dict[str, Any]) -> dict[str, Any]:
+    """Clean one raw user record into a structured seed profile with audit metadata."""
     user_id = raw_user["user_id"]
     dim_a = raw_user.get("dim_a_identity", {})
     dim_b = raw_user.get("dim_b_app_behavior", {})
@@ -72,11 +72,11 @@ def normalize_user_profile(raw_user: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def normalize_profiles_file(input_path: Path, output_path: Path) -> dict[str, Any]:
-    """Load raw user_profiles.json, normalize all users, and write seed_profiles.json."""
+def clean_profiles_file(input_path: Path, output_path: Path) -> dict[str, Any]:
+    """Load raw user_profiles.json, clean all users, and write seed_profiles.json."""
     payload = json.loads(input_path.read_text(encoding="utf-8"))
     raw_users = payload.get("users", [])
-    seeds = [normalize_user_profile(u) for u in raw_users]
+    seeds = [clean_user_profile(u) for u in raw_users]
 
     unobserved_counts: dict[str, int] = {}
     for seed in seeds:
@@ -98,5 +98,5 @@ def normalize_profiles_file(input_path: Path, output_path: Path) -> dict[str, An
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    logger.info("Normalized %d seed profiles -> %s", len(seeds), output_path)
+    logger.info("Cleaned %d seed profiles -> %s", len(seeds), output_path)
     return result
