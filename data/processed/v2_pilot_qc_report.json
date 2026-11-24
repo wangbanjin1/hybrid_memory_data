@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.0",
+  "all_passed": true,
+  "total_errors": 0,
+  "llm_render": {
+    "enabled": true,
+    "provider": "dashscope",
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "calls": 18,
+      "prompt_tokens": 4774,
+      "completion_tokens": 1134,
+      "fallbacks": 1
+    }
+  },
+  "per_sample": [
+    {
+      "persona_id": "USER_001",
+      "partition": "Dev",
+      "passed": true,
+      "ticket_ratio": 0.857,
+      "stage_a_count": 14,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "errors": []
+    },
+    {
+      "persona_id": "USER_002",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.846,
+      "stage_a_count": 13,
+      "stage_b_count": 3,
+      "error_count": 0,
+      "errors": []
+    },
+    {
+      "persona_id": "USER_003",
+      "partition": "Held-out",
+      "passed": true,
+      "ticket_ratio": 0.727,
+      "stage_a_count": 11,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "errors": []
+    }
+  ]
+}
