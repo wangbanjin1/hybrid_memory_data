@@ -1,0 +1,7 @@
+{
+  "description": "Local dimension overlay: enable/disable dimensions, tweak weights/quotas, or add custom dimensions without being overwritten when re-syncing Excel.",
+  "dimension_overrides": {},
+  "custom_dimensions": [],
+  "disabled_dimensions": [],
+  "custom_ood_classes": []
+}

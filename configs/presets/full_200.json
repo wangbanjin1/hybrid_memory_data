@@ -1,0 +1,19 @@
+{
+  "dataset": {
+    "max_users": 200,
+    "split_ratios": {
+      "Dev": 0.2,
+      "Eval": 0.5,
+      "Held-out": 0.3
+    },
+    "sessions_per_user": {
+      "min": 7,
+      "max": 9
+    },
+    "e4_user_ratio": 0.3,
+    "e4_probes_per_user": 2
+  },
+  "llm": {
+    "concurrency": 20
+  }
+}

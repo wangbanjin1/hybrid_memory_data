@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="parchment">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>混合记忆数据流水线 · 历次运行趋势总览</title>
+<style>
+  :root { --bg:#FBF7F0; --surface:#FFFFFF; --soft:#F2ECE1; --border:#E2D9C8; --text:#1F2328; --muted:#59636E; --accent:#1D4ED8; --green:#15803D; --green-soft:#F0FDF4; --red:#B91C1C; --red-soft:#FEF2F2; }
+  [data-theme="github"] { --bg:#F6F8FA; --surface:#FFFFFF; --soft:#F6F8FA; --border:#D0D7DE; --accent:#0969DA; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-size:14px; }
+  .wrap { max-width:1240px; margin:0 auto; padding:22px 18px 60px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin-bottom:16px; }
+  h1 { margin:0 0 6px; font-size:21px; }
+  h2 { margin:0 0 12px; font-size:16px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { border-bottom:1px solid var(--border); padding:8px 10px; text-align:left; }
+  th { background:var(--soft); border-top:2px solid var(--text); border-bottom:1.5px solid var(--text); }
+  a { color:var(--accent); text-decoration:none; font-weight:600; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11.5px; font-weight:600; }
+  .pill.pass { background:var(--green-soft); color:var(--green); }
+  .pill.fail { background:var(--red-soft); color:var(--red); }
+  @media print { html,body { background:#FFF !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>混合记忆数据流水线 · 跨批次监控趋势总览</h1>
+    <p style="color:var(--muted);margin:0;">每次运行自动追加记录，点击任意批次 <code>run_id</code> 可进入该批次四板块监控看板。</p>
+  </div>
+  <div class="card">
+    <h2>历史运行记录（按时间倒序）</h2>
+    <table>
+      <thead><tr><th>Run ID</th><th>模式</th><th>用户数</th><th>测试会话</th><th>维度缺口</th><th>21模式命中</th><th>QC结论</th><th>语义均分</th><th>估算成本</th><th>看板</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+const HIST = [{"run_id": "smoke_6_dryrun", "created_at_utc": "2026-12-01T12:04:20.835499+00:00", "dry_run": true, "all_passed": true, "total_users": 6, "total_sessions": 44, "split_user_counts": {"Dev": 2, "Eval": 2, "Held-out": 2}, "avg_ticket_ratio": 0.8347, "actual_ratios": {"requires_memory_ratio": 0.5, "positive_ratio": 0.5909, "composite_ratio": 0.5455}, "dimension_gap_count": 0, "covered_modes_count": 21, "deterministic_errors": 0, "reload_isolation_errors": 0, "llm_audit_avg_score": null, "llm_usage": {}, "gen_telemetry": {}}, {"run_id": "minimal_20_dryrun", "created_at_utc": "2026-12-01T12:04:21.550672+00:00", "dry_run": true, "all_passed": true, "total_users": 20, "total_sessions": 154, "split_user_counts": {"Eval": 10, "Dev": 4, "Held-out": 6}, "avg_ticket_ratio": 0.8398, "actual_ratios": {"requires_memory_ratio": 0.5, "positive_ratio": 0.5909, "composite_ratio": 0.5519}, "dimension_gap_count": 0, "covered_modes_count": 21, "deterministic_errors": 0, "reload_isolation_errors": 0, "llm_audit_avg_score": null, "llm_usage": {}, "gen_telemetry": {}}, {"run_id": "smoke_6_real", "created_at_utc": "2026-12-01T13:19:11.079834+00:00", "dry_run": false, "all_passed": true, "total_users": 6, "total_sessions": 44, "split_user_counts": {"Dev": 2, "Eval": 2, "Held-out": 2}, "avg_ticket_ratio": 0.8347, "actual_ratios": {"requires_memory_ratio": 0.5, "positive_ratio": 0.5909, "composite_ratio": 0.5455}, "dimension_gap_count": 0, "covered_modes_count": 21, "deterministic_errors": 0, "reload_isolation_errors": 0, "llm_audit_avg_score": 4.14, "llm_usage": {"calls_by_model": {"deepseek-v4.1-flash": 30, "text-embedding-v4": 16, "qwen3.7-plus": 11}, "prompt_tokens": 41055, "completion_tokens": 7378, "cache_hits": 49, "retries": 5, "errors": 0, "estimated_cost_rmb": 0.066678}, "gen_telemetry": {"dialogues_generated": 24, "dialogues_failed": 0, "probes_generated": 44, "probes_failed": 0, "feedback_retries": 0, "dedup_collisions": 11, "dedup_resamples": 11}}, {"run_id": "smoke_6_real_v2", "created_at_utc": "2026-12-02T01:16:10.660354+00:00", "dry_run": false, "all_passed": true, "total_users": 6, "total_sessions": 44, "split_user_counts": {"Dev": 2, "Eval": 2, "Held-out": 2}, "avg_ticket_ratio": 0.8347, "actual_ratios": {"requires_memory_ratio": 0.5, "positive_ratio": 0.5909, "composite_ratio": 0.5455}, "dimension_gap_count": 0, "covered_modes_count": 21, "deterministic_errors": 0, "reload_isolation_errors": 0, "llm_audit_avg_score": 4.21, "llm_usage": {"calls_by_model": {"deepseek-v4.1-flash": 84, "text-embedding-v4": 21, "qwen3.7-plus": 11}, "prompt_tokens": 118601, "completion_tokens": 16617, "cache_hits": 1, "retries": 0, "errors": 0, "estimated_cost_rmb": 0.176859}, "gen_telemetry": {"dialogues_generated": 24, "dialogues_failed": 0, "probes_generated": 44, "probes_failed": 0, "feedback_retries": 0, "dedup_collisions": 16, "dedup_resamples": 16}}];
+document.getElementById('rows').innerHTML = [...HIST].reverse().map(r => `<tr>
+  <td><strong>${r.run_id}</strong><br/><span style="color:var(--muted);font-size:11.5px">${r.created_at_utc}</span></td>
+  <td>${r.dry_run ? '离线 Dry-Run' : '真实 LLM'}</td>
+  <td>${r.total_users}</td>
+  <td>${r.total_sessions}</td>
+  <td>${r.dimension_gap_count}</td>
+  <td>${r.covered_modes_count}</td>
+  <td>${r.all_passed ? '<span class="pill pass">通过</span>' : '<span class="pill fail">' + r.deterministic_errors + ' 错</span>'}</td>
+  <td>${r.llm_audit_avg_score ?? '—'}</td>
+  <td>¥${((r.llm_usage && r.llm_usage.estimated_cost_rmb) || 0).toFixed(4)}</td>
+  <td><a href="runs/${r.run_id}/dashboard.html" data-lavish-ui="true">打开看板 →</a></td>
+</tr>`).join('');
+</script>
+</body>
+</html>

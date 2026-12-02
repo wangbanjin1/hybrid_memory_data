@@ -1,0 +1,145 @@
+"""Strict declarative configuration loader, deep merger, CLI override, and validator."""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG_PATH = REPO_ROOT / "configs" / "default.json"
+
+REPLACE_DICT_KEYS = {
+    "split_ratios",
+    "noise_band_probs",
+    "complexity_targets",
+    "target_by_package",
+    "baseline_by_package",
+    "packages",
+    "businesses",
+    "app_catalog",
+    "formula_groups",
+    "mapping",
+}
+
+
+def _check_number(value: Any, name: str, lo: float = 0.0, hi: float = math.inf) -> float:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or not (lo <= value <= hi)
+    ):
+        raise ValueError(f"INVALID_CONFIG_VALUE: {name}={value!r} (expected [{lo}, {hi}])")
+    return float(value)
+
+
+def _check_probs(table: dict[str, Any], name: str) -> None:
+    if not table:
+        raise ValueError(f"EMPTY_PROBABILITIES: {name}")
+    total = 0.0
+    for k, v in table.items():
+        total += _check_number(v, f"{name}.{k}", 0.0, 1.0)
+    if abs(total - 1.0) > 1e-3:
+        raise ValueError(f"PROBABILITIES_MUST_SUM_TO_1: {name} sums to {total:.4f}")
+
+
+def deep_merge(base: dict[str, Any], override: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+    """Recursively merge override into base; fail fast on unknown config keys."""
+    for key, value in override.items():
+        if key not in base:
+            raise ValueError(f"UNKNOWN_CONFIG_KEY: {prefix}{key}")
+        if (
+            isinstance(value, dict)
+            and isinstance(base[key], dict)
+            and key not in REPLACE_DICT_KEYS
+        ):
+            deep_merge(base[key], value, f"{prefix}{key}.")
+        else:
+            base[key] = copy.deepcopy(value)
+    return base
+
+
+def apply_cli_overrides(cfg: dict[str, Any], overrides: list[str]) -> dict[str, Any]:
+    """Apply `--set dotted.path=json_value` overrides safely against existing schema."""
+    for expr in overrides:
+        if "=" not in expr:
+            raise ValueError(f"INVALID_SET_EXPRESSION (expected key=value): {expr}")
+        path_str, raw_val = expr.split("=", 1)
+        parts = [p.strip() for p in path_str.split(".") if p.strip()]
+        if not parts:
+            raise ValueError(f"EMPTY_SET_KEY: {expr}")
+        try:
+            parsed = json.loads(raw_val)
+        except json.JSONDecodeError:
+            parsed = raw_val
+        cursor: Any = cfg
+        for p in parts[:-1]:
+            if not isinstance(cursor, dict) or p not in cursor:
+                raise ValueError(f"UNKNOWN_CONFIG_KEY: {path_str}")
+            cursor = cursor[p]
+        leaf = parts[-1]
+        if not isinstance(cursor, dict) or leaf not in cursor:
+            raise ValueError(f"UNKNOWN_CONFIG_KEY: {path_str}")
+        cursor[leaf] = parsed
+    return cfg
+
+
+def validate_config(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Validate all configurable ratios, split sums, MOS rules, and QC bounds."""
+    ds = cfg["dataset"]
+    if not isinstance(ds["max_users"], int) or ds["max_users"] < 1:
+        raise ValueError("dataset.max_users must be a positive integer")
+    _check_probs(ds["split_ratios"], "dataset.split_ratios")
+    _check_number(ds["e4_user_ratio"], "dataset.e4_user_ratio", 0.0, 1.0)
+    if ds["sessions_per_user"]["min"] < 1 or ds["sessions_per_user"]["max"] < ds["sessions_per_user"]["min"]:
+        raise ValueError("dataset.sessions_per_user min/max invalid")
+
+    ratios = cfg["ratios"]
+    for key in ("requires_memory_ratio", "positive_ratio", "composite_ratio", "ticket_ratio_min"):
+        _check_number(ratios[key], f"ratios.{key}", 0.0, 1.0)
+    _check_probs(ratios["noise_band_probs"], "ratios.noise_band_probs")
+    for split_name, tiers in ratios["complexity_targets"].items():
+        _check_probs(tiers, f"ratios.complexity_targets.{split_name}")
+
+    mem = cfg["memory"]
+    if not isinstance(mem["n_min_promote"], int) or mem["n_min_promote"] < 2:
+        raise ValueError("memory.n_min_promote must be int >= 2")
+
+    mos = cfg["business_rules"]["mos"]
+    _check_probs(mos["weights"], "business_rules.mos.weights")
+    for pkg in cfg["business_rules"]["packages"]:
+        _check_number(mos["target_by_package"][pkg], f"mos.target_by_package.{pkg}", 1.0, 5.0)
+        _check_number(mos["baseline_by_package"][pkg], f"mos.baseline_by_package.{pkg}", 1.0, 5.0)
+
+    qc = cfg["qc"]
+    _check_number(qc["cosine_dedup_threshold"], "qc.cosine_dedup_threshold", 0.5, 1.0)
+    _check_number(qc["llm_audit_sample_rate"], "qc.llm_audit_sample_rate", 0.0, 1.0)
+    _check_number(qc["llm_audit_min_score"], "qc.llm_audit_min_score", 1.0, 5.0)
+    return cfg
+
+
+def load_config(
+    preset_path: str | Path | None = None,
+    cli_overrides: list[str] | None = None,
+    default_path: Path = DEFAULT_CONFIG_PATH,
+) -> dict[str, Any]:
+    """Load default config, merge optional preset and CLI overrides, then validate."""
+    cfg = json.loads(default_path.read_text(encoding="utf-8"))
+    if preset_path is not None:
+        p = Path(preset_path)
+        if not p.is_absolute():
+            p = REPO_ROOT / p
+        override = json.loads(p.read_text(encoding="utf-8"))
+        deep_merge(cfg, override)
+    if cli_overrides:
+        apply_cli_overrides(cfg, cli_overrides)
+    return validate_config(cfg)
+
+
+def resolve_repo_path(path_str: str) -> Path:
+    """Resolve relative paths against repository root; leave absolute paths intact."""
+    p = Path(path_str)
+    return p if p.is_absolute() else (REPO_ROOT / p)

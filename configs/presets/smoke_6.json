@@ -1,0 +1,19 @@
+{
+  "dataset": {
+    "max_users": 6,
+    "split_ratios": {
+      "Dev": 0.3334,
+      "Eval": 0.3333,
+      "Held-out": 0.3333
+    },
+    "sessions_per_user": {
+      "min": 6,
+      "max": 7
+    },
+    "e4_user_ratio": 0.5,
+    "e4_probes_per_user": 2
+  },
+  "qc": {
+    "llm_audit_sample_rate": 0.25
+  }
+}
