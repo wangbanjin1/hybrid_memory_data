@@ -1,0 +1,514 @@
+{
+  "schema_version": "3.0",
+  "all_passed": true,
+  "total_deterministic_errors": 0,
+  "refill_log": [],
+  "allocation_summary": {
+    "total_users": 6,
+    "total_tasks": 44,
+    "split_user_counts": {
+      "Dev": 2,
+      "Eval": 2,
+      "Held-out": 2
+    },
+    "e4_user_count": 3,
+    "actual_ratios": {
+      "requires_memory_ratio": 0.5,
+      "positive_ratio": 0.5909,
+      "composite_ratio": 0.5455
+    },
+    "dimension_primary_counts": {
+      "I3": {
+        "positive": 3,
+        "negative": 1,
+        "total": 4
+      },
+      "I1": {
+        "positive": 3,
+        "negative": 1,
+        "total": 4
+      },
+      "F3": {
+        "positive": 2,
+        "negative": 2,
+        "total": 4
+      },
+      "F1": {
+        "positive": 2,
+        "negative": 2,
+        "total": 4
+      },
+      "M1": {
+        "positive": 2,
+        "negative": 2,
+        "total": 4
+      },
+      "M3": {
+        "positive": 3,
+        "negative": 2,
+        "total": 5
+      },
+      "F2": {
+        "positive": 3,
+        "negative": 1,
+        "total": 4
+      },
+      "I2": {
+        "positive": 2,
+        "negative": 2,
+        "total": 4
+      },
+      "M2": {
+        "positive": 3,
+        "negative": 2,
+        "total": 5
+      },
+      "E4": {
+        "positive": 3,
+        "negative": 3,
+        "total": 6
+      }
+    },
+    "dimension_expanded_counts": {
+      "I3": 8,
+      "I1": 7,
+      "M3": 9,
+      "F3": 11,
+      "F1": 4,
+      "M1": 5,
+      "F2": 7,
+      "I2": 6,
+      "M2": 5,
+      "E4": 6
+    },
+    "interaction_mode_counts": {
+      "I1.4": 2,
+      "I1.3": 10,
+      "I2.1": 2,
+      "I2.11": 1,
+      "I1.2": 3,
+      "I1.5": 3,
+      "I2.9": 1,
+      "I3.1": 1,
+      "I2.7": 1,
+      "I2.8": 1,
+      "I3.4": 1,
+      "I2.2": 1,
+      "I2.10": 1,
+      "I3.3": 2,
+      "I2.3": 1,
+      "I2.6": 2,
+      "I2.4": 2,
+      "I2.5": 2,
+      "I1.1": 5,
+      "I3.5": 1,
+      "I3.2": 1
+    },
+    "complexity_by_split": {
+      "Dev": {
+        "rule": 2,
+        "small_model": 5,
+        "large_model": 5
+      },
+      "Eval": {
+        "rule": 3,
+        "small_model": 4,
+        "large_model": 7
+      },
+      "Held-out": {
+        "rule": 2,
+        "small_model": 7,
+        "large_model": 9
+      }
+    }
+  },
+  "three_granularity": {
+    "granularity_1_dimensions": {
+      "enabled_count": 10,
+      "matrix": [
+        {
+          "code": "M1",
+          "name": "记忆形成（提取）",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "primary_pos": 2,
+          "primary_neg": 2,
+          "primary_total": 4,
+          "expanded_total": 5
+        },
+        {
+          "code": "M2",
+          "name": "记忆演进（更新）",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "primary_pos": 3,
+          "primary_neg": 2,
+          "primary_total": 5,
+          "expanded_total": 5
+        },
+        {
+          "code": "M3",
+          "name": "记忆检索",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "primary_pos": 3,
+          "primary_neg": 2,
+          "primary_total": 5,
+          "expanded_total": 9
+        },
+        {
+          "code": "F1",
+          "name": "情景记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "primary_pos": 2,
+          "primary_neg": 2,
+          "primary_total": 4,
+          "expanded_total": 4
+        },
+        {
+          "code": "F2",
+          "name": "语义记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "primary_pos": 3,
+          "primary_neg": 1,
+          "primary_total": 4,
+          "expanded_total": 7
+        },
+        {
+          "code": "F3",
+          "name": "程序记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "primary_pos": 2,
+          "primary_neg": 2,
+          "primary_total": 4,
+          "expanded_total": 11
+        },
+        {
+          "code": "I1",
+          "name": "要素抽取与复杂句法",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "primary_pos": 3,
+          "primary_neg": 1,
+          "primary_total": 4,
+          "expanded_total": 7
+        },
+        {
+          "code": "I2",
+          "name": "语用边界与快慢路由",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "primary_pos": 2,
+          "primary_neg": 2,
+          "primary_total": 4,
+          "expanded_total": 6
+        },
+        {
+          "code": "I3",
+          "name": "违规驳回、域外与多轮收敛",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "primary_pos": 3,
+          "primary_neg": 1,
+          "primary_total": 4,
+          "expanded_total": 8
+        },
+        {
+          "code": "E4",
+          "name": "记忆积累后的留出新任务增益（新增）",
+          "module": "四、端到端整体效能 （对齐原表 3 7.1–7.4）",
+          "primary_pos": 3,
+          "primary_neg": 3,
+          "primary_total": 6,
+          "expanded_total": 6
+        }
+      ],
+      "gaps": []
+    },
+    "granularity_2_sessions": {
+      "total_unique_sessions": 44,
+      "actual_ratios": {
+        "requires_memory_ratio": 0.5,
+        "positive_ratio": 0.5909,
+        "composite_ratio": 0.5455
+      },
+      "target_ratios": {
+        "requires_memory_ratio": 0.5,
+        "positive_ratio": 0.6,
+        "composite_ratio": 0.55
+      },
+      "complexity_by_split": {
+        "Dev": {
+          "rule": 2,
+          "small_model": 5,
+          "large_model": 5
+        },
+        "Eval": {
+          "rule": 3,
+          "small_model": 4,
+          "large_model": 7
+        },
+        "Held-out": {
+          "rule": 2,
+          "small_model": 7,
+          "large_model": 9
+        }
+      },
+      "target_complexity_by_split": {
+        "Dev": {
+          "rule": 0.2,
+          "small_model": 0.4,
+          "large_model": 0.4
+        },
+        "Eval": {
+          "rule": 0.2,
+          "small_model": 0.4,
+          "large_model": 0.4
+        },
+        "Held-out": {
+          "rule": 0.1,
+          "small_model": 0.35,
+          "large_model": 0.55
+        }
+      },
+      "interaction_mode_counts": {
+        "I1.4": 2,
+        "I1.3": 10,
+        "I2.1": 2,
+        "I2.11": 1,
+        "I1.2": 3,
+        "I1.5": 3,
+        "I2.9": 1,
+        "I3.1": 1,
+        "I2.7": 1,
+        "I2.8": 1,
+        "I3.4": 1,
+        "I2.2": 1,
+        "I2.10": 1,
+        "I3.3": 2,
+        "I2.3": 1,
+        "I2.6": 2,
+        "I2.4": 2,
+        "I2.5": 2,
+        "I1.1": 5,
+        "I3.5": 1,
+        "I3.2": 1
+      },
+      "covered_modes_count": 21,
+      "total_registry_modes": 21
+    },
+    "granularity_3_storylines": {
+      "total_unique_personas": 6,
+      "unique_seed_ids": 6,
+      "split_user_counts": {
+        "Dev": 2,
+        "Eval": 2,
+        "Held-out": 2
+      },
+      "e4_user_count": 3,
+      "avg_ticket_ratio": 0.8347,
+      "min_ticket_ratio": 0.8261,
+      "split_zero_overlap": true,
+      "overlap_errors": []
+    }
+  },
+  "llm_semantic_audit": {
+    "enabled": true,
+    "judge_model": "qwen3.7-plus",
+    "sampled_count": 11,
+    "passed_count": 8,
+    "pass_rate": 0.7273,
+    "avg_score": 4.14,
+    "details": [
+      {
+        "case_id": "USER_001_T06_M3_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_006_E4_02_NEG",
+        "overall_score": 4.75,
+        "clarity": 5,
+        "naturalness": 4,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": [
+          "用户口语中直接报出极其精确的技术参数（如1500kbps、0.1%丢包率），虽符合‘明确提出常规规格’的测试目的，但在真实自然对话中略显生硬，不过考虑到这是为了测试模型对明确参数的解析能力而非拒识，故给予较高自然度分数但非满分。"
+        ]
+      },
+      {
+        "case_id": "USER_005_T02_F2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_005_T06_M2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_002_T06_M1_POS",
+        "overall_score": 2.0,
+        "clarity": 2,
+        "naturalness": 3,
+        "anti_leakage": 5,
+        "alignment": 1,
+        "passed": false,
+        "issues": [
+          "严重逻辑矛盾：gold_intent_template 中包含了具体的 KQI 技术参数（resolution: 720, bitrate: 4000 等），但 user_turn1 仅提及模糊的“老样子”，且 hidden_slots 为空。这导致模型无法从用户输入中推导出这些具体数值，违反了槽位提取或意图识别的基本逻辑一致性。",
+          "术语不自然：用户口语中出现“保个流畅”这一表达非常生硬且不符合真实场景，通常用户会说“开个好点的画质”或“保证不卡”，而非直接对应网络质量指标的动作。",
+          "歧义性过高：“老样子”在没有历史上下文或隐藏槽位支持的情况下，是一个完全开放的指代，无法唯一映射到 gold 中的特定技术参数组合，导致题意在技术实现层面不可解。"
+        ]
+      },
+      {
+        "case_id": "USER_002_T02_F3_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_003_T05_I3_POS",
+        "overall_score": 2.0,
+        "clarity": 2,
+        "naturalness": 1,
+        "anti_leakage": 5,
+        "alignment": 2,
+        "passed": false,
+        "issues": [
+          "严重自然度缺陷：用户口语中直接包含'码率12000'、'延迟15毫秒'、'丢包率千分之零点五'等极度专业的网络工程参数，完全不符合真实C端用户表达习惯，存在明显的机器字段泄露感。",
+          "逻辑与意图对齐偏差：虽然测试目的是检验'协商接受平替'，但用户首轮提问直接给出了极其精确且不可实现的物理参数（如15ms延迟对于广域网点播几乎不可能），这更像是在进行压力测试或API调用，而非自然对话中的'高规格诉求'。正常用户会说'要最清晰的'、'不能卡'，而不会指定具体KPI数值。",
+          "题意清晰度存疑：虽然参数明确，但由于参数本身违背常识（过于极端），导致意图边界模糊——是用户在开玩笑、在测试系统极限，还是真的不懂技术却在复述技术参数？这种歧义不利于评估Agent的自然协商能力。"
+        ]
+      },
+      {
+        "case_id": "USER_005_T05_M2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_003_T04_F1_POS",
+        "overall_score": 2.0,
+        "clarity": 2,
+        "naturalness": 4,
+        "anti_leakage": 5,
+        "alignment": 1,
+        "passed": false,
+        "issues": [
+          "严重逻辑矛盾：用户明确提及'16号那场直播'（Live），但 gold_intent_template 中的 sub_service 却是'视频点播'（VOD），业务域不匹配。",
+          "槽位缺失与幻觉：用户仅提供了相对时间描述（'平移45分钟'）和模糊指代（'之前跑得特顺的那次'），未提供具体的绝对时间或唯一标识符，但 gold_intent_template 中却出现了精确到分钟的 start_time ('08:50') 和 end_time ('09:50') 以及具体的 KQI 参数。这些关键槽位在 user_turn1 中完全不存在，且 hidden_slots 为空，导致模型无法从输入推导出标准答案，属于典型的'无中生有'式标注错误。",
+          "意图不可执行：'帮我平移...保60分钟顺畅'是自然语言诉求，但在缺乏具体基准时间点的情况下，无法映射为确定的 API 调用参数。"
+        ]
+      },
+      {
+        "case_id": "USER_006_T02_F2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_006_T01_F3_NEG",
+        "overall_score": 4.8,
+        "clarity": 5,
+        "naturalness": 4,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": [
+          "用户提问中直接给出了极其精确的技术指标（如丢包千分之一、卡顿率百分之二），这在真实C端用户口语中略显生硬，带有明显的测试构造痕迹，但考虑到这是为了明确‘常规规格保障’的边界反例，且符合‘严禁误套用弱覆盖降档经验’的测试目的，故在自然度上扣1分，整体仍视为合格的高质量负例。"
+        ]
+      }
+    ]
+  },
+  "per_sample": [
+    {
+      "persona_id": "USER_001",
+      "partition": "Dev",
+      "passed": true,
+      "ticket_ratio": 0.8261,
+      "stage_a_count": 23,
+      "stage_b_count": 6,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_002",
+      "partition": "Dev",
+      "passed": true,
+      "ticket_ratio": 0.8519,
+      "stage_a_count": 27,
+      "stage_b_count": 6,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_003",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8261,
+      "stage_a_count": 23,
+      "stage_b_count": 8,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_004",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8261,
+      "stage_a_count": 23,
+      "stage_b_count": 6,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_005",
+      "partition": "Held-out",
+      "passed": true,
+      "ticket_ratio": 0.8519,
+      "stage_a_count": 27,
+      "stage_b_count": 9,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_006",
+      "partition": "Held-out",
+      "passed": true,
+      "ticket_ratio": 0.8261,
+      "stage_a_count": 23,
+      "stage_b_count": 9,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    }
+  ],
+  "reload_isolation_errors": []
+}

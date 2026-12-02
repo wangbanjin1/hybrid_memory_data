@@ -1,0 +1,46 @@
+{
+  "run_id": "smoke_6_real",
+  "created_at_utc": "2026-12-01T13:19:11.079834+00:00",
+  "dry_run": false,
+  "all_passed": true,
+  "total_users": 6,
+  "total_sessions": 44,
+  "split_user_counts": {
+    "Dev": 2,
+    "Eval": 2,
+    "Held-out": 2
+  },
+  "avg_ticket_ratio": 0.8347,
+  "actual_ratios": {
+    "requires_memory_ratio": 0.5,
+    "positive_ratio": 0.5909,
+    "composite_ratio": 0.5455
+  },
+  "dimension_gap_count": 0,
+  "covered_modes_count": 21,
+  "deterministic_errors": 0,
+  "reload_isolation_errors": 0,
+  "llm_audit_avg_score": 4.14,
+  "llm_usage": {
+    "calls_by_model": {
+      "deepseek-v4.1-flash": 30,
+      "text-embedding-v4": 16,
+      "qwen3.7-plus": 11
+    },
+    "prompt_tokens": 41055,
+    "completion_tokens": 7378,
+    "cache_hits": 49,
+    "retries": 5,
+    "errors": 0,
+    "estimated_cost_rmb": 0.066678
+  },
+  "gen_telemetry": {
+    "dialogues_generated": 24,
+    "dialogues_failed": 0,
+    "probes_generated": 44,
+    "probes_failed": 0,
+    "feedback_retries": 0,
+    "dedup_collisions": 11,
+    "dedup_resamples": 11
+  }
+}
