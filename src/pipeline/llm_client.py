@@ -204,11 +204,12 @@ class DashScopeClient:
         async def _run() -> list[dict[str, Any]]:
             sem = asyncio.Semaphore(self.concurrency)
             limits = httpx.Limits(
-                max_connections=max(4, self.concurrency),
-                max_keepalive_connections=max(2, self.concurrency // 2),
+                max_connections=max(24, self.concurrency * 2),
+                max_keepalive_connections=max(8, self.concurrency),
+                keepalive_expiry=15.0,
             )
             async with httpx.AsyncClient(
-                timeout=httpx.Timeout(self.timeout, connect=25.0),
+                timeout=httpx.Timeout(self.timeout, connect=25.0, pool=None),
                 limits=limits,
             ) as client:
                 coros = [

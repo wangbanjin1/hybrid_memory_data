@@ -122,6 +122,23 @@ WORKBENCH_CSS = """
   .pill.nl { background: var(--gray-bg); color: var(--gray-fg); }
   .pill.optkqi { background: #E3F6F5; color: #0B6A6A; }
   .pill.typo { background: #FCE8EC; color: #A61C3C; }
+  .pill.e4 { background: #EDE7F6; color: #4A2388; border: 1px solid #CBBCE8; }
+  .ck-tag { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700; background: #EDE7F6; color: #4A2388; border: 1px solid #CBBCE8; white-space: nowrap; }
+  .snap-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .snap-btn { border: 1px solid var(--border); background: var(--sub); color: var(--text); padding: 3px 9px; border-radius: 6px; cursor: pointer; font-size: 11.5px; font-weight: 600; }
+  .snap-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .snap-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .snap-pane { display: none; }
+  .snap-pane.active { display: block; }
+  .e4-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 900px) { .e4-compare { grid-template-columns: 1fr; } }
+  .e4-col { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--sub); font-size: 12.5px; }
+  .e4-col.after { background: var(--ok-bg); border-color: var(--ok-bd); }
+  .e4-col h3 { margin: 0 0 6px; font-size: 13px; color: var(--accent); }
+  .e4-col.after h3 { color: var(--ok-fg); }
+  .e4-col ul { margin: 4px 0 0 16px; padding: 0; }
+  .e4-banner { padding: 7px 14px; background: #F4F0FA; border-bottom: 1px dashed #CBBCE8; font-size: 12px; color: #3D1F73; }
+  :root[data-theme="github"] .e4-banner { background: #F5F0FF; color: #4A2388; }
   .meta-tag { font-size: 11.5px; color: var(--muted); background: var(--card); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; }
   .review-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .chk-label { font-size: 12px; cursor: pointer; user-select: none; }
@@ -210,8 +227,20 @@ WORKBENCH_JS_TEMPLATE = """
           if (f === 'flagged') show = card.dataset.flagged === '1';
           else if (f === 'cross') show = card.dataset.cross === '1';
           else if (f === 'opt1') show = card.dataset.opt1 === '1';
+          else if (f === 'e4') show = card.dataset.e4 === '1';
           else if (f !== 'all') show = card.dataset.action === f;
           card.style.display = show ? '' : 'none';
+        });
+      });
+    });
+    panel.querySelectorAll('.snap-switcher').forEach(sw => {
+      const sbtns = sw.querySelectorAll('.snap-btn');
+      const panes = sw.querySelectorAll('.snap-pane');
+      sbtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.snap;
+          sbtns.forEach(b => b.classList.toggle('active', b.dataset.snap === key));
+          panes.forEach(p => p.classList.toggle('active', p.dataset.snapPane === key));
         });
       });
     });

@@ -340,7 +340,7 @@ function renderTab2() {{
         </tbody></table>
       </div>
       <div class="card">
-        <h2>异构模型 20% 语义清晰度抽检（${{esc(audit.judge_model || '未启用')}}）</h2>
+        <h2>独立模型 20% 表达清晰度抽检（${{esc(audit.judge_model || '未启用')}}）</h2>
         <p class="sub">${{audit.enabled ? `抽检 ${{audit.sampled_count}} 题 ｜ 通过率 ${{pct(audit.pass_rate)}} ｜ 平均综合分 ${{audit.avg_score}} / 5.0` : '当前为离线 --dry-run 或抽检率为 0，未调用异构语义评审模型。'}}</p>
         ${{auditRows ? `<table><thead><tr><th>Case ID</th><th>清晰</th><th>自然</th><th>防漏</th><th>一致</th><th>总分</th><th>结论</th><th>问题</th></tr></thead><tbody>${{auditRows}}</tbody></table>` : ''}}
       </div>

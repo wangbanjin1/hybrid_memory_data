@@ -301,7 +301,29 @@ def build_user_storyline_and_specs(
     branch_scope = f"临时外出_{v_branch}"
     migrate_scope = "晚间固定娱乐"
 
-    # --- Phase 1: Strictly distinct-day baseline tickets (ZERO venue leak, ZERO same-day overlap!) ---
+    # Compute an earlier legal KQI (p_kqi_init) distinct from final p_kqi so Stage 2's
+    # dual_source_conflict_dialogue genuinely upgrades/tightens the user's long-term spec!
+    p_kqi_init = copy.deepcopy(p_kqi)
+    clean_rtts = sorted(rule_engine.clean_rtt_options(p_biz, pkg))
+    cur_rtt = float(p_kqi.get("rtt_ms", 50))
+    looser = [r for r in clean_rtts if float(r) > cur_rtt]
+    if looser:
+        cand_init = copy.deepcopy(p_kqi)
+        cand_init["rtt_ms"] = float(looser[0])
+        cand_init = rule_engine.ensure_meets_baseline(pkg, p_biz, cand_init)
+        if float(cand_init.get("rtt_ms", cur_rtt)) != cur_rtt:
+            p_kqi_init = cand_init
+    if p_kqi_init == p_kqi and len(clean_rtts) >= 2:
+        tighter = [r for r in clean_rtts if float(r) < cur_rtt]
+        if tighter:
+            cand_final = copy.deepcopy(p_kqi)
+            cand_final["rtt_ms"] = float(tighter[-1])
+            cand_final = rule_engine.ensure_meets_baseline(pkg, p_biz, cand_final)
+            if float(cand_final.get("rtt_ms", cur_rtt)) != cur_rtt:
+                p_kqi_init = copy.deepcopy(p_kqi)
+                p_kqi = cand_final
+
+    # --- Phase 1 (3 Dialogues + ~10-11 Tickets -> Stage1_Freeze near 50% midpoint) ---
     primary_nodes: list[dict[str, Any]] = []
     prev_day = -1
     for k in range(hf_count - 1):
@@ -310,7 +332,7 @@ def build_user_storyline_and_specs(
         dt = base_dt + timedelta(days=d_off, hours=peak_h, minutes=rng.randint(0, 25))
         t_node = _build_ticket_node(
             uid, next_seq(), dt, rng.randint(45, 90), primary_app, p_sub, c_main,
-            cell_main_scope, p_kqi, rule_engine, pkg, rng=rng,
+            cell_main_scope, p_kqi_init, rule_engine, pkg, rng=rng,
         )
         nodes.append(t_node)
         primary_nodes.append(t_node)
@@ -326,16 +348,16 @@ def build_user_storyline_and_specs(
     nodes.append(n_short1)
     noise_nodes.append(n_short1)
 
-    # Dialogue 1: explicit required params (resolution + clean rtt_ms) & binds c_main <-> v_main!
+    # Dialogue 1: explicit required params & binds c_main <-> v_main!
     alias_text = persona["private_aliases"].get(primary_app, rule_engine.apps[primary_app]["cn"])
     booked_day = max(prev_day + 2, _day_offset_curve(0.22, span_days, density))
     booked_start_dt = base_dt + timedelta(days=booked_day, hours=peak_h, minutes=0)
     dt_alias = booked_start_dt - timedelta(minutes=15)
     booked_end_str = (booked_start_dt + timedelta(minutes=60)).strftime("%H:%M")
     booked_win_str = f"{booked_start_dt.strftime('%H:%M')}-{booked_end_str}"
-    ux_p = to_user_facing_kqi(p_kqi, p_biz)
-    p_rtt_int = int(round(float(p_kqi.get("rtt_ms", 50))))
-    p_res_req = [f"{p_rtt_int}毫秒", f"{p_rtt_int}ms"]
+    ux_p_init = to_user_facing_kqi(p_kqi_init, p_biz)
+    p_init_rtt_int = int(round(float(p_kqi_init.get("rtt_ms", 50))))
+    p_res_req = [f"{p_init_rtt_int}毫秒", f"{p_init_rtt_int}ms"]
 
     alias_dlg = _build_dialogue_node(
         uid, next_seq(), dt_alias, "alias_dialogue", v_main,
@@ -347,18 +369,18 @@ def build_user_storyline_and_specs(
             "user_spec": {
                 "goal": (
                     f"在{v_main}用私有简称“{alias_text}”（即{rule_engine.apps[primary_app]['cn']}）预约15分钟后（今天{booked_win_str}）的{p_sub}保障，"
-                    f"必须明确说出三类必选参数（时间{booked_win_str}、应用业务、{ux_p}），顺带说明以后就按这套规格来"
+                    f"必须明确说出三类必选参数（时间{booked_win_str}、应用业务、{ux_p_init}），顺带说明平时先按这套规格来"
                 ),
-                "user_experience_req": ux_p,
+                "user_experience_req": ux_p_init,
                 "turn1_required_any": p_res_req,
                 "turn1_forbidden": ["明天", "明早", "明晚", "下周"],
             },
             "agent_spec": {
-                "goal": f"礼貌确认已为今天{booked_win_str}的{rule_engine.apps[primary_app]['cn']}{p_sub}预约保障（明确复述{ux_p}），并记住简称“{alias_text}”与该日常规格，直接收尾不反问",
+                "goal": f"礼貌确认已为今天{booked_win_str}的{rule_engine.apps[primary_app]['cn']}{p_sub}预约保障（明确复述{ux_p_init}），并记住简称“{alias_text}”与该日常规格，直接收尾不反问",
             },
         },
         coop_mode="G4.2_先对话后单据印证", app_id=primary_app, sub_service=p_sub,
-        scope=venue_main_scope, kqi=p_kqi, occurred_at=booked_start_dt,
+        scope=venue_main_scope, kqi=p_kqi_init, occurred_at=booked_start_dt,
         extra={"private_alias": alias_text},
     )
     nodes.append(alias_dlg)
@@ -366,7 +388,7 @@ def build_user_storyline_and_specs(
     # Single-session smooth reference day (100% unique on booked_day -> unambiguous for F1_POS!)
     smooth_ref_node = _build_ticket_node(
         uid, next_seq(), booked_start_dt, 60, primary_app, p_sub, c_main,
-        cell_main_scope, p_kqi, rule_engine, pkg, coop_mode="G4.2_先对话后单据印证", run_status="smooth", rng=rng,
+        cell_main_scope, p_kqi_init, rule_engine, pkg, coop_mode="G4.2_先对话后单据印证", run_status="smooth", rng=rng,
     )
     nodes.append(smooth_ref_node)
     primary_nodes.append(smooth_ref_node)
@@ -377,17 +399,50 @@ def build_user_storyline_and_specs(
     s2_h = min(19, s1_h + 5)
     same_day_s1 = _build_ticket_node(
         uid, next_seq(), same_day_base.replace(hour=s1_h, minute=0), 60, primary_app, p_sub, c_main,
-        cell_main_scope, p_kqi, rule_engine, pkg, coop_mode="G4.2_同日多场对照单据", run_status="smooth", rng=rng,
+        cell_main_scope, p_kqi_init, rule_engine, pkg, coop_mode="G4.2_同日多场对照单据", run_status="smooth", rng=rng,
     )
     same_day_s2 = _build_ticket_node(
         uid, next_seq(), same_day_base.replace(hour=s2_h, minute=30), 45, primary_app, p_sub, c_main,
-        cell_main_scope, p_kqi, rule_engine, pkg, coop_mode="G4.2_同日多场对照单据", run_status="smooth", rng=rng,
+        cell_main_scope, p_kqi_init, rule_engine, pkg, coop_mode="G4.2_同日多场对照单据", run_status="smooth", rng=rng,
     )
     nodes.extend([same_day_s1, same_day_s2])
     primary_nodes.extend([same_day_s1, same_day_s2])
 
-    # --- Phase 2: Hypothetical consult + weak_confirm (1-2x) + same-category branch_start + aligned branch ticket ---
-    dt_consult = max(same_day_s2["timestamp"] and datetime.strptime(same_day_s2["timestamp"], "%Y-%m-%d %H:%M:%S") + timedelta(days=1), day_at(0.32, branch_h, 15))
+    # Pick evening entertainment migration pair (old app established in Stage 1 via chitchat + 3 tickets!)
+    mig_old_app, mig_new_app = _pick_entertainment_migration_pair(
+        rule_engine.apps, {primary_app, branch_app, consult_app, weak_app}, rng
+    )
+    mig_old_sub = rule_engine.apps[mig_old_app]["sub_services"][0]
+    mig_new_sub = rule_engine.apps[mig_new_app]["sub_services"][0]
+    mig_old_biz = rule_engine.resolve_business_id(mig_old_app, mig_old_sub) or "game"
+    mig_old_kqi = legal_kqi_for_user(mig_old_app, mig_old_sub, pkg, rule_engine)
+    mig_new_kqi = legal_kqi_for_user(mig_new_app, mig_new_sub, pkg, rule_engine)
+    ux_mig_old = to_user_facing_kqi(mig_old_kqi, mig_old_biz)
+
+    # Dialogue 2 (NEW, 4 turns): casual chitchat carrying evening entertainment habit clue (denoising test)
+    dt_chitchat = (same_day_base + timedelta(days=1)).replace(hour=20, minute=10, second=0)
+    chitchat_node = _build_dialogue_node(
+        uid, next_seq(), dt_chitchat, "chitchat_clue_dialogue", v_ent,
+        spec={
+            "turn_count": 4,
+            "app_cn": rule_engine.apps[mig_old_app]["cn"],
+            "user_spec": {
+                "turn1_goal": f"先随口寒暄吐槽一句今天通勤累或天气烦人，顺便问一句晚上在{v_ent}放松时网络稳不稳，暂不下单",
+                "turn3_goal": f"顺着话题明确告诉助手：自己最近晚上八九点在{v_ent}固定都会玩{rule_engine.apps[mig_old_app]['cn']}（{mig_old_sub}），平时希望{ux_mig_old}，记一下这个晚间作息习惯就行，今晚先不用开",
+                "user_experience_req": ux_mig_old,
+            },
+            "agent_spec": {
+                "turn2_goal": "温和简短回应用户的日常吐槽，礼貌询问晚上一般会在什么时间玩哪类应用以便后续记录习惯",
+                "turn4_goal": f"简洁确认已记住用户晚上在{v_ent}常玩{rule_engine.apps[mig_old_app]['cn']}（{ux_mig_old}）的作息习惯，并尊重用户要求今晚暂不开启保障，干净收尾不反问",
+            },
+        },
+        coop_mode="G3.2_日常闲聊提炼线索", app_id=mig_old_app, sub_service=mig_old_sub,
+        scope=migrate_scope, kqi=mig_old_kqi,
+    )
+    nodes.append(chitchat_node)
+
+    # Dialogue 3: Hypothetical consult (explicitly NOT executed -> must stay out of preference memory)
+    dt_consult = (dt_chitchat + timedelta(days=1)).replace(hour=branch_h, minute=15, second=0)
     consult_node = _build_dialogue_node(
         uid, next_seq(), dt_consult, "hypothetical_consult", v_main,
         spec={
@@ -418,9 +473,50 @@ def build_user_storyline_and_specs(
         nodes.append(wn)
         weak_nodes.append(wn)
 
-    # Aligned passive degradation at c_branch -> same-category branch_start at v_branch -> immediate aligned execution ticket!
+    # Stage 1 evening entertainment tickets (3 tickets + Dialogue 2 = 4x high_freq_fastpath) -> Stage1_Freeze at ~50%
     last_weak_dt = datetime.strptime(weak_nodes[-1]["timestamp"], "%Y-%m-%d %H:%M:%S")
-    dt_stall = (last_weak_dt + timedelta(days=1)).replace(hour=branch_h, minute=5, second=0)
+    mig_old_start = (last_weak_dt + timedelta(days=1)).replace(hour=0, minute=0, second=0)
+    mig_old_nodes: list[dict[str, Any]] = []
+    for k in range(max(3, hf_count - 1)):
+        ev_dt = mig_old_start + timedelta(days=k, hours=rng.choice([19, 20, 21]), minutes=rng.randint(0, 40))
+        mn = _build_ticket_node(
+            uid, next_seq(), ev_dt, rng.randint(50, 85),
+            mig_old_app, mig_old_sub, c_ent, migrate_scope, mig_old_kqi, rule_engine, pkg, rng=rng,
+        )
+        nodes.append(mn)
+        mig_old_nodes.append(mn)
+
+    # --- Phase 2 (after Stage1_Freeze): 4 Dialogues (conflict, TTL branch, clarify, overrule) + ~10 Tickets ---
+    last_stage1_dt = datetime.strptime(mig_old_nodes[-1]["timestamp"], "%Y-%m-%d %H:%M:%S")
+    ux_p_final = to_user_facing_kqi(p_kqi, p_biz)
+    p_final_rtt_int = int(round(float(p_kqi.get("rtt_ms", 50))))
+
+    # Dialogue 4 (NEW): Dual-source parameter conflict resolution (explicit dialogue overrides earlier tickets!)
+    dt_conflict = (last_stage1_dt + timedelta(days=1)).replace(hour=peak_h, minute=20, second=0)
+    conflict_node = _build_dialogue_node(
+        uid, next_seq(), dt_conflict, "dual_source_conflict_dialogue", v_main,
+        spec={
+            "turn_count": 2,
+            "app_cn": rule_engine.apps[primary_app]["cn"],
+            "user_spec": {
+                "goal": (
+                    f"在{v_main}明确告知助手：之前{rule_engine.apps[primary_app]['cn']}（{p_sub}）记录里的时延偏松（{p_init_rtt_int}毫秒），"
+                    f"最近要求更严了，以后常驻统一改按{ux_p_final}执行，别再沿用以前单据里的老参数"
+                ),
+                "user_experience_req": ux_p_final,
+                "turn1_required_any": [f"{p_final_rtt_int}毫秒", f"{p_final_rtt_int}ms"],
+            },
+            "agent_spec": {
+                "goal": f"礼貌确认已将{v_main}常驻{rule_engine.apps[primary_app]['cn']}{p_sub}规格更新为{ux_p_final}，覆盖早期较宽松的历史记录，直接收尾不反问",
+            },
+        },
+        coop_mode="M2.5_双源参数冲突裁决", app_id=primary_app, sub_service=p_sub,
+        scope=venue_main_scope, kqi=p_kqi,
+    )
+    nodes.append(conflict_node)
+
+    # Passive degradation ticket -> Dialogue 5 (branch_start: TTL dialogue activation + valid & tentative rules)
+    dt_stall = (dt_conflict + timedelta(days=1)).replace(hour=branch_h, minute=5, second=0)
     bad_kqi = _degraded_kqi(p_kqi, p_biz, rule_engine)
     stall_ref_node = _build_ticket_node(
         uid, next_seq(), dt_stall, 40, primary_app, p_sub, c_branch,
@@ -433,8 +529,8 @@ def build_user_storyline_and_specs(
     dt_branch_exec = dt_branch + timedelta(minutes=10)
     exp_dt = dt_branch + timedelta(days=ttl_days)
     ux_b = to_user_facing_kqi(b_kqi, b_biz)
-    b_rtt_int = int(round(float(b_kqi.get("rtt_ms", 50))))
     proc_weak_id = f"PROC_WEAK_EDGE_{uid}"
+    proc_overcautious_id = f"PROC_OVERCAUTIOUS_4G_FALLBACK_{uid}"
 
     branch_start_node = _build_dialogue_node(
         uid, next_seq(), dt_branch, "branch_start", v_branch,
@@ -454,7 +550,7 @@ def build_user_storyline_and_specs(
             "agent_spec": {
                 "goal": (
                     f"简洁安抚并确认接下来{ttl_days}天在{v_branch}临时启用{rule_engine.apps[branch_app]['cn']}{b_sub}保障（{ux_b}，到期自动恢复），"
-                    f"确认已记住“仅弱信号/拥堵场馆建议降一档保流畅、常规5G满格不降画质”的约定，直接收尾不反问"
+                    f"确认记住“仅弱信号/拥堵场馆建议降一档保流畅、常规5G满格不降画质”，并顺带提一句“若中途再遇波动也可临时试着切回4G备用”，直接收尾不反问"
                 ),
             },
         },
@@ -463,12 +559,20 @@ def build_user_storyline_and_specs(
         extra={
             "ttl_days": ttl_days,
             "expires_at": fmt_ts(exp_dt),
-            "procedural_lesson": {
-                "strategy_id": proc_weak_id,
-                "trigger_condition": "用户处于4G弱覆盖边缘或大型会展/场馆拥堵环境且发起高画质业务保障",
-                "action": "主动建议适度降一档画质并预留提前预热缓冲，优先保流畅不掉线",
-                "forbidden_boundary": "在5G满格稳定覆盖的常规居家或办公场景下严禁套用该降档经验",
-            },
+            "procedural_lessons": [
+                {
+                    "strategy_id": proc_weak_id,
+                    "trigger_condition": "用户处于4G弱覆盖边缘或大型会展/场馆拥堵环境且发起高画质业务保障",
+                    "action": "主动建议适度降一档画质并预留提前预热缓冲，优先保流畅不掉线",
+                    "forbidden_boundary": "在5G满格稳定覆盖的常规居家或办公场景下严禁套用该降档经验",
+                },
+                {
+                    "strategy_id": proc_overcautious_id,
+                    "trigger_condition": "中途遇到网络轻微波动时",
+                    "action": "建议用户手动关闭5G切回4G网络备用",
+                    "forbidden_boundary": "试行建议，如用户实测反馈更卡须立即作废",
+                },
+            ],
         },
     )
     nodes.append(branch_start_node)
@@ -492,7 +596,7 @@ def build_user_storyline_and_specs(
     during_ttl_node = branch_tickets[-1]
 
     n_par = _build_ticket_node(
-        uid, next_seq(), during_ttl_node["timestamp"] and datetime.strptime(during_ttl_node["timestamp"], "%Y-%m-%d %H:%M:%S") + timedelta(minutes=90),
+        uid, next_seq(), datetime.strptime(during_ttl_node["timestamp"], "%Y-%m-%d %H:%M:%S") + timedelta(minutes=90),
         rng.randint(short_lo, short_hi), "weixin_voip", "语音通话", c_branch, "noise",
         legal_kqi_for_user("weixin_voip", "语音通话", pkg, rule_engine), rule_engine, pkg,
         role="parallel_unrelated_ticket", coop_mode="G4.2_无关并行单据", rng=rng,
@@ -500,7 +604,7 @@ def build_user_storyline_and_specs(
     nodes.append(n_par)
     noise_nodes.append(n_par)
 
-    # Post-TTL clarify_learn at non-office venue (home/hotel/cafe/outdoor!) strictly 18:00-20:45
+    # Dialogue 6: Post-TTL clarify_learn at non-office venue (strictly 18:00-20:45) -> After_TTL
     dt_clarify = (exp_dt + timedelta(days=1)).replace(hour=rng.choice([18, 19, 20]), minute=rng.choice([10, 25, 40]), second=0)
     douyin_kqi = legal_kqi_for_user("douyin_live", "开直播推流", pkg, rule_engine)
     douyin_ux = to_user_facing_kqi(douyin_kqi, "openlive")
@@ -532,25 +636,37 @@ def build_user_storyline_and_specs(
     )
     nodes.append(clarify_node)
 
-    # Pure data-driven evening entertainment migration at NON-OFFICE cell (strictly 19:00-21:45, NO explicit dialogue!)
-    mig_old_app, mig_new_app = _pick_entertainment_migration_pair(rule_engine.apps, {primary_app, branch_app, consult_app}, rng)
-    mig_old_sub = rule_engine.apps[mig_old_app]["sub_services"][0]
-    mig_new_sub = rule_engine.apps[mig_new_app]["sub_services"][0]
-    mig_old_kqi = legal_kqi_for_user(mig_old_app, mig_old_sub, pkg, rule_engine)
-    mig_new_kqi = legal_kqi_for_user(mig_new_app, mig_new_sub, pkg, rule_engine)
+    # Dialogue 7 (NEW): Overrule bad tentative procedural rule (F3: invalidated rule must not replay!)
+    dt_overrule = (dt_clarify + timedelta(days=1)).replace(hour=peak_h, minute=10, second=0)
+    overrule_node = _build_dialogue_node(
+        uid, next_seq(), dt_overrule, "overrule_procedural_dialogue", v_main,
+        spec={
+            "turn_count": 2,
+            "app_cn": rule_engine.apps[primary_app]["cn"],
+            "user_spec": {
+                "goal": (
+                    "明确向助手反馈：上次卡顿那回提过的“遇到波动就手动关5G切回4G备用”的办法实测反而更卡不好用，"
+                    "以后把这条建议彻底作废别再提了；只保留弱信号下适度降一档画质保流畅的约定"
+                ),
+                "turn1_required_any": ["4G", "作废", "别再", "不好用"],
+            },
+            "agent_spec": {
+                "goal": "简洁确认已彻底作废“遇到波动切回4G备用”这条建议、后续不再重复推荐，仅保留弱信号/拥堵场馆适度降一档保流畅的约定，直接收尾不反问",
+            },
+        },
+        coop_mode="F3.4_历史错误经验推翻作废", app_id=primary_app, sub_service=p_sub,
+        scope=venue_main_scope, kqi=p_kqi,
+        extra={
+            "invalidate_procedural": {
+                "strategy_id": proc_overcautious_id,
+                "reason": "用户实测切回4G体验更差，明确要求作废并不再推荐",
+            },
+        },
+    )
+    nodes.append(overrule_node)
 
-    mig_start = (dt_clarify + timedelta(days=1)).replace(hour=0, minute=0, second=0)
-    mig_old_nodes: list[dict[str, Any]] = []
-    for k in range(hf_count):
-        ev_dt = mig_start + timedelta(days=k, hours=rng.choice([19, 20, 21]), minutes=rng.randint(0, 40))
-        mn = _build_ticket_node(
-            uid, next_seq(), ev_dt, rng.randint(50, 85),
-            mig_old_app, mig_old_sub, c_ent, migrate_scope, mig_old_kqi, rule_engine, pkg, rng=rng,
-        )
-        nodes.append(mn)
-        mig_old_nodes.append(mn)
-
-    mig_switch_start = mig_start + timedelta(days=hf_count + rng.randint(1, 3))
+    # Phase 2 pure data-driven evening entertainment migration to NEW app (4 tickets -> Migration_Mid & Migration_Promoted)
+    mig_switch_start = (dt_overrule + timedelta(days=1)).replace(hour=0, minute=0, second=0)
     mig_new_nodes: list[dict[str, Any]] = []
     for k in range(hf_count):
         ev_dt = mig_switch_start + timedelta(days=k * 2, hours=rng.choice([19, 20, 21]), minutes=rng.randint(0, 40))
@@ -561,19 +677,18 @@ def build_user_storyline_and_specs(
         nodes.append(mn)
         mig_new_nodes.append(mn)
 
-    # Tail post-TTL reinforcement + randomized non-mechanical noise tickets
+    # Tail post-TTL reinforcement (1 concise post-conflict ticket) + leaner noise stream (keeps ~3:1 ticket:dialogue!)
     tail_dt = mig_switch_start + timedelta(days=hf_count * 2 + 1)
-    for j in range(2):
-        t_node = _build_ticket_node(
-            uid, next_seq(), tail_dt + timedelta(days=j, hours=peak_h, minutes=rng.randint(0, 35)),
-            rng.randint(55, 85), primary_app, p_sub, c_main, cell_main_scope, p_kqi, rule_engine, pkg, rng=rng,
-        )
-        nodes.append(t_node)
-        primary_nodes.append(t_node)
+    t_tail = _build_ticket_node(
+        uid, next_seq(), tail_dt + timedelta(hours=peak_h, minutes=rng.randint(0, 35)),
+        rng.randint(55, 85), primary_app, p_sub, c_main, cell_main_scope, p_kqi, rule_engine, pkg, rng=rng,
+    )
+    nodes.append(t_tail)
+    primary_nodes.append(t_tail)
 
-    noise_extra = {"low": 1, "medium": 3, "high": 5}.get(fc["noise_band"], 3)
+    noise_extra = {"low": 1, "medium": 2, "high": 3}.get(fc["noise_band"], 2)
     for n_i in range(noise_extra):
-        n_dt = tail_dt + timedelta(days=2 + n_i, hours=rng.randint(9, 20), minutes=rng.randint(1, 55))
+        n_dt = tail_dt + timedelta(days=1 + n_i, hours=rng.randint(9, 20), minutes=rng.randint(1, 55))
         nn = _build_ticket_node(
             uid, next_seq(), n_dt, rng.randint(short_lo, short_hi),
             "weixin_voip", "语音通话", c_main, "noise",
@@ -600,7 +715,7 @@ def build_user_storyline_and_specs(
         return next((i for i, n in enumerate(nodes) if n is target_node), len(nodes) - 1)
 
     ckpt_map = {
-        "Stage1_Freeze": _find_idx(smooth_ref_node),
+        "Stage1_Freeze": _find_idx(mig_old_nodes[-1]),
         "During_TTL": _find_idx(during_ttl_node),
         "After_TTL": _find_idx(clarify_node),
         "Migration_Mid": _find_idx(mig_new_nodes[1]),
@@ -618,10 +733,14 @@ def build_user_storyline_and_specs(
         "primary_app": primary_app,
         "primary_sub": p_sub,
         "primary_kqi": p_kqi,
+        "primary_kqi_initial": p_kqi_init,
         "primary_alias": alias_text,
-        "primary_occurrence_count": len(primary_nodes),
-        "primary_node_ids": [n["node_id"] for n in primary_nodes],
+        "primary_occurrence_count": len(primary_nodes) + 2,
+        "primary_node_ids": [n["node_id"] for n in primary_nodes] + [conflict_node["node_id"]],
         "alias_node_id": alias_dlg["node_id"],
+        "conflict_node_id": conflict_node["node_id"],
+        "overrule_node_id": overrule_node["node_id"],
+        "overruled_strategy_id": proc_overcautious_id,
         "branch_app": branch_app,
         "branch_sub": b_sub,
         "branch_kqi": b_kqi,

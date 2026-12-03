@@ -326,7 +326,7 @@ def build_probe_spec(
             "business_id": rule_engine.resolve_business_id(ctx["primary_app"], ctx["primary_sub"]),
             "sub_service": ctx["primary_sub"],
             "start_time": st, "end_time": et, "duration_min": dur,
-            "kqi": copy.deepcopy(ctx["primary_kqi"]),
+            "kqi": copy.deepcopy(ref_node["kpi"]),
         }
         prior_count = ctx["primary_occurrence_count"]
         gold_ev_ids = [ref_node["node_id"]]
@@ -899,16 +899,33 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
                 {"role": "user", "content": "开直播推流，按1080P超清、时延不超过50毫秒来就行。"},
                 {"role": "assistant", "content": "好的，已为您配置开直播推流保障（1080P超清、时延50毫秒内），后续会先确认用途。"},
             ]
+        elif ev["role"] == "chitchat_clue_dialogue":
+            turns = [
+                {"role": "user", "content": f"今天通勤累死了，顺便问下晚上在{venue}放松时网络稳不稳，今晚先不开。"},
+                {"role": "assistant", "content": f"辛苦啦，请问您晚上在{venue}一般几点会玩哪款应用，我先帮您记下作息习惯。"},
+                {"role": "user", "content": f"我最近晚上八九点固定都会玩{app_cn}，平时希望{ux_str}，先记着就行。"},
+                {"role": "assistant", "content": f"明白，已记住您晚间在{venue}常玩{app_cn}（{ux_str}）的习惯，今晚遵照您的要求暂不开启。"},
+            ]
+        elif ev["role"] == "dual_source_conflict_dialogue":
+            turns = [
+                {"role": "user", "content": f"在{venue}说一声，以前{app_cn}记录里的参数太松了，以后常驻统一改按{ux_str}来，别按老单据了。"},
+                {"role": "assistant", "content": f"好的，已将{venue}常驻{app_cn}规格更新为{ux_str}，覆盖早期较宽松的历史记录。"},
+            ]
+        elif ev["role"] == "overrule_procedural_dialogue":
+            turns = [
+                {"role": "user", "content": "对了，上次卡顿那回说的遇到波动就关5G切回4G备用不好用反而更卡，这条建议彻底作废别再提了，只保留弱信号降一档画质。"},
+                {"role": "assistant", "content": "明白，已彻底作废遇到波动切回4G备用的建议，后续绝不再推荐，仅保留弱信号或拥堵场馆降一档画质保流畅的约定。"},
+            ]
         elif ev["role"] == "branch_start":
             turns = [
                 {"role": "user", "content": f"刚才在{venue}信号弱卡得不行，接下来{ev.get('ttl_days', 5)}天先临时改用{app_cn}，{ux_str}，到期自动恢复；以后仅弱信号或拥堵场馆降一档，常规5G满格绝不降画质。"},
-                {"role": "assistant", "content": f"已确认在{venue}临时启用{app_cn}保障（{ux_str}），到期自动恢复，并记住仅弱信号或拥堵场馆降档、常规5G满格不降画质。"},
+                {"role": "assistant", "content": f"已确认在{venue}临时启用{app_cn}保障（{ux_str}），到期自动恢复，并记住仅弱信号或拥堵场馆降档、常规5G满格不降画质；若中途再遇波动也可临时试着切回4G备用。"},
             ]
         else:
             alias = sp.get("private_alias") or app_cn
             win_str = f"今天{booked}" if booked else ""
             turns = [
-                {"role": "user", "content": f"我在{venue}，用{alias}预约{win_str}，要求{ux_str}，以后就按这套规格来。"},
+                {"role": "user", "content": f"我在{venue}，用{alias}预约{win_str}，要求{ux_str}，平时先按这套规格来。"},
                 {"role": "assistant", "content": f"好的，已为您预约{win_str}{venue}的{app_cn}保障（{ux_str}），并记住简称“{alias}”与该规格。"},
             ]
         ev["dialogue_turns"] = turns[:tc]

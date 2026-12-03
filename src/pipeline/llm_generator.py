@@ -182,7 +182,7 @@ def _generate_stage_a_dialogue_dual_agent(
                 user=json.dumps(req_pl, ensure_ascii=False),
                 max_tokens=300,
                 temperature=min(0.92, float(cfg["llm"]["temperature"]) + 0.08 * attempt),
-                tag=f"v32:{ev['node_id']}:t{t_idx + 1}:a{attempt}",
+                tag=f"v33:{ev['node_id']}:{ev['role']}:t{t_idx + 1}:a{attempt}",
                 bypass_cache=(attempt > 0),
             )
             content = str(res.get("content") or "").strip()

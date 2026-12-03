@@ -20,9 +20,11 @@ DIALOGUE_MANDATORY_ROLES: set[str] = {
     "negative_preference",
     "hypothetical_consult",
     "chitchat_or_ood",
+    "chitchat_clue_dialogue",
     "clarify_learn",
     "alias_dialogue",
     "dual_source_conflict_dialogue",
+    "overrule_procedural_dialogue",
 }
 
 EVIDENCE_RANK = {
@@ -464,30 +466,39 @@ def apply_node_to_memory(
                 "ts": ts,
                 "existing_source": existing["source_channel"],
                 "existing_kpi": copy.deepcopy(existing["kpi"]),
-                "incoming_source": "dialogue_explicit",
+                "incoming_source": "corrections",
                 "incoming_kpi": copy.deepcopy(kpi),
-                "resolution": "dialogue_explicit_wins_over_ticket"
-                if EVIDENCE_RANK["dialogue_explicit"] >= EVIDENCE_RANK.get(existing["source_channel"], 1)
-                else "existing_higher_priority_kept",
+                "resolution": "explicit_dialogue_overrides_historical",
                 "ep_id": ep_id,
             })
-            if EVIDENCE_RANK["dialogue_explicit"] >= EVIDENCE_RANK.get(existing["source_channel"], 1):
-                existing["kpi"] = copy.deepcopy(kpi)
-                existing["source_channel"] = "dialogue_and_ticket"
-                existing["last_seen"] = ts
+            existing["kpi"] = copy.deepcopy(kpi)
+            existing["source_channel"] = "corrections"
+            existing["last_seen"] = ts
+            if ep_id not in existing["source_episodes"]:
                 existing["source_episodes"].append(ep_id)
-                existing["occurrence_count"] = len(existing["source_episodes"])
-                existing["count"] = existing["occurrence_count"]
-                existing["frequency_band"] = classify_frequency_band(existing["occurrence_count"], bands)
+            existing["occurrence_count"] = len(existing["source_episodes"])
+            existing["count"] = existing["occurrence_count"]
+            existing["frequency_band"] = classify_frequency_band(existing["occurrence_count"], bands)
             events.append({"op": "RESOLVE_DUAL_SOURCE_CONFLICT", "key": new_key, "ts": ts})
         else:
             events.extend(_upsert_preference(
                 new_state, app, sub_svc, resolved_scope, kpi, ep_id, ts,
-                source_channel="dialogue_explicit",
+                source_channel="corrections",
                 explicit=True,
                 frequency_bands=bands,
                 cell_id=bound_cell,
             ))
+    elif role == "overrule_procedural_dialogue":
+        inv = node.get("invalidate_procedural") or {}
+        target_sid = inv.get("strategy_id")
+        if target_sid:
+            for old_proc in new_state["procedural_memory"]:
+                if old_proc["strategy_id"] == target_sid:
+                    old_proc["status"] = "invalidated"
+                    old_proc["invalidated_at"] = ts
+                    old_proc["invalidated_by"] = ep_id
+                    old_proc["invalidated_reason"] = inv.get("reason", "用户明确反馈作废，禁止重放")
+            events.append({"op": "INVALIDATE_PROCEDURAL_STRATEGY", "strategy_id": target_sid, "ts": ts})
     elif app and role not in ("clarify_learn",):
         src = "ticket_accumulated" if carrier == "ticket" else "dialogue_explicit"
         events.extend(_upsert_preference(
@@ -500,8 +511,13 @@ def apply_node_to_memory(
         new_key = f"{app}|{sub_svc}|{resolved_scope}"
         events.extend(_check_data_driven_implicit_migration(new_state, new_key, resolved_scope, ts))
 
+    lessons_to_add: list[dict[str, Any]] = []
     if node.get("procedural_lesson"):
-        lesson = copy.deepcopy(node["procedural_lesson"])
+        lessons_to_add.append(node["procedural_lesson"])
+    if node.get("procedural_lessons"):
+        lessons_to_add.extend(node["procedural_lessons"])
+    for raw_lesson in lessons_to_add:
+        lesson = copy.deepcopy(raw_lesson)
         lesson["created_at"] = ts
         lesson["source_episode"] = ep_id
         lesson.setdefault("status", "active")
