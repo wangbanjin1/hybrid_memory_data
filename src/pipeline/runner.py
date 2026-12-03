@@ -13,6 +13,7 @@ from src.pipeline.dashboard_builder import build_and_write_dashboards
 from src.pipeline.exporter import export_run_artifacts
 from src.pipeline.llm_client import DashScopeClient
 from src.pipeline.llm_generator import realize_samples_with_llm
+from src.pipeline.qa_workbench_builder import build_and_write_qa_workbench
 from src.pipeline.qc_gate import (
     compute_three_granularity_stats,
     run_heterogeneous_llm_audit,
@@ -74,33 +75,62 @@ def _append_refill_cases_for_gaps(
         p_sub = rule_engine.apps[primary_app]["sub_services"][0]
         sec_app = apps[1] if len(apps) > 1 else "dingtalk_meeting"
         s_sub = rule_engine.apps[sec_app]["sub_services"][0]
-        unseen = next((a for a in rule_engine.apps if a not in set(apps)), "tencent_start_cloudgame")
-        smooth_ref = next((e for e in target["stage_a_events"] if e["carrier"] == "ticket" and e["run_status"] == "smooth"), target["stage_a_events"][0])
+        weak_app = apps[2] if len(apps) > 2 else "weixin_voip"
+        w_sub = rule_engine.apps[weak_app]["sub_services"][0]
+        unseen = next((a for a in rule_engine.apps if a not in set(apps) and a != "douyin_live"), "tencent_start_cloudgame")
+        smooth_tickets = [e for e in target["stage_a_events"] if e["carrier"] == "ticket" and e["run_status"] == "smooth"]
+        smooth_ref = smooth_tickets[0] if smooth_tickets else target["stage_a_events"][0]
+        same_day_alt = smooth_tickets[1] if len(smooth_tickets) > 1 else smooth_ref
         stall_ref = next((e for e in target["stage_a_events"] if e.get("passive_degradation")), smooth_ref)
+        alias_node = next((e for e in target["stage_a_events"] if e["role"] == "alias_dialogue"), smooth_ref)
+        branch_node = next((e for e in target["stage_a_events"] if e["role"] == "branch_start"), smooth_ref)
+        clarify_node = next((e for e in target["stage_a_events"] if e["role"] == "clarify_learn"), smooth_ref)
+        consult_node = next((e for e in target["stage_a_events"] if e["role"] == "hypothetical_consult"), smooth_ref)
         ctx = {
             "primary_app": primary_app,
             "primary_sub": p_sub,
             "primary_kqi": smooth_ref["kpi"],
             "primary_alias": p["private_aliases"].get(primary_app, rule_engine.apps[primary_app]["cn"]),
-            "secondary_app": sec_app,
-            "secondary_sub": s_sub,
-            "secondary_kqi": rule_engine.apps[sec_app]["default_kqi"],
+            "primary_occurrence_count": 4,
+            "primary_node_ids": [smooth_ref["node_id"]],
+            "alias_node_id": alias_node["node_id"],
+            "branch_app": sec_app,
+            "branch_sub": s_sub,
+            "branch_kqi": rule_engine.apps[sec_app]["default_kqi"],
+            "branch_start_node_id": branch_node["node_id"],
+            "branch_occurrence_count": 3,
+            "during_ttl_dt": None,
+            "consult_app": consult_node.get("app") or sec_app,
+            "consult_sub": consult_node.get("sub_service") or s_sub,
+            "consult_node_id": consult_node["node_id"],
+            "weak_app": weak_app,
+            "weak_sub": w_sub,
+            "weak_kqi": rule_engine.apps[weak_app]["default_kqi"],
+            "weak_occurrence_count": 1,
+            "weak_node_ids": [smooth_ref["node_id"]],
+            "clarify_node_id": clarify_node["node_id"],
             "mig_old_app": "youku_vod",
+            "mig_old_node_ids": [],
             "mig_new_app": "bilibili_vod",
             "mig_new_sub": "视频点播",
             "mig_new_kqi": rule_engine.apps["bilibili_vod"]["default_kqi"],
+            "mig_new_node_ids": [],
             "unseen_app": unseen,
             "unseen_sub": rule_engine.apps[unseen]["sub_services"][0],
             "v_main": next(iter(p["location_mapping_hidden"].values())),
-            "v_branch": list(p["location_mapping_hidden"].values())[-1],
+            "v_branch": list(p["location_mapping_hidden"].values())[1 % len(p["location_mapping_hidden"])],
             "v_edge": list(p["location_mapping_hidden"].values())[-1],
+            "v_ent": list(p["location_mapping_hidden"].values())[-1],
             "smooth_ref_node": smooth_ref,
+            "same_day_pair": (smooth_ref, same_day_alt),
             "stall_ref_node": stall_ref,
-            "peak_h": p["active_hours"][0] if p["active_hours"] else 19,
+            "noise_node_ids": [],
+            "peak_h": p["active_hours"][0] if p["active_hours"] else 15,
             "last_stage_a_dt": datetime.strptime(target["stage_a_events"][-1]["timestamp"], "%Y-%m-%d %H:%M:%S"),
         }
         rng = random.Random(int(cfg["seed"]) + round_idx * 1000 + g_idx)
         new_case = _build_probe_spec(p, refill_task, len(target["stage_b_eval_cases"]) + g_idx, ctx, rule_engine, rng)
+        new_case["is_refill"] = True
         target["stage_b_eval_cases"].append(new_case)
         added_samples.append({"profile": p, "stage_a_events": [], "stage_b_eval_cases": [new_case]})
     return added_samples
@@ -138,6 +168,39 @@ def run_pipeline(
 
     # Step 3: Reverse-allocate tasks matching all configured ratios & splits
     assigned_personas, tasks_by_user, alloc_summary = allocate_tasks_for_dataset(personas, cfg, registry)
+    user_plans = [
+        {
+            "persona_id": p["persona_id"],
+            "source_seed_id": p["source_seed_id"],
+            "partition": p["partition"],
+            "archetype": p["archetype"],
+            "package_tier": p["package_tier"],
+            "package_cn": p["package_cn"],
+            "activity_tier": p["activity_tier"],
+            "e4_enabled": p.get("e4_enabled", False),
+            "dominant_apps": p.get("dominant_apps") or [],
+            "location_mapping_hidden": p.get("location_mapping_hidden") or {},
+            "sample_factor_card": p.get("sample_factor_card") or {},
+            "planned_tasks": [
+                {
+                    "task_id": t["task_id"],
+                    "primary_tag": t["primary_tag"],
+                    "secondary_tags": t.get("secondary_tags") or [],
+                    "polarity": t["polarity"],
+                    "primitive": t["primitive"],
+                    "expected_interaction_mode": t["expected_interaction_mode"],
+                    "input_modality": t["input_modality"],
+                    "simulator_persona": t.get("simulator_persona"),
+                    "checkpoint_anchor": t["checkpoint_anchor"],
+                    "frequency_band": t["frequency_band"],
+                    "typo_variant_enabled": bool(t.get("typo_variant_enabled")),
+                    "include_optional_kqi": bool(t.get("include_optional_kqi")),
+                }
+                for t in tasks_by_user[p["persona_id"]]
+            ],
+        }
+        for p in assigned_personas
+    ]
 
     # Step 4: Deterministic Stage A storylines, state machine checkpoints & Stage B probe specs
     samples = [
@@ -185,7 +248,7 @@ def run_pipeline(
 
     total_det_errors = sum(r["error_count"] for r in per_sample_qc)
     qc_report: dict[str, Any] = {
-        "schema_version": "3.0",
+        "schema_version": cfg.get("schema_version", "3.1"),
         "all_passed": total_det_errors == 0 and three_gran["granularity_3_storylines"]["split_zero_overlap"],
         "total_deterministic_errors": total_det_errors,
         "refill_log": refill_log,
@@ -201,9 +264,9 @@ def run_pipeline(
         "api_usage": client.usage if client is not None else {},
     }
 
-    # Step 7: Atomic dual-view export + reload dual-view isolation verification + 4-panel dashboard
+    # Step 7: Atomic dual-view export + reload dual-view isolation verification + dashboard + QA workbench
     run_summary = export_run_artifacts(
-        run_dir, effective_run_id, samples, cfg, registry, rule_engine, qc_report, llm_telemetry
+        run_dir, effective_run_id, samples, cfg, registry, rule_engine, qc_report, llm_telemetry, user_plans=user_plans
     )
     reload_errors = verify_exported_dual_view_isolation(run_dir)
     if reload_errors:
@@ -211,16 +274,18 @@ def run_pipeline(
         qc_report["all_passed"] = False
         run_summary["reload_isolation_errors"] = len(reload_errors)
         run_summary["all_passed"] = False
-        # Re-export updated qc_report & summary
         export_run_artifacts(
-            run_dir, effective_run_id, samples, cfg, registry, rule_engine, qc_report, llm_telemetry
+            run_dir, effective_run_id, samples, cfg, registry, rule_engine, qc_report, llm_telemetry, user_plans=user_plans
         )
 
     dash_path, index_path = build_and_write_dashboards(
         dashboard_root, effective_run_id, samples, cfg, registry, qc_report, run_summary
     )
+    workbench_path = build_and_write_qa_workbench(
+        dashboard_root, effective_run_id, samples, cfg, registry, qc_report, run_summary, user_plans
+    )
     logger.info(
-        "Run %s finished: all_passed=%s, users=%d, sessions=%d, gaps=%d, det_errors=%d, dashboard=%s",
+        "Run %s finished: all_passed=%s, users=%d, sessions=%d, gaps=%d, det_errors=%d, dashboard=%s, workbench=%s",
         effective_run_id,
         run_summary["all_passed"],
         run_summary["total_users"],
@@ -228,11 +293,13 @@ def run_pipeline(
         run_summary["dimension_gap_count"],
         run_summary["deterministic_errors"],
         dash_path,
+        workbench_path,
     )
     return {
         "run_id": effective_run_id,
         "run_dir": str(run_dir),
         "dashboard_path": str(dash_path),
+        "workbench_path": str(workbench_path),
         "index_path": str(index_path),
         "summary": run_summary,
     }

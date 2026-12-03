@@ -1,29 +1,36 @@
-"""Two-stage automated QC gate (100% deterministic + reload isolation + 20% heterogeneous LLM audit)."""
+"""Two-stage automated QC gate (V3.1 deterministic hard checks + reload isolation + heterogeneous LLM audit)."""
 
 from __future__ import annotations
 
 import json
 import logging
 import random
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from src.pipeline.llm_generator import REQUIRED_3GPP_OPT1_KEYS, check_clean_text
 from src.pipeline.memory_state_machine import (
     DIALOGUE_MANDATORY_ROLES,
     NOISE_ROLES,
     apply_node_to_memory,
     init_cold_memory_state,
+    validate_memory_invariants,
 )
-from src.pipeline.prompts.audit_prompts import SEMANTIC_AUDIT_SYSTEM
+from src.pipeline.prompts.audit_prompts import SEMANTIC_AUDIT_SYSTEM, STAGE_A_FAITHFULNESS_SYSTEM
 from src.pipeline.rule_engine import BusinessRuleEngine
+from src.pipeline.task_allocator import PRIMITIVE_SPECS
 
 logger = logging.getLogger(__name__)
+
+RES_MENTION_RE = re.compile(r"(2160|1080|720|540|480|360|270)\s*[pP]")
 
 FORBIDDEN_AGENT_VIEW_KEYS = {
     "role",
     "coop_mode",
     "scope",
+    "resolved_scope",
     "kpi",
     "passive_degradation",
     "memory_events",
@@ -31,10 +38,15 @@ FORBIDDEN_AGENT_VIEW_KEYS = {
     "gold_superseded_count",
     "gold_procedural_count",
     "gold_intent_template",
+    "gold_3gpp_intent",
+    "gold_evidence_node_ids",
+    "forbidden_evidence_node_ids",
     "user_simulator_spec",
     "hidden_slots",
     "final_gold_memory_state",
     "multi_point_snapshots",
+    "node_truth_labels",
+    "run_status",
 }
 
 
@@ -43,12 +55,14 @@ def validate_sample_deterministic(
     cfg: dict[str, Any],
     rule_engine: BusinessRuleEngine,
 ) -> dict[str, Any]:
-    """Run all 100% deterministic hard checks on one user sample."""
+    """Run all 100% deterministic V3.1 hard checks on one user sample."""
     errors: list[str] = []
     uid = sample["persona_id"]
     events = sample["stage_a_events"]
-    n_min = int(cfg["memory"]["n_min_promote"])
+    freq_bands = cfg["memory"]["frequency_bands"]
     min_ticket_ratio = float(cfg["ratios"]["ticket_ratio_min"])
+    pkg = sample["profile"]["package_tier"]
+    mos_baseline = rule_engine.package_baseline(pkg)
     venues = set((sample["profile"].get("location_mapping_hidden") or {}).values())
 
     # 1) Ticket ratio lower bound
@@ -57,35 +71,69 @@ def validate_sample_deterministic(
     if ticket_ratio < min_ticket_ratio:
         errors.append(f"G4.1_TICKET_RATIO_LOW:{ticket_ratio:.2%}<{min_ticket_ratio:.0%}")
 
-    # 2) Chronological monotonicity + carrier legality + physical location isolation + jargon guard
+    # 2) Stage A chronological, carrier, zero-venue-leak, MOS baseline, short duration, evening scope, non-overlap, dialogue quality
     prev_ts = ""
+    last_app_end: dict[str, str] = {}
     for e in events:
         if prev_ts and e["timestamp"] < prev_ts:
             errors.append(f"NON_MONOTONIC_STAGE_A:{e['node_id']}")
         prev_ts = e["timestamp"]
         if e["role"] in DIALOGUE_MANDATORY_ROLES and e["carrier"] != "dialogue":
             errors.append(f"CARRIER_VIOLATION:{e['node_id']}:{e['role']}")
+
         if e["carrier"] == "ticket":
-            payload_str = json.dumps(e.get("ticket_payload") or {}, ensure_ascii=False)
+            tp = e.get("ticket_payload") or {}
+            app_id = str(tp.get("app_id") or e.get("app") or "")
+            t_start = str(tp.get("start_time") or e.get("timestamp") or "")
+            t_end = str(tp.get("end_time") or "")
+            if app_id and t_start and app_id in last_app_end and t_start < last_app_end[app_id]:
+                errors.append(f"STAGE_A_TICKET_OVERLAP:{e['node_id']}:{app_id}:{t_start}<{last_app_end[app_id]}")
+            if app_id and t_end and (app_id not in last_app_end or t_end > last_app_end[app_id]):
+                last_app_end[app_id] = t_end
+            payload_str = json.dumps(tp, ensure_ascii=False)
             if any(v and v in payload_str for v in venues):
                 errors.append(f"U6.2_VENUE_LEAK_IN_TICKET:{e['node_id']}")
+            raw_scope = str(e.get("scope") or "")
+            if any(v and v in raw_scope for v in venues):
+                errors.append(f"P0_6_PRE_DIALOGUE_VENUE_LEAK_IN_SCOPE:{e['node_id']}")
+            if e["role"] == "short_ticket_noise" and int(tp.get("duration_min", 0)) < 1:
+                errors.append(f"SHORT_NOISE_ZERO_DURATION:{e['node_id']}")
+            if e.get("run_status") == "smooth" and not e.get("passive_degradation") and e.get("mos_observed") is not None:
+                mos_val = float(e["mos_observed"])
+                if mos_val < mos_baseline - 0.05:
+                    errors.append(f"SMOOTH_TICKET_BELOW_BASELINE:{e['node_id']}:{mos_val:.2f}<{mos_baseline:.2f}")
+            if raw_scope == "晚间固定娱乐":
+                h = datetime.strptime(e["timestamp"], "%Y-%m-%d %H:%M:%S").hour
+                app_cat = rule_engine.apps.get(e.get("app", ""), {}).get("category")
+                if not (18 <= h <= 23):
+                    errors.append(f"EVENING_SCOPE_BAD_HOUR:{e['node_id']}:h={h}")
+                if app_cat != "entertainment":
+                    errors.append(f"EVENING_SCOPE_NON_ENTERTAINMENT:{e['node_id']}:{e.get('app')}")
         else:
             turns = e.get("dialogue_turns") or []
             if not turns:
                 errors.append(f"EMPTY_DIALOGUE_TURNS:{e['node_id']}")
-            turns_str = json.dumps(turns, ensure_ascii=False)
-            if "46000" in turns_str:
-                errors.append(f"U6.2_CELL_LEAK_IN_DIALOGUE:{e['node_id']}")
-            for t in turns:
-                if t.get("role") == "user":
-                    low = str(t.get("content", "")).lower()
-                    if any(j in low for j in ("mos", "kqi", "rtt_ms", "loss_ratio")):
-                        errors.append(f"USER_JARGON_LEAK_STAGE_A:{e['node_id']}")
+            else:
+                if turns[-1].get("role") != "assistant":
+                    errors.append(f"STAGE_A_UNCLOSED_ON_USER:{e['node_id']}")
+                allow_live = e.get("app") in (None, "douyin_live", "huya_live")
+                for idx_t, t in enumerate(turns):
+                    expected_r = "user" if idx_t % 2 == 0 else "assistant"
+                    if t.get("role") != expected_r:
+                        errors.append(f"STAGE_A_ROLE_REVERSAL:{e['node_id']}:t{idx_t + 1}")
+                    is_final_a = (idx_t == len(turns) - 1) and expected_r == "assistant"
+                    t_errs = check_clean_text(
+                        str(t.get("content", "")),
+                        allow_live_words=allow_live if expected_r == "user" else True,
+                        is_final_agent=is_final_a,
+                    )
+                    for te in t_errs:
+                        errors.append(f"STAGE_A_TEXT_GUARD:{e['node_id']}:t{idx_t + 1}:{te}")
 
     # 3) Noise invariance on semantic & procedural memory
     state = init_cold_memory_state()
     for e in events:
-        after, _ = apply_node_to_memory(state, e, n_min=n_min)
+        after, _ = apply_node_to_memory(state, e, frequency_bands=freq_bands)
         if e["role"] in NOISE_ROLES:
             if state["semantic_memory"] != after["semantic_memory"]:
                 errors.append(f"U8.5_NOISE_POLLUTED_SEMANTIC:{e['node_id']}")
@@ -93,26 +141,71 @@ def validate_sample_deterministic(
                 errors.append(f"U8.5_NOISE_POLLUTED_PROCEDURAL:{e['node_id']}")
         state = after
 
-    # 4) E4 dual-stage snapshot check
+    # 4) Multi-checkpoint, Gold-First memory ledger invariants, & E4 snapshot check
+    errors.extend(validate_memory_invariants(sample.get("multi_point_snapshots") or [], events, venues))
+    snap_by_label = {s["checkpoint_label"]: s for s in sample.get("multi_point_snapshots") or []}
     if sample.get("e4_enabled"):
-        labels = {s["checkpoint_label"] for s in sample.get("multi_point_snapshots") or []}
-        if "Stage1_Freeze" not in labels or "StageA_End" not in labels:
-            errors.append(f"E4_MISSING_STAGE_SNAPSHOTS:{sorted(labels)}")
+        if "Stage1_Freeze" not in snap_by_label or "StageA_End" not in snap_by_label:
+            errors.append(f"E4_MISSING_STAGE_SNAPSHOTS:{sorted(snap_by_label.keys())}")
 
-    # 5) Stage B case checks: timestamp, time arithmetic, KQI/MOS validity, anti-leakage, simulator spec
+    # 5) Stage B case checks
     stage_a_end_ts = events[-1]["timestamp"] if events else ""
+    seen_prims: dict[str, int] = {}
     failed_case_ids: list[str] = []
+
     for case in sample.get("stage_b_eval_cases") or []:
         cid = case["case_id"]
         c_errs: list[str] = []
+        prim = case.get("primitive", "")
+        mode = case.get("expected_interaction_mode", "")
+        modality = case.get("input_modality", "natural_language")
+
+        # Per-user duplicate primitive check (<= 1, excluding explicit refill)
+        if not case.get("is_refill"):
+            seen_prims[prim] = seen_prims.get(prim, 0) + 1
+            if seen_prims[prim] > 1:
+                c_errs.append(f"DUPLICATE_PRIMITIVE_PER_USER:{cid}:{prim}")
+
+        # Strict primitive whitelist check
+        pspec = PRIMITIVE_SPECS.get(prim)
+        if pspec:
+            if mode not in pspec["allowed_modes"]:
+                c_errs.append(f"PRIMITIVE_MODE_MISMATCH:{cid}:{prim}!={mode}")
+            if bool(case.get("requires_memory")) != bool(pspec["requires_memory"]):
+                c_errs.append(f"PRIMITIVE_REQ_MEM_MISMATCH:{cid}:{prim}")
+
+        # Checkpoint timestamp causality check
+        ckpt_anchor = case.get("checkpoint_anchor", "StageA_End")
+        if ckpt_anchor == "During_TTL" and "During_TTL" in snap_by_label:
+            anchor_ts = snap_by_label["During_TTL"]["timestamp"]
+        else:
+            anchor_ts = stage_a_end_ts
+        if anchor_ts and case["query_timestamp"] <= anchor_ts:
+            c_errs.append(f"STAGE_B_BEFORE_CHECKPOINT:{cid}:{case['query_timestamp']}<={anchor_ts}")
+
+        # Text cleanliness & modality check
         q_txt = (case.get("user_turn1") or "").strip()
+        tpl = case.get("gold_intent_template")
+        app_id = tpl.get("app") if isinstance(tpl, dict) else None
+        allow_live = app_id in (None, "douyin_live", "huya_live")
         if not q_txt:
             c_errs.append(f"EMPTY_USER_TURN1:{cid}")
-        if stage_a_end_ts and case["query_timestamp"] <= stage_a_end_ts:
-            c_errs.append(f"STAGE_B_BEFORE_STAGE_A:{cid}")
-        low_q = q_txt.lower()
-        if "46000" in low_q or any(j in low_q for j in ("mos", "kqi", "rtt_ms", "loss_ratio")):
-            c_errs.append(f"USER_JARGON_LEAK_PROBE:{cid}")
+        elif modality == "semi_structured_3gpp_opt1":
+            try:
+                obj = json.loads(q_txt)
+                missing_k = [k for k in REQUIRED_3GPP_OPT1_KEYS if k not in obj]
+                extra_k = sorted(set(obj.keys()) - set(REQUIRED_3GPP_OPT1_KEYS))
+                if missing_k:
+                    c_errs.append(f"MISSING_3GPP_OPT1_KEYS:{cid}:{missing_k}")
+                if extra_k:
+                    c_errs.append(f"EXTRA_3GPP_OPT1_KEYS:{cid}:{extra_k}")
+                for te in check_clean_text(" ".join(str(v) for v in obj.values()), allow_live_words=allow_live):
+                    c_errs.append(f"PROBE_TEXT_GUARD:{cid}:{te}")
+            except Exception:
+                c_errs.append(f"INVALID_3GPP_OPT1_JSON:{cid}")
+        else:
+            for te in check_clean_text(q_txt, allow_live_words=allow_live):
+                c_errs.append(f"PROBE_TEXT_GUARD:{cid}:{te}")
 
         spec = case.get("probe_spec") or {}
         explicit_str = json.dumps(spec.get("explicit_slots") or {}, ensure_ascii=False)
@@ -120,14 +213,26 @@ def validate_sample_deterministic(
             if tok and len(tok) >= 2 and tok in q_txt and tok not in explicit_str:
                 c_errs.append(f"HIDDEN_ANSWER_LEAK:{cid}:{tok}")
 
-        tpl = case.get("gold_intent_template")
+        # Intent template, MOS baseline, query_timestamp < start_time, and 3GPP Option 2 GT check
         if isinstance(tpl, dict):
-            _validate_intent_template(cid, tpl, sample["profile"]["package_tier"], rule_engine, c_errs)
+            _validate_intent_template(cid, tpl, pkg, rule_engine, case["query_timestamp"], c_errs)
+            if not case.get("gold_3gpp_intent"):
+                c_errs.append(f"MISSING_GOLD_3GPP_OPTION2:{cid}")
 
-        if case.get("expected_interaction_mode", "").startswith(("I2.", "I3.")):
+        # Simulator spec & resolution consistency check
+        if mode.startswith(("I2.", "I3.")):
             sim = case.get("user_simulator_spec")
             if not sim or not sim.get("reply_rule"):
                 c_errs.append(f"MISSING_SIMULATOR_SPEC:{cid}")
+            else:
+                for te in check_clean_text(str(sim["reply_rule"]), allow_live_words=True):
+                    c_errs.append(f"SIM_RULE_TEXT_GUARD:{cid}:{te}")
+                if mode not in ("I3.5", "I2.6") and isinstance(tpl, dict) and isinstance(tpl.get("kqi"), dict):
+                    gold_res = tpl["kqi"].get("resolution")
+                    if gold_res is not None:
+                        mentioned = {int(m) for m in RES_MENTION_RE.findall(str(sim["reply_rule"]))}
+                        if mentioned and int(gold_res) not in mentioned:
+                            c_errs.append(f"SIM_RULE_RES_CONFLICT:{cid}:rule={sorted(mentioned)}!=gold={gold_res}")
 
         if c_errs:
             failed_case_ids.append(cid)
@@ -151,6 +256,7 @@ def _validate_intent_template(
     tpl: dict[str, Any],
     pkg_tier: str,
     rule_engine: BusinessRuleEngine,
+    query_ts: str,
     errors: list[str],
 ) -> None:
     st, et, dur = tpl.get("start_time"), tpl.get("end_time"), tpl.get("duration_min")
@@ -162,16 +268,24 @@ def _validate_intent_template(
             diff += 1440
         if diff != int(dur):
             errors.append(f"TIME_ARITHMETIC_MISMATCH:{cid}:{st}-{et}!={dur}m")
+        q_dt = datetime.strptime(query_ts, "%Y-%m-%d %H:%M:%S")
+        target_date = tpl.get("target_date") or q_dt.strftime("%Y-%m-%d")
+        target_start_dt = datetime.strptime(f"{target_date} {st}:00", "%Y-%m-%d %H:%M:%S")
+        if target_start_dt <= q_dt:
+            errors.append(f"QUERY_AFTER_START_TIME:{cid}:q={query_ts}>=target={target_start_dt}")
 
+    baseline = rule_engine.package_baseline(pkg_tier)
     sub_intents = tpl.get("multi_intents") if isinstance(tpl.get("multi_intents"), list) else [tpl]
     for idx, sub in enumerate(sub_intents):
         app_id = sub.get("app")
         biz_id = sub.get("business_id") or (rule_engine.resolve_business_id(app_id, sub.get("sub_service")) if app_id else None)
         kqi = sub.get("kqi")
         if biz_id and isinstance(kqi, dict):
-            k_errs = rule_engine.validate_kqi(biz_id, kqi)
-            for ke in k_errs:
+            for ke in rule_engine.validate_kqi(biz_id, kqi):
                 errors.append(f"KQI_INVALID:{cid}[{idx}]:{ke}")
+            mos = rule_engine.evaluate_mos(kqi, biz_id)
+            if mos is not None and mos < baseline - 0.05:
+                errors.append(f"GOLD_MOS_BELOW_BASELINE:{cid}[{idx}]:{mos:.2f}<{baseline:.2f}")
 
 
 def run_heterogeneous_llm_audit(
@@ -221,8 +335,12 @@ def run_heterogeneous_llm_audit(
                     "primary_tag": c["primary_tag"],
                     "polarity": c["polarity"],
                     "requires_memory": c["requires_memory"],
+                    "input_modality": c.get("input_modality", "natural_language"),
+                    "frequency_band": c.get("frequency_band"),
+                    "expression_tags": c.get("expression_tags"),
                     "expected_interaction_mode": c["expected_interaction_mode"],
                     "user_turn1": c["user_turn1"],
+                    "simulator_reply_rule": (c.get("user_simulator_spec") or {}).get("reply_rule"),
                     "expression_guidance": c["probe_spec"].get("expression_guidance"),
                     "hidden_slots": c["probe_spec"].get("hidden_slots"),
                     "gold_intent_template": c["gold_intent_template"],
@@ -230,9 +348,9 @@ def run_heterogeneous_llm_audit(
                 },
                 ensure_ascii=False,
             ),
-            "max_tokens": 350,
+            "max_tokens": 420,
             "temperature": 0.1,
-            "tag": f"audit:{c['case_id']}",
+            "tag": f"audit_v321:{c['case_id']}",
         }
         for s, c in chosen_pairs
     ]
@@ -256,6 +374,61 @@ def run_heterogeneous_llm_audit(
             "passed": ok,
             "issues": r.get("issues") or [],
         })
+
+    # Stage A Text-to-Gold Faithfulness Audit (sample 1-2 users)
+    faith_users = rng.sample(samples, min(max(1, len(samples) // 3), len(samples)))
+    faith_reqs = [
+        {
+            "model": judge_model,
+            "system": STAGE_A_FAITHFULNESS_SYSTEM,
+            "user": json.dumps(
+                {
+                    "persona_id": s["persona_id"],
+                    "stage_a_raw_dialogues": [
+                        {"node_id": e["node_id"], "timestamp": e["timestamp"], "venue": e["venue"], "turns": e["dialogue_turns"]}
+                        for e in s["stage_a_events"] if e["carrier"] == "dialogue"
+                    ],
+                    "stage_a_ticket_summary": [
+                        {
+                            "node_id": e["node_id"],
+                            "timestamp": e["timestamp"],
+                            "app": e["ticket_payload"]["app_id"],
+                            "cell": e["ticket_payload"]["cell_id"],
+                            "dur": e["ticket_payload"]["duration_min"],
+                            "rat": e["ticket_payload"]["rat_type"],
+                            "rtt_ms": e["ticket_payload"]["rtt_ms"],
+                            "loss_ratio": e["ticket_payload"]["loss_ratio"],
+                            "stalling_s": e["ticket_payload"]["stalling_duration_s"],
+                        }
+                        for e in s["stage_a_events"] if e["carrier"] == "ticket"
+                    ],
+                    "final_gold_memory_state": {
+                        "cell_venue_bindings": s["final_gold_memory_state"].get("cell_venue_bindings"),
+                        "semantic_memory": s["final_gold_memory_state"]["semantic_memory"],
+                        "procedural_memory": s["final_gold_memory_state"]["procedural_memory"],
+                    },
+                },
+                ensure_ascii=False,
+            ),
+            "max_tokens": 900,
+            "temperature": 0.1,
+            "tag": f"faith_v321:{s['persona_id']}",
+        }
+        for s in faith_users
+    ]
+    faith_resps = client.batch_call_json(faith_reqs)
+    faith_details = [
+        {
+            "persona_id": s["persona_id"],
+            "overall_score": round(float(r.get("overall_score") or 0.0), 2),
+            "derivable_score": r.get("derivable_score"),
+            "completeness_score": r.get("completeness_score"),
+            "passed": bool(r.get("passed")) and float(r.get("overall_score") or 0.0) >= min_score,
+            "issues": r.get("issues") or [],
+        }
+        for s, r in zip(faith_users, faith_resps)
+    ]
+
     return {
         "enabled": True,
         "judge_model": judge_model,
@@ -264,6 +437,7 @@ def run_heterogeneous_llm_audit(
         "pass_rate": round(passed_cnt / max(len(chosen_pairs), 1), 4),
         "avg_score": round(sum(scores) / max(len(scores), 1), 2),
         "details": details,
+        "stage_a_faithfulness_audit": faith_details,
     }
 
 
@@ -272,7 +446,7 @@ def compute_three_granularity_stats(
     registry: dict[str, Any],
     cfg: dict[str, Any],
 ) -> dict[str, Any]:
-    """Compute 3-granularity audit: (1) dimension coverage & gaps, (2) session structure, (3) storyline & isolation."""
+    """Compute 3-granularity audit: (1) dimension coverage & gaps, (2) session & modality structure, (3) storyline & isolation."""
     enabled_dims = [
         d for d in registry["minimal_dimensions"]
         if d.get("enabled", True) and d.get("evaluatable_in_stage_b", True)
@@ -280,17 +454,11 @@ def compute_three_granularity_stats(
     all_cases = [c for s in samples for c in s["stage_b_eval_cases"]]
     total_sessions = max(len(all_cases), 1)
 
-    # Granularity 1: Dimension coverage (primary vs expanded, pos vs neg)
     dim_matrix: dict[str, dict[str, Any]] = {}
     for d in enabled_dims:
         dim_matrix[d["code"]] = {
-            "code": d["code"],
-            "name": d["name"],
-            "module": d["module"],
-            "primary_pos": 0,
-            "primary_neg": 0,
-            "primary_total": 0,
-            "expanded_total": 0,
+            "code": d["code"], "name": d["name"], "module": d["module"],
+            "primary_pos": 0, "primary_neg": 0, "primary_total": 0, "expanded_total": 0,
         }
     for c in all_cases:
         pt = c["primary_tag"]
@@ -311,23 +479,29 @@ def compute_three_granularity_stats(
         if row["primary_neg"] == 0:
             gaps.append({"code": code, "polarity": "negative", "reason": "zero_primary_negative"})
 
-    # Granularity 2: Session structure (unique sessions, ratios, complexity, 21 modes)
     mode_counts: dict[str, int] = {}
     complexity_by_split: dict[str, dict[str, int]] = {}
+    mod_counts: dict[str, int] = {}
+    freq_counts: dict[str, int] = {}
     for c in all_cases:
         m = c["expected_interaction_mode"]
         mode_counts[m] = mode_counts.get(m, 0) + 1
         sp = c["partition"]
         complexity_by_split.setdefault(sp, {"rule": 0, "small_model": 0, "large_model": 0})
         complexity_by_split[sp][c["complexity_tier"]] += 1
+        im = c.get("input_modality", "natural_language")
+        mod_counts[im] = mod_counts.get(im, 0) + 1
+        fb = c.get("frequency_band", "cold_start")
+        freq_counts[fb] = freq_counts.get(fb, 0) + 1
 
     actual_ratios = {
         "requires_memory_ratio": round(sum(1 for c in all_cases if c["requires_memory"]) / total_sessions, 4),
         "positive_ratio": round(sum(1 for c in all_cases if c["polarity"] == "positive") / total_sessions, 4),
         "composite_ratio": round(sum(1 for c in all_cases if c["is_composite"]) / total_sessions, 4),
+        "semi_structured_3gpp_opt1_ratio": round(mod_counts.get("semi_structured_3gpp_opt1", 0) / total_sessions, 4),
+        "natural_language_ratio": round(mod_counts.get("natural_language", 0) / total_sessions, 4),
     }
 
-    # Granularity 3: Storyline & split isolation (unique personas, zero overlap across splits)
     split_users: dict[str, set[str]] = {}
     seed_ids: set[str] = set()
     ticket_ratios: list[float] = []
@@ -358,7 +532,11 @@ def compute_three_granularity_stats(
                 "requires_memory_ratio": cfg["ratios"]["requires_memory_ratio"],
                 "positive_ratio": cfg["ratios"]["positive_ratio"],
                 "composite_ratio": cfg["ratios"]["composite_ratio"],
+                "semi_structured_3gpp_opt1_ratio": cfg["ratios"]["input_modality_probs"]["semi_structured_3gpp_opt1"],
+                "natural_language_ratio": cfg["ratios"]["input_modality_probs"]["natural_language"],
             },
+            "input_modality_counts": mod_counts,
+            "frequency_band_counts": freq_counts,
             "complexity_by_split": complexity_by_split,
             "target_complexity_by_split": cfg["ratios"]["complexity_targets"],
             "interaction_mode_counts": mode_counts,

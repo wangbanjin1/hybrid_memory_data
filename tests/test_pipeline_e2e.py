@@ -39,17 +39,37 @@ def test_minimal_20_dry_run_end_to_end(tmp_path: Path) -> None:
     assert summary["deterministic_errors"] == 0
     assert summary["reload_isolation_errors"] == 0
     assert summary["dimension_gap_count"] == 0
+    assert summary["actual_ratios"]["semi_structured_3gpp_opt1_ratio"] > 0.1
+    assert summary["total_sessions"] >= 160  # 20 users * 8..12 sessions/user
 
     run_dir = Path(res["run_dir"])
-    assert (run_dir / "manifest.json").exists()
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["schema_version"] == "3.2"
     assert (run_dir / "resolved_config.json").exists()
+    assert (run_dir / "user_plans.json").exists()
     assert (run_dir / "read_only_env" / "user_packages.json").exists()
-    assert (run_dir / "read_only_env" / "rag_rules.json").exists()
+    rag_rules = json.loads((run_dir / "read_only_env" / "rag_rules.json").read_text(encoding="utf-8"))
+    assert "ticket_quality_judgment_rules" in rag_rules
     for sp in ("Dev", "Eval", "Held-out"):
-        assert (run_dir / "agent_inputs" / f"{sp}.jsonl").exists()
-        assert (run_dir / "eval_ground_truth" / f"{sp}.jsonl").exists()
+        ai_path = run_dir / "agent_inputs" / f"{sp}.jsonl"
+        assert ai_path.exists()
+        assert '"run_status"' not in ai_path.read_text(encoding="utf-8")
+        gt_path = run_dir / "eval_ground_truth" / f"{sp}.jsonl"
+        assert gt_path.exists()
+        for line in gt_path.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            for c in row["stage_b_eval_cases"]:
+                g3 = c.get("gold_3gpp_intent")
+                if g3:
+                    tdate = c["gold_intent_template"].get("target_date")
+                    assert tdate
+                    items = g3 if isinstance(g3, list) else [g3]
+                    for item in items:
+                        assert item["execution"]["constraint"]["target_date"] == tdate
 
     dash = Path(res["dashboard_path"])
+    wb = Path(res["workbench_path"])
     idx = Path(res["index_path"])
     assert dash.exists() and "混合记忆数据流水线监控看板" in dash.read_text(encoding="utf-8")
+    assert wb.exists() and "resolved_config.json" in wb.read_text(encoding="utf-8")
     assert idx.exists() and "test_minimal_20" in idx.read_text(encoding="utf-8")

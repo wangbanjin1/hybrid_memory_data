@@ -7,8 +7,8 @@
       "Held-out": 0.3
     },
     "sessions_per_user": {
-      "min": 6,
-      "max": 8
+      "min": 8,
+      "max": 12
     },
     "e4_user_ratio": 0.35,
     "e4_probes_per_user": 2

@@ -30,6 +30,7 @@ def _build_dashboard_payload(
             "package_tier": s["profile"]["package_tier"],
             "e4_enabled": s.get("e4_enabled", False),
             "noise_band": s.get("noise_band", "medium"),
+            "sample_factor_card": s.get("sample_factor_card") or {},
             "speaking_style": s["profile"]["speaking_style"],
             "unobserved_dims": s["profile"]["unobserved_dims"],
             "agent_view": build_clean_agent_input_record(s),
@@ -274,6 +275,7 @@ function renderTab1() {{
           ${{renderRatioBar('需用记忆占比 (requires_memory_ratio)', ar.requires_memory_ratio, tr.requires_memory_ratio, tol)}}
           ${{renderRatioBar('正向样例占比 (positive_ratio)', ar.positive_ratio, tr.positive_ratio, tol)}}
           ${{renderRatioBar('多维复合占比 (composite_ratio)', ar.composite_ratio, tr.composite_ratio, tol)}}
+          ${{renderRatioBar('半结构化 3GPP Option 1 占比', ar.semi_structured_3gpp_opt1_ratio || 0, tr.semi_structured_3gpp_opt1_ratio ?? APP.config.ratios.input_modality_probs.semi_structured_3gpp_opt1, tol)}}
           ${{renderRatioBar('Stage A 后台单据最低占比 (min_ticket_ratio)', g3.min_ticket_ratio, APP.config.ratios.ticket_ratio_min, 0.5)}}
         </tbody>
       </table>
@@ -395,8 +397,10 @@ function renderTab3() {{
           <span class="pill ${{c.polarity==='positive'?'pass':'fail'}}">${{c.polarity}}</span>
           <span class="pill info">${{esc(c.complexity_tier)}}</span>
           <span class="pill info">${{esc(c.expected_interaction_mode)}}</span>
+          <span class="pill info">${{esc(c.input_modality || 'natural_language')}}</span>
+          <span class="pill info">${{esc(c.frequency_band || 'cold_start')}}</span>
         </td>
-        <td><strong>提问：</strong>${{esc(c.user_turn1)}}<br/><span style="color:var(--muted)">${{esc(c.eval_focus)}}</span></td>
+        <td><strong>提问：</strong>${{esc(c.user_turn1)}}<br/><span style="color:var(--muted)">[${{esc(c.checkpoint_anchor || 'StageA_End')}}] ${{esc(c.eval_focus)}}</span></td>
         <td><pre>${{esc(JSON.stringify(c.gold_intent_template, null, 2))}}</pre></td>
         <td><pre>${{esc(JSON.stringify(c.user_simulator_spec, null, 2))}}</pre></td>
       </tr>`).join('');
@@ -404,6 +408,7 @@ function renderTab3() {{
         <div class="card">
           <h3>${{esc(u.persona_id)}} · ${{esc(u.archetype)}}（${{esc(u.package_cn)}} / ${{esc(u.partition)}}）</h3>
           <p class="sub">说话风格：${{esc(u.speaking_style)}} ｜ 原始未观测空值（严禁补默认）：<code>${{esc((u.unobserved_dims||[]).join(', ') || '无')}}</code></p>
+          <p class="sub"><strong>样本因子配置卡：</strong><code>${{esc(JSON.stringify(u.sample_factor_card || {{}}))}}</code></p>
           <h3>多时间点 &amp; E4 冻结标准记忆快照</h3>
           <table><thead><tr><th>检查点</th><th>时间戳</th><th>记忆规模</th><th>语义记忆快照</th></tr></thead><tbody>${{ckRows}}</tbody></table>
           <h3>Stage B 测试用例与真值对照（${{u.gold_view.stage_b_eval_cases.length}} 题）</h3>

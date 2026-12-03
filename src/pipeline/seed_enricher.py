@@ -1,4 +1,4 @@
-"""Rule + optional LLM hybrid persona enrichment with per-user disk caching."""
+"""Rule + optional LLM hybrid persona enrichment with strong archetype-app-venue coupling."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ from typing import Any
 from src.pipeline.prompts.enrichment_prompts import PERSONA_ENRICH_SYSTEM
 
 logger = logging.getLogger(__name__)
+
+BANNED_STYLE_TOKENS: tuple[str, ...] = ("家人们", "上链接", "老铁", "46000", "mos", "kqi", "kbps")
 
 RAW_APP_TO_CANONICAL: dict[str, str] = {
     "youku_vod": "youku_vod",
@@ -31,36 +33,36 @@ RAW_APP_TO_CANONICAL: dict[str, str] = {
 ARCHETYPE_PROFILES: list[dict[str, Any]] = [
     {
         "archetype": "商务差旅人士",
-        "primary_apps": ["tencentmeeting", "dingtalk_meeting", "weixin_voip"],
-        "venues": ["科技园独立会议室", "异地出差驻地酒店", "高铁二等座车厢"],
-        "style": "干练直接、重时间节点，习惯把常用配置简称为老样子",
+        "primary_apps": ["tencentmeeting", "dingtalk_meeting", "weixin_voip", "baidupan_file"],
+        "venues": ["科技园三楼小会议室", "异地出差驻地酒店", "城际高铁二等座车厢"],
+        "style": "干练直接、看重时间节点，习惯把常用配置简称为老样子",
         "habits": ["稳着点", "别掉链子", "老样子"],
         "forbidden": ["恳请您", "尊敬的客服", "感谢您的支持"],
         "aliases": {"tencentmeeting": "腾会", "dingtalk_meeting": "钉钉会"},
     },
     {
         "archetype": "程序员",
-        "primary_apps": ["bilibili_vod", "youku_vod", "baidupan_file", "tencentmeeting"],
+        "primary_apps": ["bilibili_vod", "tencentmeeting", "baidupan_file", "youku_vod"],
         "venues": ["居家书房工位", "研发楼开放办公区", "晚高峰地铁车厢"],
-        "style": "务实讲参数，偏好直接说清画质和时延要求，偶尔吐槽卡顿",
-        "habits": ["别卡就行", "稳住", "拉满"],
+        "style": "务实简洁，习惯直说画质和流畅度诉求，偶尔吐槽卡顿",
+        "habits": ["别卡就行", "稳住", "按之前那套"],
         "forbidden": ["亲爱的助手", "请问能否协助", "万分感谢"],
         "aliases": {"bilibili_vod": "小破站", "baidupan_file": "网盘"},
     },
     {
         "archetype": "电商主播",
-        "primary_apps": ["douyin_live", "huya_live", "weixin_voip"],
+        "primary_apps": ["douyin_live", "huya_live", "weixin_voip", "baidupan_file"],
         "venues": ["居家直播间", "临街咖啡厅临时机位", "会展中心活动展台"],
-        "style": "语速紧凑口语化，高度敏感画面卡顿和掉线，常混用开播和看播",
+        "style": "语速紧凑口语化，非常在意画面卡顿和掉线，提问直接干脆",
         "habits": ["千万别卡", "掉帧要命", "保稳一点"],
         "forbidden": ["综上所述", "敬请协助", "特此申请"],
         "aliases": {"douyin_live": "抖播", "huya_live": "虎牙台"},
     },
     {
         "archetype": "手游竞技玩家",
-        "primary_apps": ["wangzherongyao_game", "sanjiaozhouxingdong_game", "tencent_start_cloudgame"],
-        "venues": ["卧室电竞桌", "朋友聚会客厅", "午休茶水间"],
-        "style": "直爽随意，极度在意延迟跳红和丢包，不关心无关参数",
+        "primary_apps": ["wangzherongyao_game", "sanjiaozhouxingdong_game", "tencent_start_cloudgame", "bilibili_vod"],
+        "venues": ["卧室书桌", "客厅沙发", "朋友聚会包间"],
+        "style": "直爽随意，极度在意延迟跳红和丢包，懒得说多余客套话",
         "habits": ["别跳460", "稳住延迟", "开黑"],
         "forbidden": ["烦请贵司", "诚挚感谢", "据此"],
         "aliases": {"wangzherongyao_game": "王者", "sanjiaozhouxingdong_game": "三角洲"},
@@ -68,20 +70,20 @@ ARCHETYPE_PROFILES: list[dict[str, Any]] = [
     {
         "archetype": "自媒体创作者",
         "primary_apps": ["huya_live", "bilibili_vod", "baidupan_file", "douyin_live"],
-        "venues": ["工作室剪辑台", "户外探店街头", "高铁候车厅"],
-        "style": "表达生动、场景切换频繁，常同时挂上传和观看两个任务",
+        "venues": ["工作室剪辑台", "户外探店咖啡馆", "高铁候车厅"],
+        "style": "表达自然生动、场景切换多，常同时挂传素材和视频任务",
         "habits": ["顺便挂着", "别断流", "传素材"],
         "forbidden": ["现向您提出", "请予以保障", "敬礼"],
-        "aliases": {"bilibili_vod": "B站", "baidupan_file": "大盘"},
+        "aliases": {"bilibili_vod": "B站", "baidupan_file": "网盘"},
     },
     {
         "archetype": "远程自由职业者",
         "primary_apps": ["dingtalk_meeting", "weixin_voip", "youku_vod", "tencentmeeting"],
         "venues": ["临街咖啡厅角落", "家里阳台书桌", "共享办公隔间"],
-        "style": "随和口语化，时间弹性大，常在咖啡厅和家里切换工作娱乐",
+        "style": "随和口语化，时间弹性大，常在咖啡厅和家里切换工作与追剧",
         "habits": ["帮我盯着点", "顺畅就行", "换个地儿"],
         "forbidden": ["兹申请", "烦请处理", "谨上"],
-        "aliases": {"youku_vod": "酷酷", "weixin_voip": "微通"},
+        "aliases": {"youku_vod": "酷酷", "weixin_voip": "微信通话"},
     },
 ]
 
@@ -102,29 +104,53 @@ def _infer_package_tier(seed: dict[str, Any], idx: int) -> str:
     return "normal"
 
 
-def _infer_archetype_template(seed: dict[str, Any], idx: int) -> dict[str, Any]:
-    ms = seed["metrics_summary"]
-    freq_apps = seed.get("app_behavior", {}).get("frequent_apps") or {}
-    if ms["ul_share"] >= 0.35:
-        return ARCHETYPE_PROFILES[2]  # 电商主播
-    if ms["n_cells"] >= 8 and ms["workday_share"] >= 0.7:
-        return ARCHETYPE_PROFILES[0]  # 商务差旅人士
-    if any("game" in k or "wangzhe" in k for k in freq_apps):
-        return ARCHETYPE_PROFILES[3]  # 手游竞技玩家
-    return ARCHETYPE_PROFILES[idx % len(ARCHETYPE_PROFILES)]
-
-
-def _extract_canonical_apps(seed: dict[str, Any], tpl: dict[str, Any], valid_apps: set[str]) -> list[str]:
+def _observed_canonical_apps(seed: dict[str, Any], valid_apps: set[str]) -> list[str]:
     freq = seed.get("app_behavior", {}).get("frequent_apps") or {}
     mapped: list[str] = []
     for raw_app, _ in sorted(freq.items(), key=lambda kv: kv[1], reverse=True):
         c = RAW_APP_TO_CANONICAL.get(raw_app)
         if c and c in valid_apps and c not in mapped:
             mapped.append(c)
-    for fallback_app in tpl["primary_apps"]:
-        if fallback_app in valid_apps and fallback_app not in mapped:
-            mapped.append(fallback_app)
-    return mapped[:4]
+    return mapped
+
+
+def _infer_archetype_template(seed: dict[str, Any], idx: int, observed_apps: list[str]) -> dict[str, Any]:
+    """Couple archetype strongly with observed apps and core-network metrics."""
+    ms = seed["metrics_summary"]
+    obs_set = set(observed_apps)
+    if ms["ul_share"] >= 0.35 or ("douyin_live" in obs_set and "huya_live" in obs_set):
+        return ARCHETYPE_PROFILES[2]  # 电商主播
+    if any(a in obs_set for a in ("wangzherongyao_game", "sanjiaozhouxingdong_game", "tencent_start_cloudgame")):
+        return ARCHETYPE_PROFILES[3]  # 手游竞技玩家
+    if ms["n_cells"] >= 8 and ms["workday_share"] >= 0.7:
+        return ARCHETYPE_PROFILES[0]  # 商务差旅人士
+
+    # Score archetypes by overlap with observed apps, breaking ties deterministically by idx.
+    best = ARCHETYPE_PROFILES[idx % len(ARCHETYPE_PROFILES)]
+    best_score = len(obs_set & set(best["primary_apps"]))
+    for offset in range(len(ARCHETYPE_PROFILES)):
+        cand = ARCHETYPE_PROFILES[(idx + offset) % len(ARCHETYPE_PROFILES)]
+        score = len(obs_set & set(cand["primary_apps"]))
+        if score > best_score:
+            best = cand
+            best_score = score
+    return best
+
+
+def _select_coupled_apps(observed_apps: list[str], tpl: dict[str, Any], valid_apps: set[str]) -> list[str]:
+    """Keep observed apps that align with the archetype first, then pad from archetype primary_apps."""
+    tpl_set = set(tpl["primary_apps"])
+    chosen: list[str] = []
+    for app_id in observed_apps:
+        if app_id in tpl_set and app_id in valid_apps and app_id not in chosen:
+            chosen.append(app_id)
+    for app_id in tpl["primary_apps"]:
+        if app_id in valid_apps and app_id not in chosen:
+            chosen.append(app_id)
+    for app_id in observed_apps:
+        if app_id in valid_apps and app_id not in chosen:
+            chosen.append(app_id)
+    return chosen[:4]
 
 
 def _extract_cell_ids(seed: dict[str, Any]) -> list[str]:
@@ -157,12 +183,13 @@ def enrich_seed_deterministic(
 ) -> dict[str, Any]:
     """Build deterministic rule-anchored persona shell without backfilling unobserved nulls."""
     valid_apps = set(cfg["business_rules"]["app_catalog"].keys())
-    tpl = _infer_archetype_template(seed, user_idx)
+    observed_apps = _observed_canonical_apps(seed, valid_apps)
+    tpl = _infer_archetype_template(seed, user_idx, observed_apps)
     pkg_tier = _infer_package_tier(seed, user_idx)
     pkg_info = cfg["business_rules"]["packages"][pkg_tier]
     mos_cfg = cfg["business_rules"]["mos"]
 
-    apps = _extract_canonical_apps(seed, tpl, valid_apps)
+    apps = _select_coupled_apps(observed_apps, tpl, valid_apps)
     cells = _extract_cell_ids(seed)
     venues = list(tpl["venues"])
     loc_map = {cells[i]: venues[i % len(venues)] for i in range(len(cells))}
@@ -186,7 +213,8 @@ def enrich_seed_deterministic(
         "package_cn": pkg_info["cn"],
         "mos_target": mos_cfg["target_by_package"][pkg_tier],
         "mos_baseline": mos_cfg["baseline_by_package"][pkg_tier],
-        "max_mos_allowance": pkg_info["max_mos_allowance"],
+        "allow_low_latency_boost": bool(pkg_info.get("allow_low_latency_boost", False)),
+        "allow_uplink_boost": bool(pkg_info.get("allow_uplink_boost", False)),
         "dominant_apps": apps,
         "active_hours": _extract_active_hours(seed),
         "cell_ids": cells,
@@ -216,16 +244,21 @@ def enrich_personas(
     for idx, seed in enumerate(seeds):
         persona = enrich_seed_deterministic(seed, idx, cfg)
         if use_llm:
-            cache_file = cache_dir / f"enrich_{seed['seed_id']}.json"
+            cache_file = cache_dir / f"enrich_v31_{seed['seed_id']}.json"
             if cfg["llm"].get("enable_cache", True) and cache_file.exists():
                 cached = json.loads(cache_file.read_text(encoding="utf-8"))
-                _merge_llm_enrichment(persona, cached)
+                if _valid_enrichment_json(cached):
+                    _merge_llm_enrichment(persona, cached)
             else:
                 payload = {
                     "persona_id": persona["persona_id"],
                     "archetype": persona["archetype"],
                     "dominant_apps": {
-                        a: cfg["business_rules"]["app_catalog"][a]["cn"] for a in persona["dominant_apps"]
+                        a: {
+                            "cn": cfg["business_rules"]["app_catalog"][a]["cn"],
+                            "sub_services": cfg["business_rules"]["app_catalog"][a]["sub_services"],
+                        }
+                        for a in persona["dominant_apps"]
                     },
                     "active_hours": persona["active_hours"],
                     "package_cn": persona["package_cn"],
@@ -235,7 +268,7 @@ def enrich_personas(
                     system=PERSONA_ENRICH_SYSTEM,
                     user=json.dumps(payload, ensure_ascii=False),
                     max_tokens=450,
-                    tag=f"enrich:{persona['persona_id']}",
+                    tag=f"enrich_v31:{persona['persona_id']}",
                 )
                 if res and _valid_enrichment_json(res):
                     _merge_llm_enrichment(persona, res)
@@ -247,8 +280,8 @@ def enrich_personas(
 
 
 def _valid_enrichment_json(res: dict[str, Any]) -> bool:
-    raw = json.dumps(res, ensure_ascii=False)
-    if "46000" in raw or "mos" in raw.lower():
+    raw = json.dumps(res, ensure_ascii=False).lower()
+    if any(tok in raw for tok in BANNED_STYLE_TOKENS):
         return False
     return bool(res.get("speaking_style") and isinstance(res.get("venues"), list) and len(res["venues"]) >= 2)
 
@@ -256,13 +289,19 @@ def _valid_enrichment_json(res: dict[str, Any]) -> bool:
 def _merge_llm_enrichment(persona: dict[str, Any], res: dict[str, Any]) -> None:
     persona["speaking_style"] = str(res["speaking_style"]).strip()
     if isinstance(res.get("verbal_habits"), list) and res["verbal_habits"]:
-        persona["verbal_habits"] = [str(x).strip() for x in res["verbal_habits"][:5]]
+        cleaned = [str(x).strip() for x in res["verbal_habits"][:5] if not any(b in str(x) for b in BANNED_STYLE_TOKENS)]
+        if cleaned:
+            persona["verbal_habits"] = cleaned
     if isinstance(res.get("forbidden_phrases"), list) and res["forbidden_phrases"]:
         persona["forbidden_phrases"] = [str(x).strip() for x in res["forbidden_phrases"][:5]]
     if isinstance(res.get("private_aliases"), dict):
         for app_id, alias in res["private_aliases"].items():
-            if app_id in persona["dominant_apps"] and str(alias).strip():
-                persona["private_aliases"][app_id] = str(alias).strip()
+            a_txt = str(alias).strip()
+            if app_id in persona["dominant_apps"] and a_txt and not any(b in a_txt for b in BANNED_STYLE_TOKENS):
+                # Never assign livestream-only alias to non-live apps
+                if app_id not in ("douyin_live", "huya_live") and any(w in a_txt for w in ("开播", "推流", "直播")):
+                    continue
+                persona["private_aliases"][app_id] = a_txt
     venues = [str(v).strip() for v in (res.get("venues") or []) if str(v).strip()]
     if len(venues) >= len(persona["cell_ids"]):
         persona["location_mapping_hidden"] = {

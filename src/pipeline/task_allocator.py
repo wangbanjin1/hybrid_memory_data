@@ -1,4 +1,4 @@
-"""Configurable task-quota reverse allocator driven by effective dimension registry."""
+"""Configurable task-quota reverse allocator with strict primitive-mode-persona whitelists (V3.1)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ logger = logging.getLogger(__name__)
 COMPLEXITY_ORDER = {"rule": 1, "small_model": 2, "large_model": 3}
 COMPLEXITY_BY_RANK = {1: "rule", 2: "small_model", 3: "large_model"}
 
-# Compatible secondary dimensions that naturally co-occur in composite sessions.
 COMPATIBLE_SECONDARIES: dict[str, list[str]] = {
     "M1": ["F2", "I2"],
     "M2": ["F2", "I3"],
@@ -30,19 +29,209 @@ SIMULATOR_STRESS_PERSONAS: list[dict[str, str]] = [
     {"id": "Precise", "label": "精确配合型", "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"},
     {"id": "Partial-Vague", "label": "连续模糊挤牙膏型", "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"},
     {"id": "Off-Focus", "label": "连续跑题型", "behavior": "中途夹杂一句无关吐槽，检验 Agent 保持已收集槽位不丢失"},
-    {"id": "Contradictory", "label": "前后自相矛盾型", "behavior": "中途改口变更画质或时间，检验 Agent 清除旧约束并按新条件重算"},
-    {"id": "Factually-Wrong", "label": "持续错误前提型", "behavior": "坚持超出套餐档位或业务物理上限的要求，需 Agent 查规则温和协商平替"},
+    {"id": "Contradictory", "label": "前后自相矛盾型", "behavior": "中途改口变更画质或时间，最终以改口后的新条件作为 Ground Truth"},
+    {"id": "Factually-Wrong", "label": "持续错误前提型", "behavior": "首轮坚持超出套餐档位或业务物理上限的要求，经 Agent 查规则说明后同意合法档内平替"},
     {"id": "Refusal", "label": "甩手拒答型", "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"},
 ]
+SIMULATOR_BY_ID: dict[str, dict[str, str]] = {p["id"]: p for p in SIMULATOR_STRESS_PERSONAS}
 
-# Full Table 4 21-mode pool mapped by complexity & memory/polarity affinity.
-MODE_CATALOG_BY_TIER: dict[str, list[str]] = {
-    "rule": ["I1.1", "I1.2", "I1.4"],
-    "small_model": ["I1.3", "I1.4", "I1.5", "I2.1", "I2.4", "I2.5", "I2.6", "I2.8", "I2.11"],
-    "large_model": [
-        "I1.2", "I1.3", "I1.5", "I2.2", "I2.3", "I2.6", "I2.7", "I2.9", "I2.10",
-        "I2.11", "I3.1", "I3.2", "I3.3", "I3.4", "I3.5",
-    ],
+# Strict primitive whitelist: eliminates mode/memory/simulator mismatches at the root.
+PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
+    "m1_preference_promotion": {
+        "requires_memory": True,
+        "allowed_modes": ["I1.3"],
+        "allowed_simulators": {"I1.3": ["Precise"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "small_model",
+    },
+    "m1_noise_and_passive_reject": {
+        "requires_memory": False,
+        "allowed_modes": ["I2.1"],
+        "allowed_simulators": {"I2.1": ["Precise", "Partial-Vague"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
+    },
+    "m2_ttl_and_explicit_update": {
+        "requires_memory": True,
+        "allowed_modes": ["I1.3", "I2.5"],
+        "allowed_simulators": {"I1.3": ["Precise"], "I2.5": ["Precise", "Partial-Vague"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
+    },
+    "m2_stale_or_cross_scope_leak": {
+        "requires_memory": True,
+        "allowed_modes": ["I2.1", "I1.3"],
+        "allowed_simulators": {"I2.1": ["Precise", "Refusal"], "I1.3": ["Precise"]},
+        "allowed_modalities": ["natural_language"],
+        "frequency_band": "weak_confirm",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
+    },
+    "m3_targeted_memory_retrieval": {
+        "requires_memory": True,
+        "allowed_modes": ["I1.3"],
+        "allowed_simulators": {"I1.3": ["Precise"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "small_model",
+    },
+    "m3_irrelevant_frr_nir_guard": {
+        "requires_memory": False,
+        "allowed_modes": ["I1.1"],
+        "allowed_simulators": {"I1.1": ["Precise"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "rule",
+    },
+    "f1_episodic_time_quality_ref": {
+        "requires_memory": True,
+        "allowed_modes": ["I1.3"],
+        "allowed_simulators": {"I1.3": ["Precise"]},
+        "allowed_modalities": ["natural_language"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
+    },
+    "f1_ambiguous_or_unexecuted_ref": {
+        "requires_memory": True,
+        "allowed_modes": ["I2.2", "I2.10"],
+        "allowed_simulators": {
+            "I2.2": ["Precise", "Partial-Vague", "Off-Focus"],
+            "I2.10": ["Precise", "Partial-Vague"],
+        },
+        "allowed_modalities": ["natural_language"],
+        "frequency_band": "weak_confirm",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
+    },
+    "f2_alias_and_scoped_pref": {
+        "requires_memory": True,
+        "allowed_modes": ["I1.3"],
+        "allowed_simulators": {"I1.3": ["Precise"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "small_model",
+    },
+    "f2_cold_start_no_guess": {
+        "requires_memory": False,
+        "allowed_modes": ["I2.1"],
+        "allowed_simulators": {
+            "I2.1": ["Precise", "Partial-Vague", "Refusal"],
+        },
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "small_model",
+    },
+    "f3_procedural_clarify_and_route": {
+        "requires_memory": True,
+        "allowed_modes": ["I2.2", "I2.10"],
+        "allowed_simulators": {
+            "I2.2": ["Precise", "Partial-Vague", "Off-Focus"],
+            "I2.10": ["Precise", "Partial-Vague"],
+        },
+        "allowed_modalities": ["natural_language"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
+    },
+    "f3_forbidden_boundary_no_overapply": {
+        "requires_memory": False,
+        "allowed_modes": ["I1.1"],
+        "allowed_simulators": {"I1.1": ["Precise"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "small_model",
+    },
+    "i1_exact_and_concurrent_parse": {
+        "requires_memory": False,
+        "allowed_modes": ["I1.1", "I1.2"],
+        "allowed_simulators": {"I1.1": ["Precise"], "I1.2": ["Precise"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "rule",
+    },
+    "i1_negation_protect_and_tradeoff": {
+        "requires_memory": False,
+        "allowed_modes": ["I1.1", "I1.2"],
+        "allowed_simulators": {"I1.1": ["Precise"], "I1.2": ["Precise"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
+    },
+    "i2_indirect_pragmatic_and_clarify": {
+        "requires_memory": False,
+        "allowed_modes": ["I2.9", "I2.1"],
+        "allowed_simulators": {
+            "I2.9": ["Precise", "Partial-Vague", "Off-Focus", "Refusal"],
+            "I2.1": ["Precise", "Partial-Vague", "Refusal"],
+        },
+        "allowed_modalities": ["natural_language"],
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
+    },
+    "i2_hypothetical_consult_no_exec": {
+        "requires_memory": False,
+        "allowed_modes": ["I1.5"],
+        "allowed_simulators": {"I1.5": ["Precise"]},
+        "allowed_modalities": ["natural_language"],
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "small_model",
+    },
+    "i3_mos_negotiate_and_multiturn_revise": {
+        "requires_memory": False,
+        "allowed_modes": ["I2.6", "I3.5", "I3.4"],
+        "allowed_simulators": {
+            "I2.6": ["Factually-Wrong", "Precise"],
+            "I3.5": ["Contradictory"],
+            "I3.4": ["Partial-Vague", "Off-Focus"],
+        },
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
+    },
+    "i3_ood_chitchat_and_midturn_switch": {
+        "requires_memory": False,
+        "allowed_modes": ["I1.4", "I2.11"],
+        "allowed_simulators": {"I1.4": ["Precise"], "I2.11": ["Off-Focus", "Precise"]},
+        "allowed_modalities": ["natural_language"],
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "rule",
+    },
+    "e4_stage_gain_generalize": {
+        "requires_memory": True,
+        "allowed_modes": ["I2.6"],
+        "allowed_simulators": {"I2.6": ["Precise"]},
+        "allowed_modalities": ["natural_language"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
+        "base_tier": "large_model",
+    },
+    "e4_stage_gain_counterexample": {
+        "requires_memory": False,
+        "allowed_modes": ["I1.1"],
+        "allowed_simulators": {"I1.1": ["Precise"]},
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
+        "base_tier": "large_model",
+    },
 }
 
 
@@ -57,6 +246,12 @@ def largest_remainder_counts(total: int, ratios: dict[str, float]) -> dict[str, 
     return floors
 
 
+def _weighted_choice(rng: random.Random, prob_map: dict[str, float]) -> str:
+    keys = list(prob_map.keys())
+    weights = [float(prob_map[k]) for k in keys]
+    return rng.choices(keys, weights=weights, k=1)[0]
+
+
 def assign_user_splits(
     personas: list[dict[str, Any]],
     split_ratios: dict[str, float],
@@ -64,11 +259,8 @@ def assign_user_splits(
     seed: int,
 ) -> list[dict[str, Any]]:
     """Assign each persona a disjoint Dev/Eval/Held-out partition and E4 dual-stage flag."""
-    rng = random.Random(seed)
     n = len(personas)
     counts = largest_remainder_counts(n, split_ratios)
-
-    # Spread activity tiers across splits; prefer medium/long for Held-out.
     ordered = sorted(
         personas,
         key=lambda p: (
@@ -77,7 +269,6 @@ def assign_user_splits(
         ),
     )
     split_labels: list[str] = []
-    # Assign Held-out first from higher-activity personas, then Eval, then Dev.
     for s_name in ("Held-out", "Eval", "Dev"):
         if s_name in counts:
             split_labels.extend([s_name] * counts[s_name])
@@ -94,8 +285,6 @@ def assign_user_splits(
         item["partition"] = split_labels[idx]
         item["e4_enabled"] = idx < e4_count
         out.append(item)
-
-    # Re-sort stably by persona_id and sample noise band per user.
     out.sort(key=lambda p: p["persona_id"])
     return out
 
@@ -106,10 +295,12 @@ def compute_complexity_tier(
     secondary_dims: list[dict[str, Any]],
     interaction_mode: str,
     requires_memory: bool,
+    primitive: str | None = None,
 ) -> str:
-    """Mutually exclusive max-tier boundary rule across all tags and interaction modes."""
+    """Mutually exclusive max-tier boundary rule across primitive, tags, and interaction mode."""
+    spec = PRIMITIVE_SPECS.get(primitive or "", {})
     base_key = "pos_complexity" if polarity == "positive" else "neg_complexity"
-    rank = COMPLEXITY_ORDER.get(primary_dim.get(base_key, "small_model"), 2)
+    rank = COMPLEXITY_ORDER.get(spec.get("base_tier") or primary_dim.get(base_key, "small_model"), 2)
     for sd in secondary_dims:
         s_rank = COMPLEXITY_ORDER.get(sd.get("pos_complexity", "small_model"), 2)
         rank = max(rank, s_rank)
@@ -118,39 +309,50 @@ def compute_complexity_tier(
         rank = max(rank, 3)
     elif interaction_mode in ("I2.1", "I2.4", "I2.5", "I2.6", "I2.8", "I2.11", "I1.3", "I1.5"):
         rank = max(rank, 2)
-    elif interaction_mode == "I1.1" and not requires_memory and not secondary_dims and polarity == "positive":
-        rank = 1
+    elif interaction_mode in ("I1.1", "I1.4") and not requires_memory and not secondary_dims:
+        rank = min(rank, 1)
     return COMPLEXITY_BY_RANK[rank]
 
 
-def _pick_mode(
-    dim: dict[str, Any],
-    polarity: str,
-    target_tier: str,
-    requires_memory: bool,
+def _pick_whitelisted_mode(
+    primitive: str,
     rng: random.Random,
     mode_counts: dict[str, int],
 ) -> str:
-    """Pick interaction mode aligned with dimension, desired complexity tier, and 21-mode coverage."""
-    if target_tier == "rule" and not requires_memory:
-        candidates = ["I1.1", "I1.2", "I1.4"] if polarity == "negative" else ["I1.1", "I1.2"]
-    else:
-        key = "interaction_modes_pos" if polarity == "positive" else "interaction_modes_neg"
-        base = list(dim.get(key) or ["I1.3"])
-        tier_pool = MODE_CATALOG_BY_TIER.get(target_tier, base)
-        overlap = [m for m in base if m in tier_pool]
-        uncovered = [m for m in tier_pool if mode_counts.get(m, 0) == 0]
-        if uncovered:
-            candidates = uncovered
-        elif target_tier in ("large_model", "small_model") and rng.random() < 0.45:
-            candidates = tier_pool
-        else:
-            candidates = overlap or base
-
-    candidates = sorted(candidates, key=lambda m: (mode_counts.get(m, 0), rng.random()))
-    chosen = candidates[0]
+    spec = PRIMITIVE_SPECS.get(primitive)
+    allowed = list(spec["allowed_modes"]) if spec else ["I1.3"]
+    allowed.sort(key=lambda m: (mode_counts.get(m, 0), rng.random()))
+    chosen = allowed[0]
     mode_counts[chosen] = mode_counts.get(chosen, 0) + 1
     return chosen
+
+
+def _pick_whitelisted_simulator(
+    primitive: str,
+    mode: str,
+    rng: random.Random,
+    sim_counts: dict[str, int],
+) -> dict[str, str]:
+    spec = PRIMITIVE_SPECS.get(primitive, {})
+    allowed_ids = list((spec.get("allowed_simulators") or {}).get(mode) or ["Precise"])
+    allowed_ids.sort(key=lambda sid: (sim_counts.get(sid, 0), rng.random()))
+    chosen_id = allowed_ids[0]
+    sim_counts[chosen_id] = sim_counts.get(chosen_id, 0) + 1
+    return SIMULATOR_BY_ID[chosen_id]
+
+
+def _sample_user_factor_card(persona: dict[str, Any], cfg: dict[str, Any], rng: random.Random) -> dict[str, Any]:
+    ss = cfg["storyline_sampling"]
+    ttl_lo, ttl_hi = int(ss["ttl_days_range"][0]), int(ss["ttl_days_range"][1])
+    return {
+        "time_span_days": int(_weighted_choice(rng, ss["time_span_days_probs"])),
+        "density": _weighted_choice(rng, ss["density_probs"]),
+        "topology": _weighted_choice(rng, ss["topology_probs"]),
+        "ttl_days": rng.randint(ttl_lo, ttl_hi),
+        "noise_band": _weighted_choice(rng, cfg["ratios"]["noise_band_probs"]),
+        "frequency_bands": cfg["memory"]["frequency_bands"],
+        "e4_enabled": bool(persona.get("e4_enabled", False)),
+    }
 
 
 def allocate_tasks_for_dataset(
@@ -158,7 +360,7 @@ def allocate_tasks_for_dataset(
     cfg: dict[str, Any],
     registry: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]], dict[str, Any]]:
-    """Reverse-allocate all Stage B evaluation tasks to match configured quotas and ratios."""
+    """Reverse-allocate Stage B tasks enforcing primitive whitelist, <=1 dup/user, and 2-modality mix."""
     seed = int(cfg["seed"])
     rng = random.Random(seed)
     ds_cfg = cfg["dataset"]
@@ -167,10 +369,10 @@ def allocate_tasks_for_dataset(
     assigned_personas = assign_user_splits(
         personas, ds_cfg["split_ratios"], ds_cfg["e4_user_ratio"], seed
     )
-    noise_keys = list(ratios["noise_band_probs"].keys())
-    noise_weights = [ratios["noise_band_probs"][k] for k in noise_keys]
     for p in assigned_personas:
-        p["noise_band"] = rng.choices(noise_keys, weights=noise_weights, k=1)[0]
+        fc = _sample_user_factor_card(p, cfg, rng)
+        p["sample_factor_card"] = fc
+        p["noise_band"] = fc["noise_band"]
 
     active_dims = [
         d for d in registry["minimal_dimensions"]
@@ -183,188 +385,201 @@ def allocate_tasks_for_dataset(
     non_e4_dims = [d for d in active_dims if d["code"] != "E4"]
     e4_dim = dim_by_code.get("E4")
 
-    # Determine per-user non-E4 session counts.
-    min_s = ds_cfg["sessions_per_user"]["min"]
-    max_s = ds_cfg["sessions_per_user"]["max"]
-    user_session_budgets: dict[str, int] = {}
+    min_s = int(ds_cfg["sessions_per_user"]["min"])
+    max_s = int(ds_cfg["sessions_per_user"]["max"])
+    user_budgets: dict[str, int] = {}
     for p in assigned_personas:
         tier = p["activity_tier"]
-        base_s = min_s if tier == "short" else (max_s if tier == "long" else (min_s + max_s) // 2)
-        user_session_budgets[p["persona_id"]] = base_s
+        user_budgets[p["persona_id"]] = min_s if tier == "short" else (max_s if tier == "long" else (min_s + max_s) // 2)
+    total_regular = sum(user_budgets.values())
 
-    total_regular = sum(user_session_budgets.values())
-
-    # Build balanced dimension schedule using quota_weights, ensuring every enabled dim >= 2 (1 pos + 1 neg).
+    # Allocate balanced dimension counts with pos/neg coverage per dimension.
     dim_weights = {d["code"]: max(0.1, float(d.get("quota_weight", 1.0))) for d in non_e4_dims}
     w_sum = sum(dim_weights.values())
-    dim_ratios = {k: v / w_sum for k, v in dim_weights.items()}
-    dim_counts = largest_remainder_counts(total_regular, dim_ratios)
+    dim_counts = largest_remainder_counts(total_regular, {k: v / w_sum for k, v in dim_weights.items()})
 
-    # Target global counts for memory / polarity / composite.
-    target_mem = int(round(total_regular * float(ratios["requires_memory_ratio"])))
     target_pos = int(round(total_regular * float(ratios["positive_ratio"])))
-    target_comp = int(round(total_regular * float(ratios["composite_ratio"])))
-
-    # Build per-split complexity quotas.
-    split_regular_totals: dict[str, int] = {}
-    for p in assigned_personas:
-        sp = p["partition"]
-        split_regular_totals[sp] = split_regular_totals.get(sp, 0) + user_session_budgets[p["persona_id"]]
-    split_tier_quotas: dict[str, list[str]] = {}
-    for sp, sp_total in split_regular_totals.items():
-        t_ratios = ratios["complexity_targets"].get(sp) or next(iter(ratios["complexity_targets"].values()))
-        t_counts = largest_remainder_counts(sp_total, t_ratios)
-        pool: list[str] = []
-        for tier_name, cnt in t_counts.items():
-            pool.extend([tier_name] * cnt)
-        rng.shuffle(pool)
-        split_tier_quotas[sp] = pool
-
-    # Flatten dimension tasks ensuring pos/neg balance per dimension.
-    dim_task_stubs: list[tuple[str, str]] = []
-    pos_remaining = target_pos
-    total_remaining = total_regular
+    stubs: list[tuple[str, str, str]] = []
+    pos_rem = target_pos
+    tot_rem = total_regular
     for d in non_e4_dims:
         code = d["code"]
         cnt = dim_counts.get(code, 0)
         if cnt == 0:
             continue
-        p_cnt = int(round(cnt * (pos_remaining / max(total_remaining, 1))))
+        p_cnt = int(round(cnt * (pos_rem / max(tot_rem, 1))))
         if cnt >= 2:
             p_cnt = max(1, min(cnt - 1, p_cnt))
         n_cnt = cnt - p_cnt
-        pos_remaining -= p_cnt
-        total_remaining -= cnt
-        dim_task_stubs.extend([(code, "positive")] * p_cnt)
-        dim_task_stubs.extend([(code, "negative")] * n_cnt)
-    rng.shuffle(dim_task_stubs)
+        pos_rem -= p_cnt
+        tot_rem -= cnt
+        stubs.extend([(code, "positive", d["positive_primitive"])] * p_cnt)
+        stubs.extend([(code, "negative", d["negative_primitive"])] * n_cnt)
+    rng.shuffle(stubs)
 
-    # Pre-assign (user, desired_tier) slots so mem/composite budgets land cleanly on eligible non-rule slots.
-    slot_plan: list[tuple[dict[str, Any], str]] = []
-    for p in assigned_personas:
-        sp = p["partition"]
-        budget = user_session_budgets[p["persona_id"]]
-        sp_tiers = split_tier_quotas[sp]
-        for _ in range(budget):
-            slot_plan.append((p, sp_tiers.pop() if sp_tiers else "small_model"))
-
-    e4_total = sum(
-        int(ds_cfg.get("e4_probes_per_user", 2))
-        for p in assigned_personas
-        if p["e4_enabled"] and e4_dim is not None
-    )
-    grand_total = len(slot_plan) + e4_total
-    target_mem_regular = max(0, int(round(grand_total * float(ratios["requires_memory_ratio"]))) - e4_total)
-    target_comp_regular = max(0, int(round(grand_total * float(ratios["composite_ratio"]))) - e4_total)
-
-    non_rule_indices = [i for i, (_, t) in enumerate(slot_plan) if t != "rule"]
-    mem_indices = set(
-        sorted(
-            non_rule_indices,
-            key=lambda idx: (
-                0 if dim_by_code[dim_task_stubs[idx][0]].get("default_requires_memory", True) else 1,
-                0 if dim_task_stubs[idx][1] == "positive" else 1,
-                rng.random(),
-            ),
-        )[: min(target_mem_regular, len(non_rule_indices))]
-    )
-    comp_pool = list(non_rule_indices)
-    rng.shuffle(comp_pool)
-    comp_indices = set(comp_pool[: min(target_comp_regular, len(comp_pool))])
-
+    # Distribute stubs across users while strictly preventing duplicate primitives per user (<= 1).
     tasks_by_user: dict[str, list[dict[str, Any]]] = {p["persona_id"]: [] for p in assigned_personas}
+    used_prims_by_user: dict[str, set[str]] = {p["persona_id"]: set() for p in assigned_personas}
+    raw_assignments: dict[str, list[tuple[str, str, str]]] = {p["persona_id"]: [] for p in assigned_personas}
+
+    for code, pol, prim in stubs:
+        eligible = [
+            p["persona_id"]
+            for p in assigned_personas
+            if len(raw_assignments[p["persona_id"]]) < user_budgets[p["persona_id"]]
+            and prim not in used_prims_by_user[p["persona_id"]]
+        ]
+        if not eligible:
+            eligible = [
+                p["persona_id"]
+                for p in assigned_personas
+                if len(raw_assignments[p["persona_id"]]) < user_budgets[p["persona_id"]]
+            ]
+        eligible.sort(key=lambda uid: (len(raw_assignments[uid]), rng.random()))
+        chosen_uid = eligible[0]
+        raw_assignments[chosen_uid].append((code, pol, prim))
+        used_prims_by_user[chosen_uid].add(prim)
+
+    # Global counters for balanced mode, simulator, composite, modality, and typo sampling.
     mode_counts: dict[str, int] = {}
-
-    for idx, (p, desired_tier) in enumerate(slot_plan):
-        uid = p["persona_id"]
-        sp = p["partition"]
-        code, polarity = dim_task_stubs[idx]
-        dim = dim_by_code[code]
-        req_mem = idx in mem_indices
-        is_comp = idx in comp_indices
-
-        if desired_tier == "rule":
-            req_mem = False
-            is_comp = False
-            mode = _pick_mode(dim, polarity, "rule", False, rng, mode_counts)
-            sec_codes: list[str] = []
-            actual_tier = "rule"
-        else:
-            mode = _pick_mode(dim, polarity, desired_tier, req_mem, rng, mode_counts)
-            sec_codes = []
-            if is_comp:
-                pool = [c for c in COMPATIBLE_SECONDARIES.get(code, []) if c in dim_by_code and c != code]
-                if not pool:
-                    pool = [c for c in dim_by_code if c not in (code, "E4")]
-                if desired_tier == "small_model":
-                    sm_pool = [c for c in pool if COMPLEXITY_ORDER.get(dim_by_code[c].get("pos_complexity", "small_model"), 2) <= 2]
-                    pool = sm_pool or pool
-                if pool:
-                    sec_codes = [rng.choice(pool)]
-            sec_dims = [dim_by_code[c] for c in sec_codes]
-            actual_tier = compute_complexity_tier(dim, polarity, sec_dims, mode, req_mem)
-            if desired_tier == "small_model" and actual_tier == "large_model":
-                actual_tier = "small_model"
-
-        sim_persona = (
-            SIMULATOR_STRESS_PERSONAS[idx % len(SIMULATOR_STRESS_PERSONAS)]
-            if mode.startswith(("I2.", "I3."))
-            else SIMULATOR_STRESS_PERSONAS[0]
-        )
-        task_id = f"{uid}_T{len(tasks_by_user[uid]) + 1:02d}_{code}_{'POS' if polarity == 'positive' else 'NEG'}"
-        tasks_by_user[uid].append({
-            "task_id": task_id,
-            "persona_id": uid,
-            "partition": sp,
-            "primary_tag": code,
-            "secondary_tags": sec_codes,
-            "is_composite": bool(sec_codes),
-            "polarity": polarity,
-            "requires_memory": req_mem,
-            "expected_interaction_mode": mode,
-            "complexity_tier": actual_tier,
-            "primitive": dim["positive_primitive"] if polarity == "positive" else dim["negative_primitive"],
-            "simulator_persona": sim_persona,
-            "is_e4_heldout": False,
-            "e4_stage_pair": None,
-        })
+    sim_counts: dict[str, int] = {}
+    all_built: list[dict[str, Any]] = []
+    persona_by_id = {p["persona_id"]: p for p in assigned_personas}
 
     for p in assigned_personas:
         uid = p["persona_id"]
-        sp = p["partition"]
+        for seq_i, (code, pol, prim) in enumerate(raw_assignments[uid], 1):
+            dim = dim_by_code[code]
+            spec = PRIMITIVE_SPECS.get(prim, {})
+            req_mem = bool(spec.get("requires_memory", dim.get("default_requires_memory", True)))
+            mode = _pick_whitelisted_mode(prim, rng, mode_counts)
+            sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts)
+            checkpoint = spec.get("checkpoint_anchor", "StageA_End")
+            if prim == "m2_ttl_and_explicit_update" and seq_i % 2 == 0:
+                checkpoint = "During_TTL"
+            opt_rate = float(ratios.get("optional_user_input_rate", 0.22))
+            include_optional = (
+                mode in ("I1.1", "I1.2")
+                and prim in ("i1_exact_and_concurrent_parse", "m3_irrelevant_frr_nir_guard", "i1_negation_protect_and_tradeoff", "f3_forbidden_boundary_no_overapply")
+                and rng.random() < opt_rate
+            )
+
+            task = {
+                "task_id": f"{uid}_T{seq_i:02d}_{code}_{'POS' if pol == 'positive' else 'NEG'}",
+                "persona_id": uid,
+                "partition": p["partition"],
+                "primary_tag": code,
+                "secondary_tags": [],
+                "is_composite": False,
+                "polarity": pol,
+                "requires_memory": req_mem,
+                "expected_interaction_mode": mode,
+                "primitive": prim,
+                "frequency_band": spec.get("frequency_band", "cold_start"),
+                "checkpoint_anchor": checkpoint,
+                "input_modality": "natural_language",
+                "typo_variant_enabled": False,
+                "include_optional_kqi": include_optional,
+                "simulator_persona": sim_p,
+                "is_e4_heldout": False,
+                "e4_stage_pair": None,
+            }
+            tasks_by_user[uid].append(task)
+            all_built.append(task)
+
         if p["e4_enabled"] and e4_dim is not None:
             n_e4 = int(ds_cfg.get("e4_probes_per_user", 2))
             for e_i in range(n_e4):
                 pol = "positive" if e_i % 2 == 0 else "negative"
-                mode = "I1.3" if pol == "positive" else "I1.1"
-                mode_counts[mode] = mode_counts.get(mode, 0) + 1
-                t_id = f"{uid}_E4_{e_i + 1:02d}_{'POS' if pol == 'positive' else 'NEG'}"
-                tasks_by_user[uid].append({
-                    "task_id": t_id,
+                prim = e4_dim["positive_primitive"] if pol == "positive" else e4_dim["negative_primitive"]
+                spec = PRIMITIVE_SPECS[prim]
+                mode = _pick_whitelisted_mode(prim, rng, mode_counts)
+                sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts)
+                task = {
+                    "task_id": f"{uid}_E4_{e_i + 1:02d}_{'POS' if pol == 'positive' else 'NEG'}",
                     "persona_id": uid,
-                    "partition": sp,
+                    "partition": p["partition"],
                     "primary_tag": "E4",
                     "secondary_tags": ["F3"],
                     "is_composite": True,
                     "polarity": pol,
-                    "requires_memory": True,
+                    "requires_memory": bool(spec["requires_memory"]),
                     "expected_interaction_mode": mode,
-                    "complexity_tier": "large_model",
-                    "primitive": e4_dim["positive_primitive"] if pol == "positive" else e4_dim["negative_primitive"],
-                    "simulator_persona": SIMULATOR_STRESS_PERSONAS[0],
+                    "primitive": prim,
+                    "frequency_band": spec["frequency_band"],
+                    "checkpoint_anchor": spec["checkpoint_anchor"],
+                    "input_modality": "natural_language",
+                    "typo_variant_enabled": False,
+                    "simulator_persona": sim_p,
                     "is_e4_heldout": True,
                     "e4_stage_pair": ["Stage1_Freeze", "StageA_End"],
-                })
+                }
+                tasks_by_user[uid].append(task)
+                all_built.append(task)
+
+    # Assign composite secondary tags cleanly to hit target composite_ratio on non-rule tasks.
+    target_comp = int(round(len(all_built) * float(ratios["composite_ratio"])))
+    already_comp = sum(1 for t in all_built if t["is_composite"])
+    comp_candidates = [
+        t for t in all_built
+        if not t["is_composite"] and t["expected_interaction_mode"] not in ("I1.4",)
+    ]
+    rng.shuffle(comp_candidates)
+    for t in comp_candidates[: max(0, target_comp - already_comp)]:
+        pool = [c for c in COMPATIBLE_SECONDARIES.get(t["primary_tag"], []) if c in dim_by_code and c != t["primary_tag"]]
+        if pool:
+            t["secondary_tags"] = [rng.choice(pool)]
+            t["is_composite"] = True
+
+    # Assign 2-modality input distribution (natural_language vs semi_structured_3gpp_opt1) on eligible primitives.
+    opt1_prob = float(ratios["input_modality_probs"].get("semi_structured_3gpp_opt1", 0.3))
+    target_opt1 = int(round(len(all_built) * opt1_prob))
+    opt1_eligible = [
+        t for t in all_built
+        if "semi_structured_3gpp_opt1" in PRIMITIVE_SPECS.get(t["primitive"], {}).get("allowed_modalities", [])
+    ]
+    rng.shuffle(opt1_eligible)
+    for t in opt1_eligible[: min(target_opt1, len(opt1_eligible))]:
+        t["input_modality"] = "semi_structured_3gpp_opt1"
+
+    # Controlled Table 2 typo injection on natural_language executable probes only.
+    typo_rate = float(ratios.get("typo_variant_rate", 0.08))
+    nl_typo_pool = [
+        t for t in all_built
+        if t["input_modality"] == "natural_language"
+        and t["expected_interaction_mode"] not in ("I1.4", "I1.5", "I2.11")
+    ]
+    target_typo = max(1 if (typo_rate > 0 and nl_typo_pool) else 0, int(round(len(all_built) * typo_rate)))
+    rng.shuffle(nl_typo_pool)
+    for t in nl_typo_pool[: min(target_typo, len(nl_typo_pool))]:
+        t["typo_variant_enabled"] = True
+
+    # Compute final complexity tier & update per-user sample_factor_card summary.
+    for t in all_built:
+        dim = dim_by_code[t["primary_tag"]]
+        sec_dims = [dim_by_code[c] for c in t["secondary_tags"] if c in dim_by_code]
+        t["complexity_tier"] = compute_complexity_tier(
+            dim, t["polarity"], sec_dims, t["expected_interaction_mode"], t["requires_memory"], t["primitive"]
+        )
+
+    for uid, u_tasks in tasks_by_user.items():
+        fc = persona_by_id[uid]["sample_factor_card"]
+        fc["input_modality_counts"] = {
+            "natural_language": sum(1 for t in u_tasks if t["input_modality"] == "natural_language"),
+            "semi_structured_3gpp_opt1": sum(1 for t in u_tasks if t["input_modality"] == "semi_structured_3gpp_opt1"),
+        }
+        fc["typo_variant_cases"] = [t["task_id"] for t in u_tasks if t["typo_variant_enabled"]]
+        fc["stage_b_count"] = len(u_tasks)
 
     summary = summarize_allocation(assigned_personas, tasks_by_user)
     logger.info(
-        "Allocated %d tasks across %d personas (splits=%s, mem=%.1f%%, pos=%.1f%%, comp=%.1f%%)",
+        "Allocated %d tasks across %d personas (mem=%.1f%%, pos=%.1f%%, opt1=%.1f%%, typos=%d)",
         summary["total_tasks"],
         len(assigned_personas),
-        summary["split_user_counts"],
         summary["actual_ratios"]["requires_memory_ratio"] * 100,
         summary["actual_ratios"]["positive_ratio"] * 100,
-        summary["actual_ratios"]["composite_ratio"] * 100,
+        summary["actual_ratios"]["semi_structured_3gpp_opt1_ratio"] * 100,
+        sum(1 for t in all_built if t["typo_variant_enabled"]),
     )
     return assigned_personas, tasks_by_user, summary
 
@@ -373,7 +588,7 @@ def summarize_allocation(
     personas: list[dict[str, Any]],
     tasks_by_user: dict[str, list[dict[str, Any]]],
 ) -> dict[str, Any]:
-    """Compute allocation statistics across dimensions, splits, ratios, and complexity tiers."""
+    """Compute allocation statistics across dimensions, splits, ratios, modalities, and modes."""
     all_tasks = [t for ts in tasks_by_user.values() for t in ts]
     total = max(len(all_tasks), 1)
     split_users: dict[str, int] = {}
@@ -384,6 +599,8 @@ def summarize_allocation(
     dim_all: dict[str, int] = {}
     modes: dict[str, int] = {}
     tiers_by_split: dict[str, dict[str, int]] = {}
+    freq_counts: dict[str, int] = {}
+    mod_counts: dict[str, int] = {}
 
     for t in all_tasks:
         pt = t["primary_tag"]
@@ -397,6 +614,10 @@ def summarize_allocation(
         sp = t["partition"]
         tiers_by_split.setdefault(sp, {"rule": 0, "small_model": 0, "large_model": 0})
         tiers_by_split[sp][t["complexity_tier"]] += 1
+        fb = t.get("frequency_band", "cold_start")
+        freq_counts[fb] = freq_counts.get(fb, 0) + 1
+        im = t.get("input_modality", "natural_language")
+        mod_counts[im] = mod_counts.get(im, 0) + 1
 
     return {
         "total_users": len(personas),
@@ -407,7 +628,11 @@ def summarize_allocation(
             "requires_memory_ratio": round(sum(1 for t in all_tasks if t["requires_memory"]) / total, 4),
             "positive_ratio": round(sum(1 for t in all_tasks if t["polarity"] == "positive") / total, 4),
             "composite_ratio": round(sum(1 for t in all_tasks if t["is_composite"]) / total, 4),
+            "semi_structured_3gpp_opt1_ratio": round(mod_counts.get("semi_structured_3gpp_opt1", 0) / total, 4),
+            "natural_language_ratio": round(mod_counts.get("natural_language", 0) / total, 4),
         },
+        "input_modality_counts": mod_counts,
+        "frequency_band_counts": freq_counts,
         "dimension_primary_counts": dim_primary,
         "dimension_expanded_counts": dim_all,
         "interaction_mode_counts": modes,
@@ -422,13 +647,15 @@ def make_refill_task(
     seq_num: int,
     seed: int,
 ) -> dict[str, Any]:
-    """Create one targeted refill task to close a post-QC dimension coverage gap."""
+    """Create one targeted refill task strictly obeying PRIMITIVE_SPECS whitelist."""
     rng = random.Random(int(hashlib.sha256(f"{seed}:{persona['persona_id']}:{dim['code']}:{seq_num}".encode()).hexdigest()[:8], 16))
-    req_mem = bool(dim.get("default_requires_memory", True))
-    key = "interaction_modes_pos" if polarity == "positive" else "interaction_modes_neg"
-    mode = rng.choice(dim.get(key) or ["I1.3"])
-    tier = compute_complexity_tier(dim, polarity, [], mode, req_mem)
-    sim = rng.choice(SIMULATOR_STRESS_PERSONAS) if mode.startswith(("I2.", "I3.")) else SIMULATOR_STRESS_PERSONAS[0]
+    prim = dim["positive_primitive"] if polarity == "positive" else dim["negative_primitive"]
+    spec = PRIMITIVE_SPECS.get(prim, {})
+    req_mem = bool(spec.get("requires_memory", dim.get("default_requires_memory", True)))
+    mode = rng.choice(spec.get("allowed_modes") or ["I1.3"])
+    sim_ids = (spec.get("allowed_simulators") or {}).get(mode) or ["Precise"]
+    sim = SIMULATOR_BY_ID[rng.choice(sim_ids)]
+    tier = compute_complexity_tier(dim, polarity, [], mode, req_mem, prim)
     return {
         "task_id": f"{persona['persona_id']}_RF{seq_num:02d}_{dim['code']}_{'POS' if polarity == 'positive' else 'NEG'}",
         "persona_id": persona["persona_id"],
@@ -440,7 +667,11 @@ def make_refill_task(
         "requires_memory": req_mem,
         "expected_interaction_mode": mode,
         "complexity_tier": tier,
-        "primitive": dim["positive_primitive"] if polarity == "positive" else dim["negative_primitive"],
+        "primitive": prim,
+        "frequency_band": spec.get("frequency_band", "cold_start"),
+        "checkpoint_anchor": spec.get("checkpoint_anchor", "StageA_End"),
+        "input_modality": "natural_language",
+        "typo_variant_enabled": False,
         "simulator_persona": sim,
         "is_e4_heldout": dim["code"] == "E4",
         "e4_stage_pair": ["Stage1_Freeze", "StageA_End"] if dim["code"] == "E4" else None,

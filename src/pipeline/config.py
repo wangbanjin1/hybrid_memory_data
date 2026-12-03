@@ -1,4 +1,4 @@
-"""Strict declarative configuration loader, deep merger, CLI override, and validator."""
+"""Strict declarative configuration loader, deep merger, CLI override, and validator (V3.1)."""
 
 from __future__ import annotations
 
@@ -13,8 +13,12 @@ DEFAULT_CONFIG_PATH = REPO_ROOT / "configs" / "default.json"
 
 REPLACE_DICT_KEYS = {
     "split_ratios",
+    "input_modality_probs",
     "noise_band_probs",
     "complexity_targets",
+    "time_span_days_probs",
+    "density_probs",
+    "topology_probs",
     "target_by_package",
     "baseline_by_package",
     "packages",
@@ -23,6 +27,8 @@ REPLACE_DICT_KEYS = {
     "formula_groups",
     "mapping",
 }
+
+ALLOWED_INPUT_MODALITIES = {"natural_language", "semi_structured_3gpp_opt1"}
 
 
 def _check_number(value: Any, name: str, lo: float = 0.0, hi: float = math.inf) -> float:
@@ -88,7 +94,7 @@ def apply_cli_overrides(cfg: dict[str, Any], overrides: list[str]) -> dict[str, 
 
 
 def validate_config(cfg: dict[str, Any]) -> dict[str, Any]:
-    """Validate all configurable ratios, split sums, MOS rules, and QC bounds."""
+    """Validate all configurable ratios, modalities, frequency bands, MOS baselines, and QC bounds."""
     ds = cfg["dataset"]
     if not isinstance(ds["max_users"], int) or ds["max_users"] < 1:
         raise ValueError("dataset.max_users must be a positive integer")
@@ -98,15 +104,29 @@ def validate_config(cfg: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("dataset.sessions_per_user min/max invalid")
 
     ratios = cfg["ratios"]
-    for key in ("requires_memory_ratio", "positive_ratio", "composite_ratio", "ticket_ratio_min"):
-        _check_number(ratios[key], f"ratios.{key}", 0.0, 1.0)
+    for key in ("requires_memory_ratio", "positive_ratio", "composite_ratio", "ticket_ratio_min", "typo_variant_rate", "optional_user_input_rate"):
+        if key in ratios:
+            _check_number(ratios[key], f"ratios.{key}", 0.0, 1.0)
+    _check_probs(ratios["input_modality_probs"], "ratios.input_modality_probs")
+    unknown_mods = set(ratios["input_modality_probs"].keys()) - ALLOWED_INPUT_MODALITIES
+    if unknown_mods:
+        raise ValueError(f"UNSUPPORTED_INPUT_MODALITIES: {sorted(unknown_mods)}")
     _check_probs(ratios["noise_band_probs"], "ratios.noise_band_probs")
     for split_name, tiers in ratios["complexity_targets"].items():
         _check_probs(tiers, f"ratios.complexity_targets.{split_name}")
 
-    mem = cfg["memory"]
-    if not isinstance(mem["n_min_promote"], int) or mem["n_min_promote"] < 2:
-        raise ValueError("memory.n_min_promote must be int >= 2")
+    ss = cfg["storyline_sampling"]
+    _check_probs(ss["time_span_days_probs"], "storyline_sampling.time_span_days_probs")
+    _check_probs(ss["density_probs"], "storyline_sampling.density_probs")
+    _check_probs(ss["topology_probs"], "storyline_sampling.topology_probs")
+    lo_n, hi_n = ss["short_noise_duration_min_range"]
+    if lo_n < 1 or hi_n < lo_n:
+        raise ValueError("storyline_sampling.short_noise_duration_min_range must be >= 1")
+
+    bands = cfg["memory"]["frequency_bands"]
+    for b_name in ("cold_start", "weak_confirm", "high_freq_fastpath"):
+        if b_name not in bands or len(bands[b_name]) != 2:
+            raise ValueError(f"memory.frequency_bands.{b_name} must be [lo, hi]")
 
     mos = cfg["business_rules"]["mos"]
     _check_probs(mos["weights"], "business_rules.mos.weights")

@@ -1,4 +1,4 @@
-"""Tests for game_solving-aligned BusinessRuleEngine (6+2 businesses, KQI bounds, P1-P5 MOS)."""
+"""Tests for V3.1 BusinessRuleEngine (6+2 businesses, MOS >= baseline, objective entitlements, 3GPP Option 2)."""
 
 from __future__ import annotations
 
@@ -27,11 +27,35 @@ def test_game_business_forbids_resolution_and_computes_p5_mos() -> None:
     assert mos is not None and 4.0 <= mos <= 5.0
 
 
-def test_normal_package_over_tier_request_gets_legal_alternative() -> None:
+def test_normal_package_over_tier_request_gets_legal_alternative_meeting_baseline() -> None:
     eng = _engine()
     over_kqi = {"resolution": 2160, "bitrate_kbps": 12000, "rtt_ms": 15, "loss_ratio": 0.0005, "stall_ratio": 0.0}
     chk = eng.check_package_compliance("normal", "video", over_kqi)
     assert chk["compliant"] is False
     assert chk["suggested_kqi"]["resolution"] <= 1080
     assert eng.validate_kqi("video", chk["suggested_kqi"]) == []
-    assert chk["suggested_mos"] <= chk["package_max_mos_allowance"] + 1e-6
+    assert chk["suggested_mos"] >= eng.package_baseline("normal")
+
+
+def test_next_lower_resolution_and_3gpp_option2_builder() -> None:
+    eng = _engine()
+    assert eng.next_lower_resolution("video", 1080) == 720
+    assert eng.next_lower_resolution("meeting", 720) == 360
+    assert eng.next_lower_resolution("game", None) is None
+
+    opt2 = eng.build_3gpp_intent_option2(
+        intent_id="USER_001_T01",
+        issuer_id="USER_001",
+        app_id="tencentmeeting",
+        sub_service="视频会议",
+        start_time="19:00",
+        end_time="20:00",
+        duration_min=60,
+        kqi={"resolution": 720, "bitrate_kbps": 4000, "rtt_ms": 35, "loss_ratio": 0.0008, "stall_ratio": 0.01},
+        priority=2,
+        allocation_mode="CN_dynamic",
+    )
+    assert opt2["intent_standard"] == "3GPP_6G_Intent_Option2"
+    assert opt2["intent_id_allocation"] == "CN_dynamic"
+    assert opt2["metadata"]["issuer_owner"] == "UE:USER_001"
+    assert opt2["execution"]["target"]["resolution_p"] == 720

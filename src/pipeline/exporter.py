@@ -65,6 +65,8 @@ def build_clean_agent_input_record(sample: dict[str, Any]) -> dict[str, Any]:
         {
             "case_id": c["case_id"],
             "query_timestamp": c["query_timestamp"],
+            "input_modality": c.get("input_modality", "natural_language"),
+            "checkpoint_anchor": c.get("checkpoint_anchor", "StageA_End"),
             "user_turn1": c["user_turn1"],
             "is_e4_heldout": c.get("is_e4_heldout", False),
             "e4_stage_pair": c.get("e4_stage_pair"),
@@ -88,10 +90,13 @@ def export_run_artifacts(
     rule_engine: BusinessRuleEngine,
     qc_report: dict[str, Any],
     llm_telemetry: dict[str, Any],
+    user_plans: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Export dual-view JSONL splits, frozen read_only_env, manifest, and summary."""
+    """Export dual-view JSONL splits, frozen read_only_env, per-user plans, manifest, and summary."""
     run_dir.mkdir(parents=True, exist_ok=True)
     _atomic_write_json(run_dir / "resolved_config.json", resolved_cfg)
+    if user_plans is not None:
+        _atomic_write_json(run_dir / "user_plans.json", user_plans)
 
     # 1) Frozen read_only_env/ for Stage B yellow-zone mounting
     user_packages = {
@@ -100,7 +105,8 @@ def export_run_artifacts(
             "package_cn": s["profile"]["package_cn"],
             "mos_target": s["profile"]["mos_target"],
             "mos_baseline": s["profile"]["mos_baseline"],
-            "max_mos_allowance": s["profile"]["max_mos_allowance"],
+            "allow_low_latency_boost": s["profile"].get("allow_low_latency_boost", False),
+            "allow_uplink_boost": s["profile"].get("allow_uplink_boost", False),
         }
         for s in samples
     }
@@ -148,7 +154,7 @@ def export_run_artifacts(
 
     # 4) Manifest with reproducibility hashes
     manifest = {
-        "schema_version": "3.0",
+        "schema_version": resolved_cfg.get("schema_version", "3.1"),
         "run_id": run_id,
         "created_at_utc": run_summary["created_at_utc"],
         "python_version": platform.python_version(),

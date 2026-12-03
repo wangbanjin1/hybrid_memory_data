@@ -1,6 +1,6 @@
 {
-  "schema_version": "3.0",
-  "seed": 20261201,
+  "schema_version": "3.2",
+  "seed": 20261203,
   "paths": {
     "raw_profiles": "data/raw/user_profiles.json",
     "registry_file": "configs/dimensions_registry.json",
@@ -25,13 +25,13 @@
       "Held-out": 0.3
     },
     "sessions_per_user": {
-      "min": 6,
-      "max": 8
+      "min": 8,
+      "max": 12
     },
     "stage_a_events_by_tier": {
-      "short": [12, 16],
-      "medium": [17, 24],
-      "long": [25, 36]
+      "short": [14, 18],
+      "medium": [19, 25],
+      "long": [26, 36]
     },
     "e4_user_ratio": 0.35,
     "e4_probes_per_user": 2
@@ -41,6 +41,12 @@
     "positive_ratio": 0.6,
     "composite_ratio": 0.55,
     "ticket_ratio_min": 0.65,
+    "typo_variant_rate": 0.08,
+    "optional_user_input_rate": 0.22,
+    "input_modality_probs": {
+      "natural_language": 0.7,
+      "semi_structured_3gpp_opt1": 0.3
+    },
     "noise_band_probs": {
       "low": 0.35,
       "medium": 0.4,
@@ -64,10 +70,32 @@
       }
     }
   },
+  "storyline_sampling": {
+    "time_span_days_probs": {
+      "14": 0.2,
+      "30": 0.45,
+      "90": 0.25,
+      "180": 0.1
+    },
+    "density_probs": {
+      "均匀分布": 0.3,
+      "忙闲交替": 0.35,
+      "前密后疏": 0.15,
+      "前疏后密": 0.2
+    },
+    "topology_probs": {
+      "主线+1条支线": 0.6,
+      "主线+2条支线": 0.4
+    },
+    "ttl_days_range": [3, 7],
+    "short_noise_duration_min_range": [1, 4]
+  },
   "memory": {
-    "n_min_promote": 3,
-    "implicit_migration_window": 3,
-    "default_ttl_days": [3, 7],
+    "frequency_bands": {
+      "cold_start": [0, 0],
+      "weak_confirm": [1, 2],
+      "high_freq_fastpath": [4, 6]
+    },
     "evidence_priority": [
       "corrections",
       "dialogue_and_ticket",
@@ -116,7 +144,8 @@
       "normal": {
         "cn": "标准档",
         "priority": 1,
-        "max_mos_allowance": 3.55,
+        "allow_low_latency_boost": false,
+        "allow_uplink_boost": false,
         "max_resolution_by_business": {
           "video": 1080,
           "openlive": 720,
@@ -129,7 +158,8 @@
       "vip": {
         "cn": "黄金VIP档",
         "priority": 2,
-        "max_mos_allowance": 4.25,
+        "allow_low_latency_boost": true,
+        "allow_uplink_boost": true,
         "max_resolution_by_business": {
           "video": 1080,
           "openlive": 1080,
@@ -142,7 +172,8 @@
       "super_vip": {
         "cn": "钻石SVIP档",
         "priority": 3,
-        "max_mos_allowance": 5.0,
+        "allow_low_latency_boost": true,
+        "allow_uplink_boost": true,
         "max_resolution_by_business": {
           "video": 2160,
           "openlive": 1080,
@@ -264,71 +295,93 @@
     "app_catalog": {
       "tencentmeeting": {
         "cn": "腾讯会议",
+        "typo_variants": ["腾迅会议", "腾讯会义"],
         "business_id": "meeting",
+        "category": "work",
         "sub_services": ["视频会议", "屏幕共享汇报"],
-        "default_kqi": {"resolution": 720, "bitrate_kbps": 4000, "rtt_ms": 45, "loss_ratio": 0.001, "stall_ratio": 0.02}
+        "default_kqi": {"resolution": 720, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "dingtalk_meeting": {
         "cn": "钉钉",
+        "typo_variants": ["丁丁", "钉钉会义"],
         "business_id": "meeting",
+        "category": "work",
         "sub_services": ["视频会议", "远程协作会议"],
-        "default_kqi": {"resolution": 720, "bitrate_kbps": 3000, "rtt_ms": 50, "loss_ratio": 0.0015, "stall_ratio": 0.02}
+        "default_kqi": {"resolution": 720, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "youku_vod": {
         "cn": "优酷",
+        "typo_variants": ["优库", "油酷"],
         "business_id": "video",
+        "category": "entertainment",
         "sub_services": ["视频点播"],
-        "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 60, "loss_ratio": 0.001, "stall_ratio": 0.02, "buffer_ms": 800}
+        "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 60, "loss_ratio": 0.001, "stall_ratio": 0.01, "buffer_ms": 1000}
       },
       "bilibili_vod": {
         "cn": "B站",
+        "typo_variants": ["哔哩哔哩", "B占"],
         "business_id": "video",
+        "category": "entertainment",
         "sub_services": ["视频点播", "番剧高清观看"],
-        "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 55, "loss_ratio": 0.001, "stall_ratio": 0.02, "buffer_ms": 700}
+        "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 60, "loss_ratio": 0.001, "stall_ratio": 0.01, "buffer_ms": 1000}
       },
       "douyin_live": {
         "cn": "抖音",
+        "typo_variants": ["斗音", "抖因"],
         "business_id": "openlive",
+        "category": "live",
         "sub_services": ["开直播推流", "观看直播"],
         "sub_service_business_override": {"观看直播": "video"},
-        "default_kqi": {"resolution": 720, "bitrate_kbps": 1500, "rtt_ms": 45, "loss_ratio": 0.001, "stall_ratio": 0.02}
+        "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "huya_live": {
         "cn": "虎牙直播",
+        "typo_variants": ["虎呀直播", "护牙直播"],
         "business_id": "openlive",
+        "category": "live",
         "sub_services": ["开直播推流", "观看直播"],
         "sub_service_business_override": {"观看直播": "video"},
-        "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 40, "loss_ratio": 0.001, "stall_ratio": 0.02}
+        "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "wangzherongyao_game": {
         "cn": "王者荣耀",
+        "typo_variants": ["王者容耀", "旺者荣耀"],
         "business_id": "game",
+        "category": "entertainment",
         "sub_services": ["竞技手游"],
-        "default_kqi": {"resolution": null, "bitrate_kbps": 100, "rtt_ms": 35, "loss_ratio": 0.001, "stall_ratio": 0.01, "jitter_ms": 8}
+        "default_kqi": {"resolution": null, "bitrate_kbps": 100, "rtt_ms": 30, "loss_ratio": 0.001, "stall_ratio": 0.005, "jitter_ms": 10}
       },
       "sanjiaozhouxingdong_game": {
         "cn": "三角洲行动",
+        "typo_variants": ["三角州行动", "三脚洲行动"],
         "business_id": "game",
+        "category": "entertainment",
         "sub_services": ["竞技手游"],
-        "default_kqi": {"resolution": null, "bitrate_kbps": 100, "rtt_ms": 30, "loss_ratio": 0.0008, "stall_ratio": 0.01, "jitter_ms": 6}
+        "default_kqi": {"resolution": null, "bitrate_kbps": 100, "rtt_ms": 30, "loss_ratio": 0.001, "stall_ratio": 0.005, "jitter_ms": 10}
       },
       "tencent_start_cloudgame": {
         "cn": "腾讯START云游戏",
+        "typo_variants": ["START云游戏"],
         "business_id": "cloudgame",
+        "category": "entertainment",
         "sub_services": ["云游戏串流"],
-        "default_kqi": {"resolution": 720, "bitrate_kbps": 6000, "rtt_ms": 35, "loss_ratio": 0.001, "stall_ratio": 0.02}
+        "default_kqi": {"resolution": 1080, "bitrate_kbps": 12000, "rtt_ms": 40, "loss_ratio": 0.001, "stall_ratio": 0.008}
       },
       "weixin_voip": {
         "cn": "微信",
+        "typo_variants": ["威信", "微辛"],
         "business_id": "voip",
+        "category": "communication",
         "sub_services": ["视频通话", "语音通话"],
-        "default_kqi": {"resolution": 720, "bitrate_kbps": 2000, "rtt_ms": 50, "loss_ratio": 0.0015, "stall_ratio": 0.02}
+        "default_kqi": {"resolution": 720, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "baidupan_file": {
         "cn": "百度网盘",
+        "typo_variants": ["百渡网盘"],
         "business_id": "download",
+        "category": "work",
         "sub_services": ["大文件传输"],
-        "default_kqi": {"resolution": null, "bitrate_kbps": 12000, "rtt_ms": 80, "loss_ratio": 0.002, "stall_ratio": 0.02}
+        "default_kqi": {"resolution": null, "bitrate_kbps": 12000, "rtt_ms": 60, "loss_ratio": 0.001, "stall_ratio": 0.01}
       }
     }
   },
@@ -337,7 +390,7 @@
     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
     "api_key_env": "DASHSCOPE_API_KEY",
     "generator_model": "deepseek-v4.1-flash",
-    "judge_model": "qwen3.7-plus",
+    "judge_model": "qwen3.8-flash",
     "embedding_model": "text-embedding-v4",
     "embedding_dimensions": 1024,
     "temperature": 0.65,
