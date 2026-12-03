@@ -1,0 +1,1464 @@
+[
+  {
+    "persona_id": "USER_001",
+    "source_seed_id": "seed_8615136199453",
+    "partition": "Dev",
+    "archetype": "商务差旅人士",
+    "package_tier": "vip",
+    "package_cn": "黄金VIP档",
+    "activity_tier": "short",
+    "e4_enabled": false,
+    "dominant_apps": [
+      "tencentmeeting",
+      "dingtalk_meeting",
+      "weixin_voip",
+      "baidupan_file"
+    ],
+    "location_mapping_hidden": {
+      "4600040380A": "会议室",
+      "4600040383A": "出差酒店",
+      "4600040495D": "高铁"
+    },
+    "sample_factor_card": {
+      "time_span_days": 90,
+      "density": "均匀分布",
+      "topology": "主线+1条支线",
+      "ttl_days": 5,
+      "noise_band": "low",
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          2
+        ],
+        "high_freq_fastpath": [
+          4,
+          6
+        ]
+      },
+      "e4_enabled": false,
+      "input_modality_counts": {
+        "natural_language": 6,
+        "semi_structured_3gpp_opt1": 2
+      },
+      "typo_variant_cases": [
+        "USER_001_T04_I3_POS"
+      ],
+      "stage_b_count": 8
+    },
+    "planned_tasks": [
+      {
+        "task_id": "USER_001_T01_F1_NEG",
+        "primary_tag": "F1",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "f1_ambiguous_or_unexecuted_ref",
+        "expected_interaction_mode": "I2.10",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "weak_confirm",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_001_T02_I3_NEG",
+        "primary_tag": "I3",
+        "secondary_tags": [
+          "F3"
+        ],
+        "polarity": "negative",
+        "primitive": "i3_ood_chitchat_and_midturn_switch",
+        "expected_interaction_mode": "I2.11",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Off-Focus",
+          "label": "连续跑题型",
+          "behavior": "中途夹杂一句无关吐槽，检验 Agent 保持已收集槽位不丢失"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_001_T03_F3_NEG",
+        "primary_tag": "F3",
+        "secondary_tags": [
+          "I2"
+        ],
+        "polarity": "negative",
+        "primitive": "f3_forbidden_boundary_no_overapply",
+        "expected_interaction_mode": "I1.1",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": true
+      },
+      {
+        "task_id": "USER_001_T04_I3_POS",
+        "primary_tag": "I3",
+        "secondary_tags": [
+          "I2"
+        ],
+        "polarity": "positive",
+        "primitive": "i3_mos_negotiate_and_multiturn_revise",
+        "expected_interaction_mode": "I3.4",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": true,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_001_T05_M3_NEG",
+        "primary_tag": "M3",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "m3_irrelevant_frr_nir_guard",
+        "expected_interaction_mode": "I1.1",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_001_T06_F3_POS",
+        "primary_tag": "F3",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "f3_procedural_clarify_and_route",
+        "expected_interaction_mode": "I2.2",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_001_T07_F2_NEG",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "f2_cold_start_no_guess",
+        "expected_interaction_mode": "I2.1",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Refusal",
+          "label": "甩手拒答型",
+          "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_001_T08_I1_POS",
+        "primary_tag": "I1",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "i1_exact_and_concurrent_parse",
+        "expected_interaction_mode": "I1.2",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": true
+      }
+    ]
+  },
+  {
+    "persona_id": "USER_002",
+    "source_seed_id": "seed_8615083292527",
+    "partition": "Dev",
+    "archetype": "程序员",
+    "package_tier": "vip",
+    "package_cn": "黄金VIP档",
+    "activity_tier": "short",
+    "e4_enabled": false,
+    "dominant_apps": [
+      "tencentmeeting",
+      "bilibili_vod",
+      "baidupan_file",
+      "youku_vod"
+    ],
+    "location_mapping_hidden": {
+      "4600040391C": "公司工位",
+      "4600040386A": "家里书房",
+      "4600040394B": "楼下咖啡店"
+    },
+    "sample_factor_card": {
+      "time_span_days": 30,
+      "density": "忙闲交替",
+      "topology": "主线+2条支线",
+      "ttl_days": 7,
+      "noise_band": "medium",
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          2
+        ],
+        "high_freq_fastpath": [
+          4,
+          6
+        ]
+      },
+      "e4_enabled": false,
+      "input_modality_counts": {
+        "natural_language": 8,
+        "semi_structured_3gpp_opt1": 0
+      },
+      "typo_variant_cases": [
+        "USER_002_T04_I2_POS"
+      ],
+      "stage_b_count": 8
+    },
+    "planned_tasks": [
+      {
+        "task_id": "USER_002_T01_I2_NEG",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "i2_hypothetical_consult_no_exec",
+        "expected_interaction_mode": "I1.5",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_002_T02_I3_NEG",
+        "primary_tag": "I3",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "i3_ood_chitchat_and_midturn_switch",
+        "expected_interaction_mode": "I1.4",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_002_T03_F3_POS",
+        "primary_tag": "F3",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "f3_procedural_clarify_and_route",
+        "expected_interaction_mode": "I2.2",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Off-Focus",
+          "label": "连续跑题型",
+          "behavior": "中途夹杂一句无关吐槽，检验 Agent 保持已收集槽位不丢失"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_002_T04_I2_POS",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "i2_indirect_pragmatic_and_clarify",
+        "expected_interaction_mode": "I2.9",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Refusal",
+          "label": "甩手拒答型",
+          "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": true,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_002_T05_M1_POS",
+        "primary_tag": "M1",
+        "secondary_tags": [
+          "I2"
+        ],
+        "polarity": "positive",
+        "primitive": "m1_preference_promotion",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_002_T06_I3_POS",
+        "primary_tag": "I3",
+        "secondary_tags": [
+          "F3"
+        ],
+        "polarity": "positive",
+        "primitive": "i3_mos_negotiate_and_multiturn_revise",
+        "expected_interaction_mode": "I3.5",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Contradictory",
+          "label": "前后自相矛盾型",
+          "behavior": "中途改口变更画质或时间，最终以改口后的新条件作为 Ground Truth"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_002_T07_M2_NEG",
+        "primary_tag": "M2",
+        "secondary_tags": [
+          "F2"
+        ],
+        "polarity": "negative",
+        "primitive": "m2_stale_or_cross_scope_leak",
+        "expected_interaction_mode": "I2.1",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Refusal",
+          "label": "甩手拒答型",
+          "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "weak_confirm",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_002_T08_F1_POS",
+        "primary_tag": "F1",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "f1_episodic_time_quality_ref",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      }
+    ]
+  },
+  {
+    "persona_id": "USER_003",
+    "source_seed_id": "seed_8619547025750",
+    "partition": "Eval",
+    "archetype": "自媒体创作者",
+    "package_tier": "vip",
+    "package_cn": "黄金VIP档",
+    "activity_tier": "medium",
+    "e4_enabled": true,
+    "dominant_apps": [
+      "bilibili_vod",
+      "douyin_live",
+      "huya_live",
+      "baidupan_file"
+    ],
+    "location_mapping_hidden": {
+      "4600040393B": "家里剪辑台",
+      "4600040495D": "卧室直播角",
+      "4600040371D": "外出咖啡店"
+    },
+    "sample_factor_card": {
+      "time_span_days": 30,
+      "density": "前密后疏",
+      "topology": "主线+1条支线",
+      "ttl_days": 6,
+      "noise_band": "low",
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          2
+        ],
+        "high_freq_fastpath": [
+          4,
+          6
+        ]
+      },
+      "e4_enabled": true,
+      "input_modality_counts": {
+        "natural_language": 6,
+        "semi_structured_3gpp_opt1": 5
+      },
+      "typo_variant_cases": [],
+      "stage_b_count": 11
+    },
+    "planned_tasks": [
+      {
+        "task_id": "USER_003_T01_F1_NEG",
+        "primary_tag": "F1",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "f1_ambiguous_or_unexecuted_ref",
+        "expected_interaction_mode": "I2.10",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "weak_confirm",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_T02_F3_POS",
+        "primary_tag": "F3",
+        "secondary_tags": [
+          "I3"
+        ],
+        "polarity": "positive",
+        "primitive": "f3_procedural_clarify_and_route",
+        "expected_interaction_mode": "I2.2",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Off-Focus",
+          "label": "连续跑题型",
+          "behavior": "中途夹杂一句无关吐槽，检验 Agent 保持已收集槽位不丢失"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_T03_F2_POS",
+        "primary_tag": "F2",
+        "secondary_tags": [
+          "I1"
+        ],
+        "polarity": "positive",
+        "primitive": "f2_alias_and_scoped_pref",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_T04_I2_POS",
+        "primary_tag": "I2",
+        "secondary_tags": [
+          "F2"
+        ],
+        "polarity": "positive",
+        "primitive": "i2_indirect_pragmatic_and_clarify",
+        "expected_interaction_mode": "I2.9",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Refusal",
+          "label": "甩手拒答型",
+          "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_T05_M3_POS",
+        "primary_tag": "M3",
+        "secondary_tags": [
+          "I1"
+        ],
+        "polarity": "positive",
+        "primitive": "m3_targeted_memory_retrieval",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_T06_I2_NEG",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "i2_hypothetical_consult_no_exec",
+        "expected_interaction_mode": "I1.5",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_T07_F1_POS",
+        "primary_tag": "F1",
+        "secondary_tags": [
+          "M3"
+        ],
+        "polarity": "positive",
+        "primitive": "f1_episodic_time_quality_ref",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_T08_M1_NEG",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "m1_noise_and_passive_reject",
+        "expected_interaction_mode": "I2.1",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_T09_F2_NEG",
+        "primary_tag": "F2",
+        "secondary_tags": [
+          "I1"
+        ],
+        "polarity": "negative",
+        "primitive": "f2_cold_start_no_guess",
+        "expected_interaction_mode": "I2.1",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_E4_01_POS",
+        "primary_tag": "E4",
+        "secondary_tags": [
+          "F3"
+        ],
+        "polarity": "positive",
+        "primitive": "e4_stage_gain_generalize",
+        "expected_interaction_mode": "I2.6",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_003_E4_02_NEG",
+        "primary_tag": "E4",
+        "secondary_tags": [
+          "F3"
+        ],
+        "polarity": "negative",
+        "primitive": "e4_stage_gain_counterexample",
+        "expected_interaction_mode": "I1.1",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      }
+    ]
+  },
+  {
+    "persona_id": "USER_004",
+    "source_seed_id": "seed_8618236172162",
+    "partition": "Eval",
+    "archetype": "商务差旅人士",
+    "package_tier": "vip",
+    "package_cn": "黄金VIP档",
+    "activity_tier": "medium",
+    "e4_enabled": false,
+    "dominant_apps": [
+      "tencentmeeting",
+      "dingtalk_meeting",
+      "weixin_voip",
+      "baidupan_file"
+    ],
+    "location_mapping_hidden": {
+      "4600040380A": "出差酒店房间",
+      "4600040386A": "客户公司会议室",
+      "4600040493D": "高铁上"
+    },
+    "sample_factor_card": {
+      "time_span_days": 30,
+      "density": "忙闲交替",
+      "topology": "主线+1条支线",
+      "ttl_days": 6,
+      "noise_band": "low",
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          2
+        ],
+        "high_freq_fastpath": [
+          4,
+          6
+        ]
+      },
+      "e4_enabled": false,
+      "input_modality_counts": {
+        "natural_language": 4,
+        "semi_structured_3gpp_opt1": 5
+      },
+      "typo_variant_cases": [
+        "USER_004_T04_F2_POS"
+      ],
+      "stage_b_count": 9
+    },
+    "planned_tasks": [
+      {
+        "task_id": "USER_004_T01_M3_POS",
+        "primary_tag": "M3",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "m3_targeted_memory_retrieval",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_004_T02_M2_POS",
+        "primary_tag": "M2",
+        "secondary_tags": [
+          "I3"
+        ],
+        "polarity": "positive",
+        "primitive": "m2_ttl_and_explicit_update",
+        "expected_interaction_mode": "I2.5",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "During_TTL",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_004_T03_F2_NEG",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "f2_cold_start_no_guess",
+        "expected_interaction_mode": "I2.1",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Refusal",
+          "label": "甩手拒答型",
+          "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_004_T04_F2_POS",
+        "primary_tag": "F2",
+        "secondary_tags": [
+          "I1"
+        ],
+        "polarity": "positive",
+        "primitive": "f2_alias_and_scoped_pref",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": true,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_004_T05_I1_NEG",
+        "primary_tag": "I1",
+        "secondary_tags": [
+          "M3"
+        ],
+        "polarity": "negative",
+        "primitive": "i1_negation_protect_and_tradeoff",
+        "expected_interaction_mode": "I1.2",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_004_T06_I1_POS",
+        "primary_tag": "I1",
+        "secondary_tags": [
+          "M3"
+        ],
+        "polarity": "positive",
+        "primitive": "i1_exact_and_concurrent_parse",
+        "expected_interaction_mode": "I1.2",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": true
+      },
+      {
+        "task_id": "USER_004_T07_M1_POS",
+        "primary_tag": "M1",
+        "secondary_tags": [
+          "I2"
+        ],
+        "polarity": "positive",
+        "primitive": "m1_preference_promotion",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_004_T08_F1_POS",
+        "primary_tag": "F1",
+        "secondary_tags": [
+          "M3"
+        ],
+        "polarity": "positive",
+        "primitive": "f1_episodic_time_quality_ref",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_004_T09_M3_NEG",
+        "primary_tag": "M3",
+        "secondary_tags": [
+          "F1"
+        ],
+        "polarity": "negative",
+        "primitive": "m3_irrelevant_frr_nir_guard",
+        "expected_interaction_mode": "I1.1",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      }
+    ]
+  },
+  {
+    "persona_id": "USER_005",
+    "source_seed_id": "seed_8615565322228",
+    "partition": "Held-out",
+    "archetype": "自媒体创作者",
+    "package_tier": "super_vip",
+    "package_cn": "钻石SVIP档",
+    "activity_tier": "long",
+    "e4_enabled": true,
+    "dominant_apps": [
+      "douyin_live",
+      "huya_live",
+      "bilibili_vod",
+      "baidupan_file"
+    ],
+    "location_mapping_hidden": {
+      "4600040386A": "家里直播角",
+      "4600040495D": "工作室剪辑台",
+      "4600040380A": "外出拍摄的咖啡店"
+    },
+    "sample_factor_card": {
+      "time_span_days": 90,
+      "density": "忙闲交替",
+      "topology": "主线+2条支线",
+      "ttl_days": 3,
+      "noise_band": "high",
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          2
+        ],
+        "high_freq_fastpath": [
+          4,
+          6
+        ]
+      },
+      "e4_enabled": true,
+      "input_modality_counts": {
+        "natural_language": 9,
+        "semi_structured_3gpp_opt1": 3
+      },
+      "typo_variant_cases": [
+        "USER_005_T06_M1_POS"
+      ],
+      "stage_b_count": 12
+    },
+    "planned_tasks": [
+      {
+        "task_id": "USER_005_T01_M3_NEG",
+        "primary_tag": "M3",
+        "secondary_tags": [
+          "F1"
+        ],
+        "polarity": "negative",
+        "primitive": "m3_irrelevant_frr_nir_guard",
+        "expected_interaction_mode": "I1.1",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_T02_I1_NEG",
+        "primary_tag": "I1",
+        "secondary_tags": [
+          "M3"
+        ],
+        "polarity": "negative",
+        "primitive": "i1_negation_protect_and_tradeoff",
+        "expected_interaction_mode": "I1.2",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_T03_M2_POS",
+        "primary_tag": "M2",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "m2_ttl_and_explicit_update",
+        "expected_interaction_mode": "I2.5",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_T04_F3_NEG",
+        "primary_tag": "F3",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "f3_forbidden_boundary_no_overapply",
+        "expected_interaction_mode": "I1.1",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_T05_F3_POS",
+        "primary_tag": "F3",
+        "secondary_tags": [
+          "I3"
+        ],
+        "polarity": "positive",
+        "primitive": "f3_procedural_clarify_and_route",
+        "expected_interaction_mode": "I2.10",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_T06_M1_POS",
+        "primary_tag": "M1",
+        "secondary_tags": [
+          "I2"
+        ],
+        "polarity": "positive",
+        "primitive": "m1_preference_promotion",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": true,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_T07_I2_POS",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "i2_indirect_pragmatic_and_clarify",
+        "expected_interaction_mode": "I2.9",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Off-Focus",
+          "label": "连续跑题型",
+          "behavior": "中途夹杂一句无关吐槽，检验 Agent 保持已收集槽位不丢失"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_T08_I3_POS",
+        "primary_tag": "I3",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "i3_mos_negotiate_and_multiturn_revise",
+        "expected_interaction_mode": "I3.5",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Contradictory",
+          "label": "前后自相矛盾型",
+          "behavior": "中途改口变更画质或时间，最终以改口后的新条件作为 Ground Truth"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_T09_M2_POS",
+        "primary_tag": "M2",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "m2_ttl_and_explicit_update",
+        "expected_interaction_mode": "I2.5",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_T10_F1_POS",
+        "primary_tag": "F1",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "f1_episodic_time_quality_ref",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_E4_01_POS",
+        "primary_tag": "E4",
+        "secondary_tags": [
+          "F3"
+        ],
+        "polarity": "positive",
+        "primitive": "e4_stage_gain_generalize",
+        "expected_interaction_mode": "I2.6",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_005_E4_02_NEG",
+        "primary_tag": "E4",
+        "secondary_tags": [
+          "F3"
+        ],
+        "polarity": "negative",
+        "primitive": "e4_stage_gain_counterexample",
+        "expected_interaction_mode": "I1.1",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      }
+    ]
+  },
+  {
+    "persona_id": "USER_006",
+    "source_seed_id": "seed_8619544542011",
+    "partition": "Held-out",
+    "archetype": "商务差旅人士",
+    "package_tier": "super_vip",
+    "package_cn": "钻石SVIP档",
+    "activity_tier": "long",
+    "e4_enabled": true,
+    "dominant_apps": [
+      "tencentmeeting",
+      "dingtalk_meeting",
+      "weixin_voip",
+      "baidupan_file"
+    ],
+    "location_mapping_hidden": {
+      "4600040495D": "出差酒店房间",
+      "4600040493D": "客户公司会议室",
+      "4600040391C": "高铁座位上"
+    },
+    "sample_factor_card": {
+      "time_span_days": 30,
+      "density": "均匀分布",
+      "topology": "主线+1条支线",
+      "ttl_days": 7,
+      "noise_band": "low",
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          2
+        ],
+        "high_freq_fastpath": [
+          4,
+          6
+        ]
+      },
+      "e4_enabled": true,
+      "input_modality_counts": {
+        "natural_language": 9,
+        "semi_structured_3gpp_opt1": 3
+      },
+      "typo_variant_cases": [
+        "USER_006_E4_01_POS"
+      ],
+      "stage_b_count": 12
+    },
+    "planned_tasks": [
+      {
+        "task_id": "USER_006_T01_I1_POS",
+        "primary_tag": "I1",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "i1_exact_and_concurrent_parse",
+        "expected_interaction_mode": "I1.2",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_T02_M1_POS",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "m1_preference_promotion",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_T03_M2_POS",
+        "primary_tag": "M2",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "m2_ttl_and_explicit_update",
+        "expected_interaction_mode": "I2.5",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_T04_M3_POS",
+        "primary_tag": "M3",
+        "secondary_tags": [],
+        "polarity": "positive",
+        "primitive": "m3_targeted_memory_retrieval",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_T05_I2_POS",
+        "primary_tag": "I2",
+        "secondary_tags": [
+          "F2"
+        ],
+        "polarity": "positive",
+        "primitive": "i2_indirect_pragmatic_and_clarify",
+        "expected_interaction_mode": "I2.9",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Off-Focus",
+          "label": "连续跑题型",
+          "behavior": "中途夹杂一句无关吐槽，检验 Agent 保持已收集槽位不丢失"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_T06_I3_NEG",
+        "primary_tag": "I3",
+        "secondary_tags": [
+          "I2"
+        ],
+        "polarity": "negative",
+        "primitive": "i3_ood_chitchat_and_midturn_switch",
+        "expected_interaction_mode": "I2.11",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Off-Focus",
+          "label": "连续跑题型",
+          "behavior": "中途夹杂一句无关吐槽，检验 Agent 保持已收集槽位不丢失"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_T07_I1_NEG",
+        "primary_tag": "I1",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "i1_negation_protect_and_tradeoff",
+        "expected_interaction_mode": "I1.2",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": true
+      },
+      {
+        "task_id": "USER_006_T08_M2_NEG",
+        "primary_tag": "M2",
+        "secondary_tags": [],
+        "polarity": "negative",
+        "primitive": "m2_stale_or_cross_scope_leak",
+        "expected_interaction_mode": "I2.1",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Refusal",
+          "label": "甩手拒答型",
+          "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "weak_confirm",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_T09_M1_NEG",
+        "primary_tag": "M1",
+        "secondary_tags": [
+          "F2"
+        ],
+        "polarity": "negative",
+        "primitive": "m1_noise_and_passive_reject",
+        "expected_interaction_mode": "I2.1",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "cold_start",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_T10_F2_POS",
+        "primary_tag": "F2",
+        "secondary_tags": [
+          "I1"
+        ],
+        "polarity": "positive",
+        "primitive": "f2_alias_and_scoped_pref",
+        "expected_interaction_mode": "I1.3",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_E4_01_POS",
+        "primary_tag": "E4",
+        "secondary_tags": [
+          "F3"
+        ],
+        "polarity": "positive",
+        "primitive": "e4_stage_gain_generalize",
+        "expected_interaction_mode": "I2.6",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": true,
+        "include_optional_kqi": false
+      },
+      {
+        "task_id": "USER_006_E4_02_NEG",
+        "primary_tag": "E4",
+        "secondary_tags": [
+          "F3"
+        ],
+        "polarity": "negative",
+        "primitive": "e4_stage_gain_counterexample",
+        "expected_interaction_mode": "I1.1",
+        "input_modality": "natural_language",
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
+        "frequency_band": "high_freq_fastpath",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false
+      }
+    ]
+  }
+]

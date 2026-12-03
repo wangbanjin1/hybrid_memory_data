@@ -1,0 +1,402 @@
+{
+  "schema_version": "3.1",
+  "source_alignment": "game_solving_v1_and_3gpp_intent",
+  "packages": {
+    "normal": {
+      "cn": "标准档",
+      "priority": 1,
+      "allow_low_latency_boost": false,
+      "allow_uplink_boost": false,
+      "max_resolution_by_business": {
+        "video": 1080,
+        "openlive": 720,
+        "meeting": 720,
+        "cloudgame": 720,
+        "voip": 720,
+        "game": null
+      }
+    },
+    "vip": {
+      "cn": "黄金VIP档",
+      "priority": 2,
+      "allow_low_latency_boost": true,
+      "allow_uplink_boost": true,
+      "max_resolution_by_business": {
+        "video": 1080,
+        "openlive": 1080,
+        "meeting": 720,
+        "cloudgame": 1080,
+        "voip": 720,
+        "game": null
+      }
+    },
+    "super_vip": {
+      "cn": "钻石SVIP档",
+      "priority": 3,
+      "allow_low_latency_boost": true,
+      "allow_uplink_boost": true,
+      "max_resolution_by_business": {
+        "video": 2160,
+        "openlive": 1080,
+        "meeting": 720,
+        "cloudgame": 1080,
+        "voip": 720,
+        "game": null
+      }
+    }
+  },
+  "mos_baselines": {
+    "target_by_package": {
+      "normal": 2.5,
+      "vip": 4.0,
+      "super_vip": 4.5
+    },
+    "baseline_by_package": {
+      "normal": 2.5,
+      "vip": 4.0,
+      "super_vip": 4.5
+    },
+    "formula_mapping": {
+      "voip": "P1",
+      "cloudgame": "P1",
+      "openlive": "P2",
+      "video": "P3",
+      "meeting": "P4",
+      "game": "P5"
+    }
+  },
+  "whitelist_businesses": {
+    "openlive": {
+      "cn": "直播推流",
+      "is_key_business": true,
+      "traffic_dir": "uplink_dominant",
+      "required_kqi": [
+        "resolution",
+        "rtt_ms"
+      ],
+      "optional_kqi": [
+        "bitrate_kbps",
+        "loss_ratio",
+        "stall_ratio"
+      ],
+      "resolutions": [
+        480,
+        540,
+        720,
+        1080
+      ],
+      "latency_ms_bounds": [
+        15,
+        80,
+        150,
+        300
+      ],
+      "loss_ratio_bounds": [
+        0.0,
+        0.0015,
+        0.005,
+        0.05
+      ]
+    },
+    "video": {
+      "cn": "视频点播",
+      "is_key_business": true,
+      "traffic_dir": "downlink_dominant",
+      "required_kqi": [
+        "resolution",
+        "rtt_ms"
+      ],
+      "optional_kqi": [
+        "bitrate_kbps",
+        "loss_ratio",
+        "stall_ratio",
+        "buffer_ms"
+      ],
+      "resolutions": [
+        360,
+        480,
+        540,
+        720,
+        1080,
+        2160
+      ],
+      "latency_ms_bounds": [
+        20,
+        100,
+        200,
+        500
+      ],
+      "loss_ratio_bounds": [
+        0.0,
+        0.0015,
+        0.005,
+        0.05
+      ]
+    },
+    "cloudgame": {
+      "cn": "云游戏",
+      "is_key_business": true,
+      "traffic_dir": "downlink_dominant",
+      "required_kqi": [
+        "resolution",
+        "rtt_ms"
+      ],
+      "optional_kqi": [
+        "bitrate_kbps",
+        "loss_ratio",
+        "stall_ratio"
+      ],
+      "resolutions": [
+        480,
+        540,
+        720,
+        1080
+      ],
+      "latency_ms_bounds": [
+        15,
+        80,
+        150,
+        300
+      ],
+      "loss_ratio_bounds": [
+        0.0,
+        0.0015,
+        0.005,
+        0.05
+      ]
+    },
+    "meeting": {
+      "cn": "视频会议",
+      "is_key_business": true,
+      "traffic_dir": "balanced",
+      "required_kqi": [
+        "resolution",
+        "rtt_ms"
+      ],
+      "optional_kqi": [
+        "bitrate_kbps",
+        "loss_ratio",
+        "stall_ratio"
+      ],
+      "resolutions": [
+        270,
+        360,
+        720
+      ],
+      "latency_ms_bounds": [
+        20,
+        80,
+        150,
+        300
+      ],
+      "loss_ratio_bounds": [
+        0.0,
+        0.0015,
+        0.005,
+        0.05
+      ]
+    },
+    "game": {
+      "cn": "竞技手游",
+      "is_key_business": true,
+      "traffic_dir": "balanced",
+      "required_kqi": [
+        "rtt_ms",
+        "loss_ratio"
+      ],
+      "optional_kqi": [
+        "jitter_ms",
+        "stall_ratio"
+      ],
+      "resolutions": [],
+      "latency_ms_bounds": [
+        15,
+        50,
+        100,
+        460
+      ],
+      "loss_ratio_bounds": [
+        0.0,
+        0.0015,
+        0.005,
+        0.05
+      ]
+    },
+    "voip": {
+      "cn": "实时音视频通话",
+      "is_key_business": true,
+      "traffic_dir": "balanced",
+      "required_kqi": [
+        "resolution",
+        "rtt_ms"
+      ],
+      "optional_kqi": [
+        "bitrate_kbps",
+        "loss_ratio",
+        "stall_ratio"
+      ],
+      "resolutions": [
+        270,
+        360,
+        720
+      ],
+      "latency_ms_bounds": [
+        20,
+        80,
+        150,
+        300
+      ],
+      "loss_ratio_bounds": [
+        0.0,
+        0.0015,
+        0.005,
+        0.05
+      ]
+    },
+    "browsing": {
+      "cn": "网页浏览",
+      "is_key_business": false,
+      "traffic_dir": "downlink_dominant",
+      "required_kqi": [
+        "rtt_ms"
+      ],
+      "optional_kqi": [
+        "bitrate_kbps"
+      ],
+      "resolutions": [],
+      "latency_ms_bounds": [
+        20,
+        100,
+        250,
+        500
+      ],
+      "loss_ratio_bounds": [
+        0.0,
+        0.005,
+        0.02,
+        0.05
+      ]
+    },
+    "download": {
+      "cn": "大文件传输",
+      "is_key_business": false,
+      "traffic_dir": "uplink_or_downlink",
+      "required_kqi": [
+        "bitrate_kbps"
+      ],
+      "optional_kqi": [
+        "rtt_ms",
+        "loss_ratio"
+      ],
+      "resolutions": [],
+      "latency_ms_bounds": [
+        30,
+        120,
+        250,
+        500
+      ],
+      "loss_ratio_bounds": [
+        0.0,
+        0.005,
+        0.02,
+        0.05
+      ]
+    }
+  },
+  "whitelist_apps": {
+    "tencentmeeting": {
+      "cn": "腾讯会议",
+      "business_id": "meeting",
+      "category": "work",
+      "sub_services": [
+        "视频会议",
+        "屏幕共享汇报"
+      ]
+    },
+    "dingtalk_meeting": {
+      "cn": "钉钉",
+      "business_id": "meeting",
+      "category": "work",
+      "sub_services": [
+        "视频会议",
+        "远程协作会议"
+      ]
+    },
+    "youku_vod": {
+      "cn": "优酷",
+      "business_id": "video",
+      "category": "entertainment",
+      "sub_services": [
+        "视频点播"
+      ]
+    },
+    "bilibili_vod": {
+      "cn": "B站",
+      "business_id": "video",
+      "category": "entertainment",
+      "sub_services": [
+        "视频点播",
+        "番剧高清观看"
+      ]
+    },
+    "douyin_live": {
+      "cn": "抖音",
+      "business_id": "openlive",
+      "category": "live",
+      "sub_services": [
+        "开直播推流",
+        "观看直播"
+      ]
+    },
+    "huya_live": {
+      "cn": "虎牙直播",
+      "business_id": "openlive",
+      "category": "live",
+      "sub_services": [
+        "开直播推流",
+        "观看直播"
+      ]
+    },
+    "wangzherongyao_game": {
+      "cn": "王者荣耀",
+      "business_id": "game",
+      "category": "entertainment",
+      "sub_services": [
+        "竞技手游"
+      ]
+    },
+    "sanjiaozhouxingdong_game": {
+      "cn": "三角洲行动",
+      "business_id": "game",
+      "category": "entertainment",
+      "sub_services": [
+        "竞技手游"
+      ]
+    },
+    "tencent_start_cloudgame": {
+      "cn": "腾讯START云游戏",
+      "business_id": "cloudgame",
+      "category": "entertainment",
+      "sub_services": [
+        "云游戏串流"
+      ]
+    },
+    "weixin_voip": {
+      "cn": "微信",
+      "business_id": "voip",
+      "category": "communication",
+      "sub_services": [
+        "视频通话",
+        "语音通话"
+      ]
+    },
+    "baidupan_file": {
+      "cn": "百度网盘",
+      "business_id": "download",
+      "category": "work",
+      "sub_services": [
+        "大文件传输"
+      ]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": "3.2",
+  "run_id": "smoke_6_real_v7",
+  "created_at_utc": "2026-12-03T09:50:37.189369+00:00",
+  "python_version": "3.12.14",
+  "seed": 20261203,
+  "registry_source_hashes": {
+    "minimal_eval": "38122a0f35d9a5451cd79fac00d2780b7ad1e6f305989ca3e1f514a1e8799d7a",
+    "unified_tables": "b7d3d9faf3bb54894a162e9af732fbb9d9399e71b91f577fc9225c291068d2e1"
+  },
+  "override_applied": {
+    "disabled": [],
+    "overridden": [],
+    "custom_added": []
+  },
+  "config_sha256": "c48bf1d368055e03",
+  "code_hashes": {
+    "src/pipeline/__init__.py": "8b0abfb041faa9cb",
+    "src/pipeline/__main__.py": "129da8d0307cc5c1",
+    "src/pipeline/cli.py": "ddfddeb278abca81",
+    "src/pipeline/config.py": "67ffe4f74c60eb93",
+    "src/pipeline/dashboard_builder.py": "1513516192410258",
+    "src/pipeline/exporter.py": "6e6b0503c4c328d6",
+    "src/pipeline/llm_client.py": "5f98eefb73b22cef",
+    "src/pipeline/llm_generator.py": "ed1792279ce7f685",
+    "src/pipeline/logging_setup.py": "fc1218e78eaed721",
+    "src/pipeline/memory_state_machine.py": "dc697cd50c5eb9ad",
+    "src/pipeline/probe_builder.py": "17d24f518cb73846",
+    "src/pipeline/prompts/__init__.py": "aa37a552cd69668b",
+    "src/pipeline/prompts/audit_prompts.py": "04966939d52dbf84",
+    "src/pipeline/prompts/dialogue_prompts.py": "5d2bebe99e233f3a",
+    "src/pipeline/prompts/enrichment_prompts.py": "11c56e726e84f8b0",
+    "src/pipeline/prompts/workbench_assets.py": "1045558973d6b283",
+    "src/pipeline/qa_workbench_builder.py": "936f705cbb46e05c",
+    "src/pipeline/qc_gate.py": "9e067fe034231459",
+    "src/pipeline/registry_sync.py": "15a994ece35a18a5",
+    "src/pipeline/rule_engine.py": "cb5b1d93dee4bf57",
+    "src/pipeline/runner.py": "4615650d97856aae",
+    "src/pipeline/seed_enricher.py": "d6805fd41e0b9fb8",
+    "src/pipeline/seed_loader.py": "e86f67267f520764",
+    "src/pipeline/storyline_engine.py": "fa570c1208bdfdfa",
+    "src/pipeline/task_allocator.py": "84ddc187519e6984"
+  },
+  "summary": {
+    "run_id": "smoke_6_real_v7",
+    "created_at_utc": "2026-12-03T09:50:37.189369+00:00",
+    "dry_run": false,
+    "all_passed": true,
+    "total_users": 6,
+    "total_sessions": 59,
+    "split_user_counts": {
+      "Dev": 2,
+      "Eval": 2,
+      "Held-out": 2
+    },
+    "avg_ticket_ratio": 0.8631,
+    "actual_ratios": {
+      "requires_memory_ratio": 0.4746,
+      "positive_ratio": 0.5763,
+      "composite_ratio": 0.5593,
+      "semi_structured_3gpp_opt1_ratio": 0.3051,
+      "natural_language_ratio": 0.6949
+    },
+    "dimension_gap_count": 0,
+    "covered_modes_count": 14,
+    "deterministic_errors": 0,
+    "reload_isolation_errors": 0,
+    "llm_audit_avg_score": 5.0,
+    "llm_usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 97,
+        "text-embedding-v4": 22,
+        "qwen3.8-flash": 17
+      },
+      "prompt_tokens": 209935,
+      "completion_tokens": 17367,
+      "cache_hits": 94,
+      "retries": 0,
+      "errors": 0,
+      "estimated_cost_rmb": 0.218336
+    },
+    "gen_telemetry": {
+      "dialogues_generated": 24,
+      "dialogues_failed": 0,
+      "probes_generated": 60,
+      "probes_failed": 0,
+      "feedback_retries": 1,
+      "dedup_collisions": 35,
+      "dedup_resamples": 35
+    }
+  }
+}

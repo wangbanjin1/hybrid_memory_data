@@ -1,0 +1,900 @@
+{
+  "schema_version": "3.1",
+  "seed": 20261203,
+  "paths": {
+    "raw_profiles": "data/raw/user_profiles.json",
+    "registry_file": "configs/dimensions_registry.json",
+    "override_file": "configs/dimensions_override.json",
+    "cache_dir": "data/cache",
+    "runs_dir": "runs",
+    "dashboard_root": ".lavish",
+    "excel_sources": {
+      "minimal_eval": "D:/coding/sharing/slides/storyline_methodology/minimal_eval_alignment_with_aisf.xlsx",
+      "unified_tables": "D:/coding/sharing/slides/storyline_methodology/storyline_and_intent_unified_table.xlsx"
+    }
+  },
+  "registry": {
+    "auto_sync_from_excel": true,
+    "fail_if_excel_missing": false
+  },
+  "dataset": {
+    "max_users": 6,
+    "split_ratios": {
+      "Dev": 0.3334,
+      "Eval": 0.3333,
+      "Held-out": 0.3333
+    },
+    "sessions_per_user": {
+      "min": 6,
+      "max": 7
+    },
+    "stage_a_events_by_tier": {
+      "short": [
+        14,
+        18
+      ],
+      "medium": [
+        19,
+        25
+      ],
+      "long": [
+        26,
+        36
+      ]
+    },
+    "e4_user_ratio": 0.5,
+    "e4_probes_per_user": 2
+  },
+  "ratios": {
+    "requires_memory_ratio": 0.5,
+    "positive_ratio": 0.6,
+    "composite_ratio": 0.55,
+    "ticket_ratio_min": 0.65,
+    "typo_variant_rate": 0.08,
+    "input_modality_probs": {
+      "natural_language": 0.7,
+      "semi_structured_3gpp_opt1": 0.3
+    },
+    "noise_band_probs": {
+      "low": 0.35,
+      "medium": 0.4,
+      "high": 0.25
+    },
+    "complexity_targets": {
+      "Dev": {
+        "rule": 0.2,
+        "small_model": 0.4,
+        "large_model": 0.4
+      },
+      "Eval": {
+        "rule": 0.2,
+        "small_model": 0.4,
+        "large_model": 0.4
+      },
+      "Held-out": {
+        "rule": 0.1,
+        "small_model": 0.35,
+        "large_model": 0.55
+      }
+    }
+  },
+  "storyline_sampling": {
+    "time_span_days_probs": {
+      "14": 0.2,
+      "30": 0.45,
+      "90": 0.25,
+      "180": 0.1
+    },
+    "density_probs": {
+      "均匀分布": 0.3,
+      "忙闲交替": 0.35,
+      "前密后疏": 0.15,
+      "前疏后密": 0.2
+    },
+    "topology_probs": {
+      "主线+1条支线": 0.6,
+      "主线+2条支线": 0.4
+    },
+    "ttl_days_range": [
+      3,
+      7
+    ],
+    "short_noise_duration_min_range": [
+      1,
+      4
+    ]
+  },
+  "memory": {
+    "frequency_bands": {
+      "cold_start": [
+        0,
+        0
+      ],
+      "weak_confirm": [
+        1,
+        2
+      ],
+      "high_freq_fastpath": [
+        4,
+        6
+      ]
+    },
+    "evidence_priority": [
+      "corrections",
+      "dialogue_and_ticket",
+      "dialogue_explicit",
+      "ticket_accumulated"
+    ]
+  },
+  "business_rules": {
+    "mos": {
+      "unit_profile": "game_solving_v1",
+      "aggregation": "weighted_mean_v1",
+      "weights": {
+        "quality": 0.3333333333333333,
+        "interaction": 0.3333333333333333,
+        "view": 0.3333333333333333
+      },
+      "formula_groups": {
+        "P1": [
+          0.25,
+          0.05,
+          0.25,
+          0.1
+        ],
+        "P2": [
+          0.25,
+          0.05,
+          0.05,
+          0.25
+        ],
+        "P3": [
+          0.04,
+          0.25,
+          0.04,
+          0.25
+        ],
+        "P4": [
+          0.25,
+          0.05,
+          0.05,
+          0.25
+        ],
+        "P5": [
+          0.0,
+          0.0,
+          0.25,
+          0.04
+        ]
+      },
+      "mapping": {
+        "voip": "P1",
+        "cloudgame": "P1",
+        "openlive": "P2",
+        "video": "P3",
+        "meeting": "P4",
+        "game": "P5"
+      },
+      "target_by_package": {
+        "normal": 2.5,
+        "vip": 4.0,
+        "super_vip": 4.5
+      },
+      "baseline_by_package": {
+        "normal": 2.5,
+        "vip": 4.0,
+        "super_vip": 4.5
+      },
+      "delta_over": 0.3,
+      "delta_severe": 0.7
+    },
+    "packages": {
+      "normal": {
+        "cn": "标准档",
+        "priority": 1,
+        "allow_low_latency_boost": false,
+        "allow_uplink_boost": false,
+        "max_resolution_by_business": {
+          "video": 1080,
+          "openlive": 720,
+          "meeting": 720,
+          "cloudgame": 720,
+          "voip": 720,
+          "game": null
+        }
+      },
+      "vip": {
+        "cn": "黄金VIP档",
+        "priority": 2,
+        "allow_low_latency_boost": true,
+        "allow_uplink_boost": true,
+        "max_resolution_by_business": {
+          "video": 1080,
+          "openlive": 1080,
+          "meeting": 720,
+          "cloudgame": 1080,
+          "voip": 720,
+          "game": null
+        }
+      },
+      "super_vip": {
+        "cn": "钻石SVIP档",
+        "priority": 3,
+        "allow_low_latency_boost": true,
+        "allow_uplink_boost": true,
+        "max_resolution_by_business": {
+          "video": 2160,
+          "openlive": 1080,
+          "meeting": 720,
+          "cloudgame": 1080,
+          "voip": 720,
+          "game": null
+        }
+      }
+    },
+    "businesses": {
+      "openlive": {
+        "cn": "直播推流",
+        "is_key_business": true,
+        "traffic_dir": "uplink_dominant",
+        "required_kqi": [
+          "resolution",
+          "rtt_ms"
+        ],
+        "optional_kqi": [
+          "bitrate_kbps",
+          "loss_ratio",
+          "stall_ratio"
+        ],
+        "resolutions": [
+          480,
+          540,
+          720,
+          1080
+        ],
+        "bitrate_max_kbps": 6000,
+        "latency_ms_bounds": [
+          15,
+          80,
+          150,
+          300
+        ],
+        "loss_ratio_bounds": [
+          0.0,
+          0.0015,
+          0.005,
+          0.05
+        ],
+        "stall_ratio_bounds": [
+          0.0,
+          0.1,
+          0.3,
+          1.0
+        ],
+        "media_profiles": [
+          [
+            480,
+            500
+          ],
+          [
+            540,
+            1000
+          ],
+          [
+            720,
+            1500
+          ],
+          [
+            1080,
+            4000
+          ]
+        ]
+      },
+      "video": {
+        "cn": "视频点播",
+        "is_key_business": true,
+        "traffic_dir": "downlink_dominant",
+        "required_kqi": [
+          "resolution",
+          "rtt_ms"
+        ],
+        "optional_kqi": [
+          "bitrate_kbps",
+          "loss_ratio",
+          "stall_ratio",
+          "buffer_ms"
+        ],
+        "resolutions": [
+          360,
+          480,
+          540,
+          720,
+          1080,
+          2160
+        ],
+        "bitrate_max_kbps": 16000,
+        "latency_ms_bounds": [
+          20,
+          100,
+          200,
+          500
+        ],
+        "loss_ratio_bounds": [
+          0.0,
+          0.0015,
+          0.005,
+          0.05
+        ],
+        "stall_ratio_bounds": [
+          0.0,
+          0.1,
+          0.3,
+          1.0
+        ],
+        "buffer_ms_bounds": [
+          100,
+          1000,
+          2000,
+          10000
+        ],
+        "media_profiles": [
+          [
+            360,
+            500
+          ],
+          [
+            480,
+            800
+          ],
+          [
+            540,
+            1200
+          ],
+          [
+            720,
+            2000
+          ],
+          [
+            1080,
+            4000
+          ],
+          [
+            2160,
+            12000
+          ]
+        ]
+      },
+      "cloudgame": {
+        "cn": "云游戏",
+        "is_key_business": true,
+        "traffic_dir": "downlink_dominant",
+        "required_kqi": [
+          "resolution",
+          "rtt_ms"
+        ],
+        "optional_kqi": [
+          "bitrate_kbps",
+          "loss_ratio",
+          "stall_ratio"
+        ],
+        "resolutions": [
+          480,
+          540,
+          720,
+          1080
+        ],
+        "bitrate_max_kbps": 20000,
+        "latency_ms_bounds": [
+          15,
+          80,
+          150,
+          300
+        ],
+        "loss_ratio_bounds": [
+          0.0,
+          0.0015,
+          0.005,
+          0.05
+        ],
+        "stall_ratio_bounds": [
+          0.0,
+          0.1,
+          0.3,
+          1.0
+        ],
+        "media_profiles": [
+          [
+            480,
+            2000
+          ],
+          [
+            540,
+            4000
+          ],
+          [
+            720,
+            6000
+          ],
+          [
+            1080,
+            12000
+          ]
+        ]
+      },
+      "meeting": {
+        "cn": "视频会议",
+        "is_key_business": true,
+        "traffic_dir": "balanced",
+        "required_kqi": [
+          "resolution",
+          "rtt_ms"
+        ],
+        "optional_kqi": [
+          "bitrate_kbps",
+          "loss_ratio",
+          "stall_ratio"
+        ],
+        "resolutions": [
+          270,
+          360,
+          720
+        ],
+        "bitrate_max_kbps": 6000,
+        "latency_ms_bounds": [
+          20,
+          80,
+          150,
+          300
+        ],
+        "loss_ratio_bounds": [
+          0.0,
+          0.0015,
+          0.005,
+          0.05
+        ],
+        "stall_ratio_bounds": [
+          0.0,
+          0.1,
+          0.3,
+          1.0
+        ],
+        "media_profiles": [
+          [
+            270,
+            500
+          ],
+          [
+            360,
+            1000
+          ],
+          [
+            720,
+            4000
+          ]
+        ]
+      },
+      "game": {
+        "cn": "竞技手游",
+        "is_key_business": true,
+        "traffic_dir": "balanced",
+        "required_kqi": [
+          "rtt_ms",
+          "loss_ratio"
+        ],
+        "optional_kqi": [
+          "jitter_ms",
+          "stall_ratio"
+        ],
+        "resolutions": [],
+        "bitrate_max_kbps": 2000,
+        "latency_ms_bounds": [
+          15,
+          50,
+          100,
+          460
+        ],
+        "loss_ratio_bounds": [
+          0.0,
+          0.0015,
+          0.005,
+          0.05
+        ],
+        "stall_ratio_bounds": [
+          0.0,
+          0.1,
+          0.3,
+          1.0
+        ],
+        "jitter_ms_bounds": [
+          0,
+          10,
+          20,
+          50
+        ],
+        "media_profiles": [
+          [
+            null,
+            100
+          ]
+        ]
+      },
+      "voip": {
+        "cn": "实时音视频通话",
+        "is_key_business": true,
+        "traffic_dir": "balanced",
+        "required_kqi": [
+          "resolution",
+          "rtt_ms"
+        ],
+        "optional_kqi": [
+          "bitrate_kbps",
+          "loss_ratio",
+          "stall_ratio"
+        ],
+        "resolutions": [
+          270,
+          360,
+          720
+        ],
+        "bitrate_max_kbps": 6000,
+        "latency_ms_bounds": [
+          20,
+          80,
+          150,
+          300
+        ],
+        "loss_ratio_bounds": [
+          0.0,
+          0.0015,
+          0.005,
+          0.05
+        ],
+        "stall_ratio_bounds": [
+          0.0,
+          0.1,
+          0.3,
+          1.0
+        ],
+        "media_profiles": [
+          [
+            270,
+            500
+          ],
+          [
+            360,
+            1000
+          ],
+          [
+            720,
+            4000
+          ]
+        ]
+      },
+      "browsing": {
+        "cn": "网页浏览",
+        "is_key_business": false,
+        "traffic_dir": "downlink_dominant",
+        "required_kqi": [
+          "rtt_ms"
+        ],
+        "optional_kqi": [
+          "bitrate_kbps"
+        ],
+        "resolutions": [],
+        "bitrate_max_kbps": 10000,
+        "latency_ms_bounds": [
+          20,
+          100,
+          250,
+          500
+        ],
+        "loss_ratio_bounds": [
+          0.0,
+          0.005,
+          0.02,
+          0.05
+        ],
+        "stall_ratio_bounds": [
+          0.0,
+          0.1,
+          0.3,
+          1.0
+        ],
+        "media_profiles": [
+          [
+            null,
+            2032
+          ]
+        ]
+      },
+      "download": {
+        "cn": "大文件传输",
+        "is_key_business": false,
+        "traffic_dir": "uplink_or_downlink",
+        "required_kqi": [
+          "bitrate_kbps"
+        ],
+        "optional_kqi": [
+          "rtt_ms",
+          "loss_ratio"
+        ],
+        "resolutions": [],
+        "bitrate_max_kbps": 40000,
+        "latency_ms_bounds": [
+          30,
+          120,
+          250,
+          500
+        ],
+        "loss_ratio_bounds": [
+          0.0,
+          0.005,
+          0.02,
+          0.05
+        ],
+        "stall_ratio_bounds": [
+          0.0,
+          0.1,
+          0.3,
+          1.0
+        ],
+        "media_profiles": [
+          [
+            null,
+            10000
+          ]
+        ]
+      }
+    },
+    "app_catalog": {
+      "tencentmeeting": {
+        "cn": "腾讯会议",
+        "typo_variants": [
+          "腾迅会议",
+          "腾讯会义"
+        ],
+        "business_id": "meeting",
+        "category": "work",
+        "sub_services": [
+          "视频会议",
+          "屏幕共享汇报"
+        ],
+        "default_kqi": {
+          "resolution": 720,
+          "bitrate_kbps": 4000,
+          "rtt_ms": 35,
+          "loss_ratio": 0.0008,
+          "stall_ratio": 0.01
+        }
+      },
+      "dingtalk_meeting": {
+        "cn": "钉钉",
+        "typo_variants": [
+          "丁丁",
+          "钉钉会义"
+        ],
+        "business_id": "meeting",
+        "category": "work",
+        "sub_services": [
+          "视频会议",
+          "远程协作会议"
+        ],
+        "default_kqi": {
+          "resolution": 720,
+          "bitrate_kbps": 4000,
+          "rtt_ms": 38,
+          "loss_ratio": 0.0008,
+          "stall_ratio": 0.01
+        }
+      },
+      "youku_vod": {
+        "cn": "优酷",
+        "typo_variants": [
+          "优库",
+          "油酷"
+        ],
+        "business_id": "video",
+        "category": "entertainment",
+        "sub_services": [
+          "视频点播"
+        ],
+        "default_kqi": {
+          "resolution": 1080,
+          "bitrate_kbps": 4000,
+          "rtt_ms": 40,
+          "loss_ratio": 0.0008,
+          "stall_ratio": 0.01,
+          "buffer_ms": 600
+        }
+      },
+      "bilibili_vod": {
+        "cn": "B站",
+        "typo_variants": [
+          "哔哩哔哩",
+          "B占"
+        ],
+        "business_id": "video",
+        "category": "entertainment",
+        "sub_services": [
+          "视频点播",
+          "番剧高清观看"
+        ],
+        "default_kqi": {
+          "resolution": 1080,
+          "bitrate_kbps": 4000,
+          "rtt_ms": 38,
+          "loss_ratio": 0.0008,
+          "stall_ratio": 0.01,
+          "buffer_ms": 600
+        }
+      },
+      "douyin_live": {
+        "cn": "抖音",
+        "typo_variants": [
+          "斗音",
+          "抖阴"
+        ],
+        "business_id": "openlive",
+        "category": "live",
+        "sub_services": [
+          "开直播推流",
+          "观看直播"
+        ],
+        "sub_service_business_override": {
+          "观看直播": "video"
+        },
+        "default_kqi": {
+          "resolution": 1080,
+          "bitrate_kbps": 4000,
+          "rtt_ms": 32,
+          "loss_ratio": 0.0008,
+          "stall_ratio": 0.01
+        }
+      },
+      "huya_live": {
+        "cn": "虎牙直播",
+        "typo_variants": [
+          "虎呀直播",
+          "护牙直播"
+        ],
+        "business_id": "openlive",
+        "category": "live",
+        "sub_services": [
+          "开直播推流",
+          "观看直播"
+        ],
+        "sub_service_business_override": {
+          "观看直播": "video"
+        },
+        "default_kqi": {
+          "resolution": 1080,
+          "bitrate_kbps": 4000,
+          "rtt_ms": 32,
+          "loss_ratio": 0.0008,
+          "stall_ratio": 0.01
+        }
+      },
+      "wangzherongyao_game": {
+        "cn": "王者荣耀",
+        "typo_variants": [
+          "王者容耀",
+          "旺者荣耀"
+        ],
+        "business_id": "game",
+        "category": "entertainment",
+        "sub_services": [
+          "竞技手游"
+        ],
+        "default_kqi": {
+          "resolution": null,
+          "bitrate_kbps": 100,
+          "rtt_ms": 24,
+          "loss_ratio": 0.0006,
+          "stall_ratio": 0.005,
+          "jitter_ms": 6
+        }
+      },
+      "sanjiaozhouxingdong_game": {
+        "cn": "三角洲行动",
+        "typo_variants": [
+          "三角州行动",
+          "三脚洲行动"
+        ],
+        "business_id": "game",
+        "category": "entertainment",
+        "sub_services": [
+          "竞技手游"
+        ],
+        "default_kqi": {
+          "resolution": null,
+          "bitrate_kbps": 100,
+          "rtt_ms": 22,
+          "loss_ratio": 0.0006,
+          "stall_ratio": 0.005,
+          "jitter_ms": 5
+        }
+      },
+      "tencent_start_cloudgame": {
+        "cn": "腾讯START云游戏",
+        "typo_variants": [
+          "START云游戏"
+        ],
+        "business_id": "cloudgame",
+        "category": "entertainment",
+        "sub_services": [
+          "云游戏串流"
+        ],
+        "default_kqi": {
+          "resolution": 1080,
+          "bitrate_kbps": 12000,
+          "rtt_ms": 25,
+          "loss_ratio": 0.0006,
+          "stall_ratio": 0.008
+        }
+      },
+      "weixin_voip": {
+        "cn": "微信",
+        "typo_variants": [
+          "威信",
+          "微辛"
+        ],
+        "business_id": "voip",
+        "category": "communication",
+        "sub_services": [
+          "视频通话",
+          "语音通话"
+        ],
+        "default_kqi": {
+          "resolution": 720,
+          "bitrate_kbps": 4000,
+          "rtt_ms": 35,
+          "loss_ratio": 0.0008,
+          "stall_ratio": 0.01
+        }
+      },
+      "baidupan_file": {
+        "cn": "百度网盘",
+        "typo_variants": [
+          "百渡网盘"
+        ],
+        "business_id": "download",
+        "category": "work",
+        "sub_services": [
+          "大文件传输"
+        ],
+        "default_kqi": {
+          "resolution": null,
+          "bitrate_kbps": 12000,
+          "rtt_ms": 60,
+          "loss_ratio": 0.001,
+          "stall_ratio": 0.01
+        }
+      }
+    }
+  },
+  "llm": {
+    "enabled": true,
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "api_key_env": "DASHSCOPE_API_KEY",
+    "generator_model": "deepseek-v4.1-flash",
+    "judge_model": "qwen3.7-plus",
+    "embedding_model": "text-embedding-v4",
+    "embedding_dimensions": 1024,
+    "temperature": 0.65,
+    "concurrency": 4,
+    "timeout_sec": 60,
+    "max_retries": 3,
+    "enable_cache": true,
+    "enrich_with_llm": true,
+    "strict_no_fallback": true
+  },
+  "qc": {
+    "cosine_dedup_threshold": 0.88,
+    "max_dedup_resamples": 3,
+    "llm_audit_sample_rate": 0.25,
+    "llm_audit_min_score": 3.5,
+    "max_refill_rounds": 2,
+    "allow_partial": false,
+    "ratio_tolerance": 0.15
+  }
+}
