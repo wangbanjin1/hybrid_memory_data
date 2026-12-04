@@ -58,7 +58,7 @@ def build_reference_dialogue(case: dict[str, Any]) -> list[tuple[str, str]]:
     sim = case.get("user_simulator_spec")
     if case.get("input_modality") == "semi_structured_3gpp_opt1" and isinstance(case.get("user_turn1_structured_opt1"), dict):
         o = case["user_turn1_structured_opt1"]
-        u1 = f"【3GPP Opt1】{o.get('Object')}｜{o.get('Constraint')}｜目标：{o.get('target')}"
+        u1 = f"【半结构化】{o.get('Object')}｜{o.get('Constraint')}｜目标：{o.get('target')}"
     else:
         u1 = str(case.get("user_turn1") or "")
 
@@ -283,7 +283,7 @@ def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]], re
           <ul>
             <li>用户数上限：{ds.get('max_users')} ｜ 每人题量：{ds.get('sessions_per_user', {}).get('min')}–{ds.get('sessions_per_user', {}).get('max')} 题</li>
             <li>分区比例：<code>{_esc(json.dumps(ds.get('split_ratios') or {}, ensure_ascii=False))}</code> ｜ E4 用户占比：{float(ds.get('e4_user_ratio', 0))*100:.0f}%</li>
-            <li>Stage B 自然语言 / 3GPP Opt1：{float(mod_probs.get('natural_language', 0))*100:.0f}% / {float(mod_probs.get('semi_structured_3gpp_opt1', 0))*100:.0f}% ｜ Stage A 半结构化占比：{float(ratios.get('stage_a_semi_structured_ratio', 0))*100:.0f}%</li>
+            <li>Stage B 自然语言 / 半结构化：{float(mod_probs.get('natural_language', 0))*100:.0f}% / {float(mod_probs.get('semi_structured_3gpp_opt1', 0))*100:.0f}% ｜ Stage A 半结构化占比：{float(ratios.get('stage_a_semi_structured_ratio', 0))*100:.0f}%</li>
             <li>记忆依赖：{float(ratios.get('requires_memory_ratio', 0))*100:.0f}% ｜ 正向：{float(ratios.get('positive_ratio', 0))*100:.0f}% ｜ 一题多考：{float(ratios.get('composite_ratio', 0))*100:.0f}%</li>
             <li>可选 KQI 比例：{float(ratios.get('optional_user_input_rate', 0))*100:.0f}% ｜ 错别字比例：{float(ratios.get('typo_variant_rate', 0))*100:.0f}% ｜ 单据下限：{float(ratios.get('ticket_ratio_min', 0))*100:.0f}%</li>
           </ul>
@@ -409,7 +409,7 @@ def _render_coverage_tab(
         ("要素与结构", "否定保护（开 A 不动 B）", "题", *match_b(lambda c: c["primitive"] == "i1_negation_protect_and_tradeoff")),
         ("要素与结构", "跨天 +1 日期顺延", "题", *match_b(lambda c: "cross_day_plus1" in (c.get("expression_tags") or []))),
         ("要素与结构", "含可选 KQI 参数", "题", *match_b(lambda c: "with_optional_kqi" in (c.get("expression_tags") or []))),
-        ("要素与结构", "3GPP Option 1（8 键半结构化）", "题", *match_b(lambda c: c["input_modality"] == "semi_structured_3gpp_opt1")),
+        ("要素与结构", "半结构化输入（8 键结构）", "题", *match_b(lambda c: c["input_modality"] == "semi_structured_3gpp_opt1")),
         ("要素与结构", "多指标互斥权衡", "题", 0, "", ""),
         ("要素与结构", "历史单据相对比较级（如“比上次更稳”）", "题", 0, "", ""),
         ("语用与模糊", "间接抱怨 / 隐式诉求（I2.9）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I2.9")),
@@ -465,7 +465,7 @@ def _render_coverage_tab(
         f"<div class='gauge-target' style='left:{min(100, tv*100):.1f}%'></div></div></div>"
         for lbl, av, tv, cnt_s in [
             ("自然语言输入", act["natural_language_ratio"], tgt["natural_language_ratio"], f"{g2['input_modality_counts'].get('natural_language', 0)} 题"),
-            ("3GPP Opt1 输入", act["semi_structured_3gpp_opt1_ratio"], tgt["semi_structured_3gpp_opt1_ratio"], f"{g2['input_modality_counts'].get('semi_structured_3gpp_opt1', 0)} 题"),
+            ("半结构化输入", act["semi_structured_3gpp_opt1_ratio"], tgt["semi_structured_3gpp_opt1_ratio"], f"{g2['input_modality_counts'].get('semi_structured_3gpp_opt1', 0)} 题"),
             ("需要记忆的题", act["requires_memory_ratio"], tgt["requires_memory_ratio"], f"{sum(1 for c in all_cases if c['requires_memory'])} 题"),
             ("正向样例占比", act["positive_ratio"], tgt["positive_ratio"], f"{sum(1 for c in all_cases if c['polarity']=='positive')} 题"),
             ("一题多考占比", act["composite_ratio"], tgt["composite_ratio"], f"{sum(1 for c in all_cases if c['is_composite'])} 题"),
@@ -556,7 +556,6 @@ def _render_coverage_tab(
       <div class="kpi"><div class="k-lbl">记忆 / 意图细项</div><div class="k-val">{mem_hit}/{mem_tot} · {int_hit}/{int_tot}</div></div>
       <div class="kpi"><div class="k-lbl">交互模式覆盖</div><div class="k-val">{cov_m} / {len(reg_modes)}</div></div>
       <div class="kpi"><div class="k-lbl">规则与不变量校验</div><div class="k-val" style="color:var(--ok-fg)">{summary['deterministic_errors']} 错误</div></div>
-      <div class="kpi"><div class="k-lbl">实测费用</div><div class="k-val">¥{summary['llm_usage'].get('estimated_cost_rmb', 0.0):.2f}</div></div>
     </div>
     <div class="section-card">
       <h2>大维度覆盖（{len(dim_matrix)} / {len(dim_matrix)}）</h2>
@@ -598,7 +597,7 @@ def _render_overview_tab(cfg: dict[str, Any], summary: dict[str, Any]) -> str:
         <div class="flow-step"><div class="st-num">2</div><div class="st-title">抽真实用户画像</div><div class="st-desc">从 300 条核心网画像分层抽样，按人切分 Dev / Eval / Held-out，补全场所与口吻。</div></div>
         <div class="flow-step"><div class="st-num">3</div><div class="st-title">反向配题</div><div class="st-desc">按维度权重与正反比例给每人分题，同人题型不重复，保证各维度覆盖。</div></div>
         <div class="flow-step"><div class="st-num">4</div><div class="st-title">先定剧本与答案</div><div class="st-desc">贴合用户主力应用、套餐与时段生成 Stage A 事件、6 个记忆快照和 Stage B 标准答案。</div></div>
-        <div class="flow-step"><div class="st-num">5</div><div class="st-title">调百炼写文本</div><div class="st-desc">Flash 模型把剧本写成口语或 3GPP Opt1 草稿，向量模型查重（&gt;0.88 重生成）。</div></div>
+        <div class="flow-step"><div class="st-num">5</div><div class="st-title">调百炼写文本</div><div class="st-desc">Flash 模型把剧本写成口语或半结构化输入，向量模型查重（&gt;0.88 重生成）。</div></div>
         <div class="flow-step"><div class="st-num">6</div><div class="st-title">自动校验与补题</div><div class="st-desc">跑规则校验和记忆不变量，淘汰不合格题并补缺口，再换另一个模型做质量抽检。</div></div>
         <div class="flow-step"><div class="st-num">7</div><div class="st-title">拆分导出与复核</div><div class="st-desc">拆成被测输入与标准答案两份文件，重读校验无泄露，自动生成本页面供复核。</div></div>
       </div>
@@ -619,7 +618,7 @@ def _render_overview_tab(cfg: dict[str, Any], summary: dict[str, Any]) -> str:
           <ul>
             <li>先由确定性状态机和业务规则算出 6 个时间点的标准记忆状态、每题 <code>gold_intent_template</code> 和隐藏槽位，再让大模型按剧本生成文本。</li>
             <li>单据里只出现 <code>cell_id</code>，不提前写场所名；对话与同小区单据共现后才建立绑定，并自动合并旧 <code>cell:</code> 条目。</li>
-            <li>业务参数对齐 <code>game_solving</code> 必选/可选目录与 MOS 基线；首轮动态混合自然语言与 8 键 3GPP Opt1，输出统一映射到 3GPP Option 2。</li>
+            <li>业务参数对齐 <code>game_solving</code> 必选/可选目录与 MOS 基线；首轮动态混合自然语言与 8 键半结构化输入，输出统一映射到 3GPP Option 2。</li>
           </ul>
         </div>
         <div class="logic-card">
@@ -632,7 +631,7 @@ def _render_overview_tab(cfg: dict[str, Any], summary: dict[str, Any]) -> str:
         <div class="logic-card">
           <h3>质检方式</h3>
           <ul>
-            <li><strong>规则校验（100% 全量）</strong>：单据占比、时间递增与防重叠、禁泄词、3GPP 8 键结构、MOS 合法性、4 条记忆不变量、导出文件重载防泄露。</li>
+            <li><strong>规则校验（100% 全量）</strong>：单据占比、时间递增与防重叠、禁泄词、半结构化 8 键结构、MOS 合法性、4 条记忆不变量、导出文件重载防泄露。</li>
             <li><strong>独立模型抽检</strong>：换用与生成不同的模型，抽检 Stage B 20% 题目看表达是否自然、与答案是否一致；同时核对 Stage A 标准记忆里的偏好、简称与经验是否都能从原始对话和单据中直接读出（防生成跑偏或漏写）；不合格题自动淘汰并补录。</li>
             <li><strong>人工复核</strong>：初筛规则标出少量疑点，在各用户页对照配单表、参考问答与标准答案快速确认。</li>
           </ul>
@@ -640,12 +639,12 @@ def _render_overview_tab(cfg: dict[str, Any], summary: dict[str, Any]) -> str:
       </div>
     </div>
     <div class="section-card">
-      <h2>调用接口与成本（阿里云百炼 DashScope）</h2>
+      <h2>调用接口与模型（阿里云百炼 DashScope）</h2>
       <div class="table-wrap">
         <table class="plan-table">
-          <thead><tr><th>环节</th><th>模型</th><th>用途</th><th>本次费用参考</th></tr></thead>
+          <thead><tr><th>环节</th><th>模型</th><th>用途</th></tr></thead>
           <tbody>
-            <tr><td>文本生成</td><td><code>{_esc(llm.get('generator_model'))}</code></td><td>画像场所/口吻补全、Stage A 对话、Stage B 首轮自然语言与 3GPP Opt1、模拟器规则</td><td rowspan="3">总计 <strong>¥{summary['llm_usage'].get('estimated_cost_rmb', 0.0):.3f}</strong>（带本地缓存）</td></tr>
+            <tr><td>文本生成</td><td><code>{_esc(llm.get('generator_model'))}</code></td><td>画像场所/口吻补全、Stage A 对话、Stage B 首轮自然语言与半结构化输入、模拟器规则</td></tr>
             <tr><td>向量去重</td><td><code>{_esc(llm.get('embedding_model'))}</code>（{llm.get('embedding_dimensions')} 维）</td><td>同组与同用户问句余弦相似度查重（&gt;{cfg.get('qc', {}).get('cosine_dedup_threshold')} 重生成）</td></tr>
             <tr><td>质量抽检</td><td><code>{_esc(llm.get('judge_model'))}</code></td><td>独立模型抽检 Stage B 20% 题目表达清晰度，并核对 Stage A 标准记忆是否都能从原始对话与单据中读出</td></tr>
           </tbody>
@@ -861,7 +860,7 @@ def _render_user_panel(
         plan_rows.append(
             f"<tr><td><button class='jump-inline' data-lavish-ui='true' data-jump-card='card-{_esc(cid)}'>{_esc(cid)}</button></td>"
             f"<td><strong>{_esc(p_code)}</strong> {_esc(p_cn)}（{pol_cn}）</td><td>{_esc(sec_tags)}</td>"
-            f"<td><code>{_esc(m_code)}</code> {_esc(m_cn)}</td><td>{'3GPP Opt1' if is_opt1 else '自然语言'}</td>"
+            f"<td><code>{_esc(m_code)}</code> {_esc(m_cn)}</td><td>{'半结构化' if is_opt1 else '自然语言'}</td>"
             f"<td>{_esc(sim_disp)}</td><td><code>{_esc(c['checkpoint_anchor'])}</code></td>"
             f"<td>{'<span class=\"pill warn\">待关注</span>' if flags else '<span class=\"pill ok\">通过</span>'}</td></tr>"
         )
@@ -880,7 +879,7 @@ def _render_user_panel(
         gt_json = json.dumps(c.get("gold_intent_template"), ensure_ascii=False, indent=2) if c.get("gold_intent_template") is not None else "null"
         flag_html = f"<div class='qa-flag warn-box'><strong>待关注（{len(flags)}）</strong><ul>{''.join(f'<li>{_esc(f)}</li>' for f in flags)}</ul></div>" if flags else ""
         pills = (
-            ("<span class='pill opt1'>3GPP Opt1</span>" if is_opt1 else "<span class='pill nl'>自然语言</span>")
+            ("<span class='pill opt1'>半结构化</span>" if is_opt1 else "<span class='pill nl'>自然语言</span>")
             + ("<span class='pill e4'>E4 留出对照</span>" if is_e4 else "")
             + ("<span class='pill cross'>跨天 +1</span>" if is_cross else "")
             + ("<span class='pill optkqi'>含可选KQI</span>" if "with_optional_kqi" in etags else "")
@@ -943,7 +942,7 @@ def _render_user_panel(
                 semi_a_cnt += 1
             else:
                 nl_a_cnt += 1
-            mod_badge = "<span class='tag tag-opt1'>半结构化 3GPP Opt1</span>" if is_sa_opt1 else "<span class='tag tag-nl'>自然语言</span>"
+            mod_badge = "<span class='tag tag-opt1'>半结构化</span>" if is_sa_opt1 else "<span class='tag tag-nl'>自然语言</span>"
             turn_parts: list[str] = []
             for t_i, t in enumerate(ev.get("dialogue_turns") or []):
                 who = "用户" if t["role"] == "user" else "助手"
@@ -952,12 +951,12 @@ def _render_user_panel(
                         pretty_j = json.dumps(json.loads(str(t["content"])), ensure_ascii=False, indent=2)
                     except Exception:
                         pretty_j = str(t["content"])
-                    turn_parts.append(f"<div class='mini-turn'><strong>{who}（3GPP Opt1 草案）：</strong><pre class='opt1-pre' style='margin:4px 0 0 0;padding:6px 8px;font-size:12px;background:#F2ECE1;border:1px solid #DDD3C2;border-radius:4px;overflow-x:auto;'>{_esc(pretty_j)}</pre></div>")
+                    turn_parts.append(f"<div class='mini-turn'><strong>{who}（半结构化）：</strong><pre class='opt1-pre'>{_esc(pretty_j)}</pre></div>")
                 else:
                     turn_parts.append(f"<div class='mini-turn'><strong>{who}：</strong>{_esc(t['content'])}</div>")
             t_html = "".join(turn_parts)
             dlgs.append(f"<div class='stage-a-dlg'><div class='dlg-meta'><code>{_esc(ev['node_id'])}</code>{ck_badges} {mod_badge} · <strong>{_esc(ev['role'])}</strong> · {_esc(ev['timestamp'])} · <code>{_esc(ev.get('app'))}</code> · <strong>{_esc(ev.get('venue'))}</strong></div>{t_html}</div>")
-            carrier_lbl = "半结构化(3GPP Opt1)" if is_sa_opt1 else "对话(自然语言)"
+            carrier_lbl = "半结构化" if is_sa_opt1 else "对话(自然语言)"
             rows_a.append(f"<tr class='row-dlg'><td><code>{_esc(ev['node_id'])}</code>{ck_badges}</td><td>{carrier_lbl}</td><td>{_esc(ev['role'])}</td><td>{_esc(ev['timestamp'])}</td><td>{_esc(ev.get('app'))}</td><td>{_esc(ev.get('venue'))}</td><td>{_esc(ev.get('scope'))}</td></tr>")
         else:
             tp = ev["ticket_payload"]
@@ -995,9 +994,9 @@ def _render_user_panel(
         <h2>2. Stage A 历史流（{len(u['stage_a_events'])} 条）与 6 节点冻结记忆快照</h2>
         <div class="stage-a-grid">
           <div>
-            <div class="sub-h">历史交互（共 {len(dlgs)} 段：自然语言 {nl_a_cnt} 段 + 半结构化 3GPP Opt1 {semi_a_cnt} 段，占 Stage A {len(dlgs)/max(1, len(u['stage_a_events']))*100:.0f}%）</div>{''.join(dlgs)}
+            <div class="sub-h">历史交互（共 {len(dlgs)} 段：自然语言 {nl_a_cnt} 段 + 半结构化 {semi_a_cnt} 段，占 Stage A {len(dlgs)/max(1, len(u['stage_a_events']))*100:.0f}%）</div>{''.join(dlgs)}
             <details class="fold-box"><summary data-lavish-ui="true">展开全部 {len(u['stage_a_events'])} 条 Stage A 记录（含 6 个快照切点标注）</summary>
-              <table class="plan-table compact-table"><thead><tr><th>节点 / 快照切点</th><th>载体</th><th>角色</th><th>时间</th><th>应用</th><th>小区/场所</th><th>参数/状态</th></tr></thead><tbody>{''.join(rows_a)}</tbody></table>
+              <div class="table-wrap"><table class="plan-table compact-table"><thead><tr><th>节点 / 快照切点</th><th>载体</th><th>角色</th><th>时间</th><th>应用</th><th>小区/场所</th><th>参数/状态</th></tr></thead><tbody>{''.join(rows_a)}</tbody></table></div>
             </details>
           </div>
           <div>{snap_switcher_html}</div>
@@ -1016,7 +1015,7 @@ def _render_user_panel(
             <button class="flt-btn" data-lavish-ui="true" data-filter="negotiate">协商/改口</button>
             <button class="flt-btn" data-lavish-ui="true" data-filter="no_exec">纯咨询/域外</button>
             <button class="flt-btn" data-lavish-ui="true" data-filter="cross">跨天 +1</button>
-            <button class="flt-btn" data-lavish-ui="true" data-filter="opt1">3GPP Opt1</button>
+            <button class="flt-btn" data-lavish-ui="true" data-filter="opt1">半结构化</button>
           </div>
         </div>
         <div class="cases-stack">{''.join(cards)}</div>

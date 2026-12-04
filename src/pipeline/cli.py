@@ -11,6 +11,7 @@ from pathlib import Path
 from src.pipeline.config import load_config, resolve_repo_path
 from src.pipeline.dashboard_builder import build_and_write_dashboards
 from src.pipeline.logging_setup import configure_logging
+from src.pipeline.qa_workbench_builder import build_and_write_qa_workbench
 from src.pipeline.registry_sync import load_effective_registry
 from src.pipeline.runner import run_pipeline
 
@@ -61,8 +62,9 @@ def _rebuild_dashboard(run_id: str) -> int:
         for line in jf.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 samples.append(json.loads(line))
+    dashboard_root = resolve_repo_path(resolved_cfg["paths"]["dashboard_root"])
     build_and_write_dashboards(
-        resolve_repo_path(resolved_cfg["paths"]["dashboard_root"]),
+        dashboard_root,
         run_id,
         samples,
         resolved_cfg,
@@ -70,6 +72,19 @@ def _rebuild_dashboard(run_id: str) -> int:
         qc_report,
         run_summary,
     )
+    user_plans_path = run_dir / "user_plans.json"
+    if user_plans_path.exists():
+        user_plans = json.loads(user_plans_path.read_text(encoding="utf-8"))
+        build_and_write_qa_workbench(
+            dashboard_root,
+            run_id,
+            samples,
+            resolved_cfg,
+            registry,
+            qc_report,
+            run_summary,
+            user_plans,
+        )
     return 0
 
 
