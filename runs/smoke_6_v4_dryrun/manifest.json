@@ -1,0 +1,74 @@
+{
+  "schema_version": "4.0",
+  "run_id": "smoke_6_v4_dryrun",
+  "created_at_utc": "2026-12-03T23:48:13.124865+00:00",
+  "python_version": "3.14.6",
+  "seed": 20261203,
+  "registry_source_hashes": {
+    "minimal_eval": "38122a0f35d9a5451cd79fac00d2780b7ad1e6f305989ca3e1f514a1e8799d7a",
+    "unified_tables": "b7d3d9faf3bb54894a162e9af732fbb9d9399e71b91f577fc9225c291068d2e1"
+  },
+  "override_applied": {
+    "disabled": [],
+    "overridden": [],
+    "custom_added": []
+  },
+  "config_sha256": "a4ed668cb2626b39",
+  "code_hashes": {
+    "src/pipeline/__init__.py": "1c69140e378b62f7",
+    "src/pipeline/__main__.py": "969efb23b7b6b5bf",
+    "src/pipeline/cli.py": "9d3dd5a60fc7d8f9",
+    "src/pipeline/config.py": "68a956cf20a4dfb9",
+    "src/pipeline/dashboard_builder.py": "1368f0606f9bb098",
+    "src/pipeline/exporter.py": "bbcc1e57df129939",
+    "src/pipeline/llm_client.py": "5e703c1d9a6c392c",
+    "src/pipeline/llm_generator.py": "2e471683ed79f5d0",
+    "src/pipeline/logging_setup.py": "ca51cf1714747e2b",
+    "src/pipeline/memory_blueprint.py": "fdc5423c3338b355",
+    "src/pipeline/memory_state_machine.py": "697a70df09314f0b",
+    "src/pipeline/probe_builder.py": "90493d0261eb28f0",
+    "src/pipeline/prompts/__init__.py": "5c5a5512c0ffe3cf",
+    "src/pipeline/prompts/audit_prompts.py": "7ca312e5834c34cf",
+    "src/pipeline/prompts/dialogue_prompts.py": "a4053ee3d4b4f1a3",
+    "src/pipeline/prompts/enrichment_prompts.py": "32bcc42f82cc5bc1",
+    "src/pipeline/prompts/workbench_assets.py": "08547bd0e8b484e7",
+    "src/pipeline/qa_workbench_builder.py": "af3e0c0af5ce31d7",
+    "src/pipeline/qc_gate.py": "660039870fbe2959",
+    "src/pipeline/registry_sync.py": "472dd735a6704793",
+    "src/pipeline/rule_engine.py": "75070cb90919dda7",
+    "src/pipeline/runner.py": "a63c84b5250eaaed",
+    "src/pipeline/seed_enricher.py": "5d4fbc76f96c2efa",
+    "src/pipeline/seed_loader.py": "5b1e901320454751",
+    "src/pipeline/storyline_engine.py": "57e913813158982b",
+    "src/pipeline/task_allocator.py": "68805b9382d689b5"
+  },
+  "summary": {
+    "run_id": "smoke_6_v4_dryrun",
+    "created_at_utc": "2026-12-03T23:48:13.124865+00:00",
+    "dry_run": true,
+    "all_passed": true,
+    "total_users": 6,
+    "total_sessions": 59,
+    "split_user_counts": {
+      "Dev": 2,
+      "Eval": 2,
+      "Held-out": 2
+    },
+    "avg_ticket_ratio": 0.7758,
+    "stage_a_semi_structured_ratio": 0.2857,
+    "actual_ratios": {
+      "requires_memory_ratio": 0.4915,
+      "positive_ratio": 0.5932,
+      "composite_ratio": 0.5424,
+      "semi_structured_3gpp_opt1_ratio": 0.2881,
+      "natural_language_ratio": 0.7119
+    },
+    "dimension_gap_count": 0,
+    "covered_modes_count": 21,
+    "deterministic_errors": 0,
+    "reload_isolation_errors": 0,
+    "llm_audit_avg_score": null,
+    "llm_usage": {},
+    "gen_telemetry": {}
+  }
+}
