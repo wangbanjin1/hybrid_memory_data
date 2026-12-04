@@ -35,7 +35,13 @@ SIMULATOR_STRESS_PERSONAS: list[dict[str, str]] = [
 ]
 SIMULATOR_BY_ID: dict[str, dict[str, str]] = {p["id"]: p for p in SIMULATOR_STRESS_PERSONAS}
 
-# Strict primitive whitelist: eliminates mode/memory/simulator mismatches at the root.
+CORE_14_MODES: set[str] = {
+    "I1.1", "I1.2", "I1.3", "I1.4", "I1.5",
+    "I2.1", "I2.2", "I2.5", "I2.6", "I2.9", "I2.10", "I2.11",
+    "I3.4", "I3.5",
+}
+
+# Strict primitive whitelist (V4): full 21-mode semantic bindings + zero mismatched mode/memory/simulator pairings.
 PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     "m1_preference_promotion": {
         "requires_memory": True,
@@ -48,8 +54,11 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "m1_noise_and_passive_reject": {
         "requires_memory": False,
-        "allowed_modes": ["I2.1"],
-        "allowed_simulators": {"I2.1": ["Precise", "Partial-Vague"]},
+        "allowed_modes": ["I2.1", "I3.2"],
+        "allowed_simulators": {
+            "I2.1": ["Precise", "Partial-Vague"],
+            "I3.2": ["Precise", "Contradictory"],
+        },
         "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
         "frequency_band": "cold_start",
         "checkpoint_anchor": "StageA_End",
@@ -57,8 +66,12 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "m2_ttl_and_explicit_update": {
         "requires_memory": True,
-        "allowed_modes": ["I1.3", "I2.5"],
-        "allowed_simulators": {"I1.3": ["Precise"], "I2.5": ["Precise", "Partial-Vague"]},
+        "allowed_modes": ["I1.3", "I2.5", "I2.3"],
+        "allowed_simulators": {
+            "I1.3": ["Precise"],
+            "I2.5": ["Precise", "Partial-Vague"],
+            "I2.3": ["Precise", "Contradictory"],
+        },
         "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
         "frequency_band": "high_freq_fastpath",
         "checkpoint_anchor": "StageA_End",
@@ -66,8 +79,12 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "m2_stale_or_cross_scope_leak": {
         "requires_memory": True,
-        "allowed_modes": ["I2.1", "I1.3"],
-        "allowed_simulators": {"I2.1": ["Precise", "Refusal"], "I1.3": ["Precise"]},
+        "allowed_modes": ["I2.1", "I1.3", "I3.3"],
+        "allowed_simulators": {
+            "I2.1": ["Precise", "Refusal"],
+            "I1.3": ["Precise"],
+            "I3.3": ["Precise", "Partial-Vague"],
+        },
         "allowed_modalities": ["natural_language"],
         "frequency_band": "weak_confirm",
         "checkpoint_anchor": "StageA_End",
@@ -102,10 +119,11 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "f1_ambiguous_or_unexecuted_ref": {
         "requires_memory": True,
-        "allowed_modes": ["I2.2", "I2.10"],
+        "allowed_modes": ["I2.2", "I2.10", "I3.3"],
         "allowed_simulators": {
             "I2.2": ["Precise", "Partial-Vague", "Off-Focus"],
             "I2.10": ["Precise", "Partial-Vague"],
+            "I3.3": ["Precise", "Off-Focus"],
         },
         "allowed_modalities": ["natural_language"],
         "frequency_band": "weak_confirm",
@@ -123,9 +141,10 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "f2_cold_start_no_guess": {
         "requires_memory": False,
-        "allowed_modes": ["I2.1"],
+        "allowed_modes": ["I2.1", "I3.1"],
         "allowed_simulators": {
             "I2.1": ["Precise", "Partial-Vague", "Refusal"],
+            "I3.1": ["Precise", "Partial-Vague"],
         },
         "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
         "frequency_band": "cold_start",
@@ -134,10 +153,11 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "f3_procedural_clarify_and_route": {
         "requires_memory": True,
-        "allowed_modes": ["I2.2", "I2.10"],
+        "allowed_modes": ["I2.2", "I2.10", "I2.3"],
         "allowed_simulators": {
             "I2.2": ["Precise", "Partial-Vague", "Off-Focus"],
             "I2.10": ["Precise", "Partial-Vague"],
+            "I2.3": ["Precise", "Off-Focus"],
         },
         "allowed_modalities": ["natural_language"],
         "frequency_band": "high_freq_fastpath",
@@ -155,8 +175,12 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "i1_exact_and_concurrent_parse": {
         "requires_memory": False,
-        "allowed_modes": ["I1.1", "I1.2"],
-        "allowed_simulators": {"I1.1": ["Precise"], "I1.2": ["Precise"]},
+        "allowed_modes": ["I1.1", "I1.2", "I2.4"],
+        "allowed_simulators": {
+            "I1.1": ["Precise"],
+            "I1.2": ["Precise"],
+            "I2.4": ["Precise", "Partial-Vague"],
+        },
         "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
         "frequency_band": "cold_start",
         "checkpoint_anchor": "StageA_End",
@@ -164,8 +188,12 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "i1_negation_protect_and_tradeoff": {
         "requires_memory": False,
-        "allowed_modes": ["I1.1", "I1.2"],
-        "allowed_simulators": {"I1.1": ["Precise"], "I1.2": ["Precise"]},
+        "allowed_modes": ["I1.1", "I1.2", "I2.7"],
+        "allowed_simulators": {
+            "I1.1": ["Precise"],
+            "I1.2": ["Precise"],
+            "I2.7": ["Precise", "Partial-Vague"],
+        },
         "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
         "frequency_band": "cold_start",
         "checkpoint_anchor": "StageA_End",
@@ -207,8 +235,12 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "i3_ood_chitchat_and_midturn_switch": {
         "requires_memory": False,
-        "allowed_modes": ["I1.4", "I2.11"],
-        "allowed_simulators": {"I1.4": ["Precise"], "I2.11": ["Off-Focus", "Precise"]},
+        "allowed_modes": ["I1.4", "I2.11", "I2.8"],
+        "allowed_simulators": {
+            "I1.4": ["Precise"],
+            "I2.11": ["Off-Focus", "Precise"],
+            "I2.8": ["Precise", "Off-Focus"],
+        },
         "allowed_modalities": ["natural_language"],
         "frequency_band": "cold_start",
         "checkpoint_anchor": "StageA_End",
@@ -318,9 +350,14 @@ def _pick_whitelisted_mode(
     primitive: str,
     rng: random.Random,
     mode_counts: dict[str, int],
+    policy: str = "full_21",
 ) -> str:
     spec = PRIMITIVE_SPECS.get(primitive)
     allowed = list(spec["allowed_modes"]) if spec else ["I1.3"]
+    if policy == "core_14":
+        filtered = [m for m in allowed if m in CORE_14_MODES]
+        if filtered:
+            allowed = filtered
     allowed.sort(key=lambda m: (mode_counts.get(m, 0), rng.random()))
     chosen = allowed[0]
     mode_counts[chosen] = mode_counts.get(chosen, 0) + 1
@@ -342,14 +379,32 @@ def _pick_whitelisted_simulator(
 
 
 def _sample_user_factor_card(persona: dict[str, Any], cfg: dict[str, Any], rng: random.Random) -> dict[str, Any]:
+    """Link time_span_days, topology, and Stage A event budget to activity_tier + persona; keep density/ttl/noise orthogonal."""
     ss = cfg["storyline_sampling"]
+    tier = str(persona.get("activity_tier") or "medium")
     ttl_lo, ttl_hi = int(ss["ttl_days_range"][0]), int(ss["ttl_days_range"][1])
+
+    span_map = (ss.get("time_span_days_by_tier") or {}).get(tier) or ss["time_span_days_probs"]
+    topo_map = dict((ss.get("topology_by_tier") or {}).get(tier) or ss["topology_probs"])
+    loc_count = len(persona.get("location_mapping_hidden") or {})
+    archetype = str(persona.get("archetype") or "")
+    if loc_count >= 3 and any(kw in archetype for kw in ("差旅", "商务", "通勤")):
+        if "主线+2条支线" in topo_map:
+            topo_map["主线+2条支线"] = float(topo_map["主线+2条支线"]) + 0.2
+
+    tier_bounds = (cfg.get("dataset", {}).get("stage_a_events_by_tier") or {}).get(tier) or [19, 25]
+    ev_lo, ev_hi = int(tier_bounds[0]), int(tier_bounds[1])
+    target_stage_a = rng.randint(ev_lo, max(ev_lo, ev_hi))
+
     return {
-        "time_span_days": int(_weighted_choice(rng, ss["time_span_days_probs"])),
+        "activity_tier": tier,
+        "time_span_days": int(_weighted_choice(rng, span_map)),
         "density": _weighted_choice(rng, ss["density_probs"]),
-        "topology": _weighted_choice(rng, ss["topology_probs"]),
+        "topology": _weighted_choice(rng, topo_map),
         "ttl_days": rng.randint(ttl_lo, ttl_hi),
         "noise_band": _weighted_choice(rng, cfg["ratios"]["noise_band_probs"]),
+        "target_stage_a_events": target_stage_a,
+        "stage_a_semi_structured_ratio": float(cfg["ratios"].get("stage_a_semi_structured_ratio", 0.3)),
         "frequency_bands": cfg["memory"]["frequency_bands"],
         "e4_enabled": bool(persona.get("e4_enabled", False)),
     }
@@ -446,13 +501,14 @@ def allocate_tasks_for_dataset(
     all_built: list[dict[str, Any]] = []
     persona_by_id = {p["persona_id"]: p for p in assigned_personas}
 
+    mode_policy = str(ratios.get("interaction_mode_coverage_policy", "full_21"))
     for p in assigned_personas:
         uid = p["persona_id"]
         for seq_i, (code, pol, prim) in enumerate(raw_assignments[uid], 1):
             dim = dim_by_code[code]
             spec = PRIMITIVE_SPECS.get(prim, {})
             req_mem = bool(spec.get("requires_memory", dim.get("default_requires_memory", True)))
-            mode = _pick_whitelisted_mode(prim, rng, mode_counts)
+            mode = _pick_whitelisted_mode(prim, rng, mode_counts, policy=mode_policy)
             sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts)
             checkpoint = spec.get("checkpoint_anchor", "StageA_End")
             if prim == "m2_ttl_and_explicit_update" and seq_i % 2 == 0:
@@ -493,7 +549,7 @@ def allocate_tasks_for_dataset(
                 pol = "positive" if e_i % 2 == 0 else "negative"
                 prim = e4_dim["positive_primitive"] if pol == "positive" else e4_dim["negative_primitive"]
                 spec = PRIMITIVE_SPECS[prim]
-                mode = _pick_whitelisted_mode(prim, rng, mode_counts)
+                mode = _pick_whitelisted_mode(prim, rng, mode_counts, policy=mode_policy)
                 sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts)
                 task = {
                     "task_id": f"{uid}_E4_{e_i + 1:02d}_{'POS' if pol == 'positive' else 'NEG'}",

@@ -204,23 +204,44 @@ def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]], re
     qc_cfg = cfg.get("qc") or {}
     biz_map = (cfg.get("business_rules") or {}).get("businesses") or {}
     pkg_map = (cfg.get("business_rules") or {}).get("packages") or {}
+    mos_baselines = ((cfg.get("business_rules") or {}).get("mos") or {}).get("baseline_by_package") or {}
     dim_cn = {d["code"]: d["name"] for d in registry.get("minimal_dimensions") or []}
+
+    kqi_cn_map = {
+        "resolution": "分辨率",
+        "rtt_ms": "时延",
+        "jitter_ms": "抖动",
+        "buffer_ms": "起播缓冲",
+        "bitrate_kbps": "码率/速率",
+        "loss_ratio": "丢包率",
+        "stall_ratio": "卡顿率",
+    }
 
     biz_rows = []
     for bid, b in biz_map.items():
         res_s = "/".join(f"{r}P" for r in (b.get("resolutions") or [])) or "无"
         lat = b.get("latency_ms_bounds") or []
         lat_s = f"优≤{lat[1]} / 中≤{lat[2]} / 上限{lat[3]}ms" if len(lat) == 4 else "-"
+        req_s = "、".join(kqi_cn_map.get(k, k) for k in (b.get("required_kqi") or [])) or "-"
+        by_sub = b.get("required_kqi_by_sub_service") or {}
+        if by_sub:
+            sub_notes = "；".join(
+                f"{sub}:{'/'.join(kqi_cn_map.get(k, k) for k in ks)}" for sub, ks in by_sub.items()
+            )
+            req_s = sub_notes
+        opt_s = "、".join(kqi_cn_map.get(k, k) for k in (b.get("optional_kqi") or [])) or "-"
         biz_rows.append(
             f"<tr><td><code>{_esc(bid)}</code></td><td>{_esc(b.get('cn', bid))}</td>"
+            f"<td><strong>{_esc(req_s)}</strong></td><td>{_esc(opt_s)}</td>"
             f"<td>{_esc(res_s)}</td><td>{_esc(lat_s)}</td><td>{b.get('bitrate_max_kbps', '-')} kbps</td></tr>"
         )
 
     pkg_rows = []
     for pid, p in pkg_map.items():
+        mb = p.get("mos_baseline") if p.get("mos_baseline") is not None else mos_baselines.get(pid)
         pkg_rows.append(
             f"<tr><td><code>{_esc(pid)}</code></td><td>{_esc(p.get('cn', pid))}</td>"
-            f"<td>MOS ≥ {p.get('mos_baseline')}</td>"
+            f"<td>MOS ≥ {mb if mb is not None else '-'}</td>"
             f"<td>{'支持' if p.get('allow_low_latency_boost') else '不支持'}</td>"
             f"<td><code>{_esc(json.dumps(p.get('max_resolution_by_business') or {}, ensure_ascii=False))}</code></td></tr>"
         )
@@ -262,7 +283,7 @@ def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]], re
           <ul>
             <li>用户数上限：{ds.get('max_users')} ｜ 每人题量：{ds.get('sessions_per_user', {}).get('min')}–{ds.get('sessions_per_user', {}).get('max')} 题</li>
             <li>分区比例：<code>{_esc(json.dumps(ds.get('split_ratios') or {}, ensure_ascii=False))}</code> ｜ E4 用户占比：{float(ds.get('e4_user_ratio', 0))*100:.0f}%</li>
-            <li>自然语言 / 3GPP Opt1：{float(mod_probs.get('natural_language', 0))*100:.0f}% / {float(mod_probs.get('semi_structured_3gpp_opt1', 0))*100:.0f}%</li>
+            <li>Stage B 自然语言 / 3GPP Opt1：{float(mod_probs.get('natural_language', 0))*100:.0f}% / {float(mod_probs.get('semi_structured_3gpp_opt1', 0))*100:.0f}% ｜ Stage A 半结构化占比：{float(ratios.get('stage_a_semi_structured_ratio', 0))*100:.0f}%</li>
             <li>记忆依赖：{float(ratios.get('requires_memory_ratio', 0))*100:.0f}% ｜ 正向：{float(ratios.get('positive_ratio', 0))*100:.0f}% ｜ 一题多考：{float(ratios.get('composite_ratio', 0))*100:.0f}%</li>
             <li>可选 KQI 比例：{float(ratios.get('optional_user_input_rate', 0))*100:.0f}% ｜ 错别字比例：{float(ratios.get('typo_variant_rate', 0))*100:.0f}% ｜ 单据下限：{float(ratios.get('ticket_ratio_min', 0))*100:.0f}%</li>
           </ul>
@@ -283,9 +304,9 @@ def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]], re
       <h2>业务参数与套餐规则（对齐 game_solving）</h2>
       <div class="stage-a-grid">
         <div class="table-wrap">
-          <div class="sub-h">业务档位目录</div>
+          <div class="sub-h">业务档位目录（含按大类必选 / 可选 KQI）</div>
           <table class="plan-table">
-            <thead><tr><th>业务</th><th>中文名</th><th>合法分辨率</th><th>时延区间</th><th>码率上限</th></tr></thead>
+            <thead><tr><th>业务</th><th>中文名</th><th>必选参数</th><th>可选参数</th><th>合法分辨率</th><th>时延区间</th><th>码率上限</th></tr></thead>
             <tbody>{''.join(biz_rows)}</tbody>
           </table>
         </div>
@@ -912,12 +933,32 @@ def _render_user_panel(
         """)
 
     dlgs, rows_a = [], []
+    semi_a_cnt = 0
+    nl_a_cnt = 0
     for ev in u["stage_a_events"]:
         ck_badges = "".join(f"<span class='ck-tag'>{_esc(lbl)}</span>" for lbl in ck_by_node.get(ev["node_id"], []))
         if ev["carrier"] == "dialogue":
-            t_html = "".join(f"<div class='mini-turn'><strong>{'用户' if t['role']=='user' else '助手'}：</strong>{_esc(t['content'])}</div>" for t in ev.get("dialogue_turns") or [])
-            dlgs.append(f"<div class='stage-a-dlg'><div class='dlg-meta'><code>{_esc(ev['node_id'])}</code>{ck_badges} · <strong>{_esc(ev['role'])}</strong> · {_esc(ev['timestamp'])} · <code>{_esc(ev.get('app'))}</code> · <strong>{_esc(ev.get('venue'))}</strong></div>{t_html}</div>")
-            rows_a.append(f"<tr class='row-dlg'><td><code>{_esc(ev['node_id'])}</code>{ck_badges}</td><td>对话</td><td>{_esc(ev['role'])}</td><td>{_esc(ev['timestamp'])}</td><td>{_esc(ev.get('app'))}</td><td>{_esc(ev.get('venue'))}</td><td>{_esc(ev.get('scope'))}</td></tr>")
+            is_sa_opt1 = ev.get("input_modality") == "semi_structured_3gpp_opt1"
+            if is_sa_opt1:
+                semi_a_cnt += 1
+            else:
+                nl_a_cnt += 1
+            mod_badge = "<span class='tag tag-opt1'>半结构化 3GPP Opt1</span>" if is_sa_opt1 else "<span class='tag tag-nl'>自然语言</span>"
+            turn_parts: list[str] = []
+            for t_i, t in enumerate(ev.get("dialogue_turns") or []):
+                who = "用户" if t["role"] == "user" else "助手"
+                if is_sa_opt1 and t_i == 0 and t["role"] == "user":
+                    try:
+                        pretty_j = json.dumps(json.loads(str(t["content"])), ensure_ascii=False, indent=2)
+                    except Exception:
+                        pretty_j = str(t["content"])
+                    turn_parts.append(f"<div class='mini-turn'><strong>{who}（3GPP Opt1 草案）：</strong><pre class='opt1-pre' style='margin:4px 0 0 0;padding:6px 8px;font-size:12px;background:#F2ECE1;border:1px solid #DDD3C2;border-radius:4px;overflow-x:auto;'>{_esc(pretty_j)}</pre></div>")
+                else:
+                    turn_parts.append(f"<div class='mini-turn'><strong>{who}：</strong>{_esc(t['content'])}</div>")
+            t_html = "".join(turn_parts)
+            dlgs.append(f"<div class='stage-a-dlg'><div class='dlg-meta'><code>{_esc(ev['node_id'])}</code>{ck_badges} {mod_badge} · <strong>{_esc(ev['role'])}</strong> · {_esc(ev['timestamp'])} · <code>{_esc(ev.get('app'))}</code> · <strong>{_esc(ev.get('venue'))}</strong></div>{t_html}</div>")
+            carrier_lbl = "半结构化(3GPP Opt1)" if is_sa_opt1 else "对话(自然语言)"
+            rows_a.append(f"<tr class='row-dlg'><td><code>{_esc(ev['node_id'])}</code>{ck_badges}</td><td>{carrier_lbl}</td><td>{_esc(ev['role'])}</td><td>{_esc(ev['timestamp'])}</td><td>{_esc(ev.get('app'))}</td><td>{_esc(ev.get('venue'))}</td><td>{_esc(ev.get('scope'))}</td></tr>")
         else:
             tp = ev["ticket_payload"]
             st_cls = "row-stall" if ev.get("run_status") == "stalling" else ("row-noise" if "noise" in ev["role"] or "unrelated" in ev["role"] else "")
@@ -927,7 +968,7 @@ def _render_user_panel(
             elif tp.get("jitter_ms") is not None:
                 extra_m = f" · jitter={int(round(float(tp['jitter_ms'])))}ms"
             rows_a.append(
-                f"<tr class='{st_cls}'><td><code>{_esc(ev['node_id'])}</code>{ck_badges}</td><td>单据</td><td>{_esc(ev['role'])}</td>"
+                f"<tr class='{st_cls}'><td><code>{_esc(ev['node_id'])}</code>{ck_badges}</td><td>单据(结构化)</td><td>{_esc(ev['role'])}</td>"
                 f"<td>{_esc(tp['start_time'])} ({tp['duration_min']}m)</td><td>{_esc(tp['app_id'])}</td><td><code>{_esc(tp['cell_id'])}</code></td>"
                 f"<td>{_esc(tp['rat_type'])} · rtt={tp['rtt_ms']}ms · loss={tp['loss_ratio']} · stall={tp['stalling_duration_s']}s{extra_m}</td></tr>"
             )
@@ -954,7 +995,7 @@ def _render_user_panel(
         <h2>2. Stage A 历史流（{len(u['stage_a_events'])} 条）与 6 节点冻结记忆快照</h2>
         <div class="stage-a-grid">
           <div>
-            <div class="sub-h">历史对话（{len(dlgs)} 段，占 Stage A {len(dlgs)/max(1, len(u['stage_a_events']))*100:.0f}%）</div>{''.join(dlgs)}
+            <div class="sub-h">历史交互（共 {len(dlgs)} 段：自然语言 {nl_a_cnt} 段 + 半结构化 3GPP Opt1 {semi_a_cnt} 段，占 Stage A {len(dlgs)/max(1, len(u['stage_a_events']))*100:.0f}%）</div>{''.join(dlgs)}
             <details class="fold-box"><summary data-lavish-ui="true">展开全部 {len(u['stage_a_events'])} 条 Stage A 记录（含 6 个快照切点标注）</summary>
               <table class="plan-table compact-table"><thead><tr><th>节点 / 快照切点</th><th>载体</th><th>角色</th><th>时间</th><th>应用</th><th>小区/场所</th><th>参数/状态</th></tr></thead><tbody>{''.join(rows_a)}</tbody></table>
             </details>

@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.2",
+  "schema_version": "4.0",
   "seed": 20261203,
   "paths": {
     "raw_profiles": "data/raw/user_profiles.json",
@@ -41,6 +41,8 @@
     "positive_ratio": 0.6,
     "composite_ratio": 0.55,
     "ticket_ratio_min": 0.65,
+    "stage_a_semi_structured_ratio": 0.3,
+    "interaction_mode_coverage_policy": "full_21",
     "typo_variant_rate": 0.08,
     "optional_user_input_rate": 0.22,
     "input_modality_probs": {
@@ -77,6 +79,20 @@
       "90": 0.25,
       "180": 0.1
     },
+    "time_span_days_by_tier": {
+      "short": {
+        "14": 0.55,
+        "30": 0.45
+      },
+      "medium": {
+        "30": 0.6,
+        "90": 0.4
+      },
+      "long": {
+        "90": 0.55,
+        "180": 0.45
+      }
+    },
     "density_probs": {
       "均匀分布": 0.3,
       "忙闲交替": 0.35,
@@ -86,6 +102,20 @@
     "topology_probs": {
       "主线+1条支线": 0.6,
       "主线+2条支线": 0.4
+    },
+    "topology_by_tier": {
+      "short": {
+        "主线+1条支线": 0.85,
+        "主线+2条支线": 0.15
+      },
+      "medium": {
+        "主线+1条支线": 0.55,
+        "主线+2条支线": 0.45
+      },
+      "long": {
+        "主线+1条支线": 0.3,
+        "主线+2条支线": 0.7
+      }
     },
     "ttl_days_range": [3, 7],
     "short_noise_duration_min_range": [1, 4]
@@ -124,6 +154,7 @@
         "cloudgame": "P1",
         "openlive": "P2",
         "video": "P3",
+        "short_video": "P3",
         "meeting": "P4",
         "game": "P5"
       },
@@ -148,6 +179,7 @@
         "allow_uplink_boost": false,
         "max_resolution_by_business": {
           "video": 1080,
+          "short_video": null,
           "openlive": 720,
           "meeting": 720,
           "cloudgame": 720,
@@ -162,6 +194,7 @@
         "allow_uplink_boost": true,
         "max_resolution_by_business": {
           "video": 1080,
+          "short_video": null,
           "openlive": 1080,
           "meeting": 720,
           "cloudgame": 1080,
@@ -176,6 +209,7 @@
         "allow_uplink_boost": true,
         "max_resolution_by_business": {
           "video": 2160,
+          "short_video": null,
           "openlive": 1080,
           "meeting": 720,
           "cloudgame": 1080,
@@ -212,6 +246,20 @@
         "buffer_ms_bounds": [100, 1000, 2000, 10000],
         "media_profiles": [[360, 500], [480, 800], [540, 1200], [720, 2000], [1080, 4000], [2160, 12000]]
       },
+      "short_video": {
+        "cn": "短视频",
+        "is_key_business": true,
+        "traffic_dir": "downlink_dominant",
+        "required_kqi": ["buffer_ms", "rtt_ms"],
+        "optional_kqi": ["stall_ratio", "bitrate_kbps"],
+        "resolutions": [],
+        "bitrate_max_kbps": 8000,
+        "latency_ms_bounds": [20, 80, 180, 400],
+        "loss_ratio_bounds": [0.0, 0.0015, 0.005, 0.05],
+        "stall_ratio_bounds": [0.0, 0.05, 0.2, 1.0],
+        "buffer_ms_bounds": [100, 800, 1500, 6000],
+        "media_profiles": [[null, 2500]]
+      },
       "cloudgame": {
         "cn": "云游戏",
         "is_key_business": true,
@@ -242,8 +290,8 @@
         "cn": "竞技手游",
         "is_key_business": true,
         "traffic_dir": "balanced",
-        "required_kqi": ["rtt_ms", "loss_ratio"],
-        "optional_kqi": ["jitter_ms", "stall_ratio"],
+        "required_kqi": ["rtt_ms", "jitter_ms"],
+        "optional_kqi": ["loss_ratio", "stall_ratio"],
         "resolutions": [],
         "bitrate_max_kbps": 2000,
         "latency_ms_bounds": [15, 50, 100, 460],
@@ -257,6 +305,10 @@
         "is_key_business": true,
         "traffic_dir": "balanced",
         "required_kqi": ["resolution", "rtt_ms"],
+        "required_kqi_by_sub_service": {
+          "语音通话": ["rtt_ms", "loss_ratio"],
+          "视频通话": ["resolution", "rtt_ms"]
+        },
         "optional_kqi": ["bitrate_kbps", "loss_ratio", "stall_ratio"],
         "resolutions": [270, 360, 720],
         "bitrate_max_kbps": 6000,
@@ -269,8 +321,8 @@
         "cn": "网页浏览",
         "is_key_business": false,
         "traffic_dir": "downlink_dominant",
-        "required_kqi": ["rtt_ms"],
-        "optional_kqi": ["bitrate_kbps"],
+        "required_kqi": ["rtt_ms", "bitrate_kbps"],
+        "optional_kqi": ["loss_ratio"],
         "resolutions": [],
         "bitrate_max_kbps": 10000,
         "latency_ms_bounds": [20, 100, 250, 500],
@@ -282,8 +334,8 @@
         "cn": "大文件传输",
         "is_key_business": false,
         "traffic_dir": "uplink_or_downlink",
-        "required_kqi": ["bitrate_kbps"],
-        "optional_kqi": ["rtt_ms", "loss_ratio"],
+        "required_kqi": ["bitrate_kbps", "rtt_ms"],
+        "optional_kqi": ["loss_ratio"],
         "resolutions": [],
         "bitrate_max_kbps": 40000,
         "latency_ms_bounds": [30, 120, 250, 500],
@@ -330,8 +382,8 @@
         "typo_variants": ["斗音", "抖因"],
         "business_id": "openlive",
         "category": "live",
-        "sub_services": ["开直播推流", "观看直播"],
-        "sub_service_business_override": {"观看直播": "video"},
+        "sub_services": ["开直播推流", "观看直播", "刷短视频"],
+        "sub_service_business_override": {"观看直播": "video", "刷短视频": "short_video"},
         "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "huya_live": {

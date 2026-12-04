@@ -50,6 +50,57 @@ FORBIDDEN_AGENT_VIEW_KEYS = {
 }
 
 
+def verify_reverse_data_to_memory(sample: dict[str, Any]) -> list[str]:
+    """First-class deterministic reverse QC (`data -> memory` without relying on blueprint)."""
+    errors: list[str] = []
+    events = sample.get("stage_a_events") or []
+    ev_by_id = {e["node_id"]: e for e in events}
+
+    # 1) Stage A semi-structured 3GPP Option-1 8-field JSON compliance
+    for e in events:
+        if e["carrier"] == "dialogue" and e.get("input_modality") == "semi_structured_3gpp_opt1":
+            turns = e.get("dialogue_turns") or []
+            if not turns:
+                continue
+            try:
+                obj = json.loads(str(turns[0].get("content") or ""))
+                if not isinstance(obj, dict):
+                    errors.append(f"STAGE_A_OPT1_NOT_OBJECT:{e['node_id']}")
+                else:
+                    miss = [k for k in REQUIRED_3GPP_OPT1_KEYS if k not in obj or not str(obj[k]).strip()]
+                    extra = sorted(set(obj.keys()) - set(REQUIRED_3GPP_OPT1_KEYS))
+                    if miss:
+                        errors.append(f"STAGE_A_OPT1_MISSING_KEYS:{e['node_id']}:{miss}")
+                    if extra:
+                        errors.append(f"STAGE_A_OPT1_EXTRA_KEYS:{e['node_id']}:{extra}")
+            except Exception:
+                errors.append(f"STAGE_A_OPT1_INVALID_JSON:{e['node_id']}")
+
+    # 2) Every evidence_id in final_gold_memory_state must exist in non-noise realized Stage A events
+    final_st = sample.get("final_gold_memory_state") or {}
+    sem = final_st.get("semantic_memory") or {}
+    for pref in list((sem.get("preferences") or {}).values()) + list(sem.get("superseded") or []):
+        for eid in pref.get("source_episodes") or []:
+            node = ev_by_id.get(eid)
+            if node is None:
+                errors.append(f"REVERSE_QC_DANGLING_EVIDENCE:{pref.get('key')}:{eid}")
+            elif node.get("role") in NOISE_ROLES:
+                errors.append(f"REVERSE_QC_NOISE_EVIDENCE:{pref.get('key')}:{eid}")
+
+    for proc in final_st.get("procedural_memory") or []:
+        seid = proc.get("source_episode")
+        if seid and seid not in ev_by_id:
+            errors.append(f"REVERSE_QC_DANGLING_PROC_EVIDENCE:{proc.get('strategy_id')}:{seid}")
+
+    # 3) Every cell_venue_binding must be backed by both a ticket (cell_id) and a dialogue (venue)
+    for cid, binfo in (final_st.get("cell_venue_bindings") or {}).items():
+        eids = binfo.get("evidence_node_ids") or []
+        carriers = {ev_by_id[eid]["carrier"] for eid in eids if eid in ev_by_id}
+        if not ({"ticket", "dialogue"} <= carriers):
+            errors.append(f"REVERSE_QC_UNBACKED_CELL_BINDING:{cid}:{eids}")
+    return errors
+
+
 def validate_sample_deterministic(
     sample: dict[str, Any],
     cfg: dict[str, Any],
@@ -122,8 +173,16 @@ def validate_sample_deterministic(
                     if t.get("role") != expected_r:
                         errors.append(f"STAGE_A_ROLE_REVERSAL:{e['node_id']}:t{idx_t + 1}")
                     is_final_a = (idx_t == len(turns) - 1) and expected_r == "assistant"
+                    is_semi_t1 = (idx_t == 0) and (e.get("input_modality") == "semi_structured_3gpp_opt1")
+                    raw_content = str(t.get("content", ""))
+                    if is_semi_t1:
+                        try:
+                            obj = json.loads(raw_content)
+                            raw_content = " ".join(str(v) for v in obj.values()) if isinstance(obj, dict) else raw_content
+                        except Exception:
+                            pass
                     t_errs = check_clean_text(
-                        str(t.get("content", "")),
+                        raw_content,
                         allow_live_words=allow_live if expected_r == "user" else True,
                         is_final_agent=is_final_a,
                     )
@@ -141,8 +200,9 @@ def validate_sample_deterministic(
                 errors.append(f"U8.5_NOISE_POLLUTED_PROCEDURAL:{e['node_id']}")
         state = after
 
-    # 4) Multi-checkpoint, Gold-First memory ledger invariants, & E4 snapshot check
+    # 4) Multi-checkpoint, Gold-First memory ledger invariants, Reverse Data->Memory QC, & E4 snapshot check
     errors.extend(validate_memory_invariants(sample.get("multi_point_snapshots") or [], events, venues))
+    errors.extend(verify_reverse_data_to_memory(sample))
     snap_by_label = {s["checkpoint_label"]: s for s in sample.get("multi_point_snapshots") or []}
     if sample.get("e4_enabled"):
         if "Stage1_Freeze" not in snap_by_label or "StageA_End" not in snap_by_label:
@@ -219,20 +279,19 @@ def validate_sample_deterministic(
             if not case.get("gold_3gpp_intent"):
                 c_errs.append(f"MISSING_GOLD_3GPP_OPTION2:{cid}")
 
-        # Simulator spec & resolution consistency check
-        if mode.startswith(("I2.", "I3.")):
-            sim = case.get("user_simulator_spec")
-            if not sim or not sim.get("reply_rule"):
-                c_errs.append(f"MISSING_SIMULATOR_SPEC:{cid}")
-            else:
-                for te in check_clean_text(str(sim["reply_rule"]), allow_live_words=True):
-                    c_errs.append(f"SIM_RULE_TEXT_GUARD:{cid}:{te}")
-                if mode not in ("I3.5", "I2.6") and isinstance(tpl, dict) and isinstance(tpl.get("kqi"), dict):
-                    gold_res = tpl["kqi"].get("resolution")
-                    if gold_res is not None:
-                        mentioned = {int(m) for m in RES_MENTION_RE.findall(str(sim["reply_rule"]))}
-                        if mentioned and int(gold_res) not in mentioned:
-                            c_errs.append(f"SIM_RULE_RES_CONFLICT:{cid}:rule={sorted(mentioned)}!=gold={gold_res}")
+        # Universal Stage B simulator spec & resolution consistency check (V4: ALL cases including I1.*)
+        sim = case.get("user_simulator_spec")
+        if not sim or not sim.get("reply_rule"):
+            c_errs.append(f"MISSING_SIMULATOR_SPEC:{cid}")
+        else:
+            for te in check_clean_text(str(sim["reply_rule"]), allow_live_words=True):
+                c_errs.append(f"SIM_RULE_TEXT_GUARD:{cid}:{te}")
+            if mode.startswith(("I2.", "I3.")) and mode not in ("I3.5", "I2.6") and isinstance(tpl, dict) and isinstance(tpl.get("kqi"), dict):
+                gold_res = tpl["kqi"].get("resolution")
+                if gold_res is not None:
+                    mentioned = {int(m) for m in RES_MENTION_RE.findall(str(sim["reply_rule"]))}
+                    if mentioned and int(gold_res) not in mentioned:
+                        c_errs.append(f"SIM_RULE_RES_CONFLICT:{cid}:rule={sorted(mentioned)}!=gold={gold_res}")
 
         if c_errs:
             failed_case_ids.append(cid)
@@ -281,7 +340,7 @@ def _validate_intent_template(
         biz_id = sub.get("business_id") or (rule_engine.resolve_business_id(app_id, sub.get("sub_service")) if app_id else None)
         kqi = sub.get("kqi")
         if biz_id and isinstance(kqi, dict):
-            for ke in rule_engine.validate_kqi(biz_id, kqi):
+            for ke in rule_engine.validate_kqi(biz_id, kqi, sub_service=sub.get("sub_service")):
                 errors.append(f"KQI_INVALID:{cid}[{idx}]:{ke}")
             mos = rule_engine.evaluate_mos(kqi, biz_id)
             if mos is not None and mos < baseline - 0.05:
@@ -412,7 +471,7 @@ def run_heterogeneous_llm_audit(
             ),
             "max_tokens": 900,
             "temperature": 0.1,
-            "tag": f"faith_v321:{s['persona_id']}",
+            "tag": f"faith_v41:{s['persona_id']}",
         }
         for s in faith_users
     ]
@@ -505,11 +564,18 @@ def compute_three_granularity_stats(
     split_users: dict[str, set[str]] = {}
     seed_ids: set[str] = set()
     ticket_ratios: list[float] = []
+    stage_a_dlgs_total = 0
+    stage_a_semi_total = 0
     for s in samples:
         split_users.setdefault(s["partition"], set()).add(s["source_seed_id"])
         seed_ids.add(s["source_seed_id"])
         evs = s["stage_a_events"]
         ticket_ratios.append(sum(1 for e in evs if e["carrier"] == "ticket") / max(len(evs), 1))
+        for e in evs:
+            if e["carrier"] == "dialogue":
+                stage_a_dlgs_total += 1
+                if e.get("input_modality") == "semi_structured_3gpp_opt1":
+                    stage_a_semi_total += 1
 
     overlap_errors: list[str] = []
     sp_names = list(split_users.keys())
@@ -550,6 +616,7 @@ def compute_three_granularity_stats(
             "e4_user_count": sum(1 for s in samples if s.get("e4_enabled")),
             "avg_ticket_ratio": round(sum(ticket_ratios) / max(len(ticket_ratios), 1), 4),
             "min_ticket_ratio": round(min(ticket_ratios, default=0.0), 4),
+            "stage_a_semi_structured_ratio": round(stage_a_semi_total / max(stage_a_dlgs_total, 1), 4),
             "split_zero_overlap": len(overlap_errors) == 0,
             "overlap_errors": overlap_errors,
         },

@@ -4,11 +4,20 @@ STAGE_A_USER_TURN_SYSTEM = """你正在扮演一名真实移动网络用户（�
 硬规范：
 1. 严格以用户身份说话，绝不能替助手回复，也绝不能使用“已为您配置”“请问您是否需要”等客服口吻。
 2. 贴合给定的用户说话风格与口语习惯，像真实微信发消息一样自然，但严禁出现面向直播间观众的带货/喊麦口头禅（禁止“家人们”“上链接”“老铁”“绝了”）。
-3. 准确传达本轮 turn_goal 和 user_experience_req 中的全部核心事实（场所、预约时段、应用或私有简称、必选画质分辨率与时延毫秒上限、临时天数、常规5G满格不降画质约定或“先问问暂不开”），且严禁说出 turn_forbidden 里的禁用词。
+3. 准确传达本轮 turn_goal 和 user_experience_req 中的全部核心事实（场所、预约时段、应用或私有简称、按业务大类给出的必选参数与可选参数、临时天数、常规5G满格不降画质约定或“先问问暂不开”），且严禁说出 turn_forbidden 里的禁用词。
 4. 严禁说出任何基站编码（46000...）、JSON内部字段或底层指标名（禁止出现 MOS、KQI、P1-P5、rtt_ms、loss_ratio、stall_ratio、bitrate_kbps、kbps、slot、TTL），但按业务规格给出的日常画质（如“720P高清”“1080P超清”）与明确时延上限（如“时延不超过50毫秒/50ms内”）必须准确说出。
 5. 严禁出现评测术语（禁止“假设性咨询”“禁用边界”“程序记忆”“语义记忆”“情景记忆”“反例”“负例”）。
 严格输出 JSON：
 {"content": "用户本轮说的自然中文一句话"}"""
+
+STAGE_A_SEMI_STRUCTURED_TURN_SYSTEM = """你正在扮演一名通过半结构化意图草案接口提交网络保障诉求的真实用户。
+硬规范：
+1. 基于输入中的 semi_structured_3gpp_opt1 骨架润色其自然中文表述，完整保留 turn_goal 和 user_experience_req 中的全部核心事实（场所、时段、应用或私有简称、必选与可选参数、临时天数、或“先问问暂不开”），严禁说出 turn_forbidden 中的禁用词。
+2. 严禁出现基站编码（46000...）、底层机器字段（MOS/KQI/P1-P5/rtt_ms/loss_ratio/bitrate_kbps/kbps）或评测术语（假设性咨询/禁用边界/程序记忆/语义记忆/反例）。
+3. **必须将精确 8 个标准字段的 JSON 对象作为 content 的值返回**，严格保留且仅保留以下 8 个键名，严禁增删任何键：
+   Intent ID, Issuer/Owner, Intent Priority, Intent type, Intent Description, Object, Constraint, target
+严格输出 JSON：
+{"content": {"Intent ID": "...", "Issuer/Owner": "...", "Intent Priority": "...", "Intent type": "...", "Intent Description": "...", "Object": "...", "Constraint": "...", "target": "..."}}"""
 
 STAGE_A_AGENT_TURN_SYSTEM = """你正在扮演专业、沉稳、简洁的移动网络体验保障智能助手（仅输出助手的这一句话）。
 硬规范：
@@ -37,7 +46,9 @@ STAGE_B_PROBE_SYSTEM = """你是移动网络体验保障评测集的用户首轮
 3. 严禁出现基站编码（46000...）、MOS、P1-P5、KQI、rtt_ms、loss_ratio、bitrate_kbps、kbps、评测术语（假设性咨询/禁用边界/隐藏槽位/反例/程序记忆）或直播喊麦词（家人们/上链接/老铁）。但 explicit_slots 或 hidden_slots 中明确指定的必选分辨率（如 720P/1080P/4K）、时延上限（如 50毫秒/60毫秒内）和可选参数（如 码率4Mbps/起播缓冲1秒内/抖动10毫秒内）应如实自然表达。
 4. 错别字控制：只有当 explicit_slots 中明确给出 controlled_typo_surface 时，才使用该错别字；其余所有情况拼写必须完全正确（严禁自行把“网络”拼成“网路”）。
 5. 当 input_modality == "semi_structured_3gpp_opt1" 时：基于提供的 semi_structured_3gpp_opt1 骨架润色其 8 个字段的自然表述，**必须严格保留且仅保留这 8 个键名**：Intent ID, Issuer/Owner, Intent Priority, Intent type, Intent Description, Object, Constraint, target，严禁新增或删除任何字段，并将该 JSON 对象序列化为字符串放入 user_turn1。
-6. 若需要 simulator_reply_rule（多轮澄清/协商/改口）：**注意 forbidden_tokens 仅限制首轮 user_turn1，不限制后续追问轮次！** 在后续追问轮次中，模拟用户必须按 hidden_slots 正面回答全部缺失槽位（例如抖音消歧题被追问用途时，必须明确回答“观看直播”，严禁写“全程不透露用途”），并与 hidden_slots 中的必选分辨率和时延毫秒上限严格一致。
+6. **全量考题统一输出 simulator_reply_rule**（包括 I1.* 单轮直通题）：
+   - 对于 I2.*/I3.* 多轮澄清/协商/改口题：**forbidden_tokens 仅限制首轮 user_turn1，不限制后续追问轮次！** 后续追问轮次中，模拟用户必须按 hidden_slots 正面回答全部缺失槽位并与业务大类的必选参数（如视频类分辨率+时延、手游类时延+抖动、短视频类起播缓冲+时延、下载类速率+时延）严格一致；
+   - 对于 I1.* 单轮理想直通题：写明“理想 1 轮直通；若无记忆对照或保守 Agent 发起冗余追问，简短确认已有诉求/参数并收口，绝不引入冲突条件”。
 
 严格输出 JSON：
 {"user_turn1": "...", "simulator_reply_rule": "..."}"""

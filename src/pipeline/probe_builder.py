@@ -57,28 +57,57 @@ def to_user_facing_kqi(
     kqi: dict[str, Any],
     biz_id: str | None = None,
     include_optional: bool = False,
+    sub_service: str | None = None,
+    rule_engine: BusinessRuleEngine | None = None,
 ) -> dict[str, Any]:
-    """Translate game_solving KQI into clear user-facing required params (resolution + rtt_ms) + optional."""
+    """Translate KQI into category-specific required params + optional params (zero hardcoded video assumptions)."""
     out: dict[str, Any] = {}
-    res = kqi.get("resolution")
-    if res is not None:
-        out["必选_画质分辨率"] = RESOLUTION_LABELS.get(int(res), f"{int(res)}P")
-    rtt = kqi.get("rtt_ms")
-    if rtt is not None:
-        out["必选_时延上限"] = f"时延不超过{int(round(float(rtt)))}毫秒"
-    if biz_id == "download" and kqi.get("bitrate_kbps") is not None:
-        mbps = round(float(kqi["bitrate_kbps"]) / 1000.0, 1)
-        out["必选_速率要求"] = f"传输速率不低于{mbps:g}Mbps"
+    if rule_engine is not None and biz_id:
+        req_keys = rule_engine.required_kqi_for(biz_id, sub_service)
+        opt_keys = rule_engine.optional_kqi_for(biz_id, sub_service)
+    else:
+        if biz_id == "game":
+            req_keys, opt_keys = ["rtt_ms", "jitter_ms"], ["loss_ratio", "stall_ratio"]
+        elif biz_id == "short_video":
+            req_keys, opt_keys = ["buffer_ms", "rtt_ms"], ["stall_ratio", "bitrate_kbps"]
+        elif biz_id == "download":
+            req_keys, opt_keys = ["bitrate_kbps", "rtt_ms"], ["loss_ratio"]
+        elif biz_id == "browsing":
+            req_keys, opt_keys = ["rtt_ms", "bitrate_kbps"], ["loss_ratio"]
+        elif sub_service == "语音通话":
+            req_keys, opt_keys = ["rtt_ms", "loss_ratio"], ["stall_ratio"]
+        else:
+            req_keys, opt_keys = ["resolution", "rtt_ms"], ["bitrate_kbps", "buffer_ms", "loss_ratio"]
 
+    def _fmt_field(key: str, prefix: str) -> None:
+        val = kqi.get(key)
+        if val is None:
+            return
+        if key == "resolution":
+            out[f"{prefix}_画质分辨率"] = RESOLUTION_LABELS.get(int(val), f"{int(val)}P")
+        elif key == "rtt_ms":
+            out[f"{prefix}_时延上限"] = f"时延不超过{int(round(float(val)))}毫秒"
+        elif key == "jitter_ms":
+            out[f"{prefix}_抖动上限"] = f"抖动不超过{int(round(float(val)))}毫秒"
+        elif key == "buffer_ms":
+            sec = round(float(val) / 1000.0, 1)
+            out[f"{prefix}_起播缓冲"] = f"起播缓冲不超过{sec:g}秒"
+        elif key == "bitrate_kbps":
+            mbps = round(float(val) / 1000.0, 1)
+            lbl = "速率要求" if biz_id in ("download", "browsing") else "码率参考"
+            out[f"{prefix}_{lbl}"] = f"传输速率不低于{mbps:g}Mbps" if biz_id in ("download", "browsing") else f"码率不低于{mbps:g}Mbps"
+        elif key == "loss_ratio":
+            pct = round(float(val) * 100.0, 2)
+            out[f"{prefix}_丢包上限"] = f"丢包率不超过{pct:g}%"
+        elif key == "stall_ratio":
+            pct = round(float(val) * 100.0, 1)
+            out[f"{prefix}_卡顿上限"] = f"卡顿率不超过{pct:g}%"
+
+    for k in req_keys:
+        _fmt_field(k, "必选")
     if include_optional:
-        if biz_id == "video" and kqi.get("buffer_ms") is not None:
-            sec = round(float(kqi["buffer_ms"]) / 1000.0, 1)
-            out["可选_起播缓冲"] = f"起播缓冲不超过{sec:g}秒"
-        elif biz_id == "game" and kqi.get("jitter_ms") is not None:
-            out["可选_抖动与丢包"] = f"抖动不超过{int(round(float(kqi['jitter_ms'])))}毫秒、尽量零丢包"
-        elif kqi.get("bitrate_kbps") is not None and biz_id != "download":
-            mbps = round(float(kqi["bitrate_kbps"]) / 1000.0, 1)
-            out["可选_码率参考"] = f"码率不低于{mbps:g}Mbps"
+        for k in opt_keys[:2]:
+            _fmt_field(k, "可选")
     return out
 
 
@@ -821,16 +850,20 @@ def build_probe_spec(
     gold_3gpp = _build_gold_3gpp_intent(task["task_id"], persona, gold_intent, modality, rule_engine, target_date=target_date_str)
     forbidden_tokens = sorted(set(base_forbidden + [x for x in extra_forbidden if x and len(x) >= 2]))
 
-    sim_spec = None
-    if mode.startswith(("I2.", "I3.")) or hidden_slots:
-        sim_spec = {
-            "simulator_persona": sim_p["id"],
-            "simulator_persona_cn": sim_p["label"],
-            "persona_behavior": sim_p["behavior"],
-            "hidden_slots": hidden_slots,
-            "forbidden_tokens": forbidden_tokens,
-            "reply_rule": "",
-        }
+    # V4: Universal user simulator for ALL Stage B cases (including I1.* single-turn ideal cases)
+    # so No-Mem baselines or conservative Agents that trigger redundant clarifications can be evaluated for OCR & ΔTurns.
+    is_single_ideal = mode.startswith("I1.")
+    sim_spec = {
+        "simulator_persona": sim_p["id"],
+        "simulator_persona_cn": sim_p["label"],
+        "persona_behavior": sim_p["behavior"],
+        "expected_ideal_turns": 1 if is_single_ideal else 2,
+        "max_turns": 4 if is_single_ideal else 6,
+        "is_single_turn_ideal": is_single_ideal,
+        "hidden_slots": hidden_slots,
+        "forbidden_tokens": forbidden_tokens,
+        "reply_rule": "",
+    }
 
     return {
         "case_id": task["task_id"],
@@ -928,6 +961,11 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
                 {"role": "user", "content": f"我在{venue}，用{alias}预约{win_str}，要求{ux_str}，平时先按这套规格来。"},
                 {"role": "assistant", "content": f"好的，已为您预约{win_str}{venue}的{app_cn}保障（{ux_str}），并记住简称“{alias}”与该规格。"},
             ]
+        if ev.get("input_modality") == "semi_structured_3gpp_opt1" and sp.get("semi_structured_3gpp_opt1"):
+            turns[0] = {
+                "role": "user",
+                "content": json.dumps(sp["semi_structured_3gpp_opt1"], ensure_ascii=False),
+            }
         ev["dialogue_turns"] = turns[:tc]
 
     for idx, case in enumerate(out["stage_b_eval_cases"]):
@@ -968,7 +1006,12 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
 
         if case.get("user_simulator_spec"):
             sim = case["user_simulator_spec"]
-            sim["reply_rule"] = (
-                f"按{sim['simulator_persona_cn']}策略应答，仅当Agent精准追问时释放隐藏信息：{json.dumps(sim['hidden_slots'], ensure_ascii=False)}"
-            )
+            if sim.get("is_single_turn_ideal") and not sim.get("hidden_slots"):
+                sim["reply_rule"] = (
+                    f"理想情况1轮直通结束；若无记忆对照或保守Agent仍发起冗余追问，按{sim['simulator_persona_cn']}策略简短确认已有诉求并收口，绝不新增冲突参数。"
+                )
+            else:
+                sim["reply_rule"] = (
+                    f"按{sim['simulator_persona_cn']}策略应答，仅当Agent精准追问时释放隐藏信息：{json.dumps(sim['hidden_slots'], ensure_ascii=False)}"
+                )
     return out

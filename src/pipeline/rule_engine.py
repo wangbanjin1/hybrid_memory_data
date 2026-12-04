@@ -121,18 +121,38 @@ class BusinessRuleEngine:
         lower = [r for r in res_list if r < current_res]
         return lower[-1] if lower else res_list[0]
 
-    def validate_kqi(self, business_id: str, kqi: dict[str, Any]) -> list[str]:
-        """Check business whitelist, required KQI keys, and range_catalog bounds."""
+    def required_kqi_for(self, business_id: str, sub_service: str | None = None) -> list[str]:
+        """Return category-specific required KQI keys (e.g., video=resolution+rtt_ms, game=rtt_ms+jitter_ms, short_video=buffer_ms+rtt_ms)."""
+        biz = self.businesses.get(business_id) or {}
+        by_sub = biz.get("required_kqi_by_sub_service") or {}
+        if sub_service and sub_service in by_sub:
+            return list(by_sub[sub_service])
+        return list(biz.get("required_kqi") or [])
+
+    def optional_kqi_for(self, business_id: str, sub_service: str | None = None) -> list[str]:
+        """Return category-specific optional KQI keys excluding required keys."""
+        biz = self.businesses.get(business_id) or {}
+        req = set(self.required_kqi_for(business_id, sub_service))
+        return [k for k in (biz.get("optional_kqi") or []) if k not in req]
+
+    def validate_kqi(
+        self,
+        business_id: str,
+        kqi: dict[str, Any],
+        sub_service: str | None = None,
+    ) -> list[str]:
+        """Check business whitelist, per-category required KQI keys, and range_catalog bounds."""
         errors: list[str] = []
         biz = self.businesses.get(business_id)
         if not biz:
             return [f"UNKNOWN_BUSINESS:{business_id}"]
 
-        for req in biz.get("required_kqi") or []:
+        req_keys = self.required_kqi_for(business_id, sub_service)
+        for req in req_keys:
             if kqi.get(req) is None:
                 errors.append(f"MISSING_REQUIRED_KQI:{business_id}.{req}")
 
-        valid_res = biz.get("resolutions") or []
+        valid_res = [] if (sub_service == "语音通话") else (biz.get("resolutions") or [])
         res = kqi.get("resolution")
         if valid_res:
             if res is not None and res not in valid_res:
@@ -166,8 +186,8 @@ class BusinessRuleEngine:
         allow_boost = bool(self.packages.get(package_tier, {}).get("allow_low_latency_boost", False))
         if business_id == "game":
             return [30, 50] if allow_boost else [50, 80]
-        if business_id == "video":
-            return [60, 100] if allow_boost else [80, 100]
+        if business_id in ("video", "short_video"):
+            return [60, 80] if allow_boost else [80, 100]
         if business_id == "download":
             return [60, 100]
         return [40, 50, 80] if allow_boost else [50, 80]
@@ -177,12 +197,13 @@ class BusinessRuleEngine:
         package_tier: str,
         business_id: str,
         kqi: dict[str, Any],
+        sub_service: str | None = None,
     ) -> dict[str, Any]:
-        """Ensure a smooth/legal KQI respects package entitlement, clean RTT multiples, AND `mos >= baseline`."""
+        """Ensure a smooth/legal KQI respects package entitlement, per-category required KQI, clean RTT, AND `mos >= baseline`."""
         pkg = self.packages[package_tier]
         biz = self.businesses[business_id]
         cand = copy.deepcopy(kqi)
-        valid_res = sorted(biz.get("resolutions") or [])
+        valid_res = [] if sub_service == "语音通话" else sorted(biz.get("resolutions") or [])
         max_res = (pkg.get("max_resolution_by_business") or {}).get(business_id)
         if valid_res:
             allowed = [r for r in valid_res if max_res is None or r <= max_res]
@@ -191,6 +212,11 @@ class BusinessRuleEngine:
             cand["bitrate_kbps"] = self._infer_bitrate(business_id, cand["resolution"])
         else:
             cand["resolution"] = None
+            if business_id == "short_video":
+                cand.setdefault("buffer_ms", 600.0)
+                cand.setdefault("bitrate_kbps", 2500.0)
+            elif business_id == "game":
+                cand.setdefault("jitter_ms", 10.0)
 
         baseline = self.package_baseline(package_tier)
         if not biz.get("is_key_business"):
@@ -347,7 +373,7 @@ class BusinessRuleEngine:
         """Export frozen read-only RAG business rules for Stage B evaluation mounting."""
         mos_map = self.mos_cfg["mapping"]
         return {
-            "schema_version": "3.2",
+            "schema_version": "4.0",
             "source_alignment": "game_solving_v1_and_3gpp_intent",
             "packages": self.packages,
             "mos_baselines": {
@@ -361,6 +387,7 @@ class BusinessRuleEngine:
                     "is_key_business": b["is_key_business"],
                     "traffic_dir": b["traffic_dir"],
                     "required_kqi": b["required_kqi"],
+                    "required_kqi_by_sub_service": b.get("required_kqi_by_sub_service") or {},
                     "optional_kqi": b["optional_kqi"],
                     "resolutions": b["resolutions"],
                     "latency_ms_bounds": b["latency_ms_bounds"],
@@ -388,6 +415,7 @@ class BusinessRuleEngine:
                 "per_business_thresholds": {
                     "game": {"rtt_ms": {"good": "<=50", "average": "(50, 100]", "poor_stalling": ">100"}, "jitter_ms": {"good": "<=10", "average": "(10, 20]", "poor_stalling": ">20"}, "mos_group": mos_map.get("game", "P5")},
                     "video": {"rtt_ms": {"good": "<=100", "average": "(100, 200]", "poor_stalling": ">200"}, "initial_buffer_ms": {"good": "<=1000", "average": "(1000, 2000]", "poor_stalling": ">2000"}, "mos_group": mos_map.get("video", "P3")},
+                    "short_video": {"rtt_ms": {"good": "<=80", "average": "(80, 180]", "poor_stalling": ">180"}, "initial_buffer_ms": {"good": "<=800", "average": "(800, 1500]", "poor_stalling": ">1500"}, "mos_group": mos_map.get("short_video", "P3")},
                     "openlive": {"rtt_ms": {"good": "<=80", "average": "(80, 150]", "poor_stalling": ">150"}, "bitrate_mbps_max": 6, "mos_group": mos_map.get("openlive", "P2")},
                     "cloudgame": {"rtt_ms": {"good": "<=80", "average": "(80, 150]", "poor_stalling": ">150"}, "bitrate_mbps_max": 20, "mos_group": mos_map.get("cloudgame", "P1")},
                     "meeting": {"rtt_ms": {"good": "<=80", "average": "(80, 150]", "poor_stalling": ">150"}, "bitrate_mbps_max": 6, "mos_group": mos_map.get("meeting", "P4")},

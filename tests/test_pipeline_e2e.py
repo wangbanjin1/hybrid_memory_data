@@ -40,11 +40,13 @@ def test_minimal_20_dry_run_end_to_end(tmp_path: Path) -> None:
     assert summary["reload_isolation_errors"] == 0
     assert summary["dimension_gap_count"] == 0
     assert summary["actual_ratios"]["semi_structured_3gpp_opt1_ratio"] > 0.1
+    assert summary["stage_a_semi_structured_ratio"] > 0.1
+    assert summary["covered_modes_count"] == 21
     assert summary["total_sessions"] >= 160  # 20 users * 8..12 sessions/user
 
     run_dir = Path(res["run_dir"])
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["schema_version"] == "3.2"
+    assert manifest["schema_version"] == "4.0"
     assert (run_dir / "resolved_config.json").exists()
     assert (run_dir / "user_plans.json").exists()
     assert (run_dir / "read_only_env" / "user_packages.json").exists()
@@ -58,7 +60,14 @@ def test_minimal_20_dry_run_end_to_end(tmp_path: Path) -> None:
         assert gt_path.exists()
         for line in gt_path.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
+            assert "memory_blueprint" in row
+            assert "subtypes" in row["final_gold_memory_state"]["semantic_memory"]
+            assert "evaluation_stream" in row
+            stream = row["evaluation_stream"]
+            assert any(x["stream_op"] == "write" and x["write_once"] is True for x in stream)
+            assert any(x["stream_op"] == "read_only" and x["allow_writeback"] is False for x in stream)
             for c in row["stage_b_eval_cases"]:
+                assert c.get("user_simulator_spec") and c["user_simulator_spec"].get("reply_rule")
                 g3 = c.get("gold_3gpp_intent")
                 if g3:
                     tdate = c["gold_intent_template"].get("target_date")

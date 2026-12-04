@@ -259,21 +259,13 @@ def _upsert_preference(
             entry["kpi"] = copy.deepcopy(kpi)
         if entry["status"] == "candidate" and (explicit or entry["occurrence_count"] >= hf_lo):
             entry["status"] = "active"
-            events.append({
-                "op": "PROMOTE_HIGH_FREQ_HABIT",
-                "key": key,
-                "occurrence_count": entry["occurrence_count"],
-                "frequency_band": entry["frequency_band"],
-                "ts": ts,
-            })
-        else:
-            events.append({
-                "op": "REINFORCE_EVIDENCE",
-                "key": key,
-                "occurrence_count": entry["occurrence_count"],
-                "frequency_band": entry["frequency_band"],
-                "ts": ts,
-            })
+        events.append({
+            "op": "RECORD_OCCURRENCE",
+            "key": key,
+            "occurrence_count": entry["occurrence_count"],
+            "frequency_band": entry["frequency_band"],
+            "ts": ts,
+        })
         return events
 
     status = "active" if explicit else "candidate"

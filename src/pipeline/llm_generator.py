@@ -10,6 +10,7 @@ from typing import Any
 from src.pipeline.llm_client import DashScopeClient, cosine_similarity
 from src.pipeline.prompts.dialogue_prompts import (
     STAGE_A_AGENT_TURN_SYSTEM,
+    STAGE_A_SEMI_STRUCTURED_TURN_SYSTEM,
     STAGE_A_USER_TURN_SYSTEM,
     STAGE_B_PROBE_SYSTEM,
 )
@@ -145,20 +146,24 @@ def _generate_stage_a_dialogue_dual_agent(
             goal = u_spec.get("turn1_goal" if t_idx == 0 else "turn3_goal") or u_spec.get("goal", "")
             forbidden = list(u_spec.get("turn1_forbidden") or []) if t_idx == 0 else []
             required_any = list(u_spec.get("turn1_required_any") or []) if t_idx == 0 else []
+            is_semi_t1 = (t_idx == 0) and (ev.get("input_modality") == "semi_structured_3gpp_opt1")
             payload = {
                 "archetype": persona["archetype"],
                 "persona_style": persona["speaking_style"],
                 "verbal_habits": persona["verbal_habits"],
                 "forbidden_phrases": persona["forbidden_phrases"],
                 "venue": ev["venue"],
+                "input_modality": "semi_structured_3gpp_opt1" if is_semi_t1 else "natural_language",
+                "semi_structured_3gpp_opt1": spec.get("semi_structured_3gpp_opt1") if is_semi_t1 else None,
                 "turn_goal": goal,
                 "user_experience_req": u_spec.get("user_experience_req"),
                 "turn_forbidden": forbidden,
                 "history": turns,
                 "style_rules": style_rules,
             }
-            sys_prompt = STAGE_A_USER_TURN_SYSTEM
+            sys_prompt = STAGE_A_SEMI_STRUCTURED_TURN_SYSTEM if is_semi_t1 else STAGE_A_USER_TURN_SYSTEM
         else:
+            is_semi_t1 = False
             goal = a_spec.get("turn2_goal" if t_idx == 1 else "turn4_goal") or a_spec.get("goal", "")
             forbidden = []
             required_any = []
@@ -180,17 +185,36 @@ def _generate_stage_a_dialogue_dual_agent(
                 model=model,
                 system=sys_prompt,
                 user=json.dumps(req_pl, ensure_ascii=False),
-                max_tokens=300,
+                max_tokens=360 if is_semi_t1 else 300,
                 temperature=min(0.92, float(cfg["llm"]["temperature"]) + 0.08 * attempt),
-                tag=f"v33:{ev['node_id']}:{ev['role']}:t{t_idx + 1}:a{attempt}",
+                tag=f"{'v41semi' if is_semi_t1 else 'v40'}:{ev['node_id']}:{ev['role']}:t{t_idx + 1}:a{attempt}",
                 bypass_cache=(attempt > 0),
             )
-            content = str(res.get("content") or "").strip()
-            issues = check_clean_text(
-                content,
-                allow_live_words=allow_live if is_user else True,
-                is_final_agent=is_final_agent,
-            )
+            raw_c = res.get("content")
+            content = json.dumps(raw_c, ensure_ascii=False) if isinstance(raw_c, dict) else str(raw_c or "").strip()
+            if is_semi_t1:
+                try:
+                    obj = json.loads(content)
+                    if not isinstance(obj, dict):
+                        issues = ["Stage A semi_structured_3gpp_opt1 turn1 must be a JSON object"]
+                    else:
+                        req_set = set(REQUIRED_3GPP_OPT1_KEYS)
+                        miss = [k for k in REQUIRED_3GPP_OPT1_KEYS if k not in obj or not str(obj[k]).strip()]
+                        extra = sorted(set(obj.keys()) - req_set)
+                        issues = []
+                        if miss:
+                            issues.append(f"missing 3GPP Option 1 fields: {miss}")
+                        if extra:
+                            issues.append(f"extra 3GPP Option 1 fields: {extra}")
+                        issues.extend(check_clean_text(" ".join(str(v) for v in obj.values()), allow_live_words=allow_live))
+                except json.JSONDecodeError:
+                    issues = ["Stage A semi_structured_3gpp_opt1 turn1 is not valid JSON"]
+            else:
+                issues = check_clean_text(
+                    content,
+                    allow_live_words=allow_live if is_user else True,
+                    is_final_agent=is_final_agent,
+                )
             if is_user and any(w in content for w in ("已为您", "请问您需要", "遵照您的要求")):
                 issues.append("user turn sounded like assistant")
             content_for_forbid = content.replace(str(ev.get("venue") or ""), "")

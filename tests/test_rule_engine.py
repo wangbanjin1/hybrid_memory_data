@@ -18,13 +18,27 @@ def test_mos_non_key_business_returns_none() -> None:
 
 def test_game_business_forbids_resolution_and_computes_p5_mos() -> None:
     eng = _engine()
-    bad_errs = eng.validate_kqi("game", {"resolution": 1080, "rtt_ms": 30, "loss_ratio": 0.001})
+    bad_errs = eng.validate_kqi("game", {"resolution": 1080, "rtt_ms": 30, "jitter_ms": 8, "loss_ratio": 0.001})
     assert any("UNEXPECTED_RESOLUTION" in e for e in bad_errs)
 
-    good = {"resolution": None, "rtt_ms": 30, "loss_ratio": 0.001, "stall_ratio": 0.01}
+    missing_jitter = eng.validate_kqi("game", {"resolution": None, "rtt_ms": 30, "loss_ratio": 0.001})
+    assert any("MISSING_REQUIRED_KQI:game.jitter_ms" in e for e in missing_jitter)
+
+    good = {"resolution": None, "rtt_ms": 30, "jitter_ms": 8, "loss_ratio": 0.001, "stall_ratio": 0.01}
     assert eng.validate_kqi("game", good) == []
     mos = eng.evaluate_mos(good, "game")
     assert mos is not None and 4.0 <= mos <= 5.0
+
+
+def test_short_video_and_voice_voip_per_category_required_kqi() -> None:
+    eng = _engine()
+    assert eng.required_kqi_for("short_video") == ["buffer_ms", "rtt_ms"]
+    assert eng.validate_kqi("short_video", {"resolution": 720, "buffer_ms": 600, "rtt_ms": 60}) != []
+    assert eng.validate_kqi("short_video", {"resolution": None, "buffer_ms": 600, "rtt_ms": 60, "bitrate_kbps": 2500}) == []
+
+    assert eng.required_kqi_for("voip", "语音通话") == ["rtt_ms", "loss_ratio"]
+    assert eng.validate_kqi("voip", {"resolution": None, "rtt_ms": 40, "loss_ratio": 0.001}, sub_service="语音通话") == []
+    assert eng.required_kqi_for("voip", "视频通话") == ["resolution", "rtt_ms"]
 
 
 def test_normal_package_over_tier_request_gets_legal_alternative_meeting_baseline() -> None:

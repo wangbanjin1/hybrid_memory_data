@@ -8,6 +8,10 @@ import random
 from datetime import datetime, timedelta
 from typing import Any
 
+from src.pipeline.memory_blueprint import (
+    build_user_memory_blueprint,
+    slice_blueprint_at_timestamp,
+)
 from src.pipeline.memory_state_machine import run_state_machine
 from src.pipeline.probe_builder import (
     build_probe_spec,
@@ -19,6 +23,13 @@ from src.pipeline.probe_builder import (
 from src.pipeline.rule_engine import BusinessRuleEngine
 
 _build_probe_spec = build_probe_spec
+
+STAGE_A_SEMI_STRUCTURED_ELIGIBLE_ROLES: tuple[str, ...] = (
+    "alias_dialogue",
+    "dual_source_conflict_dialogue",
+    "branch_start",
+    "hypothetical_consult",
+)
 
 OFFICE_VENUE_KEYWORDS: tuple[str, ...] = ("会议室", "工位", "办公")
 SAME_BIZ_PAIR: dict[str, str] = {
@@ -151,6 +162,47 @@ def _build_ticket_node(
         "run_status": run_status,
         "passive_degradation": passive_degradation,
         "ticket_payload": ticket_payload,
+    }
+
+
+def _build_stage_a_3gpp_opt1_skeleton(
+    node: dict[str, Any],
+    persona: dict[str, Any],
+) -> dict[str, Any]:
+    """Build exact 8-key 3GPP Option-1 semi-structured draft for eligible Stage A dialogue nodes."""
+    sp = node.get("dialogue_spec") or {}
+    u_spec = sp.get("user_spec") or {}
+    ux = u_spec.get("user_experience_req") or {}
+    ux_text = "；".join(str(v) for v in ux.values()) if ux else "按当前常用规格保障流畅"
+    role = node["role"]
+    app_mention = sp.get("private_alias") or sp.get("app_cn") or "目标应用"
+    sub = node.get("sub_service") or ""
+    venue = node.get("venue") or "当前地点"
+    booked = sp.get("booked_window") or ""
+
+    if role == "hypothetical_consult":
+        desc = f"可行性咨询（先问问暂不开启）：查询在{venue}使用{app_mention}能否支持网络体验保障"
+        constraint = f"地点：{venue}；仅咨询可行性，暂不开启保障"
+    elif role == "dual_source_conflict_dialogue":
+        desc = f"显式参数更新：以后常驻{venue}使用{app_mention}统一按新规格覆盖旧历史参数"
+        constraint = f"地点：{venue}；长期生效并覆盖早期宽松单据参数"
+    elif role == "branch_start":
+        ttl = node.get("ttl_days", 5)
+        desc = f"临时切换保障：接下来{ttl}天在{venue}临时改用{app_mention}，到期自动恢复原习惯"
+        constraint = f"地点：{venue}；临时生效{ttl}天，到期自动恢复；仅弱信号或拥堵场馆适度降一档，常规5G满格室内绝不降画质"
+    else:
+        desc = f"日常预约保障：在{venue}使用“{app_mention}”按套内日常规格开启保障"
+        constraint = f"地点：{venue}" + (f"；时段：今天 {booked}" if booked else "") + "；日常先按此规格执行"
+
+    return {
+        "Intent ID": f"UE_STAGEA_{node['node_id']}",
+        "Issuer/Owner": f"用户本人（{persona['package_cn']}）",
+        "Intent Priority": "中（仅咨询）" if role == "hypothetical_consult" else "高（日常优先保障）",
+        "Intent type": "移动网络体验保障",
+        "Intent Description": desc,
+        "Object": f"{app_mention}{('·' + sub) if sub else ''}",
+        "Constraint": constraint,
+        "target": ux_text,
     }
 
 
@@ -699,12 +751,40 @@ def build_user_storyline_and_specs(
         nodes.append(nn)
         noise_nodes.append(nn)
 
+    # Scale Stage A event count cleanly to match activity_tier target_stage_a_events (Item 2)
+    target_stage_a = int(fc.get("target_stage_a_events") or len(nodes))
+    extra_needed = max(0, target_stage_a - len(nodes))
+    for ex_i in range(extra_needed):
+        ex_dt = tail_dt + timedelta(days=2 + ex_i, hours=peak_h, minutes=rng.randint(5, 45))
+        ex_t = _build_ticket_node(
+            uid, next_seq(), ex_dt, rng.randint(50, 85),
+            primary_app, p_sub, c_main, cell_main_scope, p_kqi, rule_engine, pkg, rng=rng,
+        )
+        nodes.append(ex_t)
+        primary_nodes.append(ex_t)
+
     # Sort strictly chronologically and assign stable sequential node_ids
     nodes.sort(key=lambda n: n["timestamp"])
     for idx_n, n in enumerate(nodes):
         n["node_id"] = f"{uid}_n{idx_n + 1:02d}"
         if n["carrier"] == "ticket":
+            n["input_modality"] = "structured_ticket"
             n["ticket_payload"]["record_id"] = f"EXP{n['timestamp'].replace('-', '').replace(':', '').replace(' ', '')}{idx_n + 1:02d}"
+        else:
+            n.setdefault("input_modality", "natural_language")
+
+    # Assign Stage A semi-structured 3GPP Option-1 modality (~30% of Stage A dialogues on eligible roles)
+    sa_semi_ratio = float(fc.get("stage_a_semi_structured_ratio", cfg["ratios"].get("stage_a_semi_structured_ratio", 0.3)))
+    dlg_nodes = [n for n in nodes if n["carrier"] == "dialogue"]
+    elig_semi = [n for n in dlg_nodes if n["role"] in STAGE_A_SEMI_STRUCTURED_ELIGIBLE_ROLES]
+    n_semi_target = int(round(len(dlg_nodes) * sa_semi_ratio))
+    if sa_semi_ratio > 0 and elig_semi and n_semi_target == 0:
+        n_semi_target = 1
+    rng.shuffle(elig_semi)
+    for semi_n in elig_semi[: min(n_semi_target, len(elig_semi))]:
+        semi_n["input_modality"] = "semi_structured_3gpp_opt1"
+        semi_n["dialogue_spec"]["input_modality"] = "semi_structured_3gpp_opt1"
+        semi_n["dialogue_spec"]["semi_structured_3gpp_opt1"] = _build_stage_a_3gpp_opt1_skeleton(semi_n, persona)
 
     # Strictly select unseen_app from apps that NEVER appeared anywhere in Stage A!
     used_stage_a_apps = {n["app"] for n in nodes if n.get("app")}
@@ -725,6 +805,51 @@ def build_user_storyline_and_specs(
     enriched_nodes, final_state, snapshots = run_state_machine(
         nodes, frequency_bands=freq_bands, checkpoint_indices=ckpt_map
     )
+
+    # Blueprint-First Three-Layer Memory + time-interval slice enrichment (Sub-table 3 2.1-2.4)
+    bp_ctx = {
+        "primary_app": primary_app,
+        "primary_sub": p_sub,
+        "primary_biz": rule_engine.resolve_business_id(primary_app, p_sub) or "meeting",
+        "primary_alias": alias_text,
+        "primary_kqi_initial": p_kqi_init,
+        "primary_kqi_final": p_kqi,
+        "branch_app": branch_app,
+        "branch_sub": b_sub,
+        "branch_kqi": b_kqi,
+        "weak_app": weak_app,
+        "weak_sub": w_sub,
+        "mig_old_app": mig_old_app,
+        "mig_old_kqi": mig_old_kqi,
+        "mig_new_app": mig_new_app,
+        "mig_new_sub": mig_new_sub,
+        "mig_new_biz": rule_engine.resolve_business_id(mig_new_app, mig_new_sub) or "video",
+        "mig_new_kqi": mig_new_kqi,
+        "unseen_app": unseen_app,
+        "v_main": v_main,
+        "v_branch": v_branch,
+        "c_main": c_main,
+        "c_branch": c_branch,
+        "peak_h": peak_h,
+        "ttl_days": ttl_days,
+        "ts_main_start": primary_nodes[0]["timestamp"],
+        "ts_alias": alias_dlg["timestamp"],
+        "ts_conflict": conflict_node["timestamp"],
+        "ts_branch_start": branch_start_node["timestamp"],
+        "ts_branch_expire": branch_start_node["expires_at"],
+        "ts_clarify": clarify_node["timestamp"],
+        "ts_overrule": overrule_node["timestamp"],
+        "ts_mig_old_start": mig_old_nodes[0]["timestamp"],
+        "ts_mig_new_start": mig_new_nodes[0]["timestamp"],
+        "ts_mig_promoted": mig_new_nodes[-1]["timestamp"],
+    }
+    memory_blueprint = build_user_memory_blueprint(persona, bp_ctx, frequency_bands=freq_bands)
+    for snap in snapshots:
+        sliced = slice_blueprint_at_timestamp(memory_blueprint, enriched_nodes, snap["timestamp"])
+        snap["gold_memory_state"]["semantic_memory"]["subtypes"] = sliced["semantic_memory"]["subtypes"]
+        snap["blueprint_sliced_state"] = sliced
+    final_sliced = slice_blueprint_at_timestamp(memory_blueprint, enriched_nodes, enriched_nodes[-1]["timestamp"])
+    final_state["semantic_memory"]["subtypes"] = final_sliced["semantic_memory"]["subtypes"]
 
     last_stage_a_dt = datetime.strptime(enriched_nodes[-1]["timestamp"], "%Y-%m-%d %H:%M:%S")
     during_ttl_dt = datetime.strptime(during_ttl_node["timestamp"], "%Y-%m-%d %H:%M:%S")
@@ -786,6 +911,12 @@ def build_user_storyline_and_specs(
     fc["typo_variant_cases"] = [c["case_id"] for c in stage_b_cases if "typo_variant" in c.get("expression_tags", [])]
     fc["optional_kqi_cases"] = [c["case_id"] for c in stage_b_cases if "with_optional_kqi" in c.get("expression_tags", [])]
     fc["cross_day_cases"] = [c["case_id"] for c in stage_b_cases if "cross_day_plus1" in c.get("expression_tags", [])]
+    fc["stage_a_carrier_counts"] = {
+        "structured_ticket": sum(1 for n in enriched_nodes if n["carrier"] == "ticket"),
+        "dialogue_natural_language": sum(1 for n in enriched_nodes if n["carrier"] == "dialogue" and n.get("input_modality") != "semi_structured_3gpp_opt1"),
+        "dialogue_semi_structured_3gpp_opt1": sum(1 for n in enriched_nodes if n["carrier"] == "dialogue" and n.get("input_modality") == "semi_structured_3gpp_opt1"),
+    }
+    fc["stage_a_count"] = len(enriched_nodes)
     fc["stage_b_count"] = len(stage_b_cases)
 
     return {
@@ -796,6 +927,7 @@ def build_user_storyline_and_specs(
         "noise_band": fc["noise_band"],
         "sample_factor_card": fc,
         "profile": persona,
+        "memory_blueprint": memory_blueprint,
         "stage_a_events": enriched_nodes,
         "multi_point_snapshots": snapshots,
         "final_gold_memory_state": final_state,

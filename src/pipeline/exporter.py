@@ -41,43 +41,106 @@ def _source_code_hashes() -> dict[str, str]:
     return hashes
 
 
+def _clean_stage_a_item(ev: dict[str, Any]) -> dict[str, Any]:
+    if ev["carrier"] == "ticket":
+        return {
+            "node_id": ev["node_id"],
+            "timestamp": ev["timestamp"],
+            "carrier": "ticket",
+            "input_modality": "structured_ticket",
+            "ticket_payload": ev["ticket_payload"],
+        }
+    return {
+        "node_id": ev["node_id"],
+        "timestamp": ev["timestamp"],
+        "carrier": "dialogue",
+        "input_modality": ev.get("input_modality", "natural_language"),
+        "venue": ev["venue"],
+        "dialogue_turns": ev["dialogue_turns"],
+    }
+
+
+def _clean_stage_b_item(c: dict[str, Any], anchor_override: str | None = None) -> dict[str, Any]:
+    return {
+        "case_id": c["case_id"],
+        "query_timestamp": c["query_timestamp"],
+        "input_modality": c.get("input_modality", "natural_language"),
+        "checkpoint_anchor": anchor_override or c.get("checkpoint_anchor", "StageA_End"),
+        "user_turn1": c["user_turn1"],
+        "is_e4_heldout": c.get("is_e4_heldout", False),
+        "e4_stage_pair": c.get("e4_stage_pair"),
+    }
+
+
+def build_unidirectional_eval_stream(
+    sample: dict[str, Any],
+    *,
+    agent_view: bool = True,
+) -> list[dict[str, Any]]:
+    """Build single-pass unidirectional stream: Stage A `write` (once) + Stage B `read_only` probes at anchors."""
+    snaps = sample.get("multi_point_snapshots") or []
+    idx_to_anchors: dict[int, list[str]] = {}
+    for s in snaps:
+        idx_to_anchors.setdefault(int(s["node_index"]), []).append(s["checkpoint_anchor"] if "checkpoint_anchor" in s else s["checkpoint_label"])
+
+    anchor_probes: dict[str, list[dict[str, Any]]] = {}
+    for c in sample.get("stage_b_eval_cases") or []:
+        if c.get("e4_stage_pair"):
+            for pair_anchor in c["e4_stage_pair"]:
+                anchor_probes.setdefault(pair_anchor, []).append(c)
+        else:
+            anchor = c.get("checkpoint_anchor", "StageA_End")
+            anchor_probes.setdefault(anchor, []).append(c)
+
+    stream: list[dict[str, Any]] = []
+    step_idx = 0
+    events = sample["stage_a_events"]
+    for i, ev in enumerate(events):
+        step_idx += 1
+        stream.append({
+            "step_index": step_idx,
+            "stream_op": "write",
+            "write_once": True,
+            "allow_writeback": True,
+            "payload": _clean_stage_a_item(ev) if agent_view else ev,
+        })
+        for anchor in idx_to_anchors.get(i, []):
+            for c in anchor_probes.pop(anchor, []):
+                step_idx += 1
+                stream.append({
+                    "step_index": step_idx,
+                    "stream_op": "read_only",
+                    "write_once": False,
+                    "allow_writeback": False,
+                    "checkpoint_anchor": anchor,
+                    "payload": _clean_stage_b_item(c, anchor_override=anchor) if agent_view else c,
+                })
+
+    # Any remaining probes default to end-of-stream read_only
+    for anchor, cases in anchor_probes.items():
+        for c in cases:
+            step_idx += 1
+            stream.append({
+                "step_index": step_idx,
+                "stream_op": "read_only",
+                "write_once": False,
+                "allow_writeback": False,
+                "checkpoint_anchor": anchor,
+                "payload": _clean_stage_b_item(c, anchor_override=anchor) if agent_view else c,
+            })
+    return stream
+
+
 def build_clean_agent_input_record(sample: dict[str, Any]) -> dict[str, Any]:
     """Strip ALL ground-truth fields to build a strictly isolated Agent-visible record."""
-    clean_stage_a: list[dict[str, Any]] = []
-    for ev in sample["stage_a_events"]:
-        if ev["carrier"] == "ticket":
-            clean_stage_a.append({
-                "node_id": ev["node_id"],
-                "timestamp": ev["timestamp"],
-                "carrier": "ticket",
-                "ticket_payload": ev["ticket_payload"],
-            })
-        else:
-            clean_stage_a.append({
-                "node_id": ev["node_id"],
-                "timestamp": ev["timestamp"],
-                "carrier": "dialogue",
-                "venue": ev["venue"],
-                "dialogue_turns": ev["dialogue_turns"],
-            })
-
-    clean_stage_b = [
-        {
-            "case_id": c["case_id"],
-            "query_timestamp": c["query_timestamp"],
-            "input_modality": c.get("input_modality", "natural_language"),
-            "checkpoint_anchor": c.get("checkpoint_anchor", "StageA_End"),
-            "user_turn1": c["user_turn1"],
-            "is_e4_heldout": c.get("is_e4_heldout", False),
-            "e4_stage_pair": c.get("e4_stage_pair"),
-        }
-        for c in sample["stage_b_eval_cases"]
-    ]
+    clean_stage_a = [_clean_stage_a_item(ev) for ev in sample["stage_a_events"]]
+    clean_stage_b = [_clean_stage_b_item(c) for c in sample["stage_b_eval_cases"]]
     return {
         "persona_id": sample["persona_id"],
         "partition": sample["partition"],
         "stage_a_events": clean_stage_a,
         "stage_b_queries": clean_stage_b,
+        "evaluation_stream": build_unidirectional_eval_stream(sample, agent_view=True),
     }
 
 
@@ -119,7 +182,9 @@ def export_run_artifacts(
     for s in samples:
         sp = s["partition"]
         by_split_agent.setdefault(sp, []).append(build_clean_agent_input_record(s))
-        by_split_gold.setdefault(sp, []).append(s)
+        gold_rec = dict(s)
+        gold_rec["evaluation_stream"] = build_unidirectional_eval_stream(s, agent_view=False)
+        by_split_gold.setdefault(sp, []).append(gold_rec)
 
     for sp in sorted(by_split_agent.keys()):
         _atomic_write_jsonl(run_dir / "agent_inputs" / f"{sp}.jsonl", by_split_agent[sp])
@@ -141,6 +206,7 @@ def export_run_artifacts(
         "total_sessions": g2["total_unique_sessions"],
         "split_user_counts": g3["split_user_counts"],
         "avg_ticket_ratio": g3["avg_ticket_ratio"],
+        "stage_a_semi_structured_ratio": g3.get("stage_a_semi_structured_ratio", 0.0),
         "actual_ratios": g2["actual_ratios"],
         "dimension_gap_count": len(g1["gaps"]),
         "covered_modes_count": g2["covered_modes_count"],
