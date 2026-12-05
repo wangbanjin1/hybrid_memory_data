@@ -43,15 +43,19 @@ def _source_code_hashes() -> dict[str, str]:
 
 def _clean_stage_a_item(ev: dict[str, Any]) -> dict[str, Any]:
     if ev["carrier"] == "ticket":
+        tp = ev["ticket_payload"]
+        ingested = tp.get("uploaded_at") or ev.get("uploaded_at") or ev["timestamp"]
         return {
             "node_id": ev["node_id"],
-            "timestamp": ev["timestamp"],
+            "ingested_at": ingested,
+            "occurred_at": tp.get("start_time") or ev.get("occurred_at") or ev["timestamp"],
             "carrier": "ticket",
             "input_modality": "structured_ticket",
-            "ticket_payload": ev["ticket_payload"],
+            "ticket_payload": tp,
         }
     return {
         "node_id": ev["node_id"],
+        "ingested_at": ev["timestamp"],
         "timestamp": ev["timestamp"],
         "carrier": "dialogue",
         "input_modality": ev.get("input_modality", "natural_language"),
@@ -95,26 +99,63 @@ def build_unidirectional_eval_stream(
     stream: list[dict[str, Any]] = []
     step_idx = 0
     events = sample["stage_a_events"]
-    for i, ev in enumerate(events):
-        step_idx += 1
-        stream.append({
-            "step_index": step_idx,
-            "stream_op": "write",
-            "write_once": True,
-            "allow_writeback": True,
-            "payload": _clean_stage_a_item(ev) if agent_view else ev,
-        })
-        for anchor in idx_to_anchors.get(i, []):
-            for c in anchor_probes.pop(anchor, []):
-                step_idx += 1
-                stream.append({
-                    "step_index": step_idx,
-                    "stream_op": "read_only",
-                    "write_once": False,
-                    "allow_writeback": False,
-                    "checkpoint_anchor": anchor,
-                    "payload": _clean_stage_b_item(c, anchor_override=anchor) if agent_view else c,
-                })
+    if agent_view:
+        # Scheme B: deliver Stage A stream to Agent strictly in real arrival order (ingested_at = uploaded_at for tickets)
+        # while placing each Stage B read_only checkpoint right after all events <= checkpoint index have arrived.
+        indexed_items = [(i, _clean_stage_a_item(ev)) for i, ev in enumerate(events)]
+        indexed_items.sort(key=lambda pair: (str(pair[1].get("ingested_at") or ""), pair[0]))
+        max_pos_for_idx: dict[int, int] = {}
+        seen_max = -1
+        for pos, (orig_i, _) in enumerate(indexed_items):
+            max_pos_for_idx[orig_i] = pos
+        ckpt_emit_pos: dict[int, list[str]] = {}
+        for orig_idx, anchors in idx_to_anchors.items():
+            # Wait until every event up to orig_idx has arrived in arrival order
+            gate_pos = max(max_pos_for_idx[k] for k in range(orig_idx + 1) if k in max_pos_for_idx)
+            seen_max = max(seen_max, gate_pos)
+            ckpt_emit_pos.setdefault(gate_pos, []).extend(anchors)
+        for pos, (_, clean_payload) in enumerate(indexed_items):
+            step_idx += 1
+            stream.append({
+                "step_index": step_idx,
+                "stream_op": "write",
+                "write_once": True,
+                "allow_writeback": True,
+                "ingested_at": clean_payload.get("ingested_at"),
+                "payload": clean_payload,
+            })
+            for anchor in ckpt_emit_pos.get(pos, []):
+                for c in anchor_probes.pop(anchor, []):
+                    step_idx += 1
+                    stream.append({
+                        "step_index": step_idx,
+                        "stream_op": "read_only",
+                        "write_once": False,
+                        "allow_writeback": False,
+                        "checkpoint_anchor": anchor,
+                        "payload": _clean_stage_b_item(c, anchor_override=anchor),
+                    })
+    else:
+        for i, ev in enumerate(events):
+            step_idx += 1
+            stream.append({
+                "step_index": step_idx,
+                "stream_op": "write",
+                "write_once": True,
+                "allow_writeback": True,
+                "payload": ev,
+            })
+            for anchor in idx_to_anchors.get(i, []):
+                for c in anchor_probes.pop(anchor, []):
+                    step_idx += 1
+                    stream.append({
+                        "step_index": step_idx,
+                        "stream_op": "read_only",
+                        "write_once": False,
+                        "allow_writeback": False,
+                        "checkpoint_anchor": anchor,
+                        "payload": c,
+                    })
 
     # Any remaining probes default to end-of-stream read_only
     for anchor, cases in anchor_probes.items():
@@ -132,8 +173,11 @@ def build_unidirectional_eval_stream(
 
 
 def build_clean_agent_input_record(sample: dict[str, Any]) -> dict[str, Any]:
-    """Strip ALL ground-truth fields to build a strictly isolated Agent-visible record."""
-    clean_stage_a = [_clean_stage_a_item(ev) for ev in sample["stage_a_events"]]
+    """Strip ALL ground-truth fields to build a strictly isolated Agent-visible record (Stage A ordered by arrival time)."""
+    clean_stage_a = sorted(
+        (_clean_stage_a_item(ev) for ev in sample["stage_a_events"]),
+        key=lambda x: str(x.get("ingested_at") or ""),
+    )
     clean_stage_b = [_clean_stage_b_item(c) for c in sample["stage_b_eval_cases"]]
     return {
         "persona_id": sample["persona_id"],
@@ -174,7 +218,10 @@ def export_run_artifacts(
         for s in samples
     }
     _atomic_write_json(run_dir / "read_only_env" / "user_packages.json", user_packages)
-    _atomic_write_json(run_dir / "read_only_env" / "rag_rules.json", rule_engine.export_rag_rules_document())
+    _atomic_write_json(
+        run_dir / "read_only_env" / "rag_rules.json",
+        rule_engine.export_rag_rules_document(resolved_cfg.get("capability_registry")),
+    )
 
     # 2) Dual-view JSONL files grouped by partition (Dev / Eval / Held-out)
     by_split_agent: dict[str, list[dict[str, Any]]] = {}

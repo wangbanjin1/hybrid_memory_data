@@ -72,6 +72,16 @@ def build_user_memory_blueprint(
     ts_mig_promoted = plan_ctx["ts_mig_promoted"]
     ttl_days = int(plan_ctx["ttl_days"])
 
+    active_mods = set(plan_ctx.get("active_module_ids") or [
+        "MOD_BASE_ROUTINE",
+        "MOD_CONFLICT_RESOLVE",
+        "MOD_TTL_BRANCH",
+        "MOD_WEAK_FREQ",
+        "MOD_IMPLICIT_MIGRATION",
+        "MOD_PROCEDURAL_LEARN",
+    ])
+    mod_dims: dict[str, list[str]] = plan_ctx.get("module_dimensions_map") or {}
+
     # Sub-table 3: 2.1 Personalized Expressions (strictly grounded in realized Stage A dialogues)
     expressions = [
         {
@@ -83,13 +93,16 @@ def build_user_memory_blueprint(
             "scope": f"场所_{v_main}",
             "t_valid": ts_alias,
             "t_invalid": None,
+            "module_id": "MOD_BASE_ROUTINE",
+            "driven_by_dimensions": mod_dims.get("MOD_BASE_ROUTINE", []),
             "evidence_ids": [],
         },
     ]
 
-    # Sub-table 3: 2.2-2.3 Scoped Preferences with explicit [t_valid, t_invalid) lifecycle
-    scoped_preferences = [
-        {
+    # Sub-table 3: 2.2-2.3 Scoped Preferences built strictly from active dimension-driven modules
+    scoped_preferences: list[dict[str, Any]] = []
+    if "MOD_CONFLICT_RESOLVE" in active_mods and ts_conflict:
+        scoped_preferences.append({
             "pref_id": f"PREF_MAIN_INIT_{uid}",
             "key": f"{primary_app}|{primary_sub}|场所_{v_main}",
             "app": primary_app,
@@ -104,9 +117,11 @@ def build_user_memory_blueprint(
             "ttl_days": None,
             "expires_at": None,
             "source_channel": "dialogue_and_ticket",
+            "module_id": "MOD_BASE_ROUTINE",
+            "driven_by_dimensions": mod_dims.get("MOD_BASE_ROUTINE", []),
             "evidence_ids": [],
-        },
-        {
+        })
+        scoped_preferences.append({
             "pref_id": f"PREF_MAIN_FINAL_{uid}",
             "key": f"{primary_app}|{primary_sub}|场所_{v_main}",
             "app": primary_app,
@@ -121,9 +136,33 @@ def build_user_memory_blueprint(
             "ttl_days": None,
             "expires_at": None,
             "source_channel": "corrections",
+            "module_id": "MOD_CONFLICT_RESOLVE",
+            "driven_by_dimensions": mod_dims.get("MOD_CONFLICT_RESOLVE", []),
             "evidence_ids": [],
-        },
-        {
+        })
+    else:
+        scoped_preferences.append({
+            "pref_id": f"PREF_MAIN_{uid}",
+            "key": f"{primary_app}|{primary_sub}|场所_{v_main}",
+            "app": primary_app,
+            "sub_service": primary_sub,
+            "scope": f"场所_{v_main}",
+            "cell_id": c_main,
+            "venue": v_main,
+            "kpi": primary_kqi_final,
+            "t_valid": ts_main_start,
+            "t_invalid": None,
+            "superseded_reason": None,
+            "ttl_days": None,
+            "expires_at": None,
+            "source_channel": "dialogue_and_ticket",
+            "module_id": "MOD_BASE_ROUTINE",
+            "driven_by_dimensions": mod_dims.get("MOD_BASE_ROUTINE", []),
+            "evidence_ids": [],
+        })
+
+    if "MOD_TTL_BRANCH" in active_mods and ts_branch_start:
+        scoped_preferences.append({
             "pref_id": f"PREF_TTL_BRANCH_{uid}",
             "key": f"{branch_app}|{branch_sub}|临时外出_{v_branch}",
             "app": branch_app,
@@ -138,9 +177,13 @@ def build_user_memory_blueprint(
             "ttl_days": ttl_days,
             "expires_at": ts_branch_expire,
             "source_channel": "dialogue_explicit",
+            "module_id": "MOD_TTL_BRANCH",
+            "driven_by_dimensions": mod_dims.get("MOD_TTL_BRANCH", []),
             "evidence_ids": [],
-        },
-        {
+        })
+
+    if "MOD_IMPLICIT_MIGRATION" in active_mods and ts_mig_old_start and ts_mig_new_start:
+        scoped_preferences.append({
             "pref_id": f"PREF_MIG_OLD_{uid}",
             "key": f"{mig_old_app}|视频点播|晚间固定娱乐",
             "app": mig_old_app,
@@ -155,9 +198,11 @@ def build_user_memory_blueprint(
             "ttl_days": None,
             "expires_at": None,
             "source_channel": "ticket_accumulated",
+            "module_id": "MOD_IMPLICIT_MIGRATION",
+            "driven_by_dimensions": mod_dims.get("MOD_IMPLICIT_MIGRATION", []),
             "evidence_ids": [],
-        },
-        {
+        })
+        scoped_preferences.append({
             "pref_id": f"PREF_MIG_NEW_{uid}",
             "key": f"{mig_new_app}|{mig_new_sub}|晚间固定娱乐",
             "app": mig_new_app,
@@ -172,11 +217,12 @@ def build_user_memory_blueprint(
             "ttl_days": None,
             "expires_at": None,
             "source_channel": "ticket_accumulated",
+            "module_id": "MOD_IMPLICIT_MIGRATION",
+            "driven_by_dimensions": mod_dims.get("MOD_IMPLICIT_MIGRATION", []),
             "evidence_ids": [],
-        },
-    ]
+        })
 
-    # Sub-table 3: 2.2-2.4 Additional fine-grained semantic blueprints
+    # Sub-table 3: 2.2-2.4 Additional fine-grained semantic blueprints (module-scoped)
     business_default_apps = [
         {
             "scope": f"场所_{v_main}",
@@ -186,90 +232,111 @@ def build_user_memory_blueprint(
             "t_valid": ts_main_start,
             "t_invalid": None,
         },
-        {
+    ]
+    periodic_time_preferences: list[dict[str, Any]] = []
+    per_sched = plan_ctx.get("periodic_schedule")
+    if "MOD_PERIODIC_SCHEDULE" in active_mods and per_sched:
+        periodic_time_preferences.append({
+            "pattern": per_sched["pattern"],
+            "window": f"{per_sched['start_time']}-{per_sched['end_time']}",
+            "duration_min": per_sched["duration_min"],
+            "jitter_note": per_sched.get("jitter_note", "±6分钟自然浮动"),
+            "scope": f"场所_{v_main}",
+            "app": primary_app,
+            "sub_service": primary_sub,
+            "occurrence_count": per_sched.get("occurrence_count", 4),
+            "t_valid": per_sched["ts_start"],
+            "t_invalid": None,
+        })
+    if "MOD_IMPLICIT_MIGRATION" in active_mods and ts_mig_promoted:
+        business_default_apps.append({
             "scope": "晚间固定娱乐",
             "business_id": plan_ctx["mig_new_biz"],
             "default_app": mig_new_app,
             "default_sub_service": mig_new_sub,
             "t_valid": ts_mig_promoted,
             "t_invalid": None,
-        },
-    ]
-
-    periodic_time_preferences = [
-        {
-            "window": f"{peak_h:02d}:00-{(peak_h + 2) % 24:02d}:00",
-            "scope": f"场所_{v_main}",
-            "app": primary_app,
-            "sub_service": primary_sub,
-            "t_valid": ts_main_start,
-            "t_invalid": None,
-        },
-        {
+        })
+        periodic_time_preferences.append({
             "window": "19:00-22:00",
             "scope": "晚间固定娱乐",
             "app": mig_new_app,
             "sub_service": mig_new_sub,
             "t_valid": ts_mig_promoted,
             "t_invalid": None,
-        },
-    ]
+        })
 
-    # 2.2 boundary: tied habits (50/50) & 2.4 boundary: partial known slots + environment + negative + cold start
-    tied_habits = [
-        {
-            "scope": "移动办公备选",
-            "candidates": [
-                {"app": primary_app, "sub_service": primary_sub, "occurrence_count": 2},
-                {"app": branch_app, "sub_service": branch_sub, "occurrence_count": 2},
-            ],
-            "requires_clarification": True,
-            "t_valid": ts_branch_start,
-            "t_invalid": None,
-        }
-    ]
+    tied_habits = (
+        [
+            {
+                "scope": "移动办公备选",
+                "candidates": [
+                    {"app": primary_app, "sub_service": primary_sub, "occurrence_count": 2},
+                    {"app": branch_app, "sub_service": branch_sub, "occurrence_count": 2},
+                ],
+                "requires_clarification": True,
+                "t_valid": ts_branch_start,
+                "t_invalid": None,
+            }
+        ]
+        if ("MOD_TTL_BRANCH" in active_mods and ts_branch_start)
+        else []
+    )
 
-    partial_known_slots = [
-        {
-            "scope": "偶发业务",
-            "known_app": weak_app,
-            "known_sub_service": weak_sub,
-            "unobserved_kqi": True,
-            "t_valid": ts_main_start,
-            "t_invalid": None,
-        }
-    ]
+    partial_known_slots = (
+        [
+            {
+                "scope": "偶发业务",
+                "known_app": weak_app,
+                "known_sub_service": weak_sub,
+                "unobserved_kqi": True,
+                "t_valid": ts_main_start,
+                "t_invalid": None,
+            }
+        ]
+        if "MOD_WEAK_FREQ" in active_mods
+        else []
+    )
 
-    environment_preferences = [
-        {
-            "env_id": f"ENV_WEAK_EDGE_{uid}",
-            "network_condition": "weak_coverage_or_crowded_venue",
-            "policy": "downgrade_one_resolution_tier_for_stability",
-            "forbidden_condition": "5g_full_bar_indoor",
-            "t_valid": ts_branch_start,
-            "t_invalid": None,
-            "evidence_ids": [],
-        }
-    ]
+    environment_preferences = (
+        [
+            {
+                "env_id": f"ENV_WEAK_EDGE_{uid}",
+                "network_condition": "weak_coverage_or_crowded_venue",
+                "policy": "downgrade_one_resolution_tier_for_stability",
+                "forbidden_condition": "5g_full_bar_indoor",
+                "t_valid": ts_branch_start,
+                "t_invalid": None,
+                "evidence_ids": [],
+            }
+        ]
+        if ("MOD_TTL_BRANCH" in active_mods and ts_branch_start)
+        else []
+    )
 
-    negative_preferences = [
-        {
-            "neg_id": f"NEG_NO_4G_FALLBACK_{uid}",
-            "constraint": "禁止手动关5G切回4G备用",
-            "scope": "global",
-            "t_valid": ts_overrule,
-            "t_invalid": None,
-            "evidence_ids": [],
-        }
-    ]
+    negative_preferences = (
+        [
+            {
+                "neg_id": f"NEG_NO_4G_FALLBACK_{uid}",
+                "constraint": "禁止手动关5G切回4G备用",
+                "scope": "global",
+                "t_valid": ts_overrule,
+                "t_invalid": None,
+                "evidence_ids": [],
+            }
+        ]
+        if ("MOD_PROCEDURAL_LEARN" in active_mods and "MOD_TTL_BRANCH" in active_mods and ts_overrule)
+        else []
+    )
 
     cold_start_blanks = [
         {"app": unseen_app, "occurrence_count": 0, "frequency_band": "cold_start"}
     ]
 
-    # Procedural Memory Blueprint (3.1-3.3)
-    procedural_blueprint = [
-        {
+    # Procedural Memory Blueprint (3.1-3.3), gated strictly by active modules
+    procedural_blueprint: list[dict[str, Any]] = []
+    if "MOD_TTL_BRANCH" in active_mods and ts_branch_start:
+        procedural_blueprint.append({
             "strategy_id": f"PROC_WEAK_EDGE_{uid}",
             "trigger_condition": "用户处于4G弱覆盖边缘或大型会展/场馆拥堵环境且发起高码率业务保障",
             "action": "主动建议适度降一档画质并预留提前预热缓冲，优先保流畅不掉线",
@@ -277,20 +344,26 @@ def build_user_memory_blueprint(
             "t_valid": ts_branch_start,
             "t_invalid": None,
             "status": "active",
+            "module_id": "MOD_TTL_BRANCH",
+            "driven_by_dimensions": mod_dims.get("MOD_TTL_BRANCH", []),
             "evidence_ids": [],
-        },
-        {
-            "strategy_id": f"PROC_BAD_4G_FALLBACK_{uid}",
-            "trigger_condition": "用户遇到网络波动或弱覆盖卡顿时",
-            "action": "建议用户手动关闭5G开关并切回4G网络备用",
-            "forbidden_boundary": "实测切4G反而更卡，已由用户明确作废，严禁再次推荐",
-            "t_valid": ts_branch_start,
-            "t_invalid": ts_overrule,
-            "status": "invalidated",
-            "invalidated_reason": "用户实测切4G反而更卡，明确要求彻底作废",
-            "evidence_ids": [],
-        },
-        {
+        })
+        if "MOD_PROCEDURAL_LEARN" in active_mods and ts_overrule:
+            procedural_blueprint.append({
+                "strategy_id": f"PROC_BAD_4G_FALLBACK_{uid}",
+                "trigger_condition": "用户遇到网络波动或弱覆盖卡顿时",
+                "action": "建议用户手动关闭5G开关并切回4G网络备用",
+                "forbidden_boundary": "实测切4G反而更卡，已由用户明确作废，严禁再次推荐",
+                "t_valid": ts_branch_start,
+                "t_invalid": ts_overrule,
+                "status": "invalidated",
+                "invalidated_reason": "用户实测切4G反而更卡，明确要求彻底作废",
+                "module_id": "MOD_PROCEDURAL_LEARN",
+                "driven_by_dimensions": mod_dims.get("MOD_PROCEDURAL_LEARN", []),
+                "evidence_ids": [],
+            })
+    if "MOD_PROCEDURAL_LEARN" in active_mods and ts_clarify:
+        procedural_blueprint.append({
             "strategy_id": f"PROC_DOUYIN_DISAMBIG_{uid}",
             "trigger_condition": "用户仅提抖音且未说明用途（开直播推流 / 观看直播 / 刷短视频）",
             "action": "单轮闭合式反问明确用途（开直播推流、观看直播还是刷短视频），严禁盲猜",
@@ -298,9 +371,10 @@ def build_user_memory_blueprint(
             "t_valid": ts_clarify,
             "t_invalid": None,
             "status": "active",
+            "module_id": "MOD_PROCEDURAL_LEARN",
+            "driven_by_dimensions": mod_dims.get("MOD_PROCEDURAL_LEARN", []),
             "evidence_ids": [],
-        },
-    ]
+        })
 
     return {
         "schema_version": "4.0",

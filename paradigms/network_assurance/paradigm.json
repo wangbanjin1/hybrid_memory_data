@@ -1,0 +1,68 @@
+{
+  "paradigm_id": "network_assurance",
+  "name": "移动网络体验保障（混合记忆与多轮意图）",
+  "version": "4.1",
+  "status": "active",
+  "owner": "网络智能 Agent 评测团队",
+  "summary": "面向电信网络体验保障场景的混合载体（网元单据 + 自然语言/3GPP 半结构化对话）记忆演进与多轮意图澄清评测范式，作为后续通感、边缘算力、物联切片等电信新场景的标杆接入模板。",
+  "config_path": "configs/default.json",
+  "registry_path": "configs/dimensions_registry.json",
+  "presets": [
+    {
+      "id": "smoke_6",
+      "name": "6 人冒烟验证",
+      "path": "configs/presets/smoke_6.json",
+      "description": "6 名分层画像、50+ 评测题，用于快速验证生成质量与人工精检。"
+    },
+    {
+      "id": "minimal_20",
+      "name": "20 人最小全覆盖",
+      "path": "configs/presets/minimal_20.json",
+      "description": "20 名用户、160–240 题，覆盖全部 10 维度、21 交互模式与双多意图。"
+    },
+    {
+      "id": "full_200",
+      "name": "200 人全量基准",
+      "path": "configs/presets/full_200.json",
+      "description": "200 名用户、2000+ 题，用于正式榜单评测与长期版本归档。"
+    }
+  ],
+  "five_stage_contract": [
+    {
+      "step": 1,
+      "title": "领域画像与物理规则定义",
+      "artifact": "configs/default.json (business_rules + capability_registry)",
+      "description": "定义领域实体、必选/可选 KQI 参数、MOS/领域评分公式、多能力编排白名单与用户底库。"
+    },
+    {
+      "step": 2,
+      "title": "评测维度与交互模式注册",
+      "artifact": "configs/dimensions_registry.json",
+      "description": "声明记忆与意图评测大类、细项配比、多轮交互模式（I1–I3）及 User Simulator 角色。"
+    },
+    {
+      "step": 3,
+      "title": "确定性故事线与多节点记忆状态机",
+      "artifact": "Stage A events + 6 checkpoint snapshots",
+      "description": "先由确定性状态机生成单据/对话混合历史流与 6 个冻结记忆检查点，确保真值可追溯。"
+    },
+    {
+      "step": 4,
+      "title": "评测题剧本、真值与能力图 DAG",
+      "artifact": "Stage B cases + gold_intent_template + capability_plan",
+      "description": "结合检查点构造单意图、并发双意图、跨时段独立多意图及反例题，并附带 DAG 编排图。"
+    },
+    {
+      "step": 5,
+      "title": "双视角零泄露导出与红黄绿质检发布",
+      "artifact": "agent_inputs / eval_ground_truth / read_only_env / manifest.json",
+      "description": "物理剥离真值导出被测视图，经规则校验、三联审计、人工在线修订后打标发布正式版。"
+    }
+  ],
+  "onboarding_checklist": [
+    "在 paradigms/<new_domain>/ 下新增 paradigm.json 并指向本领域配置文件",
+    "在 configs/default.json 或专属配置中注册本领域的 capability_registry 与物理校验规则",
+    "在 dimensions_registry.json 中补充或复用记忆（M1–M3 / F1–F3 / E4）与意图维度",
+    "输出符合五段式产物契约的 runs/<run_id>/ 目录即可零改造接入本平台的资产库、对比页与在线质检编辑中心"
+  ]
+}

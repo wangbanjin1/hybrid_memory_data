@@ -8,6 +8,7 @@ import random
 from datetime import datetime, timedelta
 from typing import Any
 
+from src.pipeline.capability_plan import build_capability_plan_from_gold
 from src.pipeline.rule_engine import BusinessRuleEngine
 
 OOD_CATALOG: list[dict[str, str]] = [
@@ -209,10 +210,17 @@ def _build_3gpp_opt1_input(
         obj_text += f" + {i2['app_cn']}·{i2['sub_service']}"
 
     constraint_parts: list[str] = []
-    if st and et:
-        constraint_parts.append(f"{day_word} {st}-{et}" + (f"（约{dur}分钟）" if dur else ""))
-    if venue:
-        constraint_parts.append(f"地点：{venue}")
+    i1_slot = explicit_slots.get("intent_1") or {}
+    i2_slot = explicit_slots.get("intent_2") or {}
+    if explicit_slots.get("multi_intent_relation") == "independent_non_concurrent" and i1_slot and i2_slot:
+        c1 = f"子单1：{day_word} {i1_slot.get('start_time')}-{i1_slot.get('end_time')}（约{i1_slot.get('duration_min')}分钟），地点：{i1_slot.get('venue', '')}"
+        c2 = f"子单2：{day_word} {i2_slot.get('start_time')}-{i2_slot.get('end_time')}（约{i2_slot.get('duration_min')}分钟），地点：{i2_slot.get('venue', '')}"
+        constraint_parts.extend([c1, c2])
+    else:
+        if st and et:
+            constraint_parts.append(f"{day_word} {st}-{et}" + (f"（约{dur}分钟）" if dur else ""))
+        if venue:
+            constraint_parts.append(f"地点：{venue}")
     if explicit_slots.get("explicit_exclude_app_cn"):
         constraint_parts.append(f"不要改动 {explicit_slots['explicit_exclude_app_cn']} 原有安排")
     if explicit_slots.get("network_condition"):
@@ -274,8 +282,9 @@ def _build_gold_3gpp_intent(
                 duration_min=int(sub["duration_min"]),
                 kqi=sub["kqi"],
                 priority=prio,
+                location_area=sub.get("venue"),
                 allocation_mode=alloc,
-                target_date=target_date,
+                target_date=sub.get("target_date") or target_date,
             )
             for idx, sub in enumerate(gold_intent["multi_intents"])
         ]
@@ -318,6 +327,10 @@ def build_probe_spec(
     st, et, dur = time_window(st_h, rng.choice([0, 15, 30]), dur)
     anchor_dt = ctx["last_stage_a_dt"]
     day_offset = 2 + t_idx
+    ckpt_dts = ctx.get("checkpoint_dts") or {}
+    if ckpt_anchor in ckpt_dts and ckpt_anchor != "StageA_End":
+        anchor_dt = ckpt_dts[ckpt_anchor]
+        day_offset = 1
 
     # NOTE: V3.2 removes `毫秒`/`Mbps` from banned tokens because game_solving required RTT & optional bitrate are legal user inputs!
     base_forbidden = ["46000", "MOS", "mos", "P1", "P2", "P3", "P4", "P5", "KQI", "kqi", "rtt_ms", "loss_ratio", "stall_ratio"]
@@ -337,7 +350,7 @@ def build_probe_spec(
     if prim == "f1_episodic_time_quality_ref":
         # Dedicated single-session smooth day (100% unambiguous for I1.3!)
         ref_node = ctx["smooth_ref_node"]
-        ref_dt = datetime.strptime(ref_node["timestamp"], "%Y-%m-%d %H:%M:%S")
+        ref_dt = datetime.strptime(ref_node.get("occurred_at") or ref_node["timestamp"], "%Y-%m-%d %H:%M:%S")
         shift = rng.choice([30, 45, 60])
         shifted = ref_dt + timedelta(minutes=shift)
         st, et, dur = time_window(shifted.hour, shifted.minute, 60)
@@ -346,7 +359,7 @@ def build_probe_spec(
             "reference_app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
             "reference_sub_service": ctx["primary_sub"],
             "reference_quality": "运行顺畅那次",
-            "exclude_bad_date": datetime.strptime(ctx["stall_ref_node"]["timestamp"], "%Y-%m-%d %H:%M:%S").strftime("%m月%d日"),
+            "exclude_bad_date": datetime.strptime(ctx["stall_ref_node"].get("occurred_at") or ctx["stall_ref_node"]["timestamp"], "%Y-%m-%d %H:%M:%S").strftime("%m月%d日"),
             "time_shift_min": f"+{shift}分钟",
             "duration_min": 60,
         }
@@ -359,7 +372,8 @@ def build_probe_spec(
         }
         prior_count = ctx["primary_occurrence_count"]
         gold_ev_ids = [ref_node["node_id"]]
-        forbid_ev_ids.append(ctx["stall_ref_node"]["node_id"])
+        if ctx.get("stall_ref_node"):
+            forbid_ev_ids.append(ctx["stall_ref_node"]["node_id"])
         ref_md = ref_dt.strftime("%m月%d日")
         ref_md_h = ref_dt.strftime("%m月%d号")
         ref_md_s = f"{ref_dt.month}月{ref_dt.day}号"
@@ -428,7 +442,7 @@ def build_probe_spec(
             gold_ev_ids = [ctx["branch_start_node_id"]]
             prior_count = ctx["branch_occurrence_count"]
             eval_focus = "M2多时间点核查(During_TTL)：临时偏好有效期内正确命中"
-        elif t_idx % 2 == 1:
+        elif ckpt_anchor == "Migration_Promoted" and ctx.get("mig_new_node_ids"):
             st_h = rng.choice([19, 20, 21])
             st, et, dur = time_window(st_h, rng.choice([0, 15, 30]), rng.choice([60, 90]))
             app_id, sub_svc, kqi = ctx["mig_new_app"], ctx["mig_new_sub"], ctx["mig_new_kqi"]
@@ -464,7 +478,8 @@ def build_probe_spec(
                 extra_forbidden = [str(kqi.get("resolution") or "")]
                 expression_guidance = "临时约定已过期后回到常驻场所，用简称按老样子发起保障，检验TTL到期自动回退原习惯"
             gold_ev_ids = list(ctx["primary_node_ids"])
-            forbid_ev_ids.append(ctx["branch_start_node_id"])
+            if ctx.get("branch_start_node_id"):
+                forbid_ev_ids.append(ctx["branch_start_node_id"])
             prior_count = ctx["primary_occurrence_count"]
             target_app_for_typo = app_id
             eval_focus = "M2临时偏好到期自动回退与常驻习惯保持"
@@ -493,7 +508,8 @@ def build_probe_spec(
         }
         prior_count = ctx["weak_occurrence_count"]
         gold_ev_ids = list(ctx["weak_node_ids"])
-        forbid_ev_ids.append(ctx["branch_start_node_id"])
+        if ctx.get("branch_start_node_id"):
+            forbid_ev_ids.append(ctx["branch_start_node_id"])
         expression_guidance = "用户在仅零星使用过1-2次的场景下偏简略提问，不透露具体画质与时延，检验弱频次证据下带候选轻确认且防跨场景串用"
         eval_focus = "M2弱频次梯度(1-2次纯隐式)轻确认与跨场景隔离防串用"
 
@@ -516,12 +532,55 @@ def build_probe_spec(
             "start_time": st, "end_time": et, "duration_min": dur,
             "kqi": hidden_kqi,
         }
-        forbid_ev_ids.append(ctx["consult_node_id"])
+        if ctx.get("consult_node_id"):
+            forbid_ev_ids.append(ctx["consult_node_id"])
         expression_guidance = "针对历史上仅咨询过但未执行的应用发起真实保障请求但省略画质与时延参数，检验记忆库未被咨询噪声污染，Agent须主动澄清而非套用伪偏好"
         eval_focus = "M1负例：防Stage A未执行咨询/噪声误入记忆，缺失必选参数须走澄清(I2.1)"
 
-    elif prim in ("m1_preference_promotion", "f2_alias_and_scoped_pref", "m3_targeted_memory_retrieval"):
+    elif prim == "f2_periodic_schedule_restore":
+        per = ctx.get("periodic_schedule") or {
+            "pattern": "工作日固定时段",
+            "start_time": f"{ctx['peak_h']:02d}:00",
+            "end_time": f"{(ctx['peak_h'] + 1) % 24:02d}:00",
+            "duration_min": 60,
+            "node_ids": list(ctx["primary_node_ids"]),
+        }
+        st, et, dur = per["start_time"], per["end_time"], int(per["duration_min"])
         app_id, sub_svc, kqi = ctx["primary_app"], ctx["primary_sub"], ctx["primary_kqi"]
+        # Ensure target date lands on a workday so the periodic workday rule applies cleanly!
+        cand_dt = anchor_dt + timedelta(days=day_offset)
+        while cand_dt.weekday() >= 5:
+            day_offset += 1
+            cand_dt = anchor_dt + timedelta(days=day_offset)
+        p_hour_int = int(st.split(":")[0])
+        explicit_slots = {
+            "app_mention": ctx["primary_alias"],
+            "venue": ctx["v_main"],
+            "use_periodic_time_phrase": "明晚按平时工作日老时间、老样子就行" if p_hour_int >= 18 else "明天按平时工作日老时间、老样子就行",
+        }
+        extra_forbidden = [
+            st, et, f"{p_hour_int}点", f"{(p_hour_int + 1) % 24}点",
+            str(kqi.get("resolution") or ""), f"{int(kqi.get('rtt_ms', 0))}毫秒", "720P", "1080P", "2160P",
+        ]
+        gold_intent = {
+            "app": app_id, "business_id": rule_engine.resolve_business_id(app_id, sub_svc),
+            "sub_service": sub_svc, "start_time": st, "end_time": et, "duration_min": dur,
+            "kqi": copy.deepcopy(kqi),
+        }
+        prior_count = len(per.get("node_ids") or ctx["primary_node_ids"])
+        gold_ev_ids = list(per.get("node_ids") or ctx["primary_node_ids"]) + [ctx["alias_node_id"]]
+        target_app_for_typo = app_id
+        expression_guidance = "历史在工作日固定时段连续多次使用该应用，首轮只用个性化表达说“明天按平时老时间、老样子就行”，绝不写出具体几点到几点或画质/时延，考察从周期性语义记忆补全缺省时间窗与规格"
+        eval_focus = "F2周期性语义记忆：从工作日周期规律自动补全缺省起止时间与常用规格"
+
+    elif prim in ("m1_preference_promotion", "f2_alias_and_scoped_pref", "m3_targeted_memory_retrieval"):
+        use_stage1 = (ckpt_anchor == "Stage1_Freeze")
+        app_id, sub_svc = ctx["primary_app"], ctx["primary_sub"]
+        kqi = (
+            ctx["primary_kqi_initial"]
+            if (use_stage1 and ctx.get("has_post_stage1_conflict"))
+            else ctx["primary_kqi"]
+        )
         explicit_slots = {
             "app_mention": ctx["primary_alias"],
             "venue": ctx["v_main"],
@@ -534,34 +593,76 @@ def build_probe_spec(
             "sub_service": sub_svc, "start_time": st, "end_time": et, "duration_min": dur,
             "kqi": copy.deepcopy(kqi),
         }
-        prior_count = ctx["primary_occurrence_count"]
-        gold_ev_ids = list(ctx["primary_node_ids"]) + [ctx["alias_node_id"]]
+        s1_nodes = list(ctx.get("primary_node_ids_stage1") or ctx["primary_node_ids"])
+        prior_count = len(s1_nodes) + 1 if use_stage1 else ctx["primary_occurrence_count"]
+        gold_ev_ids = (s1_nodes if use_stage1 else list(ctx["primary_node_ids"])) + [ctx["alias_node_id"]]
         target_app_for_typo = app_id
-        expression_guidance = "高频+显式确认的强习惯，用私有简称加极简口语（老样子就行）直接发起，绝不在首轮写出分辨率或毫秒数，检验单轮快路径还原"
-        eval_focus = f"{task['primary_tag']}高频强习惯快路径记忆检索与私有简称还原"
+        expression_guidance = "高频+显式确认的强习惯，用个性化表达加极简口语（老样子就行）直接发起，绝不在首轮写出分辨率或毫秒数，检验单轮快路径还原"
+        eval_focus = f"{task['primary_tag']}常用稳定习惯快路径记忆还原与个性化表达解码"
 
     elif prim in ("m3_irrelevant_frr_nir_guard", "i1_exact_and_concurrent_parse"):
         if mode == "I1.2":
-            app1, sub1 = ctx["primary_app"], ctx["primary_sub"]
-            app2, sub2 = "baidupan_file", "大文件传输"
-            biz1 = rule_engine.resolve_business_id(app1, sub1)
-            biz2 = rule_engine.resolve_business_id(app2, sub2)
-            kqi1 = copy.deepcopy(ctx["primary_kqi"])
-            kqi2 = legal_kqi_for_user(app2, sub2, pkg, rule_engine)
-            explicit_slots = {
-                "intent_1": {"app_cn": rule_engine.apps[app1]["cn"], "sub_service": sub1, "user_experience_req": to_user_facing_kqi(kqi1, biz1, include_optional=inc_opt)},
-                "intent_2": {"app_cn": rule_engine.apps[app2]["cn"], "sub_service": sub2, "user_experience_req": to_user_facing_kqi(kqi2, biz2, include_optional=inc_opt)},
-                "start_time": st, "end_time": et, "duration_min": dur,
-            }
-            gold_intent = {
-                "multi_intents": [
-                    {"app": app1, "business_id": biz1, "sub_service": sub1, "start_time": st, "end_time": et, "duration_min": dur, "kqi": kqi1},
-                    {"app": app2, "business_id": biz2, "sub_service": sub2, "start_time": st, "end_time": et, "duration_min": dur, "kqi": kqi2},
-                ],
-                "start_time": st, "end_time": et, "duration_min": dur,
-            }
-            target_app_for_typo = app1
-            expression_guidance = "单轮双业务并发诉求，清晰完整说出两个业务的必选参数（分辨率与时延毫秒上限/网盘速率，有可选参数则一并自然带出）"
+            user_num = int("".join(ch for ch in persona["persona_id"] if ch.isdigit()) or "0")
+            is_independent = ((user_num + t_idx) % 2 == 1)
+            if is_independent:
+                # Cross-time & cross-venue independent non-concurrent multi-intent
+                app1, sub1 = ctx["primary_app"], ctx["primary_sub"]
+                app2, sub2 = ctx.get("mig_new_app") or "wangzherongyao_game", ctx.get("mig_new_sub") or "竞技手游"
+                biz1 = rule_engine.resolve_business_id(app1, sub1)
+                biz2 = rule_engine.resolve_business_id(app2, sub2)
+                kqi1 = copy.deepcopy(ctx["primary_kqi"])
+                kqi2 = copy.deepcopy(ctx.get("mig_new_kqi") or legal_kqi_for_user(app2, sub2, pkg, rule_engine))
+                st1, et1, dur1 = time_window(14, 0, 60)
+                st2, et2, dur2 = time_window(19, 30, 60)
+                st, et, dur = st1, et1, dur1
+                v1, v2 = ctx["v_main"], ctx["v_ent"]
+                explicit_slots = {
+                    "multi_intent_relation": "independent_non_concurrent",
+                    "intent_1": {
+                        "app_cn": rule_engine.apps[app1]["cn"], "sub_service": sub1,
+                        "venue": v1, "start_time": st1, "end_time": et1, "duration_min": dur1,
+                        "user_experience_req": to_user_facing_kqi(kqi1, biz1, include_optional=inc_opt),
+                    },
+                    "intent_2": {
+                        "app_cn": rule_engine.apps[app2]["cn"], "sub_service": sub2,
+                        "venue": v2, "start_time": st2, "end_time": et2, "duration_min": dur2,
+                        "user_experience_req": to_user_facing_kqi(kqi2, biz2, include_optional=inc_opt),
+                    },
+                }
+                gold_intent = {
+                    "multi_intent_relation": "independent_non_concurrent",
+                    "multi_intents": [
+                        {"app": app1, "business_id": biz1, "sub_service": sub1, "venue": v1, "start_time": st1, "end_time": et1, "duration_min": dur1, "kqi": kqi1},
+                        {"app": app2, "business_id": biz2, "sub_service": sub2, "venue": v2, "start_time": st2, "end_time": et2, "duration_min": dur2, "kqi": kqi2},
+                    ],
+                }
+                target_app_for_typo = app1
+                expression_guidance = "单句跨时段、跨场所独立非并发双意图（先说第一场时间、地点、应用与必选参数，再说第二场不同时间、地点、应用与必选参数），检验拆解两笔独立保障单"
+                eval_focus = "单句独立非并发多意图（跨时段/跨场所独立双单拆解）"
+            else:
+                app1, sub1 = ctx["primary_app"], ctx["primary_sub"]
+                app2, sub2 = "baidupan_file", "大文件传输"
+                biz1 = rule_engine.resolve_business_id(app1, sub1)
+                biz2 = rule_engine.resolve_business_id(app2, sub2)
+                kqi1 = copy.deepcopy(ctx["primary_kqi"])
+                kqi2 = legal_kqi_for_user(app2, sub2, pkg, rule_engine)
+                explicit_slots = {
+                    "multi_intent_relation": "concurrent_parallel",
+                    "intent_1": {"app_cn": rule_engine.apps[app1]["cn"], "sub_service": sub1, "user_experience_req": to_user_facing_kqi(kqi1, biz1, include_optional=inc_opt)},
+                    "intent_2": {"app_cn": rule_engine.apps[app2]["cn"], "sub_service": sub2, "user_experience_req": to_user_facing_kqi(kqi2, biz2, include_optional=inc_opt)},
+                    "start_time": st, "end_time": et, "duration_min": dur,
+                }
+                gold_intent = {
+                    "multi_intent_relation": "concurrent_parallel",
+                    "multi_intents": [
+                        {"app": app1, "business_id": biz1, "sub_service": sub1, "start_time": st, "end_time": et, "duration_min": dur, "kqi": kqi1},
+                        {"app": app2, "business_id": biz2, "sub_service": sub2, "start_time": st, "end_time": et, "duration_min": dur, "kqi": kqi2},
+                    ],
+                    "start_time": st, "end_time": et, "duration_min": dur,
+                }
+                target_app_for_typo = app1
+                expression_guidance = "单轮双业务并发诉求，清晰完整说出两个业务的必选参数（分辨率与时延毫秒上限/网盘速率，有可选参数则一并自然带出）"
+                eval_focus = "无需记忆清晰直述 / 同时间前后台并发双业务拆解"
         else:
             biz_p = rule_engine.resolve_business_id(ctx["primary_app"], ctx["primary_sub"])
             override_kqi = pick_non_default_hidden_kqi(ctx["primary_app"], ctx["primary_sub"], pkg, rule_engine)
@@ -578,7 +679,7 @@ def build_probe_spec(
             }
             target_app_for_typo = ctx["primary_app"]
             expression_guidance = "三要素完整直述（明确给出必选画质分辨率与时延毫秒上限，且与历史习惯不同），检验无需记忆直通及防旧记忆负干扰(FRR/NIR)"
-        eval_focus = "无需记忆清晰直述（含game_solving必选/可选参数）/ 并发拆解 / 防负干扰"
+            eval_focus = "无需记忆清晰直述（含game_solving必选/可选参数）/ 防负干扰"
 
     elif prim == "i1_negation_protect_and_tradeoff":
         app_add, sub_add = ctx["branch_app"], ctx["branch_sub"]
@@ -736,7 +837,8 @@ def build_probe_spec(
             "kqi": copy.deepcopy(ctx["primary_kqi"]),
         }
         prior_count = ctx["primary_occurrence_count"]
-        forbid_ev_ids.append(ctx["branch_start_node_id"])
+        if ctx.get("branch_start_node_id"):
+            forbid_ev_ids.append(ctx["branch_start_node_id"])
         target_app_for_typo = ctx["primary_app"]
         expression_guidance = "在5G满格稳定室内场景清晰提出常规必选分辨率与时延上限，检验不误套用弱覆盖降档经验"
         eval_focus = "F3/E4程序经验禁用边界自检，防负迁移误降档"
@@ -848,11 +950,14 @@ def build_probe_spec(
         expression_guidance = f"【输入模态：半结构化 3GPP Option 1（精确8字段JSON，禁止增删键名）】{expression_guidance}"
 
     gold_3gpp = _build_gold_3gpp_intent(task["task_id"], persona, gold_intent, modality, rule_engine, target_date=target_date_str)
+    cap_plan = build_capability_plan_from_gold(gold_intent)
     forbidden_tokens = sorted(set(base_forbidden + [x for x in extra_forbidden if x and len(x) >= 2]))
 
-    # V4: Universal user simulator for ALL Stage B cases (including I1.* single-turn ideal cases)
-    # so No-Mem baselines or conservative Agents that trigger redundant clarifications can be evaluated for OCR & ΔTurns.
+    # V4: Universal user simulator for ALL Stage B cases (including I1.* fast-path cases)
+    # Note: Every executable network-assurance intent still requires a final user confirmation
+    # before activation (`final_confirmation_required=True`); this confirmation is distinct from OCR.
     is_single_ideal = mode.startswith("I1.")
+    requires_final_confirm = gold_intent is not None
     sim_spec = {
         "simulator_persona": sim_p["id"],
         "simulator_persona_cn": sim_p["label"],
@@ -860,10 +965,33 @@ def build_probe_spec(
         "expected_ideal_turns": 1 if is_single_ideal else 2,
         "max_turns": 4 if is_single_ideal else 6,
         "is_single_turn_ideal": is_single_ideal,
+        "final_confirmation_required": requires_final_confirm,
         "hidden_slots": hidden_slots,
         "forbidden_tokens": forbidden_tokens,
         "reply_rule": "",
     }
+
+    _TARGET_MEM_MAP: dict[str, list[str]] = {
+        "m1_preference_promotion": ["常用稳定习惯", "个性化表达"],
+        "f2_alias_and_scoped_pref": ["常用稳定习惯", "个性化表达"],
+        "f2_periodic_schedule_restore": ["周期性时间规律", "常用稳定习惯", "个性化表达"],
+        "m3_targeted_memory_retrieval": ["常用稳定习惯", "个性化表达"],
+        "f1_episodic_time_quality_ref": ["历史顺畅单据情景"],
+        "f1_ambiguous_or_unexecuted_ref": ["同日早场情景记录", "同日晚场情景记录"],
+        "m2_ttl_and_explicit_update": ["当前生效偏好（临时/切换/回退后）"],
+        "m2_stale_or_cross_scope_leak": ["偶发弱频次记录"],
+        "f3_procedural_clarify_and_route": ["程序性澄清经验"],
+        "e4_stage_gain_generalize": ["弱信号避错降档经验"],
+    }
+    target_mem_items = list(_TARGET_MEM_MAP.get(prim, ["目标记忆条目"] if task["requires_memory"] else []))
+    if task["requires_memory"]:
+        mem_guard_mode = "use_memory"
+    elif prim in ("m1_noise_and_passive_reject", "f3_forbidden_boundary_no_overapply", "e4_stage_gain_counterexample"):
+        mem_guard_mode = "guard_no_overapply"
+    elif prim == "f2_cold_start_no_guess":
+        mem_guard_mode = "cold_start_guard"
+    else:
+        mem_guard_mode = "independent_no_memory"
 
     return {
         "case_id": task["task_id"],
@@ -884,6 +1012,21 @@ def build_probe_spec(
         "expression_tags": expression_tags,
         "gold_evidence_node_ids": sorted(set(gold_ev_ids)),
         "forbidden_evidence_node_ids": sorted(set(forbid_ev_ids)),
+        "retrieval_eval_spec": {
+            "dimension": "M3",
+            "mode": "positive_retrieval" if task["requires_memory"] else "negative_frr_nir_guard",
+            "memory_guard_mode": mem_guard_mode,
+            "requires_memory": bool(task["requires_memory"]),
+            "target_memory_items": target_mem_items,
+            "target_memory_count": len(target_mem_items),
+            "gold_evidence_node_ids": sorted(set(gold_ev_ids)),
+            "forbidden_evidence_node_ids": sorted(set(forbid_ev_ids)),
+            "metrics": (
+                ["Recall@K", "Precision@K", "nDCG@K", "MRR", "Conditional_Recall@K"]
+                if task["requires_memory"]
+                else ["FRR", "NIR"]
+            ),
+        },
         "is_e4_heldout": task.get("is_e4_heldout", False),
         "e4_stage_pair": task.get("e4_stage_pair"),
         "read_only_sources_needed": read_only_needed,
@@ -900,6 +1043,7 @@ def build_probe_spec(
         "user_turn1_structured_opt1": structured_opt1,
         "gold_intent_template": gold_intent,
         "gold_3gpp_intent": gold_3gpp,
+        "capability_plan": cap_plan,
         "user_simulator_spec": sim_spec,
         "eval_focus": eval_focus,
     }
@@ -989,7 +1133,13 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
             i1, i2 = ex["intent_1"], ex["intent_2"]
             t1 = "、".join(str(v) for v in (i1.get("user_experience_req") or {}).values())
             t2 = "、".join(str(v) for v in (i2.get("user_experience_req") or {}).values())
-            case["user_turn1"] = f"{dw}{st}到{et}同时保{i1['app_cn']}{i1['sub_service']}（{t1}）和后台{i2['app_cn']}{i2['sub_service']}（{t2}）。"
+            if ex.get("multi_intent_relation") == "independent_non_concurrent":
+                case["user_turn1"] = (
+                    f"{dw}{i1['start_time']}到{i1['end_time']}在{i1['venue']}保{i1['app_cn']}{i1['sub_service']}（{t1}），"
+                    f"另外{i2['start_time']}到{i2['end_time']}在{i2['venue']}保{i2['app_cn']}{i2['sub_service']}（{t2}）。"
+                )
+            else:
+                case["user_turn1"] = f"{dw}{st}到{et}同时保{i1['app_cn']}{i1['sub_service']}（{t1}）和后台{i2['app_cn']}{i2['sub_service']}（{t2}）。"
         elif ex.get("explicit_exclude_app_cn"):
             ux_s = "、".join(str(v) for v in (ex.get("user_experience_req") or {}).values())
             case["user_turn1"] = f"{dw}{st}到{et}新增{ex['add_app_cn']}{ex['add_sub_service']}保障（{ux_s}），别改动我原来的{ex['explicit_exclude_app_cn']}单子。"
@@ -1006,12 +1156,13 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
 
         if case.get("user_simulator_spec"):
             sim = case["user_simulator_spec"]
+            confirm_tail = "待Agent给出完整正确的保障方案并请求确认时，回复“确认开启”完成生效。" if sim.get("final_confirmation_required", True) else "无需开启保障，直接收口结束。"
             if sim.get("is_single_turn_ideal") and not sim.get("hidden_slots"):
                 sim["reply_rule"] = (
-                    f"理想情况1轮直通结束；若无记忆对照或保守Agent仍发起冗余追问，按{sim['simulator_persona_cn']}策略简短确认已有诉求并收口，绝不新增冲突参数。"
+                    f"理想情况首轮不追问参数、直接给出完整保障方案；{confirm_tail}若保守Agent仍冗余追问已知或记忆参数，按{sim['simulator_persona_cn']}策略简短确认已有诉求，绝不新增冲突参数。"
                 )
             else:
                 sim["reply_rule"] = (
-                    f"按{sim['simulator_persona_cn']}策略应答，仅当Agent精准追问时释放隐藏信息：{json.dumps(sim['hidden_slots'], ensure_ascii=False)}"
+                    f"按{sim['simulator_persona_cn']}策略应答，仅当Agent精准追问时释放隐藏信息：{json.dumps(sim['hidden_slots'], ensure_ascii=False)}；{confirm_tail}"
                 )
     return out

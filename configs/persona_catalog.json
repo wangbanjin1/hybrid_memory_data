@@ -1,0 +1,397 @@
+{
+  "schema_version": "1.0",
+  "description": "可扩展的用户画像、行为标签与个性化表达配置库；可在工作台直接新增、编辑或启停，下次生成时自动生效（支持规则与 LLM 联合匹配）。",
+  "archetypes": [
+    {
+      "id": "business_traveler",
+      "archetype": "商务差旅人士",
+      "enabled": true,
+      "primary_apps": ["tencentmeeting", "dingtalk_meeting", "weixin_voip", "baidupan_file"],
+      "venues": ["科技园三楼小会议室", "异地出差驻地酒店", "城际高铁二等座车厢"],
+      "style": "干练直接、看重时间节点，习惯把常用配置简称为老样子",
+      "habits": ["稳着点", "别掉链子", "老样子"],
+      "forbidden": ["恳请您", "尊敬的客服", "感谢您的支持"],
+      "aliases": {"tencentmeeting": "腾会", "dingtalk_meeting": "钉钉会"},
+      "match_hints": "高工作日占比、跨多基站差旅、高频视频会议与语音沟通"
+    },
+    {
+      "id": "software_engineer",
+      "archetype": "程序员",
+      "enabled": true,
+      "primary_apps": ["bilibili_vod", "tencentmeeting", "baidupan_file", "youku_vod"],
+      "venues": ["居家书房工位", "研发楼开放办公区", "晚高峰地铁车厢"],
+      "style": "务实简洁，习惯直说画质和流畅度诉求，偶尔吐槽卡顿",
+      "habits": ["别卡就行", "稳住", "按之前那套"],
+      "forbidden": ["亲爱的助手", "请问能否协助", "万分感谢"],
+      "aliases": {"bilibili_vod": "小破站", "baidupan_file": "网盘"},
+      "match_hints": "晚间活跃、B站技术视频/云盘传输与线上评审会议混合"
+    },
+    {
+      "id": "ecommerce_streamer",
+      "archetype": "电商主播",
+      "enabled": true,
+      "primary_apps": ["douyin_live", "huya_live", "weixin_voip", "baidupan_file"],
+      "venues": ["居家直播间", "临街咖啡厅临时机位", "会展中心活动展台"],
+      "style": "语速紧凑口语化，非常在意画面卡顿和掉线，提问直接干脆",
+      "habits": ["千万别卡", "掉帧要命", "保稳一点"],
+      "forbidden": ["综上所述", "敬请协助", "特此申请"],
+      "aliases": {"douyin_live": "抖播", "huya_live": "虎牙台"},
+      "match_hints": "高上行流量占比、直播推流高频、极度敏感掉帧与断流"
+    },
+    {
+      "id": "mobile_gamer",
+      "archetype": "手游竞技玩家",
+      "enabled": true,
+      "primary_apps": ["wangzherongyao_game", "sanjiaozhouxingdong_game", "tencent_start_cloudgame", "bilibili_vod"],
+      "venues": ["卧室书桌", "客厅沙发", "朋友聚会包间"],
+      "style": "直爽随意，极度在意延迟跳红和丢包，懒得说多余客套话",
+      "habits": ["别跳460", "稳住延迟", "开黑"],
+      "forbidden": ["烦请贵司", "诚挚感谢", "据此"],
+      "aliases": {"wangzherongyao_game": "王者", "sanjiaozhouxingdong_game": "三角洲"},
+      "match_hints": "晚间/周末高频手游、对 RTT 抖动与丢包零容忍"
+    },
+    {
+      "id": "media_creator",
+      "archetype": "自媒体创作者",
+      "enabled": true,
+      "primary_apps": ["huya_live", "bilibili_vod", "baidupan_file", "douyin_live"],
+      "venues": ["工作室剪辑台", "户外探店咖啡馆", "高铁候车厅"],
+      "style": "表达自然生动、场景切换多，常同时挂传素材和视频任务",
+      "habits": ["顺便挂着", "别断流", "传素材"],
+      "forbidden": ["现向您提出", "请予以保障", "敬礼"],
+      "aliases": {"bilibili_vod": "B站", "baidupan_file": "网盘"},
+      "match_hints": "户外移动拍摄与大文件素材上传、直播与点播并重"
+    },
+    {
+      "id": "remote_freelancer",
+      "archetype": "远程自由职业者",
+      "enabled": true,
+      "primary_apps": ["dingtalk_meeting", "weixin_voip", "youku_vod", "tencentmeeting"],
+      "venues": ["临街咖啡厅角落", "家里阳台书桌", "共享办公隔间"],
+      "style": "随和口语化，时间弹性大，常在咖啡厅和家里切换工作与追剧",
+      "habits": ["帮我盯着点", "顺畅就行", "换个地儿"],
+      "forbidden": ["兹申请", "烦请处理", "谨上"],
+      "aliases": {"youku_vod": "酷酷", "weixin_voip": "微信通话"},
+      "match_hints": "工作与娱乐时段交错、常驻咖啡厅与居家双场景"
+    },
+    {
+      "id": "graduate_student",
+      "archetype": "高校研究生",
+      "enabled": true,
+      "primary_apps": ["bilibili_vod", "tencentmeeting", "wangzherongyao_game", "baidupan_file"],
+      "venues": ["学院实验室工位", "宿舍书桌", "图书馆三楼自习室"],
+      "style": "口语自然轻松，白天组会传论文、晚上宿舍追番开黑",
+      "habits": ["组会别卡", "晚上开一把", "按平时来"],
+      "forbidden": ["敬启者", "特此致函", "谨表谢意"],
+      "aliases": {"tencentmeeting": "组会那软件", "bilibili_vod": "小破站"},
+      "match_hints": "宿舍/实验室固定基站、晚间娱乐与白天组会分明"
+    },
+    {
+      "id": "online_instructor",
+      "archetype": "在线课程讲师",
+      "enabled": true,
+      "primary_apps": ["dingtalk_meeting", "tencentmeeting", "douyin_live", "baidupan_file"],
+      "venues": ["居家录课书房", "教研室白板间", "培训中心讲台"],
+      "style": "条理清晰、重视开课时间点，特别在意屏幕共享和语音不卡顿",
+      "habits": ["准点开课", "声音别断", "按讲课那套"],
+      "forbidden": ["老铁", "上链接", "家人们"],
+      "aliases": {"dingtalk_meeting": "上课钉钉", "tencentmeeting": "讲课腾会"},
+      "match_hints": "固定整点时段授课、重视上下行均衡稳定"
+    },
+    {
+      "id": "finance_advisor",
+      "archetype": "金融投研顾问",
+      "enabled": true,
+      "primary_apps": ["tencentmeeting", "weixin_voip", "dingtalk_meeting", "youku_vod"],
+      "venues": ["写字楼洽谈室", "机场贵宾厅", "酒店行政房"],
+      "style": "言简意赅、注重效率与准时，对路演通话清晰度要求高",
+      "habits": ["准时保上", "清晰别断", "照旧"],
+      "forbidden": ["亲爱的", "万分感激", "哈哈哈"],
+      "aliases": {"tencentmeeting": "路演腾会", "weixin_voip": "微信语音"},
+      "match_hints": "工作日高集中度通话、跨城出差多基站"
+    },
+    {
+      "id": "film_editor",
+      "archetype": "影视后期剪辑师",
+      "enabled": true,
+      "primary_apps": ["baidupan_file", "bilibili_vod", "youku_vod", "tencentmeeting"],
+      "venues": ["后期机房剪辑台", "居家副屏书房", "客户审片会议室"],
+      "style": "直接实在，高频传大体积工程文件，审片时极度在意高画质",
+      "habits": ["大文件别断", "审片要高清", "老规格"],
+      "forbidden": ["兹证明", "特此呈报", "敬礼"],
+      "aliases": {"baidupan_file": "素材盘", "youku_vod": "审片视频"},
+      "match_hints": "高上行带宽需求、大文件云盘与高清点播并行"
+    },
+    {
+      "id": "crossborder_sales",
+      "archetype": "跨境外贸销售",
+      "enabled": true,
+      "primary_apps": ["weixin_voip", "tencentmeeting", "dingtalk_meeting", "douyin_live"],
+      "venues": ["公司洽谈间", "展会现场展位", "家里晚间书房"],
+      "style": "语速偏快、常在晚间对接海外客户，习惯提前预约保障时段",
+      "habits": ["晚点对接客户", "语音稳一点", "按老规矩"],
+      "forbidden": ["综上所述", "敬请批复", "谨上"],
+      "aliases": {"weixin_voip": "语音那头", "tencentmeeting": "海外视频会"},
+      "match_hints": "晚间跨时区视频会议与语音沟通频繁"
+    },
+    {
+      "id": "home_binge_watcher",
+      "archetype": "居家追剧办公族",
+      "enabled": true,
+      "primary_apps": ["youku_vod", "bilibili_vod", "weixin_voip", "dingtalk_meeting"],
+      "venues": ["客厅投影区", "卧室飘窗", "家里小书房"],
+      "style": "亲切家常，下班追剧讲究清晰不转圈，白天偶尔开语音会",
+      "habits": ["别老转圈", "高清点", "照之前那样"],
+      "forbidden": ["特此申请", "敬请协助", "据此"],
+      "aliases": {"youku_vod": "优酷追剧", "bilibili_vod": "B站"},
+      "match_hints": "点播视频时长占比高、居家单基站为主"
+    },
+    {
+      "id": "outdoor_explorer",
+      "archetype": "户外探店博主",
+      "enabled": true,
+      "primary_apps": ["douyin_live", "huya_live", "weixin_voip", "baidupan_file"],
+      "venues": ["商圈夜市摊位", "公园露营草坪", "景区观景台"],
+      "style": "随性接地气，经常在室外弱信号点位开播或传视频素材",
+      "habits": ["外面信号差", "帮我托一下", "别糊掉"],
+      "forbidden": ["兹申请", "现向您提出", "谨上"],
+      "aliases": {"douyin_live": "外拍抖播", "baidupan_file": "回传网盘"},
+      "match_hints": "高移动性、多户外弱覆盖小区切换、上行直播为主"
+    },
+    {
+      "id": "telemedicine_doctor",
+      "archetype": "远程会诊医生",
+      "enabled": true,
+      "primary_apps": ["tencentmeeting", "weixin_voip", "baidupan_file", "dingtalk_meeting"],
+      "venues": ["门诊楼会诊室", "值班室办公桌", "学术报告厅"],
+      "style": "严谨平和、重点明确，要求远程影像画面清晰且零卡顿",
+      "habits": ["影像要清楚", "按会诊规格", "稳妥点"],
+      "forbidden": ["开黑", "跳460", "老铁"],
+      "aliases": {"tencentmeeting": "会诊视频", "baidupan_file": "影像网盘"},
+      "match_hints": "高清晰度视频会议 + 影像文件稳定传输"
+    }
+  ],
+  "behavior_tags": [
+    {
+      "id": "night_owl",
+      "name": "夜猫子",
+      "category": "作息时段",
+      "enabled": true,
+      "trigger_hint": "活跃时段包含 22:00–02:00 或夜间业务占比偏高",
+      "prompt_effect": "对话中自然体现熬夜习惯，常预约 21:30 之后或跨零点时段"
+    },
+    {
+      "id": "commuter_hopper",
+      "name": "高频通勤切站",
+      "category": "空间移动",
+      "enabled": true,
+      "trigger_hint": "常驻小区数 ≥ 4 或包含地铁/高铁通勤场所",
+      "prompt_effect": "偶尔提及正在路上、进隧道或快到站，对弱覆盖切换敏感"
+    },
+    {
+      "id": "latency_perfectionist",
+      "name": "低时延强敏感",
+      "category": "体验容忍度",
+      "enabled": true,
+      "trigger_hint": "历史存在丢包/卡顿暴露，或主力为竞技手游/直播",
+      "prompt_effect": "特别关注时延毫秒数和别掉线，语气直白迫切"
+    },
+    {
+      "id": "quality_enthusiast",
+      "name": "画质发烧友",
+      "category": "体验容忍度",
+      "enabled": true,
+      "trigger_hint": "尊享黑金/黄金VIP档且点播或剪辑审片占比高",
+      "prompt_effect": "习惯强调清晰度、别糊掉，常尝试要高档位分辨率"
+    },
+    {
+      "id": "multitask_parallel",
+      "name": "多任务并行派",
+      "category": "使用习惯",
+      "enabled": true,
+      "trigger_hint": "同时常用云盘传输与会议/视频/娱乐应用",
+      "prompt_effect": "习惯边传文件边开会或边看视频，自然出现并发双意图"
+    },
+    {
+      "id": "hands_off_habit",
+      "name": "省心老样子派",
+      "category": "表达习惯",
+      "enabled": true,
+      "trigger_hint": "习惯复用稳定配置，不爱重复报参数",
+      "prompt_effect": "常说“老样子就行”“按平时那套”，高度依赖语义记忆还原"
+    },
+    {
+      "id": "budget_conscious",
+      "name": "套餐边界谨慎派",
+      "category": "套餐特征",
+      "enabled": true,
+      "trigger_hint": "普通档套餐用户",
+      "prompt_effect": "偶尔关心套餐能不能支持、别超档位，配合协商降档"
+    },
+    {
+      "id": "workday_heavy",
+      "name": "工作日重度办公",
+      "category": "作息时段",
+      "enabled": true,
+      "trigger_hint": "工作日占比 ≥ 80%",
+      "prompt_effect": "工作时段常约会议保障，语气偏效率与准时"
+    },
+    {
+      "id": "weekend_binge",
+      "name": "周末娱乐集中派",
+      "category": "作息时段",
+      "enabled": true,
+      "trigger_hint": "工作日占比 < 65% 或点播/手游占比高",
+      "prompt_effect": "晚上或周末集中看剧开黑，口吻更放松随意"
+    },
+    {
+      "id": "terse_speaker",
+      "name": "极简短句派",
+      "category": "表达习惯",
+      "enabled": true,
+      "trigger_hint": "随机赋予或程序员/手游玩家偏好",
+      "prompt_effect": "一句话经常不足 15 字，省略主语和客套，常用个性化简称"
+    },
+    {
+      "id": "uplink_heavy",
+      "name": "重度上行推流派",
+      "category": "网络特征",
+      "enabled": true,
+      "trigger_hint": "上行流量占比偏高或常用直播/网盘",
+      "prompt_effect": "关注上传速度和推流别断，常用“别掉帧”“传得动”"
+    },
+    {
+      "id": "weak_signal_cautious",
+      "name": "弱信号避坑派",
+      "category": "网络特征",
+      "enabled": true,
+      "trigger_hint": "经历过 4G 弱覆盖卡顿单据",
+      "prompt_effect": "到地下室、高铁、酒店角落时会主动提信号不好、宁愿稳一点"
+    }
+  ],
+  "personalized_expression_pool": [
+    {
+      "id": "expr_tencentmeeting",
+      "target_type": "app",
+      "target_id": "tencentmeeting",
+      "target_cn": "腾讯会议",
+      "enabled": true,
+      "expressions": ["腾会", "腾讯那边", "视频例会", "开那个会", "组会软件"]
+    },
+    {
+      "id": "expr_dingtalk_meeting",
+      "target_type": "app",
+      "target_id": "dingtalk_meeting",
+      "target_cn": "钉钉会议",
+      "enabled": true,
+      "expressions": ["钉钉会", "小钉", "钉钉那边", "早会钉钉"]
+    },
+    {
+      "id": "expr_weixin_voip",
+      "target_type": "app",
+      "target_id": "weixin_voip",
+      "target_cn": "微信通话",
+      "enabled": true,
+      "expressions": ["微信语音", "打个微信", "vx通话", "常用微信"]
+    },
+    {
+      "id": "expr_baidupan_file",
+      "target_type": "app",
+      "target_id": "baidupan_file",
+      "target_cn": "百度网盘",
+      "enabled": true,
+      "expressions": ["网盘", "度盘", "素材盘", "云盘那边"]
+    },
+    {
+      "id": "expr_bilibili_vod",
+      "target_type": "app",
+      "target_id": "bilibili_vod",
+      "target_cn": "哔哩哔哩",
+      "enabled": true,
+      "expressions": ["小破站", "B站", "阿B", "破站"]
+    },
+    {
+      "id": "expr_youku_vod",
+      "target_type": "app",
+      "target_id": "youku_vod",
+      "target_cn": "优酷视频",
+      "enabled": true,
+      "expressions": ["酷酷", "优酷追剧", "裤子那边", "追剧软件"]
+    },
+    {
+      "id": "expr_douyin_live",
+      "target_type": "app",
+      "target_id": "douyin_live",
+      "target_cn": "抖音直播",
+      "enabled": true,
+      "expressions": ["抖播", "小抖", "抖音那边", "抖家"]
+    },
+    {
+      "id": "expr_huya_live",
+      "target_type": "app",
+      "target_id": "huya_live",
+      "target_cn": "虎牙直播",
+      "enabled": true,
+      "expressions": ["虎牙台", "小虎牙", "虎牙那边"]
+    },
+    {
+      "id": "expr_wangzherongyao",
+      "target_type": "app",
+      "target_id": "wangzherongyao_game",
+      "target_cn": "王者荣耀",
+      "enabled": true,
+      "expressions": ["王者", "农", "农药", "开黑那局"]
+    },
+    {
+      "id": "expr_sanjiaozhou",
+      "target_type": "app",
+      "target_id": "sanjiaozhouxingdong_game",
+      "target_cn": "三角洲行动",
+      "enabled": true,
+      "expressions": ["三角洲", "洲那边", "打摸金"]
+    },
+    {
+      "id": "expr_cloudgame",
+      "target_type": "app",
+      "target_id": "tencent_start_cloudgame",
+      "target_cn": "腾讯START云游戏",
+      "enabled": true,
+      "expressions": ["云游戏", "START那边", "云端开黑"]
+    },
+    {
+      "id": "expr_habit_phrases",
+      "target_type": "habit_phrase",
+      "target_id": "general_habit",
+      "target_cn": "常用配置口语代称",
+      "enabled": true,
+      "expressions": ["老样子就行", "按平时那套", "照旧来", "老规矩", "之前那档就行"]
+    }
+  ],
+  "communication_personalities": [
+    {
+      "id": "Precise",
+      "label": "干练精确配合型",
+      "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位，沟通高效直接"
+    },
+    {
+      "id": "Partial-Vague",
+      "label": "随性挤牙膏型",
+      "behavior": "多轮追问时习惯一次只补一半信息，需要 Agent 针对剩余缺口继续追问"
+    },
+    {
+      "id": "Refusal",
+      "label": "省心甩手型",
+      "behavior": "不爱自己选画质和毫秒数（常说“我不懂你看着办”），习惯由 Agent 给合法推荐档后确认"
+    },
+    {
+      "id": "Off-Focus",
+      "label": "爱吐槽跑题型",
+      "behavior": "中途常顺口夹杂一句无关吐槽，检验 Agent 保持已收集槽位不丢失"
+    },
+    {
+      "id": "Contradictory",
+      "label": "急躁易变型",
+      "behavior": "沟通节奏快、遇到安排变化容易中途改口调整画质或时间，以最终改口为准"
+    }
+  ]
+}

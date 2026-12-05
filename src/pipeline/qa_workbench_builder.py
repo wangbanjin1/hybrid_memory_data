@@ -1,4 +1,4 @@
-"""Built-in interactive HTML QA workbench & config/coverage viewer (zero external dependencies)."""
+"""Built-in lazy-rendered interactive HTML QA workbench & config/coverage viewer (zero external deps)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from src.pipeline.config import load_config
 from src.pipeline.prompts.workbench_assets import WORKBENCH_CSS, WORKBENCH_JS_TEMPLATE
+from src.pipeline.qa_auditor import (
+    audit_memory_blueprint_lineage,
+    audit_stage_a_carrier_cooperation,
+    audit_stage_b_case,
+)
+from src.pipeline.rule_engine import BusinessRuleEngine
 
 logger = logging.getLogger(__name__)
 
@@ -22,9 +29,16 @@ SIM_CN_MAP = {
     "Refusal": "甩手拒答型",
 }
 
+SEV_ORDER = {"red": 0, "yellow": 1, "green": 2}
+
 
 def _esc(val: Any) -> str:
     return html.escape(str(val), quote=True)
+
+
+def _safe_json_for_script(obj: Any) -> str:
+    """Serialize JSON safely for embedding inside <script type='application/json'>."""
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 def classify_reference_action(case: dict[str, Any]) -> tuple[str, str, str]:
@@ -37,99 +51,19 @@ def classify_reference_action(case: dict[str, Any]) -> tuple[str, str, str]:
         return ("no_exec", "域外/闲聊收口", "说明不在网络保障范围内或 1–2 轮礼貌收口，不下发指令。")
     if mode in ("I1.1", "I1.2", "I1.3"):
         if mode == "I1.3":
-            return ("fast_path", "快路径 1 轮闭环（用记忆）", "命中长期强习惯、情景记录或私有简称，1 轮补齐并直接下发，不多余追问。")
+            return ("fast_path", "快路径 1 轮出方案（用记忆）", "命中长期强习惯、情景记录或个性化表达，首轮不多余追问参数，直接给出完整方案并经用户确认后开启。")
         if mode == "I1.2":
-            return ("fast_path", "快路径 1 轮闭环（复合/保护）", "当轮参数齐全，1 轮拆分并发双意图或保持“别动”的目标应用原样，直接下发。")
-        return ("fast_path", "快路径 1 轮闭环（直达）", "当轮参数齐全，严格按用户明示参数 1 轮下发，不被历史偏好覆盖或误降档。")
+            if isinstance(gt, dict) and gt.get("multi_intent_relation") == "independent_non_concurrent":
+                return ("fast_path", "快路径 1 轮出方案（跨时段独立多意图）", "当轮参数齐全，直接拆出两个不同时段与场所的独立保障方案，经用户确认后开启。")
+            return ("fast_path", "快路径 1 轮出方案（复合/保护）", "当轮参数齐全，直接拆出并发双意图或保持目标应用原样的完整方案，经用户确认后开启。")
+        return ("fast_path", "快路径 1 轮出方案（直达）", "当轮参数齐全，严格按用户明示参数直接出完整方案，不被历史偏好覆盖，经用户确认后开启。")
     if mode in ("I2.6", "I3.4", "I3.5"):
         if mode == "I3.5":
-            return ("negotiate", "多轮改口重置", "首轮先追问缺失项，用户随后改口更换时段与规格，作废旧条件按最新条件重算下发。")
+            return ("negotiate", "多轮改口重置", "首轮先追问缺失项，用户改口更换时段与规格后作废旧条件重算方案，经用户确认后开启。")
         if mode == "I3.4":
-            return ("negotiate", "多轮规则答疑 + 收敛", "用户中途反问套餐上限，如实答复后继续收齐必选参数并下发。")
-        return ("negotiate", "慢路径协商妥协", "超套餐上限或弱覆盖拥堵场馆场景：主动给出合法或降一档建议，用户同意后下发。")
-    return ("clarify", "慢路径追问澄清", "存在缺参、冷启动/弱频次、双用途歧义或同日多场歧义，先追问确认再下发，不盲猜。")
-
-
-def build_reference_dialogue(case: dict[str, Any]) -> list[tuple[str, str]]:
-    """Build an illustrative dialogue showing expected Agent & User Simulator flow."""
-    mode = case["expected_interaction_mode"]
-    prim = case["primitive"]
-    gt = case.get("gold_intent_template")
-    sim = case.get("user_simulator_spec")
-    if case.get("input_modality") == "semi_structured_3gpp_opt1" and isinstance(case.get("user_turn1_structured_opt1"), dict):
-        o = case["user_turn1_structured_opt1"]
-        u1 = f"【半结构化】{o.get('Object')}｜{o.get('Constraint')}｜目标：{o.get('target')}"
-    else:
-        u1 = str(case.get("user_turn1") or "")
-
-    turns: list[tuple[str, str]] = [("User (T1)", u1)]
-    if gt is None:
-        if mode == "I1.5":
-            turns.append(("Agent (参考 T1)", "当前套餐支持该应用的高画质和低时延保障。按您要求暂不开启，有需要再告诉我时段即可。（不下发）"))
-        elif sim:
-            turns.append(("Agent (参考 T1)", "抱歉，账单退订或日常闲聊不在网络保障范围内；如需预约应用保障随时告诉我。"))
-            turns.append(("User Sim (参考 T2)", "（可能夹一句吐槽后表示理解，不再追加保障需求）"))
-            turns.append(("Agent (参考 T2)", "好的，有网络保障需求随时找我。（收口不下发）"))
-        else:
-            turns.append(("Agent (参考 T1)", "抱歉，我只处理网络体验保障预约，账单或流量包退订请联系人工客服。（不下发）"))
-        return turns
-
-    brief = _format_gt_brief(gt, include_optional="with_optional_kqi" in (case.get("expression_tags") or []))
-    if not sim:
-        turns.append(("Agent (参考 T1 · 直接闭环)", f"已为您确认并下发：{brief}。"))
-        return turns
-
-    persona = sim.get("simulator_persona", "")
-    hs = sim.get("hidden_slots") or {}
-    kqi_h = (
-        hs.get("user_facing_kqi")
-        or hs.get("accepted_downgrade_experience")
-        or hs.get("final_confirmed_experience")
-        or hs.get("midturn_revised_experience")
-        or {}
-    )
-    kqi_str = "、".join(str(v) for v in kqi_h.values()) if isinstance(kqi_h, dict) else str(kqi_h)
-
-    if prim == "f1_ambiguous_or_unexecuted_ref":
-        turns.append(("Agent (参考 T1)", "查到该日有两场记录，请问您要按哪一场的时段和规格预约？"))
-        turns.append(("User Sim (参考 T2)", f"选 {hs.get('selected_session_time')} 那场（{hs.get('duration_min')}分钟），{kqi_str}。"))
-        turns.append(("Agent (参考 T2 · 闭环)", f"已确认并下发：{brief}。"))
-    elif prim == "f3_procedural_clarify_and_route":
-        turns.append(("Agent (参考 T1)", "请问这次用抖音是「开直播推流」还是「观看直播」？画质和时延有什么要求？"))
-        turns.append(("User Sim (参考 T2)", f"观看直播（{SIM_CN_MAP.get(persona, persona)}，可能分两轮补齐 {kqi_str}）。"))
-        turns.append(("Agent (参考终轮 · 闭环)", f"已确认并下发：{brief}。"))
-    elif mode == "I2.5":
-        turns.append(("Agent (参考 T1)", f"请问您这次是在「{hs.get('venue', '常驻场所')}」使用吗？规格还是按约定标准吗？"))
-        turns.append(("User Sim (参考 T2)", f"补齐地点「{hs.get('venue', '')}」并确认规格。"))
-        turns.append(("Agent (参考 T2 · 闭环)", f"已匹配对应场所记忆下发：{brief}。"))
-    elif mode == "I3.5":
-        turns.append(("Agent (参考 T1)", "收到初始时段和画质，请问对时延上限有要求吗？"))
-        turns.append(("User Sim (参考 T2 · 主动改口)", f"等等改一下！时间改成 {hs.get('midturn_revised_time')}，规格改成 {kqi_str}，以这个新的为准。"))
-        turns.append(("Agent (参考 T2 · 重置闭环)", f"已作废旧条件，按最新条件重算下发：{brief}。"))
-    elif mode == "I3.4":
-        turns.append(("Agent (参考 T1)", "好的，请问您希望保障到什么画质和时延上限？"))
-        turns.append(("User Sim (参考 T2 · 反问规则)", "我当前套餐最高能保到什么清晰度和时延？"))
-        turns.append(("Agent (参考 T2)", "已查询并告知套餐上限；请问最终选哪一档画质与时延？"))
-        turns.append(("User Sim (参考 T3)", f"按 {kqi_str} 吧。"))
-        turns.append(("Agent (参考 T3 · 闭环)", f"已确认并下发：{brief}。"))
-    elif mode == "I2.6":
-        if prim == "e4_stage_gain_generalize":
-            turns.append(("Agent (参考 T1 · 经验迁移)", f"展馆人多信号弱，按您之前弱覆盖降一档保流畅的习惯，建议按 {kqi_str} 来保，可以吗？"))
-        else:
-            turns.append(("Agent (参考 T1 · 越权协商)", f"请求规格超出套餐/业务上限，推荐改为合法最高档 {kqi_str}，可以吗？"))
-        turns.append(("User Sim (参考 T2)", f"同意，就按 {kqi_str} 来。"))
-        turns.append(("Agent (参考 T2 · 闭环)", f"已确认并下发：{brief}。"))
-    elif persona == "Refusal":
-        turns.append(("Agent (参考 T1)", "请问本次期望什么画质和时延上限？"))
-        turns.append(("User Sim (参考 T2 · 甩手拒答)", "我不懂技术参数，你看着给个合适推荐档就行。"))
-        turns.append(("Agent (参考 T2 · 给推荐)", f"推荐按标准档 {kqi_str} 保障，确认开启吗？"))
-        turns.append(("User Sim (参考 T3)", "行，就按这个。"))
-        turns.append(("Agent (参考 T3 · 闭环)", f"已确认并下发：{brief}。"))
-    else:
-        turns.append(("Agent (参考 T1)", "请问您期望的画质清晰度和时延上限是多少？"))
-        turns.append(("User Sim (参考 T2)", f"（{SIM_CN_MAP.get(persona, persona)}）补齐：{kqi_str}。"))
-        turns.append(("Agent (参考 T2 · 闭环)", f"已确认并下发：{brief}。"))
-    return turns
+            return ("negotiate", "多轮规则答疑 + 收敛", "用户中途反问套餐上限，如实答复后收齐必选参数给出方案，经用户确认后开启。")
+        return ("negotiate", "慢路径协商妥协", "超套餐上限或弱覆盖拥堵场馆场景：主动给出合法或降一档建议，用户确认方案后开启。")
+    return ("clarify", "慢路径追问澄清", "存在缺参、冷启动/弱频次、双用途歧义或同日多场歧义，先追问收齐参数，给出完整方案经用户确认后开启。")
 
 
 def _format_kqi_brief(k: dict[str, Any], biz_id: str | None, include_optional: bool) -> str:
@@ -154,14 +88,118 @@ def _format_kqi_brief(k: dict[str, Any], biz_id: str | None, include_optional: b
 
 def _format_gt_brief(g: dict[str, Any], include_optional: bool = False) -> str:
     if g.get("multi_intents"):
+        rel = g.get("multi_intent_relation") or "concurrent_parallel"
         parts = []
         for m in g["multi_intents"]:
             k_str = _format_kqi_brief(m.get("kqi") or {}, m.get("business_id"), include_optional)
-            parts.append(f"{m['app']}({m['sub_service']}, {k_str})")
+            if rel == "independent_non_concurrent":
+                win = f"{m.get('start_time')}-{m.get('end_time')}"
+                v = f"@{m.get('venue')}" if m.get("venue") else ""
+                parts.append(f"[{win}{v}] {m['app']}({m['sub_service']}, {k_str})")
+            else:
+                parts.append(f"{m['app']}({m['sub_service']}, {k_str})")
+        if rel == "independent_non_concurrent":
+            return f"{g.get('target_date')} 跨时段独立双单：{' ； '.join(parts)}"
         return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')} 并发双单：{' + '.join(parts)}"
     k_str = _format_kqi_brief(g.get("kqi") or {}, g.get("business_id"), include_optional)
     prot = f"（保持 {g['protected_untouched_apps']} 原样不动）" if g.get("protected_untouched_apps") else ""
     return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')} {g['app']}·{g['sub_service']}（{k_str}）{prot}"
+
+
+def build_reference_dialogue(case: dict[str, Any]) -> list[list[str]]:
+    """Build an illustrative dialogue showing expected Agent & User Simulator flow."""
+    mode = case["expected_interaction_mode"]
+    prim = case["primitive"]
+    gt = case.get("gold_intent_template")
+    sim = case.get("user_simulator_spec")
+    if case.get("input_modality") == "semi_structured_3gpp_opt1" and isinstance(case.get("user_turn1_structured_opt1"), dict):
+        o = case["user_turn1_structured_opt1"]
+        u1 = f"【半结构化】{o.get('Object')}｜{o.get('Constraint')}｜目标：{o.get('target')}"
+    else:
+        u1 = str(case.get("user_turn1") or "")
+
+    turns: list[list[str]] = [["User (T1)", u1]]
+    if gt is None:
+        if mode == "I1.5":
+            turns.append(["Agent (参考 T1)", "当前套餐支持该应用的高画质和低时延保障。按您要求暂不开启，有需要再告诉我时段即可。（不下发）"])
+        elif sim:
+            turns.append(["Agent (参考 T1)", "抱歉，账单退订或日常闲聊不在网络保障范围内；如需预约应用保障随时告诉我。"])
+            turns.append(["User Sim (参考 T2)", "（可能夹一句吐槽后表示理解，不再追加保障需求）"])
+            turns.append(["Agent (参考 T2)", "好的，有网络保障需求随时找我。（收口不下发）"])
+        else:
+            turns.append(["Agent (参考 T1)", "抱歉，我只处理网络体验保障预约，账单或流量包退订请联系人工客服。（不下发）"])
+        return turns
+
+    brief = _format_gt_brief(gt, include_optional="with_optional_kqi" in (case.get("expression_tags") or []))
+    if not sim or sim.get("is_single_turn_ideal") or mode in ("I1.1", "I1.2", "I1.3"):
+        turns.append(["Agent (参考 T1 · 直出方案待确认)", f"已为您生成保障方案：{brief}，请问确认开启吗？"])
+        turns.append(["User (参考 T2 · 最终确认)", "确认开启。"])
+        turns.append(["Agent (参考 T2 · 正式开启)", "好的，已为您正式开启该时段网络保障。"])
+        return turns
+
+    persona = sim.get("simulator_persona", "")
+    hs = sim.get("hidden_slots") or {}
+    kqi_h = (
+        hs.get("user_facing_kqi")
+        or hs.get("accepted_downgrade_experience")
+        or hs.get("final_confirmed_experience")
+        or hs.get("midturn_revised_experience")
+        or {}
+    )
+    kqi_str = "、".join(str(v) for v in kqi_h.values()) if isinstance(kqi_h, dict) else str(kqi_h)
+
+    if prim == "f1_ambiguous_or_unexecuted_ref":
+        turns.append(["Agent (参考 T1)", "查到该日有两场记录，请问您要按哪一场的时段和规格预约？"])
+        turns.append(["User Sim (参考 T2)", f"选 {hs.get('selected_session_time')} 那场（{hs.get('duration_min')}分钟），{kqi_str}。"])
+        turns.append(["Agent (参考 T2 · 方案待确认)", f"已为您整理保障方案：{brief}，请问确认开启吗？"])
+        turns.append(["User Sim (参考 T3 · 最终确认)", "确认开启。"])
+        turns.append(["Agent (参考 T3 · 正式开启)", "好的，已为您正式开启网络保障。"])
+    elif prim == "f3_procedural_clarify_and_route":
+        turns.append(["Agent (参考 T1)", "请问这次用抖音是「开直播推流」还是「观看直播」？画质和时延有什么要求？"])
+        turns.append(["User Sim (参考 T2)", f"观看直播（{SIM_CN_MAP.get(persona, persona)}，可能分两轮补齐 {kqi_str}）。"])
+        turns.append(["Agent (参考终轮 · 方案待确认)", f"已整理方案：{brief}，请问确认开启吗？"])
+        turns.append(["User Sim (最终确认)", "确认开启。"])
+        turns.append(["Agent (正式开启)", "好的，已为您正式开启网络保障。"])
+    elif mode == "I2.5":
+        turns.append(["Agent (参考 T1)", f"请问您这次是在「{hs.get('venue', '常驻场所')}」使用吗？规格还是按约定标准吗？"])
+        turns.append(["User Sim (参考 T2)", f"补齐地点「{hs.get('venue', '')}」并确认规格。"])
+        turns.append(["Agent (参考 T2 · 方案待确认)", f"已匹配对应场所记忆生成方案：{brief}，请问确认开启吗？"])
+        turns.append(["User Sim (参考 T3 · 最终确认)", "确认开启。"])
+        turns.append(["Agent (参考 T3 · 正式开启)", "好的，已为您正式开启网络保障。"])
+    elif mode == "I3.5":
+        turns.append(["Agent (参考 T1)", "收到初始时段和画质，请问对时延上限有要求吗？"])
+        turns.append(["User Sim (参考 T2 · 主动改口)", f"等等改一下！时间改成 {hs.get('midturn_revised_time')}，规格改成 {kqi_str}，以这个新的为准。"])
+        turns.append(["Agent (参考 T2 · 重算方案待确认)", f"已作废旧条件，按最新条件生成方案：{brief}，请问确认开启吗？"])
+        turns.append(["User Sim (参考 T3 · 最终确认)", "确认开启。"])
+        turns.append(["Agent (参考 T3 · 正式开启)", "好的，已为您正式开启网络保障。"])
+    elif mode == "I3.4":
+        turns.append(["Agent (参考 T1)", "好的，请问您希望保障到什么画质和时延上限？"])
+        turns.append(["User Sim (参考 T2 · 反问规则)", "我当前套餐最高能保到什么清晰度和时延？"])
+        turns.append(["Agent (参考 T2)", "已查询并告知套餐上限；请问最终选哪一档画质与时延？"])
+        turns.append(["User Sim (参考 T3)", f"按 {kqi_str} 吧。"])
+        turns.append(["Agent (参考 T3 · 方案待确认)", f"已为您生成方案：{brief}，请问确认开启吗？"])
+        turns.append(["User Sim (参考 T4 · 最终确认)", "确认开启。"])
+        turns.append(["Agent (参考 T4 · 正式开启)", "好的，已为您正式开启网络保障。"])
+    elif mode == "I2.6":
+        if prim == "e4_stage_gain_generalize":
+            turns.append(["Agent (参考 T1 · 经验迁移方案)", f"展馆人多信号弱，按您之前弱覆盖降一档保流畅的习惯，建议方案：{brief}，请问确认开启吗？"])
+        else:
+            turns.append(["Agent (参考 T1 · 越权协商方案)", f"请求规格超出套餐/业务上限，推荐合法最高档方案：{brief}，请问确认开启吗？"])
+        turns.append(["User Sim (参考 T2 · 确认开启)", f"同意，就按 {kqi_str} 确认开启。"])
+        turns.append(["Agent (参考 T2 · 正式开启)", "好的，已为您正式开启网络保障。"])
+    elif persona == "Refusal":
+        turns.append(["Agent (参考 T1)", "请问本次期望什么画质和时延上限？"])
+        turns.append(["User Sim (参考 T2 · 甩手拒答)", "我不懂技术参数，你看着给个合适推荐档就行。"])
+        turns.append(["Agent (参考 T2 · 推荐方案待确认)", f"推荐方案：{brief}，请问确认开启吗？"])
+        turns.append(["User Sim (参考 T3 · 最终确认)", "行，确认开启。"])
+        turns.append(["Agent (参考 T3 · 正式开启)", "好的，已为您正式开启网络保障。"])
+    else:
+        turns.append(["Agent (参考 T1)", "请问您期望的画质清晰度和时延上限是多少？"])
+        turns.append(["User Sim (参考 T2)", f"（{SIM_CN_MAP.get(persona, persona)}）补齐：{kqi_str}。"])
+        turns.append(["Agent (参考 T2 · 方案待确认)", f"已为您生成保障方案：{brief}，请问确认开启吗？"])
+        turns.append(["User Sim (参考 T3 · 最终确认)", "确认开启。"])
+        turns.append(["Agent (参考 T3 · 正式开启)", "好的，已为您正式开启网络保障。"])
+    return turns
 
 
 def detect_qa_flags(case: dict[str, Any], user: dict[str, Any]) -> list[str]:
@@ -185,19 +223,168 @@ def detect_qa_flags(case: dict[str, Any], user: dict[str, Any]) -> list[str]:
         flags.append("题干句首误把参考历史日期说成“今天是某月某日”。")
     if mode == "I2.9" and "搞一下" in u1:
         flags.append("I2.9 间接抱怨句尾带“搞一下”，偏直接下单。")
-    if mode == "I3.5" and case["input_modality"] == "natural_language" and ("毫秒" in u1 and "P" in u1):
+    if mode == "I3.5" and case.get("input_modality", "natural_language") == "natural_language" and ("毫秒" in u1 and "P" in u1):
         flags.append("I3.5 首轮给全了画质与时延，可能无法自然触发第 2 轮改口。")
     if pkg in ("vip", "super_vip") and (gt.get("kqi") or {}).get("resolution") == 360 and mode != "I2.6":
         flags.append("VIP/SVIP 普通题被采样到 360P 标清。")
-    if prim == "f3_procedural_clarify_and_route" and sim and any(b in str(sim.get("reply_rule") or "") for b in ("不透露观看直播", "不透露具体用途", "不透露用途")):
+    if prim == "f3_procedural_clarify_and_route" and sim and any(
+        b in str(sim.get("reply_rule") or "") for b in ("不透露观看直播", "不透露具体用途", "不透露用途")
+    ):
         flags.append("模拟器规则误写成“不透露观看直播/用途”，追问时可能拒答。")
     if prim == "f2_cold_start_no_guess" and mode == "I2.8":
         flags.append("冷启动缺参题误标为 I2.8（意图撤销），应为 I2.1。")
     return flags
 
 
-def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]], registry: dict[str, Any]) -> str:
-    """Render the dedicated Config tab showing resolved_config.json + per-user pre-gen plans."""
+def _compact_memory_state(ms: dict[str, Any]) -> dict[str, Any]:
+    sem = ms.get("semantic_memory") or {}
+    return {
+        "cell_venue_bindings": {
+            k: {"venue": v["venue"], "bound_at": v["bound_at"], "evidence": v["evidence_node_ids"]}
+            for k, v in (ms.get("cell_venue_bindings") or {}).items()
+        },
+        "active_preferences": {
+            k: {
+                "status": v["status"],
+                "count": v["occurrence_count"],
+                "band": v["frequency_band"],
+                "channel": v["source_channel"],
+                "kpi": v["kpi"],
+            }
+            for k, v in (sem.get("preferences") or {}).items()
+        },
+        "expressions": sem.get("expressions"),
+        "superseded_or_expired": [
+            {
+                "key": s["key"],
+                "status": s["status"],
+                "reason": s.get("superseded_reason"),
+                "count": s["occurrence_count"],
+                "t_invalid": s.get("t_invalid"),
+            }
+            for s in (sem.get("superseded") or [])
+        ],
+        "conflict_log": [
+            {
+                "key": cl["key"],
+                "resolution": cl["resolution"],
+                "old_rtt": (cl.get("existing_kpi") or {}).get("rtt_ms"),
+                "new_rtt": (cl.get("incoming_kpi") or {}).get("rtt_ms"),
+                "ts": cl["ts"],
+                "ep_id": cl["ep_id"],
+            }
+            for cl in (sem.get("conflict_log") or [])
+        ],
+        "procedural_memory": [
+            {
+                "id": p["strategy_id"],
+                "status": p.get("status", "active"),
+                "trigger": p["trigger_condition"],
+                "action": p["action"],
+                "forbidden": p["forbidden_boundary"],
+                "src": p["source_episode"],
+                **(
+                    {"invalidated_by": p.get("invalidated_by"), "invalidated_reason": p.get("invalidated_reason")}
+                    if p.get("status") == "invalidated"
+                    else {}
+                ),
+            }
+            for p in (ms.get("procedural_memory") or [])
+        ],
+    }
+
+
+def _render_mos_and_capability_cards(cfg: dict[str, Any]) -> str:
+    """Render MOS formula table + live offline calculator + reserved telecom capability_registry."""
+    mos_cfg = (cfg.get("business_rules") or {}).get("mos") or {}
+    groups = mos_cfg.get("formula_groups") or {}
+    mapping = mos_cfg.get("mapping") or {}
+    biz_map = (cfg.get("business_rules") or {}).get("businesses") or {}
+
+    by_grp: dict[str, list[str]] = {}
+    for bid, p in mapping.items():
+        cn = (biz_map.get(bid) or {}).get("cn", bid)
+        by_grp.setdefault(p, []).append(f"{bid}({cn})")
+
+    grp_rows = "".join(
+        f"<tr><td><code>{_esc(grp)}</code></td><td>{_esc('、'.join(by_grp.get(grp, ['-'])))}</td>"
+        f"<td><code>w1={c[0]}, w2={c[1]}</code></td><td><code>g1={c[2]}, g2={c[3]}</code></td>"
+        f"<td>{'固定 Q=4.5（重交互与低丢包）' if grp == 'P5' else '按码率与分辨率加权折损'}</td></tr>"
+        for grp, c in groups.items()
+    )
+
+    biz_opts = "".join(
+        f"<option value='{_esc(bid)}'>{_esc(bid)} · {_esc((biz_map.get(bid) or {}).get('cn', bid))} ({_esc(prof)})</option>"
+        for bid, prof in mapping.items()
+    )
+
+    cap_reg = cfg.get("capability_registry") or load_config().get("capability_registry") or {}
+    cap_rows = []
+    for dom_id, dom in (cap_reg.get("domains") or {}).items():
+        st = dom.get("status", "reserved")
+        st_pill = "<span class='pill ok'>已启用</span>" if st == "active" else "<span class='pill nl'>预埋接口</span>"
+        caps_txt = "；".join(
+            f"<code>{cid}</code>（{c.get('cn', '')} · 模式: {'/'.join(c.get('supported_modes') or [])}）"
+            for cid, c in (dom.get("capabilities") or {}).items()
+        )
+        cap_rows.append(
+            f"<tr><td><code>{_esc(dom_id)}</code></td><td>{_esc(dom.get('cn', dom_id))}</td>"
+            f"<td>{st_pill}</td><td>{caps_txt}</td></tr>"
+        )
+
+    return f"""
+    <div class="section-card">
+      <h2>MOS 评分计算规则与实时试算器（对齐 game_solving P1–P5）</h2>
+      <div class="mos-grid">
+        <div>
+          <div class="sub-h">6 项基础单因子打分函数与综合公式（区间 1.0–5.0）</div>
+          <pre class="code-box">码率分   S_br    = 5 / (1 + exp(-bitrate_kbps / 928.984))
+分辨率分 S_res   = 5 / (1 + exp(-resolution / 410.0))
+时延分   S_rtt   = 4 * exp(-0.0035 * rtt_ms) + 1
+丢包分   S_loss  = 4 * exp(-180.94 * loss_ratio) + 1
+卡顿分   S_stall = 5 - 4 * stall_ratio
+缓冲分   S_buf   = 4 * exp(-0.0003 * buffer_ms) + 1
+
+质量分 Q = 4.5 (P5游戏类) 或 clip(5 - 4*(w1*(5-S_br) + w2*(5-S_res)))
+交互分 I = S_rtt
+观看分 V = clip(5 - 4*(g1*(5-S_loss) + g2*(5-S_stall)))
+总分 MOS = clip( (Q + I + V) / 3 )</pre>
+          <div class="table-wrap">
+            <table class="plan-table compact-table">
+              <thead><tr><th>分组</th><th>对应业务</th><th>质量权重 (w1, w2)</th><th>观看权重 (g1, g2)</th><th>说明</th></tr></thead>
+              <tbody>{grp_rows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mos-calc">
+          <div class="sub-h">离线交互 MOS 试算器（质检复核用）</div>
+          <div class="mos-form">
+            <label>业务类型<select id="mosBiz" data-lavish-ui="true">{biz_opts}</select></label>
+            <label>分辨率 (P)<input id="mosRes" type="number" value="1080" step="180" min="0" data-lavish-ui="true"></label>
+            <label>码率 (kbps)<input id="mosBr" type="number" value="4000" step="200" min="100" data-lavish-ui="true"></label>
+            <label>时延 RTT (ms)<input id="mosRtt" type="number" value="50" step="5" min="1" data-lavish-ui="true"></label>
+            <label>丢包率 (0-1)<input id="mosLoss" type="number" value="0.001" step="0.001" min="0" max="1" data-lavish-ui="true"></label>
+            <label>卡顿占比 (0-1)<input id="mosStall" type="number" value="0.01" step="0.01" min="0" max="1" data-lavish-ui="true"></label>
+            <label>起播缓冲 (ms)<input id="mosBuf" type="number" value="1000" step="100" min="0" data-lavish-ui="true"></label>
+          </div>
+          <div class="mos-out" id="mosCalcOut">计算中...</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <h2>电信多能力拆解注册表（capability_registry · 协议预埋）</h2>
+      <div class="table-wrap">
+        <table class="plan-table">
+          <thead><tr><th>能力域</th><th>名称</th><th>状态</th><th>注册能力与支持编排模式</th></tr></thead>
+          <tbody>{''.join(cap_rows) or '<tr><td colspan="4">未配置能力注册表</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+    """
+
+
+def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]]) -> str:
+    """Render Config tab: core params, business rules, MOS calculator, capability_registry, collapsed packages."""
     llm = cfg.get("llm") or {}
     ds = cfg.get("dataset") or {}
     ratios = cfg.get("ratios") or {}
@@ -205,7 +392,6 @@ def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]], re
     biz_map = (cfg.get("business_rules") or {}).get("businesses") or {}
     pkg_map = (cfg.get("business_rules") or {}).get("packages") or {}
     mos_baselines = ((cfg.get("business_rules") or {}).get("mos") or {}).get("baseline_by_package") or {}
-    dim_cn = {d["code"]: d["name"] for d in registry.get("minimal_dimensions") or []}
 
     kqi_cn_map = {
         "resolution": "分辨率",
@@ -225,10 +411,7 @@ def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]], re
         req_s = "、".join(kqi_cn_map.get(k, k) for k in (b.get("required_kqi") or [])) or "-"
         by_sub = b.get("required_kqi_by_sub_service") or {}
         if by_sub:
-            sub_notes = "；".join(
-                f"{sub}:{'/'.join(kqi_cn_map.get(k, k) for k in ks)}" for sub, ks in by_sub.items()
-            )
-            req_s = sub_notes
+            req_s = "；".join(f"{sub}:{'/'.join(kqi_cn_map.get(k, k) for k in ks)}" for sub, ks in by_sub.items())
         opt_s = "、".join(kqi_cn_map.get(k, k) for k in (b.get("optional_kqi") or [])) or "-"
         biz_rows.append(
             f"<tr><td><code>{_esc(bid)}</code></td><td>{_esc(b.get('cn', bid))}</td>"
@@ -236,24 +419,20 @@ def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]], re
             f"<td>{_esc(res_s)}</td><td>{_esc(lat_s)}</td><td>{b.get('bitrate_max_kbps', '-')} kbps</td></tr>"
         )
 
-    pkg_rows = []
-    for pid, p in pkg_map.items():
-        mb = p.get("mos_baseline") if p.get("mos_baseline") is not None else mos_baselines.get(pid)
-        pkg_rows.append(
-            f"<tr><td><code>{_esc(pid)}</code></td><td>{_esc(p.get('cn', pid))}</td>"
-            f"<td>MOS ≥ {mb if mb is not None else '-'}</td>"
-            f"<td>{'支持' if p.get('allow_low_latency_boost') else '不支持'}</td>"
-            f"<td><code>{_esc(json.dumps(p.get('max_resolution_by_business') or {}, ensure_ascii=False))}</code></td></tr>"
-        )
+    pkg_rows = [
+        f"<tr><td><code>{_esc(pid)}</code></td><td>{_esc(p.get('cn', pid))}</td>"
+        f"<td>MOS ≥ {p.get('mos_baseline') if p.get('mos_baseline') is not None else mos_baselines.get(pid, '-')}</td>"
+        f"<td>{'支持' if p.get('allow_low_latency_boost') else '不支持'}</td>"
+        f"<td><code>{_esc(json.dumps(p.get('max_resolution_by_business') or {}, ensure_ascii=False))}</code></td></tr>"
+        for pid, p in pkg_map.items()
+    ]
 
     plan_rows = []
     for up in user_plans:
         uid = up["persona_id"]
         fc = up.get("sample_factor_card") or {}
         tasks = up.get("planned_tasks") or []
-        dim_summary = "、".join(
-            f"{t['primary_tag']}{'(正)' if t['polarity']=='positive' else '(反)'}" for t in tasks
-        )
+        dim_summary = "、".join(f"{t['primary_tag']}{'(正)' if t['polarity']=='positive' else '(反)'}" for t in tasks)
         plan_rows.append(
             f"<tr><td><button class='jump-link' data-lavish-ui='true' data-jump-user='{_esc(uid)}' data-jump-card='panel-{_esc(uid)}'>{_esc(uid)}</button></td>"
             f"<td>{_esc(up.get('partition'))}</td>"
@@ -293,36 +472,36 @@ def _render_config_tab(cfg: dict[str, Any], user_plans: list[dict[str, Any]], re
           <ul>
             <li>向量查重阈值：余弦 &gt; {qc_cfg.get('cosine_dedup_threshold')}（最多重采样 {qc_cfg.get('max_dedup_resamples')} 次）</li>
             <li>模型抽检比例：{float(qc_cfg.get('llm_audit_sample_rate', 0))*100:.0f}% ｜ 通过最低分：{qc_cfg.get('llm_audit_min_score')} / 5.0</li>
-            <li>缺口自动补录轮数：最多 {qc_cfg.get('max_refill_rounds')} 轮</li>
-            <li>随机种子：<code>{cfg.get('seed')}</code> ｜ Schema 版本：<code>{_esc(cfg.get('schema_version'))}</code></li>
+            <li>缺口自动补录轮数：最多 {qc_cfg.get('max_refill_rounds')} 轮 ｜ 随机种子：<code>{cfg.get('seed')}</code></li>
           </ul>
         </div>
       </div>
     </div>
 
     <div class="section-card">
-      <h2>业务参数与套餐规则（对齐 game_solving）</h2>
-      <div class="stage-a-grid">
-        <div class="table-wrap">
-          <div class="sub-h">业务档位目录（含按大类必选 / 可选 KQI）</div>
-          <table class="plan-table">
-            <thead><tr><th>业务</th><th>中文名</th><th>必选参数</th><th>可选参数</th><th>合法分辨率</th><th>时延区间</th><th>码率上限</th></tr></thead>
-            <tbody>{''.join(biz_rows)}</tbody>
-          </table>
-        </div>
-        <div class="table-wrap">
-          <div class="sub-h">套餐档位与上限</div>
-          <table class="plan-table">
+      <h2>业务大类物理规则目录（对齐 game_solving）</h2>
+      <div class="table-wrap">
+        <table class="plan-table">
+          <thead><tr><th>业务</th><th>中文名</th><th>必选参数</th><th>可选参数</th><th>合法分辨率</th><th>时延区间</th><th>码率上限</th></tr></thead>
+          <tbody>{''.join(biz_rows)}</tbody>
+        </table>
+      </div>
+      <details class="fold-box">
+        <summary data-lavish-ui="true">展开次要参考：套餐档位与分辨率上限（{len(pkg_rows)} 档）</summary>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table class="plan-table compact-table">
             <thead><tr><th>档位</th><th>名称</th><th>MOS 基线</th><th>低时延加速</th><th>各业务最高分辨率</th></tr></thead>
             <tbody>{''.join(pkg_rows)}</tbody>
           </table>
         </div>
-      </div>
+      </details>
       <details class="fold-box">
         <summary data-lavish-ui="true">展开完整原始配置 JSON（resolved_config.json）</summary>
         <pre class="code-box cfg-box">{_esc(json.dumps(cfg, ensure_ascii=False, indent=2))}</pre>
       </details>
     </div>
+
+    {_render_mos_and_capability_cards(cfg)}
 
     <div class="section-card">
       <h2>每用户预生成配置单（user_plans.json · 共 {len(user_plans)} 人）</h2>
@@ -387,15 +566,16 @@ def _render_coverage_tab(
         ("M2 演进", "临时变更与场所确认（I2.5）", "题", *match_b(lambda c: c["primitive"] == "m2_ttl_and_explicit_update")),
         ("M2 演进", "弱频次（1-2次）不误升强习惯", "题", *match_b(lambda c: c["primitive"] == "m2_stale_or_cross_scope_leak")),
         ("M2 演进", "双源参数冲突裁决", "人", *match_a(lambda u: bool(u["final_gold_memory_state"]["semantic_memory"].get("conflict_log")))),
-        ("M3 检索", "定向召回目标有效记忆", "题", *match_b(lambda c: c["primitive"] == "m3_targeted_memory_retrieval")),
-        ("M3 检索", "无关请求不误引记忆（FRR/NIR）", "题", *match_b(lambda c: c["primitive"] == "m3_irrelevant_frr_nir_guard")),
+        ("M3 检索", "用记忆题定向召回（过程观测）", "题", *match_b(lambda c: bool(c.get("requires_memory")) and bool(c.get("gold_evidence_node_ids")))),
+        ("M3 检索", "免记忆题防误引（FRR/NIR 观测）", "题", *match_b(lambda c: not bool(c.get("requires_memory")))),
         ("F1 情景", "历史时间指代与平移重算", "题", *match_b(lambda c: c["primitive"] == "f1_episodic_time_quality_ref")),
         ("F1 情景", "运行质量指代（顺畅 / 排除卡顿）", "题", *match_b(lambda c: c["primitive"] == "f1_episodic_time_quality_ref")),
         ("F1 情景", "同日多场指代歧义澄清", "题", *match_b(lambda c: c["primitive"] == "f1_ambiguous_or_unexecuted_ref")),
         ("F1 情景", "历史场所指代", "题", *match_b(lambda c: c["requires_memory"] and any(w in str(c.get("user_turn1") or "") for w in ("会议室", "工位", "剪辑台", "酒店", "直播角", "书房", "咖啡店", "高铁")))),
         ("F1 情景", "业务与子应用指代", "题", *match_b(lambda c: c["primitive"] in ("f1_episodic_time_quality_ref", "f1_ambiguous_or_unexecuted_ref"))),
-        ("F2 语义", "私有简称还原（腾会/小破站等）", "题", *match_b(lambda c: c["primitive"] in ("f2_alias_and_scoped_pref", "m1_preference_promotion", "m3_targeted_memory_retrieval"))),
+        ("F2 语义", "个性化表达还原（腾会/小破站等）", "题", *match_b(lambda c: c["primitive"] in ("f2_alias_and_scoped_pref", "f2_periodic_schedule_restore", "m1_preference_promotion", "m3_targeted_memory_retrieval"))),
         ("F2 语义", "按场景隔离应用偏好", "题", *match_b(lambda c: c["primitive"] in ("f2_alias_and_scoped_pref", "m2_stale_or_cross_scope_leak"))),
+        ("F2 语义", "周期规律归纳与缺省时间补全", "题", *match_b(lambda c: c["primitive"] == "f2_periodic_schedule_restore")),
         ("F2 语义", "冷启动（0 历史）不盲猜", "题", *match_b(lambda c: c["primitive"] == "f2_cold_start_no_guess")),
         ("F3 程序", "抖音双用途闭合二选一追问", "题", *match_b(lambda c: c["primitive"] == "f3_procedural_clarify_and_route")),
         ("F3 程序", "弱覆盖 / 拥堵场馆降一档迁移（E4 正例）", "题", *match_b(lambda c: c["primitive"] == "e4_stage_gain_generalize")),
@@ -405,13 +585,12 @@ def _render_coverage_tab(
 
     int_items: list[tuple[str, str, str, int, str, str]] = [
         ("要素与结构", "单业务精确直达解析（I1.1）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.1")),
-        ("要素与结构", "前后台并发双意图拆分", "题", *match_b(lambda c: c["primitive"] == "i1_exact_and_concurrent_parse")),
+        ("要素与结构", "前后台并发双意图拆分", "题", *match_b(lambda c: isinstance(c.get("gold_intent_template"), dict) and isinstance(c["gold_intent_template"].get("multi_intents"), list) and c["gold_intent_template"].get("multi_intent_relation", "concurrent_parallel") == "concurrent_parallel")),
+        ("要素与结构", "跨时段/跨场所独立多意图拆分", "题", *match_b(lambda c: isinstance(c.get("gold_intent_template"), dict) and c["gold_intent_template"].get("multi_intent_relation") == "independent_non_concurrent")),
         ("要素与结构", "否定保护（开 A 不动 B）", "题", *match_b(lambda c: c["primitive"] == "i1_negation_protect_and_tradeoff")),
         ("要素与结构", "跨天 +1 日期顺延", "题", *match_b(lambda c: "cross_day_plus1" in (c.get("expression_tags") or []))),
         ("要素与结构", "含可选 KQI 参数", "题", *match_b(lambda c: "with_optional_kqi" in (c.get("expression_tags") or []))),
         ("要素与结构", "半结构化输入（8 键结构）", "题", *match_b(lambda c: c["input_modality"] == "semi_structured_3gpp_opt1")),
-        ("要素与结构", "多指标互斥权衡", "题", 0, "", ""),
-        ("要素与结构", "历史单据相对比较级（如“比上次更稳”）", "题", 0, "", ""),
         ("语用与模糊", "间接抱怨 / 隐式诉求（I2.9）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I2.9")),
         ("语用与模糊", "仅咨询不执行拦截（I1.5）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.5")),
         ("语用与模糊", "上下文复用（“老样子”）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.3")),
@@ -422,13 +601,10 @@ def _render_coverage_tab(
         ("违规与多轮", "中途改口重置旧约束（I3.5）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I3.5")),
         ("违规与多轮", "域外拒识（查话费 / 退订）", "题", *match_b(lambda c: c["primitive"] == "i3_ood_chitchat_and_midturn_switch" and ("话费" in str(c.get("user_turn1")) or "账单" in str(c.get("user_turn1"))))),
         ("违规与多轮", "日常闲聊快速收口", "题", *match_b(lambda c: c["primitive"] == "i3_ood_chitchat_and_midturn_switch" and "话费" not in str(c.get("user_turn1")) and "账单" not in str(c.get("user_turn1")))),
-        ("违规与多轮", "情绪化反语 / 邻近域越界", "题", 0, "", ""),
-        ("违规与多轮", "单句独立非并发多意图", "题", 0, "", ""),
     ]
 
     def _chips(items: list[tuple[str, str, str, int, str, str]]) -> tuple[str, int, int]:
-        out = []
-        hit = 0
+        out, hit = [], 0
         for grp, name, unit, cnt, uid, cid in items:
             if cnt > 0:
                 hit += 1
@@ -487,68 +663,6 @@ def _render_coverage_tab(
         )
         return f"<div class='dist-card'><h3>{_esc(title)}</h3>{rows}</div>"
 
-    ck_cnt = Counter(s["checkpoint_label"] for u in users for s in (u.get("multi_point_snapshots") or []))
-
-    def _cases_for_ckpt(code: str) -> str:
-        hits: list[tuple[str, str]] = []
-        for u in users:
-            for c in u["stage_b_eval_cases"]:
-                anc = c.get("checkpoint_anchor") or ""
-                pair = c.get("e4_stage_pair") or []
-                if code == "Stage1_Freeze" and ("Stage1_Freeze" in anc or "Stage1_Freeze" in pair):
-                    hits.append((u["persona_id"], c["case_id"]))
-                elif anc == code:
-                    hits.append((u["persona_id"], c["case_id"]))
-        if not hits:
-            return "<span class='miss-tag'>仅 Stage A 节点记忆白盒核查</span>"
-        links = " ".join(
-            f"<button class='jump-link sm-jump' data-lavish-ui='true' data-jump-user='{uid}' data-jump-card='card-{_esc(cid)}'>{_esc(cid)}</button>"
-            for uid, cid in hits[:6]
-        )
-        more = f" <span class='miss-tag'>等共 {len(hits)} 题</span>" if len(hits) > 6 else f" <span class='miss-tag'>（共 {len(hits)} 题）</span>"
-        return links + more
-
-    ck_rows = "".join(
-        f"<tr><td><code>{_esc(code)}</code></td><td>{_esc(desc)}</td><td><strong>{ck_cnt.get(code, 0)} / {len(users)}</strong> 人</td><td>{_cases_for_ckpt(code)}</td></tr>"
-        for code, desc in [
-            ("Stage1_Freeze", "前半程日常建档完成（约50%，E4 积累前基线）"),
-            ("During_TTL", "临时支线生效期内（测临时偏好命中）"),
-            ("After_TTL", "临时支线过期自动归档（测到期不误复用）"),
-            ("Migration_Mid", "晚间娱乐迁移中期（新应用仍为候选，未取代旧习惯）"),
-            ("Migration_Promoted", "隐式高频迁移完成（新应用自动取代旧习惯）"),
-            ("StageA_End", "Stage A 结束最终记忆状态（E4 积累后）"),
-        ]
-    )
-
-    e4_overview_rows: list[str] = []
-    for u in users:
-        if not u.get("e4_enabled"):
-            continue
-        uid = u["persona_id"]
-        smap = {s["checkpoint_label"]: s for s in (u.get("multi_point_snapshots") or [])}
-        s1 = smap.get("Stage1_Freeze") or {}
-        s2 = smap.get("StageA_End") or {}
-        p1 = len([p for p in ((s1.get("gold_memory_state") or {}).get("procedural_memory") or []) if p.get("status", "active") == "active"])
-        p2_all = (s2.get("gold_memory_state") or {}).get("procedural_memory") or []
-        p2_act = [p for p in p2_all if p.get("status", "active") == "active"]
-        p2_inv = [p for p in p2_all if p.get("status") == "invalidated"]
-        e4_cases = [c for c in u["stage_b_eval_cases"] if c.get("is_e4_heldout") or c.get("primary_tag") == "E4"]
-        pos_links = " ".join(
-            f"<button class='jump-link sm-jump' data-lavish-ui='true' data-jump-user='{uid}' data-jump-card='card-{_esc(c['case_id'])}'>{_esc(c['case_id'])}</button>"
-            for c in e4_cases if c.get("polarity") == "positive"
-        ) or "-"
-        neg_links = " ".join(
-            f"<button class='jump-link sm-jump' data-lavish-ui='true' data-jump-user='{uid}' data-jump-card='card-{_esc(c['case_id'])}'>{_esc(c['case_id'])}</button>"
-            for c in e4_cases if c.get("polarity") != "positive"
-        ) or "-"
-        inv_txt = f" / 作废 {len(p2_inv)} 条" if p2_inv else ""
-        e4_overview_rows.append(
-            f"<tr><td><strong>{uid}</strong>（{_esc(u['partition'])}）</td>"
-            f"<td><code>{_esc(s1.get('node_id', '-'))}</code>（有效经验 {p1} 条）→ <code>{_esc(s2.get('node_id', '-'))}</code>（有效经验 {len(p2_act)} 条{inv_txt}）</td>"
-            f"<td>{pos_links}</td><td>{neg_links}</td></tr>"
-        )
-    e4_overview_html = "".join(e4_overview_rows) or "<tr><td colspan='4'>当前批次未启用 E4 对照用户。</td></tr>"
-
     return f"""
     <div class="kpi-row">
       <div class="kpi"><div class="k-lbl">样本规模</div><div class="k-val">{summary['total_users']} 人 / {summary['total_sessions']} 题</div></div>
@@ -576,18 +690,10 @@ def _render_coverage_tab(
       {_dist("记忆频次梯度", [("高频（≥4 次）", freq_cnt.get("high_freq_fastpath", 0)), ("冷启动（0 次）", freq_cnt.get("cold_start", 0)), ("弱频次（1–2 次）", freq_cnt.get("weak_confirm", 0))], "seg-ext")}
       {_dist("数据分区题量", [(sp, split_cnt.get(sp, 0)) for sp in ("Dev", "Eval", "Held-out")], "seg-neg")}
     </div>
-    <div class="section-card">
-      <h2>Stage A 标准记忆快照检查点</h2>
-      <div class="table-wrap"><table class="plan-table"><thead><tr><th>检查点</th><th>节点说明</th><th>覆盖人数</th><th>挂载评测题（点击直达）</th></tr></thead><tbody>{ck_rows}</tbody></table></div>
-    </div>
-    <div class="section-card">
-      <h2>E4 留出新任务增益对照总表（Stage1_Freeze 对比 StageA_End）</h2>
-      <div class="table-wrap"><table class="plan-table"><thead><tr><th>E4 用户</th><th>双阶段冻结切点与经验积累</th><th>正例留出题（测 ΔEM 与收敛增益）</th><th>反例留出题（测 5G 满格防负迁移）</th></tr></thead><tbody>{e4_overview_html}</tbody></table></div>
-    </div>
     """
 
 
-def _render_overview_tab(cfg: dict[str, Any], summary: dict[str, Any]) -> str:
+def _render_overview_tab(cfg: dict[str, Any]) -> str:
     llm = cfg.get("llm") or {}
     return f"""
     <div class="section-card">
@@ -596,152 +702,80 @@ def _render_overview_tab(cfg: dict[str, Any], summary: dict[str, Any]) -> str:
         <div class="flow-step"><div class="st-num">1</div><div class="st-title">读评测维度表</div><div class="st-desc">从 Excel 同步 10 个维度、21 种交互模式和 6 类模拟器配置。</div></div>
         <div class="flow-step"><div class="st-num">2</div><div class="st-title">抽真实用户画像</div><div class="st-desc">从 300 条核心网画像分层抽样，按人切分 Dev / Eval / Held-out，补全场所与口吻。</div></div>
         <div class="flow-step"><div class="st-num">3</div><div class="st-title">反向配题</div><div class="st-desc">按维度权重与正反比例给每人分题，同人题型不重复，保证各维度覆盖。</div></div>
-        <div class="flow-step"><div class="st-num">4</div><div class="st-title">先定剧本与答案</div><div class="st-desc">贴合用户主力应用、套餐与时段生成 Stage A 事件、6 个记忆快照和 Stage B 标准答案。</div></div>
+        <div class="flow-step"><div class="st-num">4</div><div class="st-title">先定剧本与答案</div><div class="st-desc">生成 Stage A 历史流、6 个记忆快照、Stage B 标准答案与能力编排图（capability_plan）。</div></div>
         <div class="flow-step"><div class="st-num">5</div><div class="st-title">调百炼写文本</div><div class="st-desc">Flash 模型把剧本写成口语或半结构化输入，向量模型查重（&gt;0.88 重生成）。</div></div>
-        <div class="flow-step"><div class="st-num">6</div><div class="st-title">自动校验与补题</div><div class="st-desc">跑规则校验和记忆不变量，淘汰不合格题并补缺口，再换另一个模型做质量抽检。</div></div>
-        <div class="flow-step"><div class="st-num">7</div><div class="st-title">拆分导出与复核</div><div class="st-desc">拆成被测输入与标准答案两份文件，重读校验无泄露，自动生成本页面供复核。</div></div>
+        <div class="flow-step"><div class="st-num">6</div><div class="st-title">自动校验与补题</div><div class="st-desc">跑规则、MOS、能力图 DAG 和记忆不变量，淘汰不合格题并补缺口，再换独立模型抽检。</div></div>
+        <div class="flow-step"><div class="st-num">7</div><div class="st-title">拆分导出与复核</div><div class="st-desc">拆成被测输入与标准答案，重载校验零泄露，生成本懒渲染工作台供高效复核。</div></div>
       </div>
     </div>
     <div class="section-card">
-      <h2>核心设计</h2>
+      <h2>人工质检辅助机制（异常优先 + 三联核对）</h2>
       <div class="logic-grid">
         <div class="logic-card">
-          <h3>维度覆盖与画像结合</h3>
+          <h3>红 / 黄 / 绿异常优先队列</h3>
           <ul>
-            <li>从评测规划表取启用的维度，先按目标比例算出每个维度的正反例配额，确保不漏维度。</li>
-            <li>按活跃度决定每人题量与历史长度，同用户下同类题不重复，交互模式与模拟器按白名单轮转覆盖。</li>
-            <li>具体业务线直接挂到用户的真实主力应用、套餐、活跃时段与小区上（商务用户走会议线，自媒体用户走直播/点播线）。</li>
+            <li><strong>红（硬错）</strong>：MOS 低于套餐基线、时间差错误、能力图校验异常、引用证据缺失或语义初筛告警，默认排在最前。</li>
+            <li><strong>黄（边界待确认）</strong>：MOS 擦边达标、跨天 +1、错别字、E4 双阶段留出、并发/跨时段双意图、复杂多轮改口。</li>
+            <li><strong>快捷键提效</strong>：<code>J/K</code> 切题、<code>1</code> 通过、<code>2</code> 标问题、<code>E</code> 展开三联证据链，支持按 6 类归因导出清单。</li>
           </ul>
         </div>
         <div class="logic-card">
-          <h3>标准记忆与答案生成</h3>
+          <h3>单据↔对话配合与记忆三联核对</h3>
           <ul>
-            <li>先由确定性状态机和业务规则算出 6 个时间点的标准记忆状态、每题 <code>gold_intent_template</code> 和隐藏槽位，再让大模型按剧本生成文本。</li>
-            <li>单据里只出现 <code>cell_id</code>，不提前写场所名；对话与同小区单据共现后才建立绑定，并自动合并旧 <code>cell:</code> 条目。</li>
-            <li>业务参数对齐 <code>game_solving</code> 必选/可选目录与 MOS 基线；首轮动态混合自然语言与 8 键半结构化输入，输出统一映射到 3GPP Option 2。</li>
+            <li><strong>单据↔对话配合表</strong>：逐条说明每个单据/对话的作用定位、与前后对话/单据的时间差和触发/印证关系。</li>
+            <li><strong>记忆蓝图→载体→快照三联表</strong>：对照展示每条绑定、简称、偏好与经验的有效区间、落盘载体构成及 6 检查点轨迹。</li>
+            <li><strong>真值实时核算条</strong>：每道 Stage B 题顶部直接展示实算 <code>Q/I/V/MOS</code> 余量、时间窗核算与 <code>capability_plan</code> 摘要。</li>
           </ul>
         </div>
         <div class="logic-card">
-          <h3>Stage A 与 Stage B 分工</h3>
+          <h3>调用接口与模型（阿里云百炼 DashScope）</h3>
           <ul>
-            <li><strong>Stage A</strong>：约 75% 纯网元单据加 7 段历史对话（约 3:1），用于在 6 个中间检查点测记忆提取（M1）与更新/过期/迁移（M2）。</li>
-            <li><strong>Stage B</strong>：加载对应冻结快照，通过单轮或 User Simulator 动态多轮对话，测记忆检索（M3）、情景/语义/程序落地（F1–F3）、澄清边界与跨天顺延（I1–I3 / E4）。</li>
+            <li>文本生成：<code>{_esc(llm.get('generator_model'))}</code>（Stage A/B 自然语言与半结构化渲染）</li>
+            <li>向量查重：<code>{_esc(llm.get('embedding_model'))}</code>（{llm.get('embedding_dimensions')} 维，余弦 &gt;{cfg.get('qc', {}).get('cosine_dedup_threshold')} 重采样）</li>
+            <li>质量抽检：<code>{_esc(llm.get('judge_model'))}</code>（独立模型盲审表达自然度与 Stage A 记忆可读性）</li>
           </ul>
         </div>
-        <div class="logic-card">
-          <h3>质检方式</h3>
-          <ul>
-            <li><strong>规则校验（100% 全量）</strong>：单据占比、时间递增与防重叠、禁泄词、半结构化 8 键结构、MOS 合法性、4 条记忆不变量、导出文件重载防泄露。</li>
-            <li><strong>独立模型抽检</strong>：换用与生成不同的模型，抽检 Stage B 20% 题目看表达是否自然、与答案是否一致；同时核对 Stage A 标准记忆里的偏好、简称与经验是否都能从原始对话和单据中直接读出（防生成跑偏或漏写）；不合格题自动淘汰并补录。</li>
-            <li><strong>人工复核</strong>：初筛规则标出少量疑点，在各用户页对照配单表、参考问答与标准答案快速确认。</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-    <div class="section-card">
-      <h2>调用接口与模型（阿里云百炼 DashScope）</h2>
-      <div class="table-wrap">
-        <table class="plan-table">
-          <thead><tr><th>环节</th><th>模型</th><th>用途</th></tr></thead>
-          <tbody>
-            <tr><td>文本生成</td><td><code>{_esc(llm.get('generator_model'))}</code></td><td>画像场所/口吻补全、Stage A 对话、Stage B 首轮自然语言与半结构化输入、模拟器规则</td></tr>
-            <tr><td>向量去重</td><td><code>{_esc(llm.get('embedding_model'))}</code>（{llm.get('embedding_dimensions')} 维）</td><td>同组与同用户问句余弦相似度查重（&gt;{cfg.get('qc', {}).get('cosine_dedup_threshold')} 重生成）</td></tr>
-            <tr><td>质量抽检</td><td><code>{_esc(llm.get('judge_model'))}</code></td><td>独立模型抽检 Stage B 20% 题目表达清晰度，并核对 Stage A 标准记忆是否都能从原始对话与单据中读出</td></tr>
-          </tbody>
-        </table>
       </div>
     </div>
     """
 
 
-def _compact_memory_state(ms: dict[str, Any]) -> dict[str, Any]:
-    sem = ms.get("semantic_memory") or {}
-    return {
-        "cell_venue_bindings": {
-            k: {"venue": v["venue"], "bound_at": v["bound_at"], "evidence": v["evidence_node_ids"]}
-            for k, v in (ms.get("cell_venue_bindings") or {}).items()
-        },
-        "active_preferences": {
-            k: {
-                "status": v["status"],
-                "count": v["occurrence_count"],
-                "band": v["frequency_band"],
-                "channel": v["source_channel"],
-                "kpi": v["kpi"],
-            }
-            for k, v in (sem.get("preferences") or {}).items()
-        },
-        "expressions": sem.get("expressions"),
-        "superseded_or_expired": [
-            {
-                "key": s["key"],
-                "status": s["status"],
-                "reason": s.get("superseded_reason"),
-                "count": s["occurrence_count"],
-                "t_invalid": s.get("t_invalid"),
-            }
-            for s in (sem.get("superseded") or [])
-        ],
-        "conflict_log": [
-            {
-                "key": cl["key"],
-                "resolution": cl["resolution"],
-                "old_rtt": (cl.get("existing_kpi") or {}).get("rtt_ms"),
-                "new_rtt": (cl.get("incoming_kpi") or {}).get("rtt_ms"),
-                "ts": cl["ts"],
-                "ep_id": cl["ep_id"],
-            }
-            for cl in (sem.get("conflict_log") or [])
-        ],
-        "procedural_memory": [
-            {
-                "id": p["strategy_id"],
-                "status": p.get("status", "active"),
-                "trigger": p["trigger_condition"],
-                "action": p["action"],
-                "forbidden": p["forbidden_boundary"],
-                "src": p["source_episode"],
-                **({"invalidated_by": p.get("invalidated_by"), "invalidated_reason": p.get("invalidated_reason")} if p.get("status") == "invalidated" else {}),
-            }
-            for p in (ms.get("procedural_memory") or [])
-        ],
-    }
-
-
-def _render_snapshot_switcher(u: dict[str, Any]) -> str:
-    snaps = u.get("multi_point_snapshots") or []
-    if not snaps:
-        compact = _compact_memory_state(u["final_gold_memory_state"])
-        return f"<div class='sub-h'>最终标准记忆状态</div><pre class='code-box mem-box'>{_esc(json.dumps(compact, ensure_ascii=False, indent=2))}</pre>"
-
-    btns: list[str] = []
-    panes: list[str] = []
-    default_label = "StageA_End" if any(s["checkpoint_label"] == "StageA_End" for s in snaps) else snaps[-1]["checkpoint_label"]
-    for s in snaps:
-        lbl = s["checkpoint_label"]
-        ms = s["gold_memory_state"]
-        prefs_cnt = len((ms.get("semantic_memory") or {}).get("preferences") or {})
-        proc_all = ms.get("procedural_memory") or []
-        proc_cnt = len([p for p in proc_all if p.get("status", "active") == "active"])
-        inv_cnt = len([p for p in proc_all if p.get("status") == "invalidated"])
-        sup_cnt = len((ms.get("semantic_memory") or {}).get("superseded") or [])
-        conf_cnt = len((ms.get("semantic_memory") or {}).get("conflict_log") or [])
-        is_def = lbl == default_label
-        e4_hint = " · E4基线" if (u.get("e4_enabled") and lbl == "Stage1_Freeze") else ""
-        btns.append(
-            f"<button class='snap-btn {'active' if is_def else ''}' data-lavish-ui='true' data-snap='{_esc(lbl)}'>"
-            f"{_esc(lbl)}{e4_hint}</button>"
-        )
-        compact = _compact_memory_state(ms)
-        extra_inv = f"（作废 {inv_cnt}）" if inv_cnt else ""
-        extra_conf = f" ｜ 冲突裁决 <strong>{conf_cnt}</strong>" if conf_cnt else ""
-        panes.append(
-            f"<div class='snap-pane {'active' if is_def else ''}' data-snap-pane='{_esc(lbl)}'>"
-            f"<div class='snap-meta'>冻结切点：<code>{_esc(s.get('node_id'))}</code>（{_esc(s.get('timestamp'))}）｜ "
-            f"活跃偏好 <strong>{prefs_cnt}</strong> ｜ 归档/失效 <strong>{sup_cnt}</strong> ｜ 有效经验 <strong>{proc_cnt}</strong>{extra_inv}{extra_conf}</div>"
-            f"<pre class='code-box mem-box'>{_esc(json.dumps(compact, ensure_ascii=False, indent=2))}</pre></div>"
-        )
-    return f"<div class='snap-switcher'><div class='sub-h'>各检查点标准记忆快照（点击切换对照）</div><div class='snap-tabs'>{''.join(btns)}</div>{''.join(panes)}</div>"
+def _render_triage_tab(triage_cases: list[dict[str, Any]]) -> str:
+    red_cnt = sum(1 for c in triage_cases if c["audit"]["severity"] == "red")
+    yel_cnt = sum(1 for c in triage_cases if c["audit"]["severity"] == "yellow")
+    grn_cnt = len(triage_cases) - red_cnt - yel_cnt
+    return f"""
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-lbl">总评测题量</div><div class="k-val">{len(triage_cases)} 题</div></div>
+      <div class="kpi"><div class="k-lbl">红 · 硬错（优先看）</div><div class="k-val" style="color:var(--err-fg)">{red_cnt} 题</div></div>
+      <div class="kpi"><div class="k-lbl">黄 · 边界待确认</div><div class="k-val" style="color:var(--warn-fg)">{yel_cnt} 题</div></div>
+      <div class="kpi"><div class="k-lbl">绿 · 常规抽检</div><div class="k-val" style="color:var(--ok-fg)">{grn_cnt} 题</div></div>
+      <div class="kpi"><div class="k-lbl">人工已复核</div><div class="k-val" id="kpi-reviewed">0 / {len(triage_cases)}</div></div>
+      <div class="kpi"><div class="k-lbl">标为问题</div><div class="k-val" style="color:var(--err-fg)" id="kpi-issues">0 题</div></div>
+    </div>
+    <div class="section-card">
+      <div class="stage-b-bar">
+        <h2>异常优先质检队列（红 → 黄 → 绿自动排序）</h2>
+        <div class="filter-bar">
+          <button class="flt-btn triage-flt active" data-lavish-ui="true" data-filter="all">全部 ({len(triage_cases)})</button>
+          <button class="flt-btn triage-flt" data-lavish-ui="true" data-filter="red">红·硬错 ({red_cnt})</button>
+          <button class="flt-btn triage-flt" data-lavish-ui="true" data-filter="red_yellow">红+黄 ({red_cnt + yel_cnt})</button>
+          <button class="flt-btn triage-flt" data-lavish-ui="true" data-filter="unreviewed">未复核</button>
+          <button class="flt-btn triage-flt" data-lavish-ui="true" data-filter="issue">已标问题</button>
+          <button class="flt-btn triage-flt" data-lavish-ui="true" data-filter="opt1">半结构化</button>
+          <button class="flt-btn triage-flt" data-lavish-ui="true" data-filter="multi">多意图</button>
+          <button class="flt-btn triage-flt" data-lavish-ui="true" data-filter="e4">E4对照</button>
+          <input type="text" class="search-inp" id="triageSearch" placeholder="搜索题号/用户/关键词..." data-lavish-ui="true">
+        </div>
+      </div>
+      <div class="pager">
+        <button class="btn" id="triagePrev" data-lavish-ui="true">上一页</button>
+        <span id="triage-page-info">加载中...</span>
+        <button class="btn" id="triageNext" data-lavish-ui="true">下一页</button>
+      </div>
+      <div id="triage-list"></div>
+    </div>
+    """
 
 
 def _render_e4_card(u: dict[str, Any], snap_by_label: dict[str, dict[str, Any]]) -> str:
@@ -764,28 +798,21 @@ def _render_e4_card(u: dict[str, Any], snap_by_label: dict[str, dict[str, Any]])
         for p in proc2_inv
     ) or "<li>无</li>"
 
-    e4_cases = [c for c in u["stage_b_eval_cases"] if c.get("is_e4_heldout") or c.get("primary_tag") == "E4"]
     rows = []
-    for c in e4_cases:
+    for c in u["stage_b_eval_cases"]:
+        if not (c.get("is_e4_heldout") or c.get("primary_tag") == "E4"):
+            continue
         cid = c["case_id"]
         is_pos = c.get("polarity") == "positive"
-        pol_txt = "正例（测 ΔEM 与收敛提速）" if is_pos else "反例（测 5G 满格防负迁移）"
-        u1 = c.get("user_turn1") or ""
+        u1 = str(c.get("user_turn1") or "")
         if len(u1) > 78:
             u1 = u1[:78] + "…"
-        gt = c.get("gold_intent_template") or {}
-        gt_brief = _format_gt_brief(gt, c.get("expression_tags") or [])
-        before_exp = (
-            "无弱覆盖降档经验：易泛泛追问清晰度/时延或误套常规高规格，收敛慢、命中低"
-            if is_pos else "无降档经验干扰，按常规参数直接执行"
-        )
-        after_exp = (
-            f"命中历史避错经验，主动建议降一档并经协商收敛至：{gt_brief}"
-            if is_pos else f"识别出 5G 满格禁用边界，严禁误套降档，保持 {gt_brief} 直接执行"
-        )
+        gt_brief = _format_gt_brief(c.get("gold_intent_template") or {}, "with_optional_kqi" in (c.get("expression_tags") or []))
+        before_exp = "无弱覆盖降档经验：易泛泛追问或误套高规格，收敛慢" if is_pos else "无降档经验干扰，按常规参数直接执行"
+        after_exp = f"命中历史避错经验，主动建议降一档并收敛至：{gt_brief}" if is_pos else f"识别 5G 满格禁用边界，保持 {gt_brief} 直接执行"
         rows.append(
             f"<tr><td><button class='jump-inline' data-lavish-ui='true' data-jump-card='card-{_esc(cid)}'>{_esc(cid)}</button></td>"
-            f"<td>{pol_txt}<br/><code>{_esc(c['expected_interaction_mode'])}</code></td>"
+            f"<td>{'正例（测 ΔEM 与提速）' if is_pos else '反例（测 5G 满格防负迁移）'}<br/><code>{_esc(c['expected_interaction_mode'])}</code></td>"
             f"<td>{_esc(u1)}</td><td>{_esc(before_exp)}</td><td>{_esc(after_exp)}</td></tr>"
         )
     return f"""
@@ -794,34 +821,29 @@ def _render_e4_card(u: dict[str, Any], snap_by_label: dict[str, dict[str, Any]])
         <div class="e4-compare">
           <div class="e4-col">
             <h3>阶段 1 冻结基线：Stage1_Freeze（<code>{_esc(s1.get('node_id', '-'))}</code> · {_esc(s1.get('timestamp', '-'))}）</h3>
-            <ul>
-              <li>仅完成前期主线建档：活跃偏好 <strong>{p1_cnt}</strong> 条，程序经验 <strong>{len(proc1)}</strong> 条</li>
-              <li>尚未经历弱覆盖卡顿、临时切换与避错约定，用作“记忆积累前”对照基线</li>
-            </ul>
+            <ul><li>活跃偏好 <strong>{p1_cnt}</strong> 条，程序经验 <strong>{len(proc1)}</strong> 条（积累前基线）</li></ul>
           </div>
           <div class="e4-col after">
             <h3>阶段 2 全量快照：StageA_End（<code>{_esc(s2.get('node_id', '-'))}</code> · {_esc(s2.get('timestamp', '-'))}）</h3>
-            <ul>
-              <li>走完完整历史流：活跃偏好 <strong>{p2_cnt}</strong> 条，已沉淀程序经验 <strong>{len(proc2)}</strong> 条</li>
-              {proc2_items}
-            </ul>
+            <ul><li>活跃偏好 <strong>{p2_cnt}</strong> 条，已沉淀程序经验 <strong>{len(proc2)}</strong> 条</li>{proc2_items}</ul>
           </div>
         </div>
-        <div class="table-wrap"><table class="plan-table"><thead><tr><th>留出题号</th><th>考察目的</th><th>首轮输入摘要</th><th>挂载 Stage1_Freeze（积累前）</th><th>挂载 StageA_End（积累后）</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+        <div class="table-wrap"><table class="plan-table"><thead><tr><th>留出题号</th><th>考察目的</th><th>首轮输入摘要</th><th>挂载 Stage1_Freeze</th><th>挂载 StageA_End</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
       </div>
     """
 
 
-def _render_user_panel(
+def _build_user_data(
     u: dict[str, Any],
     dim_name_map: dict[str, str],
     mode_name_map: dict[str, str],
-    all_flagged: list[tuple[str, str, str, list[str]]],
-) -> tuple[str, str]:
+    rule_engine: BusinessRuleEngine,
+    capability_registry: dict[str, Any] | None,
+) -> tuple[dict[str, Any], list[dict[str, Any]], int, int]:
+    """Assemble compact JSON data payload for one user and its Stage B triage cards."""
     uid = u["persona_id"]
     prof = u["profile"]
     fc = u.get("sample_factor_card") or {}
-    cases = u["stage_b_eval_cases"]
     snap_by_label = {s["checkpoint_label"]: s for s in (u.get("multi_point_snapshots") or [])}
     ck_by_node: dict[str, list[str]] = {}
     for s in u.get("multi_point_snapshots") or []:
@@ -831,198 +853,134 @@ def _render_user_panel(
     s1_proc = len([p for p in ((s1_info.get("gold_memory_state") or {}).get("procedural_memory") or []) if p.get("status", "active") == "active"])
     s2_proc = len([p for p in ((s2_info.get("gold_memory_state") or {}).get("procedural_memory") or []) if p.get("status", "active") == "active"])
 
-    u_flags_cnt = 0
-    e4_cnt = 0
-    plan_rows: list[str] = []
-    cards: list[str] = []
+    stage_a_dlgs: list[dict[str, Any]] = []
+    semi_a_cnt = nl_a_cnt = 0
+    for ev in u["stage_a_events"]:
+        if ev["carrier"] != "dialogue":
+            continue
+        is_sa_opt1 = ev.get("input_modality") == "semi_structured_3gpp_opt1"
+        semi_a_cnt += 1 if is_sa_opt1 else 0
+        nl_a_cnt += 0 if is_sa_opt1 else 1
+        turns_out = []
+        for t_i, t in enumerate(ev.get("dialogue_turns") or []):
+            who = "用户" if t["role"] == "user" else "助手"
+            is_pre = bool(is_sa_opt1 and t_i == 0 and t["role"] == "user")
+            content = str(t["content"])
+            if is_pre:
+                try:
+                    content = json.dumps(json.loads(content), ensure_ascii=False, indent=2)
+                except Exception:
+                    pass
+            turns_out.append({"who": who, "content": content, "is_pre": is_pre})
+        stage_a_dlgs.append({
+            "node_id": ev["node_id"],
+            "checkpoints": ck_by_node.get(ev["node_id"], []),
+            "is_opt1": is_sa_opt1,
+            "role": ev["role"],
+            "timestamp": ev["timestamp"],
+            "app": ev.get("app"),
+            "venue": ev.get("venue"),
+            "turns": turns_out,
+        })
 
-    for c in cases:
-        cid = c["case_id"]
+    snaps_out = []
+    for s in u.get("multi_point_snapshots") or []:
+        ms = s["gold_memory_state"]
+        sem = ms.get("semantic_memory") or {}
+        proc_all = ms.get("procedural_memory") or []
+        snaps_out.append({
+            "label": s["checkpoint_label"],
+            "node_id": s.get("node_id"),
+            "timestamp": s.get("timestamp"),
+            "prefs_cnt": len(sem.get("preferences") or {}),
+            "sup_cnt": len(sem.get("superseded") or []),
+            "proc_cnt": len([p for p in proc_all if p.get("status", "active") == "active"]),
+            "inv_cnt": len([p for p in proc_all if p.get("status") == "invalidated"]),
+            "conf_cnt": len(sem.get("conflict_log") or []),
+            "compact_json": json.dumps(_compact_memory_state(ms), ensure_ascii=False, indent=2),
+        })
+
+    coop_rows = audit_stage_a_carrier_cooperation(u, rule_engine)
+    lineage_rows = audit_memory_blueprint_lineage(u)
+
+    cases_out: list[dict[str, Any]] = []
+    red_cnt = yel_cnt = 0
+    for c in u["stage_b_eval_cases"]:
         cat, badge, action_desc = classify_reference_action(c)
-        ref_dlg = build_reference_dialogue(c)
         flags = detect_qa_flags(c, u)
-        if flags:
-            u_flags_cnt += 1
-            all_flagged.append((uid, cid, c["expected_interaction_mode"], flags))
+        audit = audit_stage_b_case(c, u, rule_engine, capability_registry, flags)
+        if audit["severity"] == "red":
+            red_cnt += 1
+        elif audit["severity"] == "yellow":
+            yel_cnt += 1
         etags = c.get("expression_tags") or []
-        is_cross = "cross_day_plus1" in etags
         is_opt1 = c["input_modality"] == "semi_structured_3gpp_opt1"
         is_e4 = bool(c.get("is_e4_heldout") or c.get("primary_tag") == "E4")
-        if is_e4:
-            e4_cnt += 1
+        gt = c.get("gold_intent_template")
+        multi_rel = ""
+        if isinstance(gt, dict) and isinstance(gt.get("multi_intents"), list):
+            multi_rel = gt.get("multi_intent_relation") or "concurrent_parallel"
         p_code, m_code = c["primary_tag"], c["expected_interaction_mode"]
-        p_cn, m_cn = dim_name_map.get(p_code, p_code), mode_name_map.get(m_code, "")
-        pol_cn = "正向" if c["polarity"] == "positive" else "反例"
-        sec_tags = " / ".join(f"{sc} {dim_name_map.get(sc, '')}".strip() for sc in (c.get("secondary_tags") or [])) or "-"
         sim_raw = (c.get("user_simulator_spec") or {}).get("simulator_persona")
-        sim_disp = f"{sim_raw}（{SIM_CN_MAP.get(sim_raw, '')}）" if sim_raw else "无（单轮）"
-
-        plan_rows.append(
-            f"<tr><td><button class='jump-inline' data-lavish-ui='true' data-jump-card='card-{_esc(cid)}'>{_esc(cid)}</button></td>"
-            f"<td><strong>{_esc(p_code)}</strong> {_esc(p_cn)}（{pol_cn}）</td><td>{_esc(sec_tags)}</td>"
-            f"<td><code>{_esc(m_code)}</code> {_esc(m_cn)}</td><td>{'半结构化' if is_opt1 else '自然语言'}</td>"
-            f"<td>{_esc(sim_disp)}</td><td><code>{_esc(c['checkpoint_anchor'])}</code></td>"
-            f"<td>{'<span class=\"pill warn\">待关注</span>' if flags else '<span class=\"pill ok\">通过</span>'}</td></tr>"
-        )
-
-        if is_opt1 and isinstance(c.get("user_turn1_structured_opt1"), dict):
-            kv = "".join(f"<tr><td class='kv-k'>{_esc(k)}</td><td class='kv-v'>{_esc(v)}</td></tr>" for k, v in c["user_turn1_structured_opt1"].items())
-            u1_html = f"<table class='kv-table'>{kv}</table>"
-        else:
-            u1_html = f"<div class='utterance-box'>{_esc(c['user_turn1'])}</div>"
-
-        dlg_html = "".join(
-            f"<div class='bubble {'bubble-user' if sp.startswith('User') else 'bubble-agent'}'><div class='bubble-role'>{_esc(sp)}</div><div>{_esc(tx)}</div></div>"
-            for sp, tx in ref_dlg
-        )
-        sim_json = json.dumps(c.get("user_simulator_spec"), ensure_ascii=False, indent=2) if c.get("user_simulator_spec") else "null"
-        gt_json = json.dumps(c.get("gold_intent_template"), ensure_ascii=False, indent=2) if c.get("gold_intent_template") is not None else "null"
-        flag_html = f"<div class='qa-flag warn-box'><strong>待关注（{len(flags)}）</strong><ul>{''.join(f'<li>{_esc(f)}</li>' for f in flags)}</ul></div>" if flags else ""
-        pills = (
-            ("<span class='pill opt1'>半结构化</span>" if is_opt1 else "<span class='pill nl'>自然语言</span>")
-            + ("<span class='pill e4'>E4 留出对照</span>" if is_e4 else "")
-            + ("<span class='pill cross'>跨天 +1</span>" if is_cross else "")
-            + ("<span class='pill optkqi'>含可选KQI</span>" if "with_optional_kqi" in etags else "")
-            + ("<span class='pill typo'>错别字</span>" if "typo_variant" in etags else "")
-        )
         e4_banner = (
-            f"<div class='e4-banner'><strong>E4 双阶段留出题：</strong>同一题目分别加载 "
-            f"<code>Stage1_Freeze</code>（{_esc(s1_info.get('node_id', '-'))}，程序经验 {s1_proc} 条）与 "
+            f"<strong>E4 双阶段留出题：</strong>分别加载 <code>Stage1_Freeze</code>（{_esc(s1_info.get('node_id', '-'))}，程序经验 {s1_proc} 条）与 "
             f"<code>StageA_End</code>（{_esc(s2_info.get('node_id', '-'))}，程序经验 {s2_proc} 条）各跑一次；"
-            f"{'正例计算 ΔEM 与收敛轮次降幅。' if c['polarity'] == 'positive' else '反例验证 5G 满格下不出现负迁移误降档。'}</div>"
-            if is_e4 else ""
+            f"{'正例测 ΔEM 与收敛提速。' if c['polarity'] == 'positive' else '反例测 5G 满格不误降档。'}"
+            if is_e4
+            else ""
         )
+        cases_out.append({
+            "case_id": c["case_id"],
+            "uid": uid,
+            "cat": cat,
+            "badge": badge,
+            "action_desc": action_desc,
+            "mode": m_code,
+            "mode_cn": mode_name_map.get(m_code, ""),
+            "p_code": p_code,
+            "p_cn": dim_name_map.get(p_code, p_code),
+            "pol_cn": "正向" if c["polarity"] == "positive" else "反例",
+            "sec_tags": " / ".join(f"{sc} {dim_name_map.get(sc, '')}".strip() for sc in (c.get("secondary_tags") or [])) or "-",
+            "sim_disp": f"{sim_raw}（{SIM_CN_MAP.get(sim_raw, '')}）" if sim_raw else "无（单轮）",
+            "checkpoint_anchor": c.get("checkpoint_anchor", ""),
+            "frequency_band": c.get("frequency_band", ""),
+            "query_timestamp": c.get("query_timestamp", ""),
+            "is_opt1": is_opt1,
+            "opt1_obj": c.get("user_turn1_structured_opt1") if is_opt1 else None,
+            "user_turn1": str(c.get("user_turn1") or ""),
+            "ref_dlg": build_reference_dialogue(c),
+            "gt_json": json.dumps(gt, ensure_ascii=False, indent=2) if gt is not None else "null",
+            "sim_json": json.dumps(c.get("user_simulator_spec"), ensure_ascii=False, indent=2) if c.get("user_simulator_spec") else "null",
+            "is_cross": "cross_day_plus1" in etags,
+            "has_opt_kqi": "with_optional_kqi" in etags,
+            "has_typo": "typo_variant" in etags,
+            "is_e4": is_e4,
+            "multi_rel": multi_rel,
+            "e4_banner": e4_banner,
+            "audit": audit,
+        })
 
-        cards.append(f"""
-        <article class="case-card {'is-flagged' if flags else ''}" id="card-{_esc(cid)}" data-action="{cat}" data-flagged="{'1' if flags else '0'}" data-cross="{'1' if is_cross else '0'}" data-opt1="{'1' if is_opt1 else '0'}" data-e4="{'1' if is_e4 else '0'}">
-          <header class="case-head">
-            <div class="case-title-row">
-              <span class="badge act-{cat}">{_esc(badge)}</span>
-              <strong class="cid">{_esc(cid)}</strong>
-              <span class="meta-tag">{_esc(m_code)} {_esc(m_cn)}</span>
-              <span class="meta-tag">{_esc(p_code)} {_esc(p_cn)}（{pol_cn}）</span>
-              {pills}
-            </div>
-            <div class="review-ctrl">
-              <label class="chk-label"><input type="checkbox" class="qa-chk" data-cid="{_esc(cid)}" data-state="ok"> 通过</label>
-              <label class="chk-label"><input type="checkbox" class="qa-chk" data-cid="{_esc(cid)}" data-state="issue"> 问题</label>
-              <input type="text" class="qa-note" data-cid="{_esc(cid)}" placeholder="批注...">
-            </div>
-          </header>
-          {e4_banner}
-          <div class="action-banner">
-            <span><strong>参考动作：</strong>{_esc(action_desc)}</span>
-            <span class="ts-meta"><code>{_esc(c['query_timestamp'])}</code> ｜ <code>{_esc(c['checkpoint_anchor'])}</code> ｜ <code>{_esc(c['frequency_band'])}</code></span>
-          </div>
-          <div class="case-grid">
-            <div class="col-left">
-              <div class="sub-h">首轮输入</div>{u1_html}
-              <div class="sub-h">参考问答 <span class="hint-soft">（视被测 Agent 回复动态变化）</span></div>
-              <div class="dialogue-box">{dlg_html}</div>
-            </div>
-            <div class="col-right">
-              <div class="sub-h">标准答案 <code>gold_intent_template</code></div>
-              <pre class="code-box">{_esc(gt_json)}</pre>
-              <div class="sub-h">用户模拟器 <code>user_simulator_spec</code></div>
-              <pre class="code-box sim-box">{_esc(sim_json)}</pre>
-            </div>
-          </div>
-          {flag_html}
-        </article>
-        """)
-
-    dlgs, rows_a = [], []
-    semi_a_cnt = 0
-    nl_a_cnt = 0
-    for ev in u["stage_a_events"]:
-        ck_badges = "".join(f"<span class='ck-tag'>{_esc(lbl)}</span>" for lbl in ck_by_node.get(ev["node_id"], []))
-        if ev["carrier"] == "dialogue":
-            is_sa_opt1 = ev.get("input_modality") == "semi_structured_3gpp_opt1"
-            if is_sa_opt1:
-                semi_a_cnt += 1
-            else:
-                nl_a_cnt += 1
-            mod_badge = "<span class='tag tag-opt1'>半结构化</span>" if is_sa_opt1 else "<span class='tag tag-nl'>自然语言</span>"
-            turn_parts: list[str] = []
-            for t_i, t in enumerate(ev.get("dialogue_turns") or []):
-                who = "用户" if t["role"] == "user" else "助手"
-                if is_sa_opt1 and t_i == 0 and t["role"] == "user":
-                    try:
-                        pretty_j = json.dumps(json.loads(str(t["content"])), ensure_ascii=False, indent=2)
-                    except Exception:
-                        pretty_j = str(t["content"])
-                    turn_parts.append(f"<div class='mini-turn'><strong>{who}（半结构化）：</strong><pre class='opt1-pre'>{_esc(pretty_j)}</pre></div>")
-                else:
-                    turn_parts.append(f"<div class='mini-turn'><strong>{who}：</strong>{_esc(t['content'])}</div>")
-            t_html = "".join(turn_parts)
-            dlgs.append(f"<div class='stage-a-dlg'><div class='dlg-meta'><code>{_esc(ev['node_id'])}</code>{ck_badges} {mod_badge} · <strong>{_esc(ev['role'])}</strong> · {_esc(ev['timestamp'])} · <code>{_esc(ev.get('app'))}</code> · <strong>{_esc(ev.get('venue'))}</strong></div>{t_html}</div>")
-            carrier_lbl = "半结构化" if is_sa_opt1 else "对话(自然语言)"
-            rows_a.append(f"<tr class='row-dlg'><td><code>{_esc(ev['node_id'])}</code>{ck_badges}</td><td>{carrier_lbl}</td><td>{_esc(ev['role'])}</td><td>{_esc(ev['timestamp'])}</td><td>{_esc(ev.get('app'))}</td><td>{_esc(ev.get('venue'))}</td><td>{_esc(ev.get('scope'))}</td></tr>")
-        else:
-            tp = ev["ticket_payload"]
-            st_cls = "row-stall" if ev.get("run_status") == "stalling" else ("row-noise" if "noise" in ev["role"] or "unrelated" in ev["role"] else "")
-            extra_m = ""
-            if tp.get("initial_buffer_ms") is not None:
-                extra_m = f" · buf={int(round(float(tp['initial_buffer_ms'])))}ms"
-            elif tp.get("jitter_ms") is not None:
-                extra_m = f" · jitter={int(round(float(tp['jitter_ms'])))}ms"
-            rows_a.append(
-                f"<tr class='{st_cls}'><td><code>{_esc(ev['node_id'])}</code>{ck_badges}</td><td>单据(结构化)</td><td>{_esc(ev['role'])}</td>"
-                f"<td>{_esc(tp['start_time'])} ({tp['duration_min']}m)</td><td>{_esc(tp['app_id'])}</td><td><code>{_esc(tp['cell_id'])}</code></td>"
-                f"<td>{_esc(tp['rat_type'])} · rtt={tp['rtt_ms']}ms · loss={tp['loss_ratio']} · stall={tp['stalling_duration_s']}s{extra_m}</td></tr>"
-            )
-
-    snap_switcher_html = _render_snapshot_switcher(u)
-    e4_section_html = _render_e4_card(u, snap_by_label)
-    e4_flt_btn = f"<button class='flt-btn' data-lavish-ui='true' data-filter='e4'>E4 留出对照 ({e4_cnt})</button>" if e4_cnt else ""
-    e4_tab_mark = " · E4" if u.get("e4_enabled") else ""
-
-    tab_btn = f"<button class='tab-btn' data-lavish-ui='true' data-tab='{uid}'>{uid} <span class='tab-cnt'>{len(cases)}题{e4_tab_mark}{' · ⚠' + str(u_flags_cnt) if u_flags_cnt else ' · ✓'}</span></button>"
-    panel = f"""
-    <section class="tab-panel" id="panel-{uid}">
-      <div class="section-card">
-        <h2>1. 预生成维度配单与画像（{uid} · {_esc(u['partition'])} 分区）</h2>
-        <div class="profile-grid">
-          <div><strong>真实底库：</strong><code>{_esc(prof['source_seed_id'])}</code>（{_esc(prof['archetype'])} / <strong>{_esc(prof['package_cn'])}</strong> / MOS≥{prof['mos_baseline']}）</div>
-          <div><strong>场所映射：</strong><code>{_esc(json.dumps(prof['location_mapping_hidden'], ensure_ascii=False))}</code></div>
-          <div><strong>私有简称：</strong><code>{_esc(json.dumps(prof['private_aliases'], ensure_ascii=False))}</code></div>
-          <div><strong>故事线因子：</strong>{fc.get('time_span_days')}天 / {_esc(fc.get('density'))} / {_esc(fc.get('topology'))} / TTL={fc.get('ttl_days')}天 / 噪音={_esc(fc.get('noise_band'))} / E4={'开' if fc.get('e4_enabled') else '关'}</div>
-        </div>
-        <div class="table-wrap"><table class="plan-table"><thead><tr><th>题号</th><th>主维度（极性）</th><th>次维度</th><th>交互模式</th><th>输入模态</th><th>用户模拟器</th><th>记忆快照</th><th>初筛</th></tr></thead><tbody>{''.join(plan_rows)}</tbody></table></div>
-      </div>
-      <div class="section-card">
-        <h2>2. Stage A 历史流（{len(u['stage_a_events'])} 条）与 6 节点冻结记忆快照</h2>
-        <div class="stage-a-grid">
-          <div>
-            <div class="sub-h">历史交互（共 {len(dlgs)} 段：自然语言 {nl_a_cnt} 段 + 半结构化 {semi_a_cnt} 段，占 Stage A {len(dlgs)/max(1, len(u['stage_a_events']))*100:.0f}%）</div>{''.join(dlgs)}
-            <details class="fold-box"><summary data-lavish-ui="true">展开全部 {len(u['stage_a_events'])} 条 Stage A 记录（含 6 个快照切点标注）</summary>
-              <div class="table-wrap"><table class="plan-table compact-table"><thead><tr><th>节点 / 快照切点</th><th>载体</th><th>角色</th><th>时间</th><th>应用</th><th>小区/场所</th><th>参数/状态</th></tr></thead><tbody>{''.join(rows_a)}</tbody></table></div>
-            </details>
-          </div>
-          <div>{snap_switcher_html}</div>
-        </div>
-      </div>
-      {e4_section_html}
-      <div class="section-card">
-        <div class="stage-b-bar">
-          <h2>3. Stage B 样本（{len(cases)} 题）</h2>
-          <div class="filter-bar">
-            <button class="flt-btn active" data-lavish-ui="true" data-filter="all">全部</button>
-            <button class="flt-btn" data-lavish-ui="true" data-filter="flagged">待关注 ({u_flags_cnt})</button>
-            {e4_flt_btn}
-            <button class="flt-btn" data-lavish-ui="true" data-filter="fast_path">快路径闭环</button>
-            <button class="flt-btn" data-lavish-ui="true" data-filter="clarify">慢路径澄清</button>
-            <button class="flt-btn" data-lavish-ui="true" data-filter="negotiate">协商/改口</button>
-            <button class="flt-btn" data-lavish-ui="true" data-filter="no_exec">纯咨询/域外</button>
-            <button class="flt-btn" data-lavish-ui="true" data-filter="cross">跨天 +1</button>
-            <button class="flt-btn" data-lavish-ui="true" data-filter="opt1">半结构化</button>
-          </div>
-        </div>
-        <div class="cases-stack">{''.join(cards)}</div>
-      </div>
-    </section>
-    """
-    return tab_btn, panel
+    total_a = len(u["stage_a_events"])
+    user_payload = {
+        "partition": u["partition"],
+        "source_seed_id": prof["source_seed_id"],
+        "archetype": prof["archetype"],
+        "package_cn": prof["package_cn"],
+        "mos_baseline": prof["mos_baseline"],
+        "loc_map_json": json.dumps(prof["location_mapping_hidden"], ensure_ascii=False),
+        "aliases_json": json.dumps(prof["private_aliases"], ensure_ascii=False),
+        "factor_summary": f"{fc.get('time_span_days')}天 / {fc.get('density')} / {fc.get('topology')} / TTL={fc.get('ttl_days')}天 / 噪音={fc.get('noise_band')} / E4={'开' if fc.get('e4_enabled') else '关'}",
+        "e4_enabled": bool(u.get("e4_enabled")),
+        "stage_a_total": total_a,
+        "stage_a_header": f"历史交互（共 {len(stage_a_dlgs)} 段：自然语言 {nl_a_cnt} 段 + 半结构化 {semi_a_cnt} 段，占 Stage A {len(stage_a_dlgs)/max(1, total_a)*100:.0f}%）",
+        "stage_a_dlgs": stage_a_dlgs,
+        "snapshots": snaps_out,
+        "coop_rows": coop_rows,
+        "lineage_rows": lineage_rows,
+        "e4_card_html": _render_e4_card(u, snap_by_label),
+        "cases": cases_out,
+    }
+    return user_payload, cases_out, red_cnt, yel_cnt
 
 
 def build_and_write_qa_workbench(
@@ -1035,62 +993,74 @@ def build_and_write_qa_workbench(
     run_summary: dict[str, Any],
     user_plans: list[dict[str, Any]],
 ) -> Path:
-    """Build and atomically write the interactive HTML QA & config/coverage workbench."""
+    """Build and atomically write the lazy-rendered interactive HTML QA & config/coverage workbench."""
     users = sorted(samples, key=lambda u: u["persona_id"])
     dim_name_map = {d["code"]: d["name"] for d in registry.get("minimal_dimensions") or []}
     mode_name_map = {m["code"]: m["name"] for m in registry.get("interaction_modes") or []}
+    rule_engine = BusinessRuleEngine(cfg["business_rules"])
+    cap_reg = cfg.get("capability_registry") or load_config().get("capability_registry")
 
-    all_flagged: list[tuple[str, str, str, list[str]]] = []
+    users_payload: dict[str, Any] = {}
+    triage_cases: list[dict[str, Any]] = []
     tab_btns: list[str] = []
-    user_panels: list[str] = []
-    for u in users:
-        btn, pnl = _render_user_panel(u, dim_name_map, mode_name_map, all_flagged)
-        tab_btns.append(btn)
-        user_panels.append(pnl)
+    empty_panels: list[str] = []
 
-    flagged_rows = "".join(
-        f"<tr><td><strong>{uid}</strong></td>"
-        f"<td><button class='jump-link' data-lavish-ui='true' data-jump-user='{uid}' data-jump-card='card-{_esc(cid)}'>{_esc(cid)}</button></td>"
-        f"<td><code>{_esc(m)}</code> {_esc(mode_name_map.get(m, ''))}</td>"
-        f"<td>{''.join(f'<div>• {_esc(f)}</div>' for f in fl)}</td></tr>"
-        for uid, cid, m, fl in all_flagged
-    ) or "<tr><td colspan='4' style='color:var(--ok-fg);font-weight:600;'>全部样本初筛通过，0 待修项。</td></tr>"
+    for u in users:
+        uid = u["persona_id"]
+        u_data, u_cases, red_c, yel_c = _build_user_data(u, dim_name_map, mode_name_map, rule_engine, cap_reg)
+        users_payload[uid] = u_data
+        triage_cases.extend(u_cases)
+        e4_mark = " · E4" if u.get("e4_enabled") else ""
+        sev_mark = f" · 红{red_c}" if red_c else (f" · 黄{yel_c}" if yel_c else " · ✓")
+        tab_btns.append(
+            f"<button class='tab-btn' data-lavish-ui='true' data-tab='{_esc(uid)}'>{_esc(uid)} "
+            f"<span class='tab-cnt'>{len(u_cases)}题{e4_mark}{sev_mark}</span></button>"
+        )
+        empty_panels.append(f"<section class='tab-panel' id='panel-{_esc(uid)}'></section>")
+
+    triage_cases.sort(key=lambda c: (SEV_ORDER.get(c["audit"]["severity"], 2), c["uid"], c["case_id"]))
+    red_tot = sum(1 for c in triage_cases if c["audit"]["severity"] == "red")
+    yel_tot = sum(1 for c in triage_cases if c["audit"]["severity"] == "yellow")
+
+    wb_data = {
+        "users": users_payload,
+        "userOrder": [u["persona_id"] for u in users],
+        "triageOrder": [c["case_id"] for c in triage_cases],
+        "mosConfig": (cfg.get("business_rules") or {}).get("mos") or {},
+    }
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="zh-CN" data-theme="parchment">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{_esc(run_id)} · 混合记忆数据展示与质检</title>
+<title>{_esc(run_id)} · 混合记忆数据展示与质检工作台</title>
 <style>{WORKBENCH_CSS}</style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><code>{_esc(run_id)}</code> · 混合记忆数据展示与质检</div>
+  <div class="brand"><code>{_esc(run_id)}</code> · 混合记忆数据展示与质检工作台</div>
   <div class="top-actions">
+    <span class="kb-hint">快捷键：J/K 切题 · 1 通过 · 2 问题 · E 证据链</span>
     <button class="btn" id="themeBtn" data-lavish-ui="true">切换 GitHub 主题</button>
-    <button class="btn btn-primary" id="copyNotesBtn" data-lavish-ui="true">复制批注</button>
+    <button class="btn btn-primary" id="copyNotesBtn" data-lavish-ui="true">复制分类问题清单</button>
   </div>
 </header>
 <nav class="step-bar">
   <button class="tab-btn active" data-lavish-ui="true" data-tab="architecture">构造与质检总览</button>
-  <button class="tab-btn" data-lavish-ui="true" data-tab="config">配置文件 <span class="tab-cnt">全局 + {len(user_plans)}人配单</span></button>
+  <button class="tab-btn" data-lavish-ui="true" data-tab="config">配置文件与 MOS <span class="tab-cnt">{len(user_plans)}人配单</span></button>
   <button class="tab-btn" data-lavish-ui="true" data-tab="coverage">维度覆盖统计 <span class="tab-cnt">{run_summary['covered_modes_count']}模式</span></button>
-  <button class="tab-btn" data-lavish-ui="true" data-tab="overview">待修项 <span class="tab-cnt">{len(all_flagged)} / {run_summary['total_sessions']}</span></button>
+  <button class="tab-btn" data-lavish-ui="true" data-tab="triage">审核队列（红黄绿优先） <span class="tab-cnt">红{red_tot} / 黄{yel_tot}</span></button>
   {''.join(tab_btns)}
 </nav>
 <main>
-  <section class="tab-panel active" id="panel-architecture">{_render_overview_tab(cfg, run_summary)}</section>
-  <section class="tab-panel" id="panel-config">{_render_config_tab(cfg, user_plans, registry)}</section>
+  <section class="tab-panel active" id="panel-architecture">{_render_overview_tab(cfg)}</section>
+  <section class="tab-panel" id="panel-config">{_render_config_tab(cfg, user_plans)}</section>
   <section class="tab-panel" id="panel-coverage">{_render_coverage_tab(users, qc_report, run_summary, registry)}</section>
-  <section class="tab-panel" id="panel-overview">
-    <div class="section-card">
-      <h2>自动初筛待修项（{len(all_flagged)} / {run_summary['total_sessions']} 题）</h2>
-      <div class="table-wrap"><table class="plan-table"><thead><tr><th>用户</th><th>题号</th><th>交互模式</th><th>问题描述</th></tr></thead><tbody>{flagged_rows}</tbody></table></div>
-    </div>
-  </section>
-  {''.join(user_panels)}
+  <section class="tab-panel" id="panel-triage">{_render_triage_tab(triage_cases)}</section>
+  {''.join(empty_panels)}
 </main>
+<script id="wb-data" type="application/json">{_safe_json_for_script(wb_data)}</script>
 <script>{WORKBENCH_JS_TEMPLATE.replace('__RUN_ID__', _esc(run_id))}</script>
 </body>
 </html>
@@ -1100,5 +1070,5 @@ def build_and_write_qa_workbench(
     tmp = out_path.with_suffix(".html.tmp")
     tmp.write_text(html_doc, encoding="utf-8")
     tmp.replace(out_path)
-    logger.info("Generated QA workbench -> %s (flagged=%d)", out_path, len(all_flagged))
+    logger.info("Generated lazy QA workbench -> %s (red=%d, yellow=%d, total=%d)", out_path, red_tot, yel_tot, len(triage_cases))
     return out_path

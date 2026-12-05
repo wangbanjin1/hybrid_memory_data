@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from src.pipeline.capability_plan import validate_capability_plan
 from src.pipeline.llm_generator import REQUIRED_3GPP_OPT1_KEYS, check_clean_text
 from src.pipeline.memory_state_machine import (
     DIALOGUE_MANDATORY_ROLES,
@@ -39,6 +40,7 @@ FORBIDDEN_AGENT_VIEW_KEYS = {
     "gold_procedural_count",
     "gold_intent_template",
     "gold_3gpp_intent",
+    "capability_plan",
     "gold_evidence_node_ids",
     "forbidden_evidence_node_ids",
     "user_simulator_spec",
@@ -234,10 +236,10 @@ def validate_sample_deterministic(
             if bool(case.get("requires_memory")) != bool(pspec["requires_memory"]):
                 c_errs.append(f"PRIMITIVE_REQ_MEM_MISMATCH:{cid}:{prim}")
 
-        # Checkpoint timestamp causality check
+        # Checkpoint timestamp causality check (supports all realized intermediate checkpoints)
         ckpt_anchor = case.get("checkpoint_anchor", "StageA_End")
-        if ckpt_anchor == "During_TTL" and "During_TTL" in snap_by_label:
-            anchor_ts = snap_by_label["During_TTL"]["timestamp"]
+        if ckpt_anchor in snap_by_label:
+            anchor_ts = snap_by_label[ckpt_anchor]["timestamp"]
         else:
             anchor_ts = stage_a_end_ts
         if anchor_ts and case["query_timestamp"] <= anchor_ts:
@@ -278,6 +280,10 @@ def validate_sample_deterministic(
             _validate_intent_template(cid, tpl, pkg, rule_engine, case["query_timestamp"], c_errs)
             if not case.get("gold_3gpp_intent"):
                 c_errs.append(f"MISSING_GOLD_3GPP_OPTION2:{cid}")
+            cap_plan = case.get("capability_plan")
+            if cap_plan is not None:
+                for ce in validate_capability_plan(cap_plan, cfg.get("capability_registry")):
+                    c_errs.append(f"CAPABILITY_PLAN_INVALID:{cid}:{ce}")
 
         # Universal Stage B simulator spec & resolution consistency check (V4: ALL cases including I1.*)
         sim = case.get("user_simulator_spec")
@@ -310,6 +316,31 @@ def validate_sample_deterministic(
     }
 
 
+def _check_window_arithmetic(
+    cid: str,
+    st: str | None,
+    et: str | None,
+    dur: Any,
+    target_date: str | None,
+    query_ts: str,
+    errors: list[str],
+) -> None:
+    if not (st and et and dur is not None):
+        return
+    t1 = datetime.strptime(st, "%H:%M")
+    t2 = datetime.strptime(et, "%H:%M")
+    diff = int((t2 - t1).total_seconds() // 60)
+    if diff < 0:
+        diff += 1440
+    if diff != int(dur):
+        errors.append(f"TIME_ARITHMETIC_MISMATCH:{cid}:{st}-{et}!={dur}m")
+    q_dt = datetime.strptime(query_ts, "%Y-%m-%d %H:%M:%S")
+    td = target_date or q_dt.strftime("%Y-%m-%d")
+    target_start_dt = datetime.strptime(f"{td} {st}:00", "%Y-%m-%d %H:%M:%S")
+    if target_start_dt <= q_dt:
+        errors.append(f"QUERY_AFTER_START_TIME:{cid}:q={query_ts}>=target={target_start_dt}")
+
+
 def _validate_intent_template(
     cid: str,
     tpl: dict[str, Any],
@@ -318,24 +349,23 @@ def _validate_intent_template(
     query_ts: str,
     errors: list[str],
 ) -> None:
-    st, et, dur = tpl.get("start_time"), tpl.get("end_time"), tpl.get("duration_min")
-    if st and et and dur is not None:
-        t1 = datetime.strptime(st, "%H:%M")
-        t2 = datetime.strptime(et, "%H:%M")
-        diff = int((t2 - t1).total_seconds() // 60)
-        if diff < 0:
-            diff += 1440
-        if diff != int(dur):
-            errors.append(f"TIME_ARITHMETIC_MISMATCH:{cid}:{st}-{et}!={dur}m")
-        q_dt = datetime.strptime(query_ts, "%Y-%m-%d %H:%M:%S")
-        target_date = tpl.get("target_date") or q_dt.strftime("%Y-%m-%d")
-        target_start_dt = datetime.strptime(f"{target_date} {st}:00", "%Y-%m-%d %H:%M:%S")
-        if target_start_dt <= q_dt:
-            errors.append(f"QUERY_AFTER_START_TIME:{cid}:q={query_ts}>=target={target_start_dt}")
+    _check_window_arithmetic(
+        cid, tpl.get("start_time"), tpl.get("end_time"), tpl.get("duration_min"), tpl.get("target_date"), query_ts, errors
+    )
 
     baseline = rule_engine.package_baseline(pkg_tier)
     sub_intents = tpl.get("multi_intents") if isinstance(tpl.get("multi_intents"), list) else [tpl]
     for idx, sub in enumerate(sub_intents):
+        if isinstance(tpl.get("multi_intents"), list):
+            _check_window_arithmetic(
+                f"{cid}[{idx}]",
+                sub.get("start_time"),
+                sub.get("end_time"),
+                sub.get("duration_min"),
+                sub.get("target_date") or tpl.get("target_date"),
+                query_ts,
+                errors,
+            )
         app_id = sub.get("app")
         biz_id = sub.get("business_id") or (rule_engine.resolve_business_id(app_id, sub.get("sub_service")) if app_id else None)
         kqi = sub.get("kqi")
@@ -517,22 +547,39 @@ def compute_three_granularity_stats(
     for d in enabled_dims:
         dim_matrix[d["code"]] = {
             "code": d["code"], "name": d["name"], "module": d["module"],
+            "cross_cutting": False,
             "primary_pos": 0, "primary_neg": 0, "primary_total": 0, "expanded_total": 0,
         }
+    for d in registry["minimal_dimensions"]:
+        if d.get("enabled", True) and d.get("cross_cutting_capability"):
+            pos_ret = sum(1 for c in all_cases if c.get("requires_memory"))
+            neg_ret = sum(1 for c in all_cases if not c.get("requires_memory"))
+            dim_matrix[d["code"]] = {
+                "code": d["code"], "name": d["name"], "module": d["module"],
+                "cross_cutting": True,
+                "primary_pos": 0, "primary_neg": 0, "primary_total": 0,
+                "retrieval_pos_count": pos_ret,
+                "retrieval_neg_count": neg_ret,
+                "expanded_total": pos_ret + neg_ret,
+            }
     for c in all_cases:
         pt = c["primary_tag"]
-        if pt in dim_matrix:
+        if pt in dim_matrix and not dim_matrix[pt].get("cross_cutting"):
             dim_matrix[pt]["primary_total"] += 1
             if c["polarity"] == "positive":
                 dim_matrix[pt]["primary_pos"] += 1
             else:
                 dim_matrix[pt]["primary_neg"] += 1
         for tag in [pt] + list(c.get("secondary_tags") or []):
-            if tag in dim_matrix:
+            if tag in dim_matrix and not dim_matrix[tag].get("cross_cutting"):
                 dim_matrix[tag]["expanded_total"] += 1
 
     gaps: list[dict[str, Any]] = []
     for code, row in dim_matrix.items():
+        if row.get("cross_cutting"):
+            if row.get("retrieval_pos_count", 0) == 0:
+                gaps.append({"code": code, "polarity": "positive", "reason": "zero_retrieval_positive"})
+            continue
         if row["primary_pos"] == 0:
             gaps.append({"code": code, "polarity": "positive", "reason": "zero_primary_positive"})
         if row["primary_neg"] == 0:

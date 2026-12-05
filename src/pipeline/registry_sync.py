@@ -49,9 +49,10 @@ DEFAULT_DIMENSION_BINDINGS: dict[str, dict[str, Any]] = {
     },
     "M3": {
         "enabled": True,
-        "quota_weight": 1.0,
-        "evaluatable_in_stage_b": True,
-        "default_requires_memory": False,
+        "quota_weight": 0.0,
+        "evaluatable_in_stage_b": False,
+        "cross_cutting_capability": True,
+        "default_requires_memory": True,
         "positive_primitive": "m3_targeted_memory_retrieval",
         "negative_primitive": "m3_irrelevant_frr_nir_guard",
         "pos_complexity": "small_model",
@@ -163,6 +164,8 @@ DEFAULT_DIMENSION_BINDINGS: dict[str, dict[str, Any]] = {
 
 # Aggregate E1-E3 are computed across the full run rather than single standalone tasks.
 AGGREGATE_ONLY_DIMENSIONS = {"E1", "E2", "E3"}
+# Cross-cutting capabilities (e.g. M3 retrieval) are observed on every Stage B case via process logs rather than standalone primary tasks.
+CROSS_CUTTING_CAPABILITY_DIMENSIONS = {"M3"}
 
 
 def _sha256_file(path: Path) -> str:
@@ -422,9 +425,23 @@ def load_effective_registry(cfg: dict[str, Any], force_sync: bool = False) -> di
         by_code[code] = entry
 
     effective["minimal_dimensions"] = list(by_code.values())
+
+    mode_overrides: dict[str, dict[str, Any]] = ov.get("mode_overrides") or {}
+    modes_by_code: dict[str, dict[str, Any]] = {}
+    for m in effective.get("interaction_modes") or []:
+        mcode = m["code"]
+        if mcode in mode_overrides:
+            m.update(mode_overrides[mcode])
+        modes_by_code[mcode] = m
+    for cm in ov.get("custom_modes") or []:
+        modes_by_code[cm["code"]] = copy.deepcopy(cm)
+    effective["interaction_modes"] = list(modes_by_code.values())
+
     effective["override_applied"] = {
         "disabled": sorted(disabled),
         "overridden": sorted(dim_overrides.keys()),
         "custom_added": [c["code"] for c in (ov.get("custom_dimensions") or [])],
+        "modes_overridden": sorted(mode_overrides.keys()),
+        "custom_modes_added": [c["code"] for c in (ov.get("custom_modes") or [])],
     }
     return effective

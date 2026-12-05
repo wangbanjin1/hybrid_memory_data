@@ -369,10 +369,13 @@ class BusinessRuleEngine:
             },
         }
 
-    def export_rag_rules_document(self) -> dict[str, Any]:
+    def export_rag_rules_document(
+        self,
+        capability_registry: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """Export frozen read-only RAG business rules for Stage B evaluation mounting."""
         mos_map = self.mos_cfg["mapping"]
-        return {
+        doc = {
             "schema_version": "4.0",
             "source_alignment": "game_solving_v1_and_3gpp_intent",
             "packages": self.packages,
@@ -424,3 +427,6 @@ class BusinessRuleEngine:
                 "degradation_judgment": "Any ticket hitting poor_stalling on its business thresholds (or 4G passive coverage drop with elevated rtt/stalling) is degraded/stalling and must not be treated as voluntary user preference.",
             },
         }
+        if capability_registry:
+            doc["capability_registry"] = capability_registry
+        return doc

@@ -26,6 +26,7 @@ REPLACE_DICT_KEYS = {
     "app_catalog",
     "formula_groups",
     "mapping",
+    "capability_registry",
 }
 
 ALLOWED_INPUT_MODALITIES = {"natural_language", "semi_structured_3gpp_opt1"}

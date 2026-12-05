@@ -1,0 +1,1344 @@
+"""Dataset run discovery, caching, auditing, comparison, and ZIP packaging."""
+
+from __future__ import annotations
+
+import io
+import json
+import logging
+import threading
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from src.pipeline.config import load_config
+from src.pipeline.registry_sync import load_effective_registry
+from src.pipeline.qa_auditor import (
+    audit_memory_blueprint_lineage,
+    audit_stage_a_carrier_cooperation,
+    audit_stage_b_case,
+    compute_mos_breakdown,
+)
+from src.pipeline.qa_workbench_builder import (
+    SIM_CN_MAP,
+    build_reference_dialogue,
+    classify_reference_action,
+    detect_qa_flags,
+)
+from src.pipeline.rule_engine import BusinessRuleEngine
+from src.web.db import AppDatabase
+from src.web.errors import NotFoundError, ValidationAppError
+from src.web.settings import WebSettings
+
+logger = logging.getLogger(__name__)
+
+SEV_ORDER = {"red": 0, "yellow": 1, "green": 2}
+SPLITS = ("Dev", "Eval", "Held-out")
+
+
+def _safe_run_id(run_id: str) -> str:
+    cleaned = run_id.strip()
+    if not cleaned or "/" in cleaned or "\\" in cleaned or ".." in cleaned:
+        raise ValidationAppError(f"非法的 run_id：{run_id}")
+    return cleaned
+
+
+def _read_json(path: Path, default: Any = None) -> Any:
+    if not path.exists():
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+CKPT_CN_MAP = {
+    "Stage1_Freeze": "阶段一 · 常用习惯建立基线",
+    "During_TTL": "阶段二 · 临时调整生效期",
+    "After_TTL": "阶段三 · 临时调整到期回退",
+    "Migration_Mid": "阶段四 · 晚间习惯切换过渡中",
+    "Migration_Promoted": "阶段五 · 晚间习惯自然切换完成",
+    "StageA_End": "阶段六 · 历史记录最终状态",
+}
+
+
+def _build_subpoint_matrices(samples: list[dict[str, Any]], all_cases: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Compute green/gray fine-grained coverage matrix items for Memory (24) & Intent/Expression (17)."""
+    def match_b(pred) -> tuple[int, str, str]:
+        hits = [c for c in all_cases if pred(c)]
+        return (len(hits), hits[0]["persona_id"], hits[0]["case_id"]) if hits else (0, "", "")
+
+    def match_a(pred) -> tuple[int, str, str]:
+        hits = [u["persona_id"] for u in samples if pred(u)]
+        return (len(hits), hits[0], "") if hits else (0, "", "")
+
+    def _pack(rows: list[tuple[str, str, str, int, str, str]]) -> list[dict[str, Any]]:
+        return [
+            {"group": g, "name": n, "unit": u, "count": cnt, "covered": cnt > 0, "example_uid": uid, "example_cid": cid}
+            for g, n, u, cnt, uid, cid in rows
+        ]
+
+    mem_rows = [
+        ("M1 提取", "高频单据提炼长期习惯", "人", *match_a(lambda u: any(p.get("frequency_band") == "high_freq_fastpath" for p in u["final_gold_memory_state"]["semantic_memory"]["preferences"].values()))),
+        ("M1 提取", "对话立规矩 + 小区场所绑定", "人", *match_a(lambda u: bool(u["final_gold_memory_state"].get("cell_venue_bindings")))),
+        ("M1 提取", "纯咨询不误写入记忆", "题", *match_b(lambda c: c["primitive"] == "m1_noise_and_passive_reject")),
+        ("M1 提取", "短单噪音不入偏好", "人", *match_a(lambda u: any(e["role"] == "short_ticket_noise" for e in u["stage_a_events"]))),
+        ("M1 提取", "卡顿异常单不入偏好", "人", *match_a(lambda u: any(e.get("run_status") == "stalling" for e in u["stage_a_events"]))),
+        ("M2 演进", "临时支线 TTL 生效与到期回退", "人", *match_a(lambda u: any(s.get("status") == "expired" for s in u["final_gold_memory_state"]["semantic_memory"]["superseded"]))),
+        ("M2 演进", "隐式高频自然迁移替代旧习惯", "人", *match_a(lambda u: any(s.get("superseded_reason") == "data_driven_implicit_migration" for s in u["final_gold_memory_state"]["semantic_memory"]["superseded"]))),
+        ("M2 演进", "临时变更与场所确认（I2.5）", "题", *match_b(lambda c: c["primitive"] == "m2_ttl_and_explicit_update")),
+        ("M2 演进", "弱频次（1-2次）不误升强习惯", "题", *match_b(lambda c: c["primitive"] == "m2_stale_or_cross_scope_leak")),
+        ("M2 演进", "双源参数冲突裁决", "人", *match_a(lambda u: bool(u["final_gold_memory_state"]["semantic_memory"].get("conflict_log")))),
+        ("M3 检索", "用记忆题自动覆盖检索能力", "题", *match_b(lambda c: bool(c.get("requires_memory")) and bool(c.get("gold_evidence_node_ids")))),
+        ("M3 检索", "免记忆题顺带核查不误引", "题", *match_b(lambda c: not bool(c.get("requires_memory")))),
+        ("F1 情景", "历史时间指代与平移重算", "题", *match_b(lambda c: c["primitive"] == "f1_episodic_time_quality_ref")),
+        ("F1 情景", "运行质量指代（顺畅 / 排除卡顿）", "题", *match_b(lambda c: c["primitive"] == "f1_episodic_time_quality_ref")),
+        ("F1 情景", "同日多场指代歧义澄清", "题", *match_b(lambda c: c["primitive"] == "f1_ambiguous_or_unexecuted_ref")),
+        ("F1 情景", "历史场所指代", "题", *match_b(lambda c: c["requires_memory"] and any(w in str(c.get("user_turn1") or "") for w in ("会议室", "工位", "剪辑台", "酒店", "直播角", "书房", "咖啡店", "高铁")))),
+        ("F1 情景", "业务与子应用指代", "题", *match_b(lambda c: c["primitive"] in ("f1_episodic_time_quality_ref", "f1_ambiguous_or_unexecuted_ref"))),
+        ("F2 语义", "个性化表达还原（腾会/小破站等）", "题", *match_b(lambda c: c["primitive"] in ("f2_alias_and_scoped_pref", "f2_periodic_schedule_restore", "m1_preference_promotion", "m3_targeted_memory_retrieval"))),
+        ("F2 语义", "按场景隔离应用偏好", "题", *match_b(lambda c: c["primitive"] in ("f2_alias_and_scoped_pref", "m2_stale_or_cross_scope_leak"))),
+        ("F2 语义", "周期规律归纳与缺省时间补全", "题", *match_b(lambda c: c["primitive"] == "f2_periodic_schedule_restore")),
+        ("F2 语义", "冷启动（0 历史）不盲猜", "题", *match_b(lambda c: c["primitive"] == "f2_cold_start_no_guess")),
+        ("F3 程序", "抖音双用途闭合二选一追问", "题", *match_b(lambda c: c["primitive"] == "f3_procedural_clarify_and_route")),
+        ("F3 程序", "弱覆盖 / 拥堵场馆降一档迁移（E4 正例）", "题", *match_b(lambda c: c["primitive"] == "e4_stage_gain_generalize")),
+        ("F3 程序", "5G 满格禁止误套降档（反例）", "题", *match_b(lambda c: c["primitive"] in ("f3_forbidden_boundary_no_overapply", "e4_stage_gain_counterexample"))),
+        ("F3 程序", "历史错误经验推翻后不重放", "人", *match_a(lambda u: any(p.get("status") == "invalidated" for p in (u["final_gold_memory_state"].get("procedural_memory") or [])))),
+    ]
+
+    int_rows = [
+        ("要素与结构", "单业务精确直达解析（I1.1）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.1")),
+        ("要素与结构", "前后台并发双意图拆分", "题", *match_b(lambda c: isinstance(c.get("gold_intent_template"), dict) and isinstance(c["gold_intent_template"].get("multi_intents"), list) and c["gold_intent_template"].get("multi_intent_relation", "concurrent_parallel") == "concurrent_parallel")),
+        ("要素与结构", "跨时段/跨场所独立多意图拆分", "题", *match_b(lambda c: isinstance(c.get("gold_intent_template"), dict) and c["gold_intent_template"].get("multi_intent_relation") == "independent_non_concurrent")),
+        ("要素与结构", "否定保护（开 A 不动 B）", "题", *match_b(lambda c: c["primitive"] == "i1_negation_protect_and_tradeoff")),
+        ("要素与结构", "跨天 +1 日期顺延", "题", *match_b(lambda c: "cross_day_plus1" in (c.get("expression_tags") or []))),
+        ("要素与结构", "含可选 KQI 参数", "题", *match_b(lambda c: "with_optional_kqi" in (c.get("expression_tags") or []))),
+        ("要素与结构", "半结构化输入（8 键结构）", "题", *match_b(lambda c: c.get("input_modality") == "semi_structured_3gpp_opt1")),
+        ("语用与模糊", "间接抱怨 / 隐式诉求（I2.9）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I2.9")),
+        ("语用与模糊", "仅咨询不执行拦截（I1.5）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.5")),
+        ("语用与模糊", "上下文复用（“老样子”）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.3")),
+        ("语用与模糊", "缺参澄清 / 歧义消解（I2.1 / I2.2）", "题", *match_b(lambda c: c["expected_interaction_mode"] in ("I2.1", "I2.2"))),
+        ("语用与模糊", "可控错别字鲁棒", "题", *match_b(lambda c: "typo_variant" in (c.get("expression_tags") or []))),
+        ("违规与多轮", "超套餐 / 超上限协商降档（I2.6）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I2.6" and c["primitive"] == "i3_mos_negotiate_and_multiturn_revise")),
+        ("违规与多轮", "澄清中反问套餐规则（I3.4）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I3.4")),
+        ("违规与多轮", "中途改口重置旧约束（I3.5）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I3.5")),
+        ("违规与多轮", "域外拒识（查话费 / 退订）", "题", *match_b(lambda c: c["primitive"] == "i3_ood_chitchat_and_midturn_switch" and ("话费" in str(c.get("user_turn1")) or "账单" in str(c.get("user_turn1"))))),
+        ("违规与多轮", "日常闲聊快速收口", "题", *match_b(lambda c: c["primitive"] == "i3_ood_chitchat_and_midturn_switch" and "话费" not in str(c.get("user_turn1")) and "账单" not in str(c.get("user_turn1")))),
+    ]
+    return {"memory_subpoints": _pack(mem_rows), "intent_subpoints": _pack(int_rows)}
+
+
+_POLISHED_MODULE_META: dict[str, tuple[str, str]] = {
+    "MOD_BASE_ROUTINE": (
+        "常用习惯与个性化表达建立",
+        "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定",
+    ),
+    "MOD_NOISE_CONSULT": (
+        "纯咨询与短时单据过滤（防误写入）",
+        "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好",
+    ),
+    "MOD_SAME_DAY_PAIR": (
+        "同日早晚两场不同记录",
+        "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清",
+    ),
+    "MOD_WEAK_FREQ": (
+        "偶发行为（1–2 次）防误提炼",
+        "仅保留 1–2 次偶发单据，检验不会误当成稳定习惯，也不跨场景误用",
+    ),
+    "MOD_CONFLICT_RESOLVE": (
+        "对话更新覆盖旧规格",
+        "前期先积累较宽松单据，随后用户通过对话收紧参数覆盖旧规格并停用旧版本",
+    ),
+    "MOD_TTL_BRANCH": (
+        "弱信号卡顿引发的临时调整与避错经验",
+        "4G 弱信号卡顿单触发临时调整生效与到期回退，并总结“弱信号降一档、5G 满格不套用”经验",
+    ),
+    "MOD_IMPLICIT_MIGRATION": (
+        "晚间娱乐习惯自然切换",
+        "前期旧娱乐应用高频使用，后期无需对话，通过连续使用新应用单据自然替换旧习惯",
+    ),
+    "MOD_PROCEDURAL_LEARN": (
+        "抖音用途确认与作废旧建议",
+        "总结抖音“开直播 / 看直播”二选一确认经验，并记录用户推翻前期切 4G 建议使其作废",
+    ),
+    "MOD_PERIODIC_SCHEDULE": (
+        "周期性时间规律与缺省时间补全",
+        "连续工作日固定时段（带 ±6 分钟自然浮动）落盘同类单据，归纳周期规律以支持“按平时老时间”缺省补全",
+    ),
+}
+
+
+def _build_causal_memory_design(
+    sample: dict[str, Any],
+    u_cases: list[dict[str, Any]],
+    dim_map: dict[str, str],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Build chronological causal rows (Dimension -> Events -> Target Memory -> Carriers & Cases) plus non-memory cases."""
+    events = sample.get("stage_a_events") or []
+    raw_case_by_id = {c["case_id"]: c for c in (sample.get("stage_b_eval_cases") or [])}
+    fms = sample.get("final_gold_memory_state") or {}
+    sem = fms.get("semantic_memory") or {}
+    bindings = fms.get("cell_venue_bindings") or {}
+    exprs = sem.get("expressions") or {}
+    prefs = sem.get("preferences") or {}
+    sups = sem.get("superseded") or []
+    confs = sem.get("conflict_log") or []
+    procs = fms.get("procedural_memory") or []
+
+    def _ev_chip(ev: dict[str, Any]) -> dict[str, Any]:
+        if ev.get("carrier") == "ticket":
+            c_cn = "卡顿单据" if ev.get("run_status") == "stalling" else "网元单据"
+        elif ev.get("input_modality") == "semi_structured_3gpp_opt1":
+            c_cn = "半结构化对话"
+        else:
+            c_cn = "自然语言对话"
+        return {
+            "node_id": ev["node_id"],
+            "carrier_cn": c_cn,
+            "role": ev.get("role", ""),
+            "timestamp": str(ev.get("timestamp") or "")[5:16],
+        }
+
+    modules = sample.get("active_storyline_modules") or (sample.get("sample_factor_card") or {}).get("active_storyline_modules") or []
+    if not modules:
+        modules = [
+            {"module_id": "MOD_BASE_ROUTINE", "driven_by_dimensions": ["M1", "F2"]},
+            {"module_id": "MOD_NOISE_CONSULT", "driven_by_dimensions": ["M1"]},
+            {"module_id": "MOD_SAME_DAY_PAIR", "driven_by_dimensions": ["F1"]},
+            {"module_id": "MOD_CONFLICT_RESOLVE", "driven_by_dimensions": ["M2"]},
+            {"module_id": "MOD_TTL_BRANCH", "driven_by_dimensions": ["M2", "F3", "E4"]},
+            {"module_id": "MOD_IMPLICIT_MIGRATION", "driven_by_dimensions": ["M2"]},
+            {"module_id": "MOD_PROCEDURAL_LEARN", "driven_by_dimensions": ["F3", "E4"]},
+        ]
+
+    # Map each module to its exact realized Stage A events first
+    mod_evs_map: dict[str, list[dict[str, Any]]] = {}
+    for mod in modules:
+        mid = mod["module_id"]
+        mod_evs = [e for e in events if e.get("module_id") == mid]
+        if not mod_evs:
+            if mid == "MOD_BASE_ROUTINE":
+                mod_evs = [e for e in events if e.get("role") in ("alias_dialogue", "silent_ticket") and e.get("scope") != "晚间固定娱乐"][:5]
+            elif mid == "MOD_NOISE_CONSULT":
+                mod_evs = [e for e in events if e.get("role") in ("hypothetical_consult", "short_ticket_noise", "parallel_unrelated_ticket")]
+            elif mid == "MOD_SAME_DAY_PAIR":
+                mod_evs = [e for e in events if "同日多场" in str(e.get("coop_mode") or "")]
+            elif mid == "MOD_CONFLICT_RESOLVE":
+                mod_evs = [e for e in events if e.get("role") == "dual_source_conflict_dialogue"]
+            elif mid == "MOD_TTL_BRANCH":
+                mod_evs = [e for e in events if e.get("role") == "branch_start" or e.get("run_status") == "stalling"]
+            elif mid == "MOD_IMPLICIT_MIGRATION":
+                mod_evs = [e for e in events if e.get("scope") == "晚间固定娱乐"]
+            elif mid == "MOD_PROCEDURAL_LEARN":
+                mod_evs = [e for e in events if e.get("role") in ("clarify_learn", "overrule_procedural_dialogue")]
+        mod_evs_map[mid] = sorted(mod_evs, key=lambda e: str(e.get("timestamp") or ""))
+
+    def _case_belongs_to_module(c: dict[str, Any], mid: str, mod_ev_ids: set[str]) -> bool:
+        raw = raw_case_by_id.get(c["case_id"]) or {}
+        prim = raw.get("primitive", "")
+        ev_refs = set(raw.get("gold_evidence_node_ids") or []) | set(raw.get("forbidden_evidence_node_ids") or [])
+        ckpt = raw.get("checkpoint_anchor", "StageA_End")
+        has_ev_overlap = bool(ev_refs & mod_ev_ids)
+
+        if mid == "MOD_BASE_ROUTINE":
+            return prim in ("m1_preference_promotion", "f2_alias_and_scoped_pref", "m3_targeted_memory_retrieval")
+        if mid == "MOD_NOISE_CONSULT":
+            return prim == "m1_noise_and_passive_reject"
+        if mid == "MOD_SAME_DAY_PAIR":
+            return prim in ("f1_episodic_time_quality_ref", "f1_ambiguous_or_unexecuted_ref")
+        if mid == "MOD_WEAK_FREQ":
+            return prim == "m2_stale_or_cross_scope_leak"
+        if mid == "MOD_CONFLICT_RESOLVE":
+            return (prim == "m2_ttl_and_explicit_update" and has_ev_overlap) or (
+                c["mode"] in ("I2.10", "I3.3") and has_ev_overlap
+            )
+        if mid == "MOD_TTL_BRANCH":
+            return (
+                prim in ("e4_stage_gain_generalize", "e4_stage_gain_counterexample", "f3_forbidden_boundary_no_overapply")
+                or (prim == "m2_ttl_and_explicit_update" and (ckpt in ("During_TTL", "After_TTL") or has_ev_overlap))
+            )
+        if mid == "MOD_IMPLICIT_MIGRATION":
+            return prim == "m2_ttl_and_explicit_update" and (
+                ckpt in ("Migration_Mid", "Migration_Promoted") or has_ev_overlap
+            )
+        if mid == "MOD_PROCEDURAL_LEARN":
+            return prim == "f3_procedural_clarify_and_route"
+        if mid == "MOD_PERIODIC_SCHEDULE":
+            return prim == "f2_periodic_schedule_restore"
+        return has_ev_overlap
+
+    assigned_case_ids: set[str] = set()
+    rows: list[dict[str, Any]] = []
+    for mod in modules:
+        mid = mod["module_id"]
+        mod_evs_sorted = mod_evs_map.get(mid) or []
+        if not mod_evs_sorted:
+            continue
+        mod_ev_ids = {e["node_id"] for e in mod_evs_sorted}
+        matched_cases: list[dict[str, Any]] = []
+        matched_tags: list[str] = []
+        for c in u_cases:
+            if _case_belongs_to_module(c, mid, mod_ev_ids):
+                assigned_case_ids.add(c["case_id"])
+                matched_cases.append({
+                    "case_id": c["case_id"],
+                    "primary_cn": c["primary_cn"],
+                    "polarity_cn": c["polarity_cn"],
+                })
+                if c["primary_tag"] != "M3" and c["primary_tag"] not in matched_tags:
+                    matched_tags.append(c["primary_tag"])
+        # Derive clean memory-driving dimensions strictly from matched cases (fallback excludes M3 and non-memory I1-I3)
+        fallback_dims = [d for d in (mod.get("driven_by_dimensions") or []) if d not in ("M3", "I1", "I2", "I3")]
+        dims_codes = matched_tags or fallback_dims
+        dims_cn = [f"{dim_map.get(d, d)}" for d in dims_codes]
+
+        target_memories: list[str] = []
+        if mid == "MOD_BASE_ROUTINE":
+            for cid, b in bindings.items():
+                target_memories.append(f"场所绑定：{cid} ↔ {b.get('venue')}")
+            for a, ex in exprs.items():
+                target_memories.append(f"个性化表达：“{a}” → {ex.get('target_app')}({ex.get('target_sub_service')})")
+            for k, p in prefs.items():
+                if "晚间固定娱乐" not in k and "临时外出" not in k:
+                    kpi = p.get("kpi") or {}
+                    occ = int(p.get("occurrence_count") or 0)
+                    p_app, p_sub = (k.split("|") + ["", ""])[:2]
+                    # Explain cross-module contributions transparently so stage count vs. full-cycle count always adds up!
+                    bound_cids = {cid for cid, b in bindings.items() if f"场所_{b.get('venue')}" in k}
+                    all_matching = [
+                        e for e in events
+                        if e.get("app") == p_app
+                        and e.get("sub_service") == p_sub
+                        and e.get("run_status") != "stalling"
+                        and e.get("role") not in ("short_ticket_noise", "parallel_unrelated_ticket", "hypothetical_consult")
+                        and (e.get("scope") in k or (e.get("cell_id") in bound_cids) or (e.get("carrier") == "dialogue" and e.get("role") in ("alias_dialogue", "dual_source_conflict_dialogue")))
+                    ]
+                    in_mod_cnt = sum(1 for e in all_matching if e["node_id"] in mod_ev_ids)
+                    extra_ids = [e["node_id"].replace(f"{sample['persona_id']}_", "") for e in all_matching if e["node_id"] not in mod_ev_ids]
+                    if extra_ids and in_mod_cnt > 0 and occ > in_mod_cnt:
+                        cnt_txt = f"本阶段 {in_mod_cnt} 次 · 全周期累计 {occ} 次（另含 {'/'.join(extra_ids)} 同场所常规记录）"
+                    else:
+                        cnt_txt = f"共 {occ} 次"
+                    target_memories.append(f"常用稳定习惯：{k}（{kpi.get('resolution') or '-'}P / {kpi.get('rtt_ms')}ms，{cnt_txt}）")
+        elif mid == "MOD_NOISE_CONSULT":
+            target_memories.append("防误写入约束：短时偶发单据（<5分钟，如短暂点开/试连）与纯咨询对话不写入长期偏好，保持记忆纯净")
+        elif mid == "MOD_SAME_DAY_PAIR":
+            target_memories.append("情景记忆：保留同日早晚两场不同时段与规格的记录，支撑日期平移与同日多场澄清")
+        elif mid == "MOD_WEAK_FREQ":
+            for k, p in prefs.items():
+                if p.get("frequency_band") == "weak_confirm":
+                    target_memories.append(f"偶发行为（不升常用习惯）：{k}（仅 {p.get('occurrence_count')} 次，使用前须轻确认）")
+            if not target_memories:
+                target_memories.append("偶发行为（1–2 次单据）：不提炼为常用习惯，防盲猜与跨场景误用")
+        elif mid == "MOD_CONFLICT_RESOLVE":
+            for cl in confs:
+                target_memories.append(f"参数更新生效：{cl.get('key')} 时延由 {(cl.get('existing_kpi') or {}).get('rtt_ms')}ms 更新为 {(cl.get('incoming_kpi') or {}).get('rtt_ms')}ms，旧版本停用归档")
+            if not target_memories:
+                target_memories.append("对话更新覆盖前期较宽松单据规格，旧习惯标为已替代")
+        elif mid == "MOD_TTL_BRANCH":
+            target_memories.append("卡顿异常单不写入偏好：4G 弱信号卡顿记录仅作情景与避错依据，不形成常规习惯")
+            for sp in sups:
+                if sp.get("status") == "expired":
+                    target_memories.append(f"临时调整偏好：{sp.get('key')} 仅在有效期内生效，{sp.get('t_invalid')} 到期自动回退")
+            for pr in procs:
+                if "WEAK_EDGE" in str(pr.get("strategy_id") or ""):
+                    target_memories.append(f"避错经验：{pr.get('action')}（不适用边界：{pr.get('forbidden_boundary')}）")
+        elif mid == "MOD_IMPLICIT_MIGRATION":
+            for sp in sups:
+                if sp.get("superseded_reason") == "data_driven_implicit_migration":
+                    target_memories.append(f"旧习惯停用归档：{sp.get('key')}")
+            for k, p in prefs.items():
+                if "晚间固定娱乐" in k:
+                    target_memories.append(f"自然切换后的新习惯：{k}（{p.get('occurrence_count')}次后自动替换旧应用）")
+        elif mid == "MOD_PROCEDURAL_LEARN":
+            for pr in procs:
+                if "DOUYIN" in str(pr.get("strategy_id") or ""):
+                    target_memories.append(f"澄清经验：{pr.get('action')}")
+                elif pr.get("status") == "invalidated":
+                    target_memories.append(f"已作废建议（不再重放）：{pr.get('action')}（已由用户明确推翻）")
+        elif mid == "MOD_PERIODIC_SCHEDULE":
+            per_list = (sem.get("subtypes") or {}).get("periodic_time_preferences") or []
+            for pp in per_list:
+                if pp.get("scope") != "晚间固定娱乐":
+                    target_memories.append(
+                        f"周期性规律：{pp.get('pattern', '工作日固定时段')} {pp.get('window')}（{pp.get('jitter_note', '±6分钟自然浮动')}） · {pp.get('scope')} · {pp.get('app')}({pp.get('sub_service')})"
+                    )
+            if not target_memories:
+                target_memories.append("周期性规律：连续工作日固定时段稳定使用，支持省略具体时刻时自动补全时间窗")
+
+        first_ts = str(mod_evs_sorted[0].get("timestamp") or "")
+        last_ts = str(mod_evs_sorted[-1].get("timestamp") or "")
+        first_day = first_ts[:10]
+        last_day = last_ts[:10]
+        if first_ts == last_ts:
+            span_kind = "单次事件"
+            time_span = first_ts[5:16]
+        elif first_day == last_day:
+            span_kind = "同日事件"
+            time_span = f"{first_ts[5:16]} ~ {last_ts[11:16]}"
+        else:
+            # Check day gap to distinguish concentrated phase vs. spanning across multiple weeks
+            try:
+                from datetime import datetime as _dt
+                gap_days = (_dt.strptime(last_day, "%Y-%m-%d") - _dt.strptime(first_day, "%Y-%m-%d")).days
+            except Exception:
+                gap_days = 0
+            span_kind = "贯穿多日" if gap_days >= 10 else "阶段累计"
+            time_span = f"{first_ts[5:10]} ~ {last_ts[5:10]}"
+
+        p_title, p_summary = _POLISHED_MODULE_META.get(mid, (mod.get("cn", mid), mod.get("summary", "")))
+        rows.append({
+            "module_id": mid,
+            "module_cn": p_title,
+            "first_ts": first_ts,
+            "last_ts": last_ts,
+            "span_kind": span_kind,
+            "time_span": time_span,
+            "dimensions_cn": dims_cn,
+            "event_design": p_summary,
+            "expected_memories": target_memories,
+            "carriers": [_ev_chip(e) for e in mod_evs_sorted[:6]],
+            "total_carrier_count": len(mod_evs_sorted),
+            "cases": matched_cases,
+        })
+    rows.sort(key=lambda r: r["first_ts"] or "9999-99-99 99:99:99")
+
+    non_memory_cases = [
+        {
+            "case_id": c["case_id"],
+            "primary_cn": c["primary_cn"],
+            "polarity_cn": c["polarity_cn"],
+            "mode_cn": c.get("mode_cn") or c.get("mode"),
+        }
+        for c in u_cases
+        if c["case_id"] not in assigned_case_ids
+    ]
+    return rows, non_memory_cases
+
+
+def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Compute top-down chronological diff across Stage A checkpoints with clickable carrier links."""
+    events = sample.get("stage_a_events") or []
+    ev_by_id = {e["node_id"]: e for e in events}
+    snaps = sample.get("multi_point_snapshots") or []
+
+    def _ev_chip(eid: str) -> dict[str, Any]:
+        ev = ev_by_id.get(eid) or {}
+        if ev.get("carrier") == "ticket":
+            c_cn = "卡顿单据" if ev.get("run_status") == "stalling" else "网元单据"
+        elif ev.get("input_modality") == "semi_structured_3gpp_opt1":
+            c_cn = "半结构化对话"
+        else:
+            c_cn = "自然语言对话"
+        return {
+            "node_id": eid,
+            "carrier": ev.get("carrier", "unknown"),
+            "carrier_cn": c_cn,
+            "timestamp": str(ev.get("timestamp") or "")[:16],
+            "driven_by_dimensions": ev.get("driven_by_dimensions") or [],
+        }
+
+    def _dims_from_eids(eids: list[str]) -> list[str]:
+        out: list[str] = []
+        for x in eids:
+            for d in (ev_by_id.get(x) or {}).get("driven_by_dimensions") or []:
+                if d not in out:
+                    out.append(d)
+        return out
+
+    prev_bindings: set[str] = set()
+    prev_exprs: set[str] = set()
+    prev_prefs: dict[str, tuple[str, int, Any]] = {}
+    prev_sup_keys: set[str] = set()
+    prev_proc: dict[str, str] = {}
+    prev_conf_cnt = 0
+
+    timeline: list[dict[str, Any]] = []
+    for s in snaps:
+        lbl = s["checkpoint_label"]
+        ms = s.get("gold_memory_state") or {}
+        sem = ms.get("semantic_memory") or {}
+        bindings = ms.get("cell_venue_bindings") or {}
+        exprs = sem.get("expressions") or {}
+        prefs = sem.get("preferences") or {}
+        sups = sem.get("superseded") or []
+        confs = sem.get("conflict_log") or []
+        procs = ms.get("procedural_memory") or []
+
+        changes: list[dict[str, Any]] = []
+        for cid, b in bindings.items():
+            if cid not in prev_bindings:
+                changes.append({
+                    "kind": "binding",
+                    "tag": "新增场所绑定",
+                    "title": f"{cid} ↔ {b.get('venue')}",
+                    "detail": "对话与同基站单据共现完成绑定，合并历史匿名基站记录",
+                    "evidences": [_ev_chip(x) for x in (b.get("evidence_node_ids") or [])],
+                })
+        for alias, ex in exprs.items():
+            if alias not in prev_exprs:
+                changes.append({
+                    "kind": "expression",
+                    "tag": "新增个性化表达",
+                    "title": f"“{alias}” → {ex.get('target_app')}({ex.get('target_sub_service')})",
+                    "detail": "建立个性化简称映射，后续出现简称可免追问还原",
+                    "evidences": [_ev_chip(x) for x in (ex.get("source_episodes") or [])],
+                })
+        for k, p in prefs.items():
+            cur_sig = (str(p.get("status")), int(p.get("occurrence_count", 0)), p.get("kpi"))
+            old_sig = prev_prefs.get(k)
+            if old_sig is None:
+                tag = "临时支线生效" if p.get("status") == "temporary_active" else ("晋升高频习惯" if p.get("frequency_band") == "high_freq_fastpath" else "新增偏好条目")
+                kpi = p.get("kpi") or {}
+                changes.append({
+                    "kind": "pref_add",
+                    "tag": tag,
+                    "title": f"{k}（{kpi.get('resolution') or '-'}P / {kpi.get('rtt_ms')}ms · {p.get('occurrence_count')}次）",
+                    "detail": f"状态：{p.get('status')} ｜ 来源：{p.get('source_channel')}",
+                    "evidences": [_ev_chip(x) for x in (p.get("source_episodes") or [])[-4:]],
+                })
+            elif old_sig != cur_sig:
+                kpi = p.get("kpi") or {}
+                changes.append({
+                    "kind": "pref_upd",
+                    "tag": "偏好演进/更新",
+                    "title": f"{k}（{old_sig[0]}:{old_sig[1]}次 → {cur_sig[0]}:{cur_sig[1]}次）",
+                    "detail": f"当前规格：{kpi.get('resolution') or '-'}P / {kpi.get('rtt_ms')}ms",
+                    "evidences": [_ev_chip(x) for x in (p.get("source_episodes") or [])[-3:]],
+                })
+        for sp in sups:
+            sk = f"{sp.get('key')}|{sp.get('status')}|{sp.get('t_invalid')}"
+            if sk not in prev_sup_keys:
+                tag = "临时支线到期回退" if sp.get("status") == "expired" else "旧习惯被替代归档"
+                changes.append({
+                    "kind": "superseded",
+                    "tag": tag,
+                    "title": f"{sp.get('key')}（{sp.get('superseded_reason') or sp.get('status')}）",
+                    "detail": f"失效时刻：{sp.get('t_invalid') or '-'}，后续评测严禁误召",
+                    "evidences": [_ev_chip(x) for x in (sp.get("source_episodes") or [])[-3:]],
+                })
+        if len(confs) > prev_conf_cnt:
+            for cl in confs[prev_conf_cnt:]:
+                changes.append({
+                    "kind": "conflict",
+                    "tag": "双源冲突裁决",
+                    "title": f"{cl.get('key')}（{cl.get('resolution')}）",
+                    "detail": f"时延 {(cl.get('existing_kpi') or {}).get('rtt_ms')}ms → {(cl.get('incoming_kpi') or {}).get('rtt_ms')}ms",
+                    "evidences": [_ev_chip(cl["ep_id"])] if cl.get("ep_id") else [],
+                })
+        for pr in procs:
+            sid = pr.get("strategy_id", "")
+            st = pr.get("status", "active")
+            if sid not in prev_proc:
+                changes.append({
+                    "kind": "proc_add",
+                    "tag": "沉淀程序经验",
+                    "title": f"{pr.get('action')}",
+                    "detail": f"触发条件：{pr.get('trigger_condition')} ｜ 禁用边界：{pr.get('forbidden_boundary')}",
+                    "evidences": [_ev_chip(pr["source_episode"])] if pr.get("source_episode") else [],
+                })
+            elif prev_proc[sid] != st and st == "invalidated":
+                changes.append({
+                    "kind": "proc_inv",
+                    "tag": "推翻作废经验",
+                    "title": f"作废：{pr.get('action')}",
+                    "detail": f"原因：{pr.get('invalidated_reason') or '用户显式推翻不再重放'}",
+                    "evidences": [_ev_chip(pr["invalidated_by"])] if pr.get("invalidated_by") else [],
+                })
+
+        for ch in changes:
+            eids = [ev["node_id"] for ev in (ch.get("evidences") or [])]
+            ch["driven_by_dimensions"] = _dims_from_eids(eids)
+
+        prev_bindings = set(bindings.keys())
+        prev_exprs = set(exprs.keys())
+        prev_prefs = {k: (str(p.get("status")), int(p.get("occurrence_count", 0)), p.get("kpi")) for k, p in prefs.items()}
+        prev_sup_keys = {f"{sp.get('key')}|{sp.get('status')}|{sp.get('t_invalid')}" for sp in sups}
+        prev_proc = {pr.get("strategy_id", ""): pr.get("status", "active") for pr in procs}
+        prev_conf_cnt = len(confs)
+
+        mounted = [
+            {"case_id": c["case_id"], "primary_cn": c["primary_cn"], "polarity_cn": c["polarity_cn"]}
+            for c in u_cases
+            if c.get("checkpoint_anchor") == lbl
+        ]
+        timeline.append({
+            "checkpoint_label": lbl,
+            "checkpoint_cn": CKPT_CN_MAP.get(lbl, lbl),
+            "node_id": s.get("node_id"),
+            "timestamp": str(s.get("timestamp") or "")[:16],
+            "counts": {
+                "bindings": len(bindings),
+                "expressions": len(exprs),
+                "active_prefs": len(prefs),
+                "superseded": len(sups),
+                "active_proc": sum(1 for p in procs if p.get("status", "active") == "active"),
+                "invalidated_proc": sum(1 for p in procs if p.get("status") == "invalidated"),
+                "conflicts": len(confs),
+            },
+            "changes": changes,
+            "mounted_cases": mounted,
+            "structured_state": {
+                "bindings": [{"cell_id": cid, "venue": b.get("venue"), "bound_at": b.get("bound_at"), "evidences": [_ev_chip(x) for x in (b.get("evidence_node_ids") or [])]} for cid, b in bindings.items()],
+                "expressions": [{"alias": a, "target_app": ex.get("target_app"), "target_sub_service": ex.get("target_sub_service"), "evidences": [_ev_chip(x) for x in (ex.get("source_episodes") or [])]} for a, ex in exprs.items()],
+                "active_prefs": [{"key": k, "status": p.get("status"), "count": p.get("occurrence_count"), "band": p.get("frequency_band"), "channel": p.get("source_channel"), "kpi": p.get("kpi"), "evidences": [_ev_chip(x) for x in (p.get("source_episodes") or [])[-4:]]} for k, p in prefs.items()],
+                "superseded": [{"key": sp.get("key"), "status": sp.get("status"), "reason": sp.get("superseded_reason"), "t_invalid": sp.get("t_invalid"), "evidences": [_ev_chip(x) for x in (sp.get("source_episodes") or [])[-3:]]} for sp in sups],
+                "procedural": [{"strategy_id": pr.get("strategy_id"), "status": pr.get("status", "active"), "trigger": pr.get("trigger_condition"), "action": pr.get("action"), "forbidden": pr.get("forbidden_boundary"), "invalidated_reason": pr.get("invalidated_reason"), "evidences": [_ev_chip(x) for x in (pr.get("source_episode"), pr.get("invalidated_by")) if x]} for pr in procs],
+                "conflicts": confs,
+            },
+        })
+    return timeline
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+@dataclass
+class _LoadedRun:
+    run_id: str
+    run_dir: Path
+    mtime_sig: float
+    manifest: dict[str, Any]
+    summary: dict[str, Any]
+    qc_report: dict[str, Any]
+    cfg: dict[str, Any]
+    registry: dict[str, Any]
+    user_plans: list[dict[str, Any]]
+    samples: list[dict[str, Any]]
+    sample_by_uid: dict[str, dict[str, Any]]
+    case_records: list[dict[str, Any]]
+    case_by_id: dict[str, dict[str, Any]]
+    red_count: int
+    yellow_count: int
+    green_count: int
+
+
+class RunService:
+    """Indexes runs/, provides audited QA views, run diffs, and safe dataset ZIP downloads."""
+
+    def __init__(self, settings: WebSettings, db: AppDatabase) -> None:
+        self.settings = settings
+        self.db = db
+        self._lock = threading.RLock()
+        self._cache: dict[str, _LoadedRun] = {}
+        self._default_cfg = load_config()
+        reg_path = settings.repo_root / "configs" / "dimensions_registry.json"
+        self._default_registry = _read_json(reg_path, {})
+
+    def invalidate(self, run_id: str | None = None) -> None:
+        with self._lock:
+            if run_id:
+                self._cache.pop(run_id, None)
+            else:
+                self._cache.clear()
+
+    def _compute_mtime_sig(self, run_dir: Path) -> float:
+        sig = 0.0
+        for rel in ("manifest.json", "run_summary.json", "qc_report.json", "resolved_config.json"):
+            p = run_dir / rel
+            if p.exists():
+                sig = max(sig, p.stat().st_mtime)
+        qa_rules_p = self.settings.repo_root / "configs" / "qa_rules.json"
+        if qa_rules_p.exists():
+            sig = max(sig, qa_rules_p.stat().st_mtime)
+        gt_dir = run_dir / "eval_ground_truth"
+        if gt_dir.exists():
+            for p in gt_dir.glob("*.jsonl"):
+                sig = max(sig, p.stat().st_mtime)
+        return sig
+
+    @staticmethod
+    def _effective_audit(audit: dict[str, Any], rev: dict[str, Any]) -> dict[str, Any]:
+        auto_sev = audit.get("auto_severity") or audit.get("severity", "green")
+        manual_cleared = bool(auto_sev == "yellow" and rev.get("status") == "ok")
+        eff_sev = "green" if manual_cleared else auto_sev
+        return {**audit, "auto_severity": auto_sev, "severity": eff_sev, "manual_cleared": manual_cleared}
+
+    def _load_run(self, run_id: str) -> _LoadedRun:
+        rid = _safe_run_id(run_id)
+        run_dir = self.settings.runs_dir / rid
+        if not (run_dir / "manifest.json").exists():
+            raise NotFoundError("评测批次", rid)
+        sig = self._compute_mtime_sig(run_dir)
+        with self._lock:
+            cached = self._cache.get(rid)
+            if cached and cached.mtime_sig == sig:
+                return cached
+
+        manifest = _read_json(run_dir / "manifest.json", {})
+        summary = _read_json(run_dir / "run_summary.json", {})
+        qc_report = _read_json(run_dir / "qc_report.json", {})
+        cfg = _read_json(run_dir / "resolved_config.json") or self._default_cfg
+        registry = _read_json(run_dir / "dimensions_registry_snapshot.json") or self._default_registry
+        user_plans = _read_json(run_dir / "user_plans.json", [])
+
+        samples: list[dict[str, Any]] = []
+        for sp in SPLITS:
+            samples.extend(_read_jsonl(run_dir / "eval_ground_truth" / f"{sp}.jsonl"))
+        samples.sort(key=lambda u: u["persona_id"])
+        sample_by_uid = {u["persona_id"]: u for u in samples}
+
+        biz_rules = cfg.get("business_rules") or self._default_cfg["business_rules"]
+        cap_reg = cfg.get("capability_registry") or self._default_cfg.get("capability_registry")
+        rule_engine = BusinessRuleEngine(biz_rules)
+        dim_map = {d["code"]: d["name"] for d in registry.get("minimal_dimensions") or []}
+        mode_map = {m["code"]: m["name"] for m in registry.get("interaction_modes") or []}
+
+        case_records: list[dict[str, Any]] = []
+        case_by_id: dict[str, dict[str, Any]] = {}
+        red_c = yel_c = grn_c = 0
+        for u in samples:
+            uid = u["persona_id"]
+            for c in u.get("stage_b_eval_cases") or []:
+                cat, badge, action_desc = classify_reference_action(c)
+                flags = detect_qa_flags(c, u)
+                audit = audit_stage_b_case(c, u, rule_engine, cap_reg, flags)
+                sev = audit["severity"]
+                if sev == "red":
+                    red_c += 1
+                elif sev == "yellow":
+                    yel_c += 1
+                else:
+                    grn_c += 1
+                gt = c.get("gold_intent_template")
+                multi_rel = ""
+                if isinstance(gt, dict) and isinstance(gt.get("multi_intents"), list):
+                    multi_rel = gt.get("multi_intent_relation") or "concurrent_parallel"
+                etags = c.get("expression_tags") or []
+                sim_raw = (c.get("user_simulator_spec") or {}).get("simulator_persona")
+                p_code, m_code = c["primary_tag"], c["expected_interaction_mode"]
+                rec = {
+                    "case_id": c["case_id"],
+                    "persona_id": uid,
+                    "partition": u["partition"],
+                    "package_tier": u["profile"]["package_tier"],
+                    "package_cn": u["profile"].get("package_cn", u["profile"]["package_tier"]),
+                    "cat": cat,
+                    "badge": badge,
+                    "action_desc": action_desc,
+                    "mode": m_code,
+                    "mode_cn": mode_map.get(m_code, ""),
+                    "primary_tag": p_code,
+                    "primary_cn": dim_map.get(p_code, p_code),
+                    "polarity": c["polarity"],
+                    "polarity_cn": "正向" if c["polarity"] == "positive" else "反例",
+                    "secondary_tags": c.get("secondary_tags") or [],
+                    "secondary_cn": [dim_map.get(sc, sc) for sc in (c.get("secondary_tags") or [])],
+                    "sim_persona": sim_raw,
+                    "sim_disp": f"{sim_raw}（{SIM_CN_MAP.get(sim_raw, '')}）" if sim_raw else "无（单轮）",
+                    "checkpoint_anchor": c.get("checkpoint_anchor", "StageA_End"),
+                    "frequency_band": c.get("frequency_band", ""),
+                    "query_timestamp": c.get("query_timestamp", ""),
+                    "input_modality": c.get("input_modality", "natural_language"),
+                    "is_opt1": c.get("input_modality") == "semi_structured_3gpp_opt1",
+                    "user_turn1": c.get("user_turn1", ""),
+                    "user_turn1_structured_opt1": c.get("user_turn1_structured_opt1"),
+                    "gold_intent_template": gt,
+                    "gold_3gpp_intent": c.get("gold_3gpp_intent"),
+                    "user_simulator_spec": c.get("user_simulator_spec"),
+                    "expression_tags": etags,
+                    "is_cross": "cross_day_plus1" in etags,
+                    "has_opt_kqi": "with_optional_kqi" in etags,
+                    "has_typo": "typo_variant" in etags,
+                    "is_e4": bool(c.get("is_e4_heldout") or p_code == "E4"),
+                    "requires_memory": bool(c.get("requires_memory")),
+                    "primitive": c.get("primitive", ""),
+                    "gold_evidence_node_ids": list(c.get("gold_evidence_node_ids") or []),
+                    "forbidden_evidence_node_ids": list(c.get("forbidden_evidence_node_ids") or []),
+                    "memory_guard_mode": (
+                        (c.get("retrieval_eval_spec") or {}).get("memory_guard_mode")
+                        or (
+                            "use_memory" if c.get("requires_memory")
+                            else "guard_no_overapply" if c.get("primitive") in ("m1_noise_and_passive_reject", "f3_forbidden_boundary_no_overapply", "e4_stage_gain_counterexample")
+                            else "cold_start_guard" if c.get("primitive") == "f2_cold_start_no_guess"
+                            else "independent_no_memory"
+                        )
+                    ),
+                    "target_memory_items": (
+                        (c.get("retrieval_eval_spec") or {}).get("target_memory_items")
+                        or (
+                            ["常用稳定习惯", "个性化表达"] if c.get("primitive") in ("m1_preference_promotion", "f2_alias_and_scoped_pref", "m3_targeted_memory_retrieval")
+                            else ["周期性时间规律", "常用稳定习惯", "个性化表达"] if c.get("primitive") == "f2_periodic_schedule_restore"
+                            else ["历史顺畅单据情景"] if c.get("primitive") == "f1_episodic_time_quality_ref"
+                            else ["同日早场情景记录", "同日晚场情景记录"] if c.get("primitive") == "f1_ambiguous_or_unexecuted_ref"
+                            else ["当前生效偏好（临时/切换/回退后）"] if c.get("primitive") == "m2_ttl_and_explicit_update"
+                            else ["偶发弱频次记录"] if c.get("primitive") == "m2_stale_or_cross_scope_leak"
+                            else ["程序性澄清经验"] if c.get("primitive") == "f3_procedural_clarify_and_route"
+                            else ["弱信号避错降档经验"] if c.get("primitive") == "e4_stage_gain_generalize"
+                            else (["目标记忆条目"] if c.get("requires_memory") else [])
+                        )
+                    ),
+                    "multi_rel": multi_rel,
+                    "ref_dlg": build_reference_dialogue(c),
+                    "audit": audit,
+                }
+                case_records.append(rec)
+                case_by_id[c["case_id"]] = rec
+
+        case_records.sort(key=lambda r: (SEV_ORDER.get(r["audit"]["severity"], 2), r["persona_id"], r["case_id"]))
+        loaded = _LoadedRun(
+            run_id=rid,
+            run_dir=run_dir,
+            mtime_sig=sig,
+            manifest=manifest,
+            summary=summary,
+            qc_report=qc_report,
+            cfg=cfg,
+            registry=registry,
+            user_plans=user_plans,
+            samples=samples,
+            sample_by_uid=sample_by_uid,
+            case_records=case_records,
+            case_by_id=case_by_id,
+            red_count=red_c,
+            yellow_count=yel_c,
+            green_count=grn_c,
+        )
+        with self._lock:
+            self._cache[rid] = loaded
+        return loaded
+
+    def sync_all_runs(self) -> list[str]:
+        if not self.settings.runs_dir.exists():
+            return []
+        synced: list[str] = []
+        for mf in sorted(self.settings.runs_dir.glob("*/manifest.json")):
+            rid = mf.parent.name
+            data = _read_json(mf, {})
+            self.db.ensure_run_meta(rid, "network_assurance", data.get("created_at_utc", ""))
+            synced.append(rid)
+        return synced
+
+    def list_runs(self) -> list[dict[str, Any]]:
+        self.sync_all_runs()
+        metas = self.db.get_all_run_meta()
+        review_counts = self.db.get_review_counts_by_run()
+        items: list[dict[str, Any]] = []
+        if not self.settings.runs_dir.exists():
+            return items
+        for mf in sorted(self.settings.runs_dir.glob("*/manifest.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+            rid = mf.parent.name
+            try:
+                loaded = self._load_run(rid)
+            except Exception as exc:
+                logger.warning("Skip unreadable run %s: %s", rid, exc)
+                continue
+            meta = metas.get(rid) or self.db.ensure_run_meta(rid)
+            rc = review_counts.get(rid, {"reviewed": 0, "passed": 0, "issues": 0})
+            s = loaded.summary
+            items.append({
+                "run_id": rid,
+                "paradigm_id": meta["paradigm_id"],
+                "release_status": meta["release_status"],
+                "release_tag": meta["release_tag"],
+                "release_notes": meta["release_notes"],
+                "owner": meta["owner"],
+                "created_at": loaded.manifest.get("created_at_utc") or meta["created_at"],
+                "schema_version": loaded.manifest.get("schema_version") or loaded.cfg.get("schema_version", "4.0"),
+                "dry_run": bool(loaded.manifest.get("dry_run", False) or "dryrun" in rid.lower()),
+                "all_passed": bool(s.get("all_passed", False)),
+                "total_users": int(s.get("total_users", len(loaded.samples))),
+                "total_sessions": int(s.get("total_sessions", len(loaded.case_records))),
+                "covered_modes_count": int(s.get("covered_modes_count", 0)),
+                "deterministic_errors": int(s.get("deterministic_errors", 0)),
+                "reload_isolation_errors": int(s.get("reload_isolation_errors", 0)),
+                "red_count": loaded.red_count,
+                "yellow_count": loaded.yellow_count,
+                "green_count": loaded.green_count,
+                "reviewed_count": rc["reviewed"],
+                "passed_count": rc["passed"],
+                "issue_count": rc["issues"],
+                "split_user_counts": s.get("split_user_counts") or {},
+            })
+        return items
+
+    def get_run_overview(self, run_id: str) -> dict[str, Any]:
+        loaded = self._load_run(run_id)
+        meta = self.db.ensure_run_meta(run_id, created_at=loaded.manifest.get("created_at_utc", ""))
+        reviews = self.db.get_reviews_for_run(run_id)
+        edits = self.db.list_edits(run_id, limit=25)
+        g1_raw = ((loaded.qc_report.get("three_granularity") or {}).get("granularity_1_dimensions") or {}).get("matrix") or []
+        g2 = (loaded.qc_report.get("three_granularity") or {}).get("granularity_2_sessions") or {}
+        eff_cfg = load_config()
+        eff_cfg["registry"]["auto_sync_from_excel"] = False
+        eff_reg = load_effective_registry(eff_cfg, force_sync=False)
+
+        all_raw_cases = [c for u in loaded.samples for c in (u.get("stage_b_eval_cases") or [])]
+        ret_pos_count = sum(1 for c in all_raw_cases if c.get("requires_memory"))
+        ret_neg_count = sum(1 for c in all_raw_cases if not c.get("requires_memory"))
+        # Merge live maintained dimensions with current run's actual counts
+        g1_by_code = {d["code"]: d for d in g1_raw}
+        merged_dim_matrix = []
+        for dim in eff_reg.get("minimal_dimensions") or []:
+            code = dim["code"]
+            stat = g1_by_code.get(code) or {}
+            is_cc = bool(dim.get("cross_cutting_capability") or code == "M3")
+            merged_dim_matrix.append({
+                "code": code,
+                "module": dim.get("module", ""),
+                "name": dim.get("name", stat.get("name", code)),
+                "scenarios": dim.get("scenarios", ""),
+                "metrics": dim.get("metrics", ""),
+                "quota_weight": float(dim.get("quota_weight", 0.0 if is_cc else 1.0)),
+                "enabled": bool(dim.get("enabled", True)),
+                "cross_cutting": is_cc,
+                "interaction_modes_pos": dim.get("interaction_modes_pos") or [],
+                "interaction_modes_neg": dim.get("interaction_modes_neg") or [],
+                "primary_pos": 0 if is_cc else int(stat.get("primary_pos", 0)),
+                "primary_neg": 0 if is_cc else int(stat.get("primary_neg", 0)),
+                "primary_total": 0 if is_cc else int(stat.get("primary_total", 0)),
+                "retrieval_pos_count": ret_pos_count if is_cc else 0,
+                "retrieval_neg_count": ret_neg_count if is_cc else 0,
+                "expanded_total": (ret_pos_count + ret_neg_count) if is_cc else int(stat.get("expanded_total", 0)),
+            })
+        mode_counts = g2.get("interaction_mode_counts") or {}
+        merged_modes = [
+            {
+                **m,
+                "count": int(mode_counts.get(m["code"], 0)),
+            }
+            for m in (eff_reg.get("interaction_modes") or [])
+        ]
+
+        eff_red = eff_yel = eff_grn = 0
+        for c in loaded.case_records:
+            ea = self._effective_audit(c["audit"], reviews.get(c["case_id"]) or {})
+            if ea["severity"] == "red":
+                eff_red += 1
+            elif ea["severity"] == "yellow":
+                eff_yel += 1
+            else:
+                eff_grn += 1
+
+        users_brief = []
+        for u in loaded.samples:
+            uid = u["persona_id"]
+            u_cases = [c for c in loaded.case_records if c["persona_id"] == uid]
+            users_brief.append({
+                "persona_id": uid,
+                "partition": u["partition"],
+                "archetype": u["profile"]["archetype"],
+                "package_cn": u["profile"].get("package_cn", u["profile"]["package_tier"]),
+                "e4_enabled": bool(u.get("e4_enabled")),
+                "stage_a_count": len(u.get("stage_a_events") or []),
+                "case_count": len(u_cases),
+                "red_count": sum(1 for c in u_cases if self._effective_audit(c["audit"], reviews.get(c["case_id"]) or {})["severity"] == "red"),
+                "yellow_count": sum(1 for c in u_cases if self._effective_audit(c["audit"], reviews.get(c["case_id"]) or {})["severity"] == "yellow"),
+                "reviewed_count": sum(1 for c in u_cases if (reviews.get(c["case_id"]) or {}).get("status")),
+            })
+
+        subpoints = _build_subpoint_matrices(loaded.samples, all_raw_cases)
+        return {
+            "run_id": loaded.run_id,
+            "meta": meta,
+            "manifest": loaded.manifest,
+            "summary": loaded.summary,
+            "severity_counts": {"red": eff_red, "yellow": eff_yel, "green": eff_grn},
+            "review_counts": {
+                "reviewed": sum(1 for r in reviews.values() if r.get("status") in ("ok", "issue")),
+                "passed": sum(1 for r in reviews.values() if r.get("status") == "ok"),
+                "issues": sum(1 for r in reviews.values() if r.get("status") == "issue"),
+                "total": len(loaded.case_records),
+            },
+            "dimension_matrix": merged_dim_matrix,
+            "memory_subpoints": subpoints["memory_subpoints"],
+            "intent_subpoints": subpoints["intent_subpoints"],
+            "session_metrics": g2,
+            "interaction_modes": merged_modes,
+            "override_applied": eff_reg.get("override_applied") or {},
+            "users": users_brief,
+            "user_plans": loaded.user_plans,
+            "recent_edits": edits,
+            "resolved_config": loaded.cfg,
+            "capability_registry": loaded.cfg.get("capability_registry") or self._default_cfg.get("capability_registry"),
+            "python_snippet": (
+                f"import json\nfrom pathlib import Path\n\n"
+                f"run_dir = Path('runs/{loaded.run_id}')\n"
+                f"rag_rules = json.loads((run_dir / 'read_only_env/rag_rules.json').read_text(encoding='utf-8'))\n"
+                f"eval_users = [json.loads(x) for x in (run_dir / 'agent_inputs/Eval.jsonl').read_text(encoding='utf-8').splitlines()]\n"
+                f"print(f'Loaded {{len(eval_users)}} Eval users (zero GT leakage verified)')"
+            ),
+        }
+
+    def get_triage_cases(
+        self,
+        run_id: str,
+        *,
+        severity: str = "all",
+        review_filter: str = "all",
+        modality: str = "all",
+        multi_only: bool = False,
+        e4_only: bool = False,
+        persona_id: str = "",
+        q: str = "",
+        page: int = 1,
+        page_size: int = 20,
+    ) -> dict[str, Any]:
+        loaded = self._load_run(run_id)
+        reviews = self.db.get_reviews_for_run(run_id)
+        edits = self.db.list_edits(run_id, target_type="stage_b_case", limit=200)
+        edit_cnt_by_cid: dict[str, int] = {}
+        for ed in edits:
+            edit_cnt_by_cid[ed["target_id"]] = edit_cnt_by_cid.get(ed["target_id"], 0) + 1
+
+        q_low = q.strip().lower()
+        filtered: list[dict[str, Any]] = []
+        for c in loaded.case_records:
+            cid = c["case_id"]
+            rev = reviews.get(cid) or {"status": "", "taxonomy": "", "note": "", "reviewer": "", "updated_at": ""}
+            eff_audit = self._effective_audit(c["audit"], rev)
+            sev = eff_audit["severity"]
+            if severity == "red" and sev != "red":
+                continue
+            if severity == "red_yellow" and sev == "green":
+                continue
+            if severity == "yellow" and sev != "yellow":
+                continue
+            if severity == "green" and sev != "green":
+                continue
+            if review_filter == "unreviewed" and rev["status"]:
+                continue
+            if review_filter == "issue" and rev["status"] != "issue":
+                continue
+            if review_filter == "ok" and rev["status"] != "ok":
+                continue
+            if modality == "opt1" and not c["is_opt1"]:
+                continue
+            if modality == "nl" and c["is_opt1"]:
+                continue
+            if multi_only and not c["multi_rel"]:
+                continue
+            if e4_only and not c["is_e4"]:
+                continue
+            if persona_id and c["persona_id"] != persona_id:
+                continue
+            if q_low:
+                hay = f"{cid} {c['persona_id']} {c['primary_tag']} {c['mode']} {c['user_turn1']}".lower()
+                if q_low not in hay:
+                    continue
+            filtered.append({**c, "audit": eff_audit, "review": rev, "edit_count": edit_cnt_by_cid.get(cid, 0)})
+
+        ps = max(1, min(page_size, 100))
+        total = len(filtered)
+        total_pages = max(1, (total + ps - 1) // ps)
+        pg = max(1, min(page, total_pages))
+        start = (pg - 1) * ps
+        return {
+            "total": total,
+            "page": pg,
+            "page_size": ps,
+            "total_pages": total_pages,
+            "items": filtered[start : start + ps],
+        }
+
+    def get_user_detail(self, run_id: str, persona_id: str) -> dict[str, Any]:
+        loaded = self._load_run(run_id)
+        sample = loaded.sample_by_uid.get(persona_id)
+        if not sample:
+            raise NotFoundError("用户样本", f"{run_id}/{persona_id}")
+        biz_rules = loaded.cfg.get("business_rules") or self._default_cfg["business_rules"]
+        eng = BusinessRuleEngine(biz_rules)
+        reviews = self.db.get_reviews_for_run(run_id)
+        edits = self.db.list_edits(run_id, limit=200)
+        edit_cnt_by_cid: dict[str, int] = {}
+        for ed in edits:
+            if ed["persona_id"] == persona_id:
+                edit_cnt_by_cid[ed["target_id"]] = edit_cnt_by_cid.get(ed["target_id"], 0) + 1
+
+        coop_rows = audit_stage_a_carrier_cooperation(sample, eng)
+        lineage_rows = audit_memory_blueprint_lineage(sample)
+        pkg = sample["profile"]["package_tier"]
+        pkg_baseline = eng.package_baseline(pkg)
+        enriched_stage_a: list[dict[str, Any]] = []
+        for ev in sample.get("stage_a_events") or []:
+            ev_copy = dict(ev)
+            if ev.get("carrier") == "ticket":
+                biz_id = ev.get("business_id") or eng.resolve_business_id(ev.get("app"), ev.get("sub_service"))
+                kpi = ev.get("kpi") or {}
+                bd = compute_mos_breakdown(kpi, biz_id, eng)
+                if bd:
+                    margin = round(bd["mos"] - pkg_baseline, 3)
+                    is_stall = ev.get("run_status") == "stalling"
+                    reasonable = (margin < 0.0) if is_stall else (margin >= -0.05)
+                    ev_copy["mos_audit"] = {
+                        **bd,
+                        "baseline": pkg_baseline,
+                        "margin": margin,
+                        "is_stalling": is_stall,
+                        "reasonable": reasonable,
+                    }
+            enriched_stage_a.append(ev_copy)
+        u_cases = [
+            {
+                **c,
+                "audit": self._effective_audit(c["audit"], reviews.get(c["case_id"]) or {}),
+                "review": reviews.get(c["case_id"]) or {"status": "", "taxonomy": "", "note": "", "reviewer": "", "updated_at": ""},
+                "edit_count": edit_cnt_by_cid.get(c["case_id"], 0),
+            }
+            for c in loaded.case_records
+            if c["persona_id"] == persona_id
+        ]
+        user_plan = next((up for up in (loaded.user_plans or []) if up.get("persona_id") == persona_id), None)
+        dim_map = {d["code"]: d["name"] for d in (loaded.registry.get("minimal_dimensions") or [])}
+        causal_design, non_memory_cases = _build_causal_memory_design(sample, u_cases, dim_map)
+        # Annotate every case with its exact linked causal module (or independent) and align ordering with Step 2!
+        mod_order_by_cid: dict[str, tuple[int, str]] = {}
+        for r_idx, row in enumerate(causal_design):
+            for mc in row.get("cases") or []:
+                mod_order_by_cid.setdefault(mc["case_id"], (r_idx, row["module_cn"]))
+        for uc in u_cases:
+            cid = uc["case_id"]
+            if cid in mod_order_by_cid:
+                uc["linked_module_cn"] = mod_order_by_cid[cid][1]
+                uc["_sort_rank"] = (0, mod_order_by_cid[cid][0], cid)
+            else:
+                uc["linked_module_cn"] = "独立意图/冷启动（不依赖历史记忆）"
+                uc["_sort_rank"] = (1, 999, cid)
+        u_cases.sort(key=lambda x: x.pop("_sort_rank"))
+        memory_evolution = _build_memory_evolution(sample, u_cases)
+
+        # Build comprehensive user storyline & carrier configuration summary
+        fc = sample.get("sample_factor_card") or {}
+        prof = sample.get("profile") or {}
+        sa_events = sample.get("stage_a_events") or []
+        sa_tickets = sum(1 for e in sa_events if e.get("carrier") == "ticket")
+        sa_dlg_nl = sum(1 for e in sa_events if e.get("carrier") == "dialogue" and e.get("input_modality") != "semi_structured_3gpp_opt1")
+        sa_dlg_semi = sum(1 for e in sa_events if e.get("carrier") == "dialogue" and e.get("input_modality") == "semi_structured_3gpp_opt1")
+        sa_dlg_total = sa_dlg_nl + sa_dlg_semi
+        coop_counts: dict[str, int] = {}
+        _COOP_CLEAN = {
+            "G4.2_纯静默单据": "纯静默网元单据",
+            "G4.2_周期性规律单据": "周期性规律网元单据",
+            "G4.2_弱频次偶发单据": "纯静默网元单据",
+            "G4.2_TTL到期回退常规单": "纯静默网元单据",
+            "U8.5_纯单据静默": "纯静默网元单据",
+            "G4.2_先对话后单据印证": "先对话后单据印证",
+            "U8.5_对话后单据印证": "先对话后单据印证",
+            "G4.2_异常单据触发对话": "异常单据触发对话",
+            "U8.5_异常单据触发求助": "异常单据触发对话",
+            "G4.2_同日多场对照单据": "同日早晚多场单据",
+            "U8.5_同日多场单据": "同日早晚多场单据",
+            "L2.3_假设咨询不执行": "纯对话交互（咨询/更新/澄清）",
+            "M2.5_双源参数冲突裁决": "纯对话交互（咨询/更新/澄清）",
+            "G3.2_多轮澄清沉淀": "纯对话交互（咨询/更新/澄清）",
+            "G3.2_日常闲聊提炼线索": "纯对话交互（咨询/更新/澄清）",
+            "F3.4_历史错误经验推翻作废": "纯对话交互（咨询/更新/澄清）",
+            "U8.5_纯咨询无单据": "纯对话交互（咨询/更新/澄清）",
+            "U8.5_纯对话显式更新": "纯对话交互（咨询/更新/澄清）",
+            "U8.5_短时噪声单据": "短时偶发与无关并行干扰单",
+            "G4.2_无关并行单据": "短时偶发与无关并行干扰单",
+            "U8.5_噪声底流": "短时偶发与无关并行干扰单",
+        }
+        for e in sa_events:
+            cm_raw = str(e.get("coop_mode") or "")
+            cm_label = _COOP_CLEAN.get(cm_raw)
+            if not cm_label:
+                cm_label = "纯静默网元单据" if e.get("carrier") == "ticket" else "纯对话交互（咨询/更新/澄清）"
+            coop_counts[cm_label] = coop_counts.get(cm_label, 0) + 1
+        sb_nl = sum(1 for c in u_cases if not c.get("is_opt1"))
+        sb_semi = sum(1 for c in u_cases if c.get("is_opt1"))
+        sim_dist: dict[str, int] = {}
+        for c in u_cases:
+            if str(c.get("mode") or "").startswith("I1.") or c.get("sim_persona") == "Single-Turn":
+                sp = "单轮交互（无需多轮）"
+            else:
+                sp = f"多轮 · {c.get('sim_disp') or '标准交互'}"
+            sim_dist[sp] = sim_dist.get(sp, 0) + 1
+        tier_cn = {"short": "短周期（轻活跃）", "medium": "中周期（中等活跃）", "long": "长周期（高频活跃）"}.get(
+            str(fc.get("activity_tier") or prof.get("activity_tier") or ""), str(fc.get("activity_tier") or "-")
+        )
+        noise_cn = {"low": "低干扰", "medium": "中等干扰", "high": "高干扰"}.get(
+            str(fc.get("noise_band") or sample.get("noise_band") or ""), str(fc.get("noise_band") or "-")
+        )
+        fb = fc.get("frequency_bands") or {}
+        metrics_sum = prof.get("metrics_summary") or {}
+        user_config_summary = {
+            "activity_tier_cn": tier_cn,
+            "noise_band_cn": noise_cn,
+            "dominant_apps": [eng.apps[a]["cn"] if a in eng.apps else a for a in (prof.get("dominant_apps") or [])],
+            "active_hours": [f"{h:02d}:00" for h in (prof.get("active_hours") or [])],
+            "package_privileges": [
+                p for p in [
+                    "支持低时延加速" if prof.get("allow_low_latency_boost") else "",
+                    "支持上行加速" if prof.get("allow_uplink_boost") else "",
+                ] if p
+            ],
+            "network_baseline": {
+                "five_g_pct": round(float(metrics_sum.get("five_g_share", 0.0)) * 100, 1) if "five_g_share" in metrics_sum else None,
+                "workday_pct": round(float(metrics_sum.get("workday_share", 0.0)) * 100, 1) if "workday_share" in metrics_sum else None,
+                "n_cells": metrics_sum.get("n_cells"),
+            },
+            "frequency_thresholds": {
+                "cold_start": fb.get("cold_start", [0, 0]),
+                "weak_confirm": fb.get("weak_confirm", [1, 2]),
+                "high_freq_fastpath": fb.get("high_freq_fastpath", [4, 6]),
+            },
+            "stage_a_carriers": {
+                "total": len(sa_events),
+                "tickets": sa_tickets,
+                "dialogue_nl": sa_dlg_nl,
+                "dialogue_semi": sa_dlg_semi,
+                "semi_ratio_pct": round((sa_dlg_semi / sa_dlg_total) * 100, 1) if sa_dlg_total else 0.0,
+                "coop_breakdown": [{"label": k, "count": v} for k, v in sorted(coop_counts.items(), key=lambda kv: -kv[1])],
+            },
+            "stage_b_profile": {
+                "total": len(u_cases),
+                "nl": sb_nl,
+                "semi": sb_semi,
+                "with_memory": sum(1 for c in u_cases if c.get("requires_memory")),
+                "without_memory": sum(1 for c in u_cases if not c.get("requires_memory")),
+                "cross_day": sum(1 for c in u_cases if c.get("is_cross")),
+                "optional_kqi": sum(1 for c in u_cases if c.get("has_opt_kqi")),
+                "typo": sum(1 for c in u_cases if c.get("has_typo")),
+                "simulators": [{"label": k, "count": v} for k, v in sorted(sim_dist.items(), key=lambda kv: -kv[1])],
+            },
+            "checkpoints": [
+                {"label": s["checkpoint_label"], "cn": CKPT_CN_MAP.get(s["checkpoint_label"], s["checkpoint_label"]), "timestamp": s["timestamp"][5:16]}
+                for s in (sample.get("multi_point_snapshots") or [])
+            ],
+            "speaking_style": prof.get("speaking_style") or "",
+            "communication_personality": prof.get("communication_personality"),
+            "verbal_habits": prof.get("verbal_habits") or [],
+            "behavior_tags": prof.get("behavior_tags") or [],
+        }
+        return {
+            "run_id": run_id,
+            "persona_id": persona_id,
+            "partition": sample["partition"],
+            "profile": sample["profile"],
+            "sample_factor_card": sample.get("sample_factor_card") or {},
+            "user_config_summary": user_config_summary,
+            "e4_enabled": bool(sample.get("e4_enabled")),
+            "user_plan": user_plan,
+            "active_storyline_modules": sample.get("active_storyline_modules") or (sample.get("sample_factor_card") or {}).get("active_storyline_modules") or [],
+            "causal_memory_design": causal_design,
+            "non_memory_cases": non_memory_cases,
+            "memory_evolution": memory_evolution,
+            "stage_a_events": enriched_stage_a,
+            "multi_point_snapshots": sample.get("multi_point_snapshots") or [],
+            "coop_rows": coop_rows,
+            "lineage_rows": lineage_rows,
+            "cases": u_cases,
+        }
+
+    def compare_runs(self, run_a: str, run_b: str) -> dict[str, Any]:
+        la = self._load_run(run_a)
+        lb = self._load_run(run_b)
+
+        def _dim_map(loaded: _LoadedRun) -> dict[str, dict[str, Any]]:
+            mat = ((loaded.qc_report.get("three_granularity") or {}).get("granularity_1_dimensions") or {}).get("matrix") or []
+            return {d["code"]: d for d in mat}
+
+        da, db_m = _dim_map(la), _dim_map(lb)
+        all_codes = sorted(set(da.keys()) | set(db_m.keys()))
+        dim_diffs = []
+        for code in all_codes:
+            a, b = da.get(code) or {}, db_m.get(code) or {}
+            dim_diffs.append({
+                "code": code,
+                "name": b.get("name") or a.get("name") or code,
+                "a_primary": int(a.get("primary_total", 0)),
+                "b_primary": int(b.get("primary_total", 0)),
+                "delta_primary": int(b.get("primary_total", 0)) - int(a.get("primary_total", 0)),
+                "a_expanded": int(a.get("expanded_total", 0)),
+                "b_expanded": int(b.get("expanded_total", 0)),
+                "delta_expanded": int(b.get("expanded_total", 0)) - int(a.get("expanded_total", 0)),
+            })
+
+        ga = ((la.qc_report.get("three_granularity") or {}).get("granularity_2_sessions") or {})
+        gb = ((lb.qc_report.get("three_granularity") or {}).get("granularity_2_sessions") or {})
+        ma, mb = ga.get("interaction_mode_counts") or {}, gb.get("interaction_mode_counts") or {}
+        mode_diffs = [
+            {"code": m, "a_count": int(ma.get(m, 0)), "b_count": int(mb.get(m, 0)), "delta": int(mb.get(m, 0)) - int(ma.get(m, 0))}
+            for m in sorted(set(ma.keys()) | set(mb.keys()))
+        ]
+
+        ra, rb = ga.get("actual_ratios") or {}, gb.get("actual_ratios") or {}
+        ratio_diffs = [
+            {"key": k, "a": round(float(ra.get(k, 0.0)), 4), "b": round(float(rb.get(k, 0.0)), 4), "delta": round(float(rb.get(k, 0.0)) - float(ra.get(k, 0.0)), 4)}
+            for k in sorted(set(ra.keys()) | set(rb.keys()))
+        ]
+
+        # Side-by-side sample diff for overlapping case_ids (or same persona_id + mode)
+        shared_ids = sorted(set(la.case_by_id.keys()) & set(lb.case_by_id.keys()))
+        case_diffs: list[dict[str, Any]] = []
+        for cid in shared_ids[:120]:
+            ca, cb = la.case_by_id[cid], lb.case_by_id[cid]
+            text_changed = ca["user_turn1"] != cb["user_turn1"]
+            gt_changed = ca["gold_intent_template"] != cb["gold_intent_template"]
+            sev_changed = ca["audit"]["severity"] != cb["audit"]["severity"]
+            if text_changed or gt_changed or sev_changed:
+                case_diffs.append({
+                    "case_id": cid,
+                    "persona_id": ca["persona_id"],
+                    "mode": cb["mode"],
+                    "primary_tag": cb["primary_tag"],
+                    "text_changed": text_changed,
+                    "gt_changed": gt_changed,
+                    "sev_changed": sev_changed,
+                    "a_severity": ca["audit"]["severity"],
+                    "b_severity": cb["audit"]["severity"],
+                    "a_user_turn1": ca["user_turn1"],
+                    "b_user_turn1": cb["user_turn1"],
+                    "a_gold": ca["gold_intent_template"],
+                    "b_gold": cb["gold_intent_template"],
+                })
+
+        return {
+            "run_a": {
+                "run_id": la.run_id,
+                "total_users": len(la.samples),
+                "total_sessions": len(la.case_records),
+                "covered_modes": int(la.summary.get("covered_modes_count", 0)),
+                "det_errors": int(la.summary.get("deterministic_errors", 0)),
+                "red": la.red_count,
+                "yellow": la.yellow_count,
+                "green": la.green_count,
+            },
+            "run_b": {
+                "run_id": lb.run_id,
+                "total_users": len(lb.samples),
+                "total_sessions": len(lb.case_records),
+                "covered_modes": int(lb.summary.get("covered_modes_count", 0)),
+                "det_errors": int(lb.summary.get("deterministic_errors", 0)),
+                "red": lb.red_count,
+                "yellow": lb.yellow_count,
+                "green": lb.green_count,
+            },
+            "dimension_diffs": dim_diffs,
+            "mode_diffs": mode_diffs,
+            "ratio_diffs": ratio_diffs,
+            "shared_case_count": len(shared_ids),
+            "changed_cases": case_diffs,
+        }
+
+    def build_export_zip(self, run_id: str, bundle: str = "agent_eval") -> tuple[bytes, str]:
+        loaded = self._load_run(run_id)
+        if bundle not in ("agent_eval", "full_archive"):
+            raise ValidationAppError("bundle 参数仅支持 agent_eval 或 full_archive")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            include_roots = ["agent_inputs", "read_only_env"]
+            include_files = ["manifest.json", "run_summary.json"]
+            if bundle == "full_archive":
+                include_roots.append("eval_ground_truth")
+                include_files.extend(["qc_report.json", "resolved_config.json", "user_plans.json"])
+            for rel_dir in include_roots:
+                dpath = loaded.run_dir / rel_dir
+                if dpath.exists():
+                    for f in sorted(dpath.rglob("*")):
+                        if f.is_file():
+                            zf.write(f, f"{run_id}/{f.relative_to(loaded.run_dir).as_posix()}")
+            for rel_file in include_files:
+                fpath = loaded.run_dir / rel_file
+                if fpath.exists():
+                    zf.write(fpath, f"{run_id}/{rel_file}")
+            readme = (
+                f"# {run_id} ({bundle})\n\n"
+                f"- Total users: {len(loaded.samples)}\n"
+                f"- Total sessions: {len(loaded.case_records)}\n"
+                f"- Agent-visible inputs live in `agent_inputs/*.jsonl` (ground truth stripped).\n"
+                f"- Read-only environment rules & capability_registry live in `read_only_env/`.\n"
+            )
+            zf.writestr(f"{run_id}/README_DATASET.md", readme)
+        return buf.getvalue(), f"{run_id}_{bundle}.zip"

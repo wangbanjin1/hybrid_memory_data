@@ -15,13 +15,12 @@ COMPLEXITY_BY_RANK = {1: "rule", 2: "small_model", 3: "large_model"}
 COMPATIBLE_SECONDARIES: dict[str, list[str]] = {
     "M1": ["F2", "I2"],
     "M2": ["F2", "I3"],
-    "M3": ["F1", "I1"],
-    "F1": ["M3", "I2"],
+    "F1": ["I2", "F2"],
     "F2": ["M1", "I1"],
     "F3": ["I2", "I3"],
-    "I1": ["M3"],
-    "I2": ["F2", "I3"],
-    "I3": ["F3", "I2"],
+    "I1": ["I2", "I3"],
+    "I2": ["I1", "I3"],
+    "I3": ["I1", "I2"],
     "E4": ["F3", "M2"],
 }
 
@@ -33,7 +32,13 @@ SIMULATOR_STRESS_PERSONAS: list[dict[str, str]] = [
     {"id": "Factually-Wrong", "label": "持续错误前提型", "behavior": "首轮坚持超出套餐档位或业务物理上限的要求，经 Agent 查规则说明后同意合法档内平替"},
     {"id": "Refusal", "label": "甩手拒答型", "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"},
 ]
+SINGLE_TURN_SIMULATOR: dict[str, str] = {
+    "id": "Single-Turn",
+    "label": "单轮交互（无需多轮模拟）",
+    "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可",
+}
 SIMULATOR_BY_ID: dict[str, dict[str, str]] = {p["id"]: p for p in SIMULATOR_STRESS_PERSONAS}
+SIMULATOR_BY_ID["Single-Turn"] = SINGLE_TURN_SIMULATOR
 
 CORE_14_MODES: set[str] = {
     "I1.1", "I1.2", "I1.3", "I1.4", "I1.5",
@@ -133,11 +138,20 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     "f2_alias_and_scoped_pref": {
         "requires_memory": True,
         "allowed_modes": ["I1.3"],
-        "allowed_simulators": {"I1.3": ["Precise"]},
+        "allowed_simulators": {"I1.3": ["Single-Turn", "Precise"]},
         "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
         "frequency_band": "high_freq_fastpath",
         "checkpoint_anchor": "StageA_End",
         "base_tier": "small_model",
+    },
+    "f2_periodic_schedule_restore": {
+        "requires_memory": True,
+        "allowed_modes": ["I1.3"],
+        "allowed_simulators": {"I1.3": ["Single-Turn", "Precise"]},
+        "allowed_modalities": ["natural_language"],
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "base_tier": "large_model",
     },
     "f2_cold_start_no_guess": {
         "requires_memory": False,
@@ -369,11 +383,18 @@ def _pick_whitelisted_simulator(
     mode: str,
     rng: random.Random,
     sim_counts: dict[str, int],
+    user_personality_id: str | None = None,
 ) -> dict[str, str]:
+    """Keep one consistent primary personality per user; single-turn modes get Single-Turn; event modes override only when needed."""
+    if mode.startswith("I1."):
+        return SINGLE_TURN_SIMULATOR
     spec = PRIMITIVE_SPECS.get(primitive, {})
     allowed_ids = list((spec.get("allowed_simulators") or {}).get(mode) or ["Precise"])
-    allowed_ids.sort(key=lambda sid: (sim_counts.get(sid, 0), rng.random()))
-    chosen_id = allowed_ids[0]
+    if user_personality_id and user_personality_id in allowed_ids:
+        chosen_id = user_personality_id
+    else:
+        allowed_ids.sort(key=lambda sid: (sim_counts.get(sid, 0), rng.random()))
+        chosen_id = allowed_ids[0]
     sim_counts[chosen_id] = sim_counts.get(chosen_id, 0) + 1
     return SIMULATOR_BY_ID[chosen_id]
 
@@ -468,7 +489,13 @@ def allocate_tasks_for_dataset(
         n_cnt = cnt - p_cnt
         pos_rem -= p_cnt
         tot_rem -= cnt
-        stubs.extend([(code, "positive", d["positive_primitive"])] * p_cnt)
+        if code == "F2" and p_cnt >= 2:
+            per_cnt = max(1, p_cnt // 2)
+            alias_cnt = p_cnt - per_cnt
+            stubs.extend([(code, "positive", d["positive_primitive"])] * alias_cnt)
+            stubs.extend([(code, "positive", "f2_periodic_schedule_restore")] * per_cnt)
+        else:
+            stubs.extend([(code, "positive", d["positive_primitive"])] * p_cnt)
         stubs.extend([(code, "negative", d["negative_primitive"])] * n_cnt)
     rng.shuffle(stubs)
 
@@ -502,17 +529,27 @@ def allocate_tasks_for_dataset(
     persona_by_id = {p["persona_id"]: p for p in assigned_personas}
 
     mode_policy = str(ratios.get("interaction_mode_coverage_policy", "full_21"))
+    m2_ckpt_cycle = ("During_TTL", "After_TTL", "Migration_Promoted")
+    m2_ckpt_cursor = 0
     for p in assigned_personas:
         uid = p["persona_id"]
+        u_pers_id = (p.get("communication_personality") or {}).get("id")
         for seq_i, (code, pol, prim) in enumerate(raw_assignments[uid], 1):
             dim = dim_by_code[code]
             spec = PRIMITIVE_SPECS.get(prim, {})
             req_mem = bool(spec.get("requires_memory", dim.get("default_requires_memory", True)))
             mode = _pick_whitelisted_mode(prim, rng, mode_counts, policy=mode_policy)
-            sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts)
+            sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts, user_personality_id=u_pers_id)
             checkpoint = spec.get("checkpoint_anchor", "StageA_End")
-            if prim == "m2_ttl_and_explicit_update" and seq_i % 2 == 0:
-                checkpoint = "During_TTL"
+            if prim == "m2_ttl_and_explicit_update":
+                checkpoint = m2_ckpt_cycle[m2_ckpt_cursor % len(m2_ckpt_cycle)]
+                m2_ckpt_cursor += 1
+            elif prim == "m2_stale_or_cross_scope_leak":
+                checkpoint = "Migration_Mid"
+            elif prim in ("m1_preference_promotion", "f2_alias_and_scoped_pref"):
+                checkpoint = "Stage1_Freeze"
+            elif prim == "f1_episodic_time_quality_ref":
+                checkpoint = "After_TTL"
             opt_rate = float(ratios.get("optional_user_input_rate", 0.22))
             include_optional = (
                 mode in ("I1.1", "I1.2")
@@ -550,7 +587,7 @@ def allocate_tasks_for_dataset(
                 prim = e4_dim["positive_primitive"] if pol == "positive" else e4_dim["negative_primitive"]
                 spec = PRIMITIVE_SPECS[prim]
                 mode = _pick_whitelisted_mode(prim, rng, mode_counts, policy=mode_policy)
-                sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts)
+                sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts, user_personality_id=u_pers_id)
                 task = {
                     "task_id": f"{uid}_E4_{e_i + 1:02d}_{'POS' if pol == 'positive' else 'NEG'}",
                     "persona_id": uid,

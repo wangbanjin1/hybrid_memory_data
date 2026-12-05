@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "description": "可配置的红/黄/绿质检分级规则库；支持在工作台查看、新增、编辑与启停，修改后立即对所有批次的质检分级生效。",
+  "rules": [
+    {
+      "rule_id": "RED_TIME_DIFF",
+      "name": "子单起止时间与时长自洽检查",
+      "severity": "red",
+      "enabled": true,
+      "check_type": "time_diff",
+      "params": {},
+      "description": "检查每个保障子单的 end_time - start_time 是否严格等于 duration_min。"
+    },
+    {
+      "rule_id": "RED_START_AFTER_QUERY",
+      "name": "目标开始时间晚于提问时间",
+      "severity": "red",
+      "enabled": true,
+      "check_type": "start_after_query",
+      "params": {},
+      "description": "确保预约保障的目标开始时间严格晚于用户提问发生时间，杜绝时间倒挂。"
+    },
+    {
+      "rule_id": "RED_MOS_BASELINE",
+      "name": "实算体验分不低于套餐基线",
+      "severity": "red",
+      "enabled": true,
+      "check_type": "mos_margin_below",
+      "params": {
+        "min_margin": -0.05
+      },
+      "description": "使用真实业务公式核算体验分，低于套餐基线超过容差即标红。"
+    },
+    {
+      "rule_id": "RED_CAPABILITY_DAG",
+      "name": "能力编排图（DAG）结构校验",
+      "severity": "red",
+      "enabled": true,
+      "check_type": "capability_dag",
+      "params": {},
+      "description": "校验单能力、并发双意图、跨时段独立双意图的能力编排步骤与依赖合法性。"
+    },
+    {
+      "rule_id": "RED_EVIDENCE_EXISTS",
+      "name": "历史证据链节点存在性校验",
+      "severity": "red",
+      "enabled": true,
+      "check_type": "evidence_exists",
+      "params": {},
+      "description": "核查 Stage B 题目引用的历史证据节点 ID 是否真实存在于 Stage A 记录流中。"
+    },
+    {
+      "rule_id": "YELLOW_MOS_TIGHT_MARGIN",
+      "name": "体验分擦边达标边界提醒",
+      "severity": "yellow",
+      "enabled": true,
+      "check_type": "mos_margin_tight",
+      "params": {
+        "max_margin": 0.25
+      },
+      "description": "体验分虽达标但高于套餐基线的余量偏小，提示人工复核规格合理性。"
+    },
+    {
+      "rule_id": "YELLOW_CROSS_DAY",
+      "name": "跨天（+1天）日期顺延边界提醒",
+      "severity": "yellow",
+      "enabled": true,
+      "check_type": "expression_tag_in",
+      "params": {
+        "tags": ["cross_day_plus1"]
+      },
+      "description": "提示人工核对提问发生时间与次日目标保障日期是否顺延自然。"
+    },
+    {
+      "rule_id": "YELLOW_TYPO_VARIANT",
+      "name": "可控错别字变体边界提醒",
+      "severity": "yellow",
+      "enabled": true,
+      "check_type": "expression_tag_in",
+      "params": {
+        "tags": ["typo_variant"]
+      },
+      "description": "提示人工确认错别字不过度失真且仍能准确指向目标应用。"
+    },
+    {
+      "rule_id": "YELLOW_E4_HELDOUT",
+      "name": "记忆积累前后双阶段对比验证提醒",
+      "severity": "yellow",
+      "enabled": true,
+      "check_type": "is_e4_heldout",
+      "params": {},
+      "description": "标记“阶段一（未积累该经验）与全历史（积累经验后）”双阶段对比验证题，供优先抽检经验泛化与边界防误用效果。"
+    },
+    {
+      "rule_id": "YELLOW_MULTI_INTENT",
+      "name": "双意图拆分（并发/独立）边界提醒",
+      "severity": "yellow",
+      "enabled": true,
+      "check_type": "is_multi_intent",
+      "params": {},
+      "description": "包含同时间并发双意图或跨时段独立双意图，提示核对拆分与时间窗。"
+    },
+    {
+      "rule_id": "YELLOW_COMPLEX_MODES",
+      "name": "复杂多轮边界模式提醒",
+      "severity": "yellow",
+      "enabled": true,
+      "check_type": "interaction_mode_in",
+      "params": {
+        "modes": ["I3.5", "I2.6", "I2.10"]
+      },
+      "description": "命中中途改口（I3.5）、超套餐协商（I2.6）或冲突追问（I2.10）等高难度多轮模式时提醒复核。"
+    }
+  ]
+}

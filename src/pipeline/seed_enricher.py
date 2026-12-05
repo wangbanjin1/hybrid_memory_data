@@ -88,20 +88,49 @@ ARCHETYPE_PROFILES: list[dict[str, Any]] = [
 ]
 
 
+PERSONA_CATALOG_PATH = Path(__file__).resolve().parents[2] / "configs" / "persona_catalog.json"
+
+
+def load_persona_catalog(path: Path | None = None) -> dict[str, Any]:
+    """Load extensible archetype, behavior tag, and personalized expression libraries from JSON."""
+    p = path or PERSONA_CATALOG_PATH
+    if p.exists():
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and data.get("archetypes"):
+                return data
+        except Exception as exc:
+            logger.warning("Failed to load persona_catalog.json (%s), falling back to built-in defaults", exc)
+    return {
+        "schema_version": "1.0",
+        "archetypes": ARCHETYPE_PROFILES,
+        "behavior_tags": [],
+        "personalized_expression_pool": [],
+    }
+
+
 def _det_index(seed_id: str, salt: str, modulo: int) -> int:
     digest = hashlib.sha256(f"{seed_id}:{salt}".encode("utf-8")).hexdigest()
     return int(digest[:8], 16) % modulo
 
 
-def _infer_package_tier(seed: dict[str, Any], idx: int) -> str:
-    """Assign normal / vip / super_vip anchored on observed session activity & 5G share."""
+def _infer_package_tier(seed: dict[str, Any], idx: int, total_users: int = 6) -> str:
+    """Assign balanced normal / vip / super_vip tiers anchored on activity quantile & 5G share."""
     tier = seed.get("activity_tier", "medium")
-    five_g = seed["metrics_summary"]["five_g_share"]
-    if tier == "long" or (five_g >= 0.95 and idx % 3 == 0):
+    q = float(seed.get("activity_quantile", 0.5))
+    # Guarantee all 3 tiers appear even in small 6-user batches while respecting activity rank
+    if total_users <= 9:
+        slot = idx % 3
+        if slot == 0:
+            return "normal"
+        if slot == 1:
+            return "vip"
         return "super_vip"
-    if tier == "medium" or five_g >= 0.85:
-        return "vip"
-    return "normal"
+    if tier == "long" or q >= 0.72:
+        return "super_vip"
+    if tier == "short" or q <= 0.34:
+        return "normal"
+    return "vip"
 
 
 def _observed_canonical_apps(seed: dict[str, Any], valid_apps: set[str]) -> list[str]:
@@ -114,27 +143,94 @@ def _observed_canonical_apps(seed: dict[str, Any], valid_apps: set[str]) -> list
     return mapped
 
 
-def _infer_archetype_template(seed: dict[str, Any], idx: int, observed_apps: list[str]) -> dict[str, Any]:
-    """Couple archetype strongly with observed apps and core-network metrics."""
+def _infer_archetype_template(
+    seed: dict[str, Any],
+    idx: int,
+    observed_apps: list[str],
+    catalog_archetypes: list[dict[str, Any]],
+    used_counts: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    """Select diverse archetype matching observed apps while penalizing repeats across the batch."""
+    pool = [a for a in catalog_archetypes if a.get("enabled", True)] or ARCHETYPE_PROFILES
     ms = seed["metrics_summary"]
     obs_set = set(observed_apps)
-    if ms["ul_share"] >= 0.35 or ("douyin_live" in obs_set and "huya_live" in obs_set):
-        return ARCHETYPE_PROFILES[2]  # 电商主播
-    if any(a in obs_set for a in ("wangzherongyao_game", "sanjiaozhouxingdong_game", "tencent_start_cloudgame")):
-        return ARCHETYPE_PROFILES[3]  # 手游竞技玩家
-    if ms["n_cells"] >= 8 and ms["workday_share"] >= 0.7:
-        return ARCHETYPE_PROFILES[0]  # 商务差旅人士
+    used = used_counts or {}
 
-    # Score archetypes by overlap with observed apps, breaking ties deterministically by idx.
-    best = ARCHETYPE_PROFILES[idx % len(ARCHETYPE_PROFILES)]
-    best_score = len(obs_set & set(best["primary_apps"]))
-    for offset in range(len(ARCHETYPE_PROFILES)):
-        cand = ARCHETYPE_PROFILES[(idx + offset) % len(ARCHETYPE_PROFILES)]
-        score = len(obs_set & set(cand["primary_apps"]))
-        if score > best_score:
-            best = cand
-            best_score = score
+    def _score(cand: dict[str, Any], pos: int) -> tuple[float, int]:
+        overlap = len(obs_set & set(cand.get("primary_apps") or []))
+        bonus = 0.0
+        arch = cand.get("archetype", "")
+        if ms.get("ul_share", 0.0) >= 0.30 and any(k in arch for k in ("主播", "剪辑", "博主")):
+            bonus += 1.5
+        if any(a in obs_set for a in ("wangzherongyao_game", "sanjiaozhouxingdong_game", "tencent_start_cloudgame")) and "手游" in arch:
+            bonus += 1.5
+        if ms.get("n_cells", 0) >= 6 and ms.get("workday_share", 0.0) >= 0.7 and any(k in arch for k in ("商务", "金融", "销售")):
+            bonus += 1.0
+        # Strong diversity penalty so small batches never repeat the same archetype unnecessarily
+        repeat_penalty = used.get(arch, 0) * 4.0
+        tie_break = _det_index(seed["seed_id"], f"arch:{pos}:{idx}", 100)
+        return (overlap + bonus - repeat_penalty, tie_break)
+
+    best = max(enumerate(pool), key=lambda kv: _score(kv[1], kv[0]))[1]
     return best
+
+
+def _match_behavior_tags(
+    seed: dict[str, Any],
+    pkg_tier: str,
+    apps: list[str],
+    active_hours: list[int],
+    catalog_tags: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Attach 2-4 concrete behavior tags (e.g. 夜猫子, 低时延强敏感, 套餐边界谨慎派) from persona_catalog.json."""
+    enabled_tags = [t for t in catalog_tags if t.get("enabled", True)]
+    by_id = {t["id"]: t for t in enabled_tags if t.get("id")}
+    ms = seed.get("metrics_summary") or {}
+    picked: list[dict[str, Any]] = []
+
+    def _add(tid: str) -> None:
+        if tid in by_id and all(x["id"] != tid for x in picked):
+            picked.append({"id": tid, "name": by_id[tid]["name"], "category": by_id[tid].get("category", ""), "prompt_effect": by_id[tid].get("prompt_effect", "")})
+
+    if any(h in (22, 23, 0, 1, 2) for h in active_hours):
+        _add("night_owl")
+    if ms.get("n_cells", 0) >= 4:
+        _add("commuter_hopper")
+    if ms.get("sessions_with_loss", 0) > 0 or any("game" in a for a in apps):
+        _add("latency_perfectionist")
+    if pkg_tier == "normal":
+        _add("budget_conscious")
+    elif pkg_tier in ("vip", "super_vip") and any("vod" in a for a in apps):
+        _add("quality_enthusiast")
+    if "baidupan_file" in apps and len(apps) >= 2:
+        _add("multitask_parallel")
+    if float(ms.get("workday_share", 0.0)) >= 0.8:
+        _add("workday_heavy")
+    elif float(ms.get("workday_share", 1.0)) < 0.65:
+        _add("weekend_binge")
+    if ms.get("ul_share", 0.0) >= 0.25 or any("live" in a for a in apps):
+        _add("uplink_heavy")
+    if not picked and enabled_tags:
+        _add(enabled_tags[_det_index(seed["seed_id"], "tag_fb", len(enabled_tags))]["id"])
+    return picked[:4]
+
+
+def _pick_expression_from_pool(
+    app_id: str,
+    seed_id: str,
+    tpl: dict[str, Any],
+    expr_pool: list[dict[str, Any]],
+    cfg: dict[str, Any],
+) -> str:
+    for item in expr_pool:
+        if item.get("enabled", True) and item.get("target_type") == "app" and item.get("target_id") == app_id:
+            choices = [str(x).strip() for x in (item.get("expressions") or []) if str(x).strip()]
+            if choices:
+                return choices[_det_index(seed_id, f"expr:{app_id}", len(choices))]
+    if app_id in (tpl.get("aliases") or {}):
+        return tpl["aliases"][app_id]
+    cn = cfg["business_rules"]["app_catalog"][app_id]["cn"]
+    return cn[:2] + "那边" if len(cn) > 2 else f"常用{cn}"
 
 
 def _select_coupled_apps(observed_apps: list[str], tpl: dict[str, Any], valid_apps: set[str]) -> list[str]:
@@ -180,27 +276,40 @@ def enrich_seed_deterministic(
     seed: dict[str, Any],
     user_idx: int,
     cfg: dict[str, Any],
+    *,
+    total_users: int = 6,
+    catalog: dict[str, Any] | None = None,
+    used_archetype_counts: dict[str, int] | None = None,
 ) -> dict[str, Any]:
-    """Build deterministic rule-anchored persona shell without backfilling unobserved nulls."""
+    """Build deterministic rule-anchored persona shell from extensible persona_catalog.json."""
+    cat = catalog or load_persona_catalog()
     valid_apps = set(cfg["business_rules"]["app_catalog"].keys())
     observed_apps = _observed_canonical_apps(seed, valid_apps)
-    tpl = _infer_archetype_template(seed, user_idx, observed_apps)
-    pkg_tier = _infer_package_tier(seed, user_idx)
+    tpl = _infer_archetype_template(seed, user_idx, observed_apps, cat.get("archetypes") or ARCHETYPE_PROFILES, used_archetype_counts)
+    pkg_tier = _infer_package_tier(seed, user_idx, total_users=total_users)
     pkg_info = cfg["business_rules"]["packages"][pkg_tier]
     mos_cfg = cfg["business_rules"]["mos"]
 
     apps = _select_coupled_apps(observed_apps, tpl, valid_apps)
     cells = _extract_cell_ids(seed)
+    active_hours = _extract_active_hours(seed)
     venues = list(tpl["venues"])
     loc_map = {cells[i]: venues[i % len(venues)] for i in range(len(cells))}
 
+    expr_pool = cat.get("personalized_expression_pool") or []
     aliases: dict[str, str] = {}
     for app_id in apps:
-        if app_id in tpl["aliases"]:
-            aliases[app_id] = tpl["aliases"][app_id]
-        else:
-            cn = cfg["business_rules"]["app_catalog"][app_id]["cn"]
-            aliases[app_id] = cn[:2] + "那边" if len(cn) > 2 else f"常用{cn}"
+        aliases[app_id] = _pick_expression_from_pool(app_id, seed["seed_id"], tpl, expr_pool, cfg)
+
+    behavior_tags = _match_behavior_tags(seed, pkg_tier, apps, active_hours, cat.get("behavior_tags") or [])
+    comm_pool = cat.get("communication_personalities") or [
+        {"id": "Precise", "label": "干练精确配合型", "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"},
+        {"id": "Partial-Vague", "label": "随性挤牙膏型", "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"},
+        {"id": "Refusal", "label": "省心甩手型", "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"},
+        {"id": "Off-Focus", "label": "爱吐槽跑题型", "behavior": "中途夹杂一句无关吐槽，检验 Agent 保持已收集槽位不丢失"},
+        {"id": "Contradictory", "label": "急躁易变型", "behavior": "中途容易改口变更画质或时间，最终以改口后的新条件为准"},
+    ]
+    comm_personality = dict(comm_pool[user_idx % len(comm_pool)])
 
     return {
         "persona_id": f"USER_{user_idx + 1:03d}",
@@ -209,6 +318,9 @@ def enrich_seed_deterministic(
         "activity_tier": seed["activity_tier"],
         "activity_quantile": seed["activity_quantile"],
         "archetype": tpl["archetype"],
+        "archetype_id": tpl.get("id", tpl["archetype"]),
+        "communication_personality": comm_personality,
+        "behavior_tags": behavior_tags,
         "package_tier": pkg_tier,
         "package_cn": pkg_info["cn"],
         "mos_target": mos_cfg["target_by_package"][pkg_tier],
@@ -216,7 +328,7 @@ def enrich_seed_deterministic(
         "allow_low_latency_boost": bool(pkg_info.get("allow_low_latency_boost", False)),
         "allow_uplink_boost": bool(pkg_info.get("allow_uplink_boost", False)),
         "dominant_apps": apps,
-        "active_hours": _extract_active_hours(seed),
+        "active_hours": active_hours,
         "cell_ids": cells,
         "location_mapping_hidden": loc_map,
         "speaking_style": tpl["style"],
@@ -236,15 +348,21 @@ def enrich_personas(
     cache_dir: Path,
     llm_client: Any | None = None,
 ) -> list[dict[str, Any]]:
-    """Enrich all seeds via deterministic anchors + optional cached LLM style customization."""
+    """Enrich all seeds via extensible persona_catalog + diversity balancing + optional cached LLM customization."""
     cache_dir.mkdir(parents=True, exist_ok=True)
+    catalog = load_persona_catalog()
     use_llm = bool(cfg["llm"]["enabled"] and cfg["llm"]["enrich_with_llm"] and llm_client is not None)
     personas: list[dict[str, Any]] = []
+    used_archetypes: dict[str, int] = {}
+    total_users = len(seeds)
 
     for idx, seed in enumerate(seeds):
-        persona = enrich_seed_deterministic(seed, idx, cfg)
+        persona = enrich_seed_deterministic(
+            seed, idx, cfg, total_users=total_users, catalog=catalog, used_archetype_counts=used_archetypes
+        )
+        used_archetypes[persona["archetype"]] = used_archetypes.get(persona["archetype"], 0) + 1
         if use_llm:
-            cache_file = cache_dir / f"enrich_v31_{seed['seed_id']}.json"
+            cache_file = cache_dir / f"enrich_v4_{seed['seed_id']}_{persona['archetype_id']}.json"
             if cfg["llm"].get("enable_cache", True) and cache_file.exists():
                 cached = json.loads(cache_file.read_text(encoding="utf-8"))
                 if _valid_enrichment_json(cached):
@@ -253,6 +371,8 @@ def enrich_personas(
                 payload = {
                     "persona_id": persona["persona_id"],
                     "archetype": persona["archetype"],
+                    "behavior_tags": [t["name"] for t in (persona.get("behavior_tags") or [])],
+                    "tag_effects": [t["prompt_effect"] for t in (persona.get("behavior_tags") or []) if t.get("prompt_effect")],
                     "dominant_apps": {
                         a: {
                             "cn": cfg["business_rules"]["app_catalog"][a]["cn"],
@@ -262,20 +382,21 @@ def enrich_personas(
                     },
                     "active_hours": persona["active_hours"],
                     "package_cn": persona["package_cn"],
+                    "suggested_aliases": persona["private_aliases"],
                 }
                 res = llm_client.call_json_sync(
                     model=cfg["llm"]["generator_model"],
                     system=PERSONA_ENRICH_SYSTEM,
                     user=json.dumps(payload, ensure_ascii=False),
                     max_tokens=450,
-                    tag=f"enrich_v31:{persona['persona_id']}",
+                    tag=f"enrich_v4:{persona['persona_id']}",
                 )
                 if res and _valid_enrichment_json(res):
                     _merge_llm_enrichment(persona, res)
                     cache_file.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
         personas.append(persona)
 
-    logger.info("Enriched %d personas (llm_enabled=%s)", len(personas), use_llm)
+    logger.info("Enriched %d personas (llm_enabled=%s, archetypes=%s)", len(personas), use_llm, dict(used_archetypes))
     return personas
 
 

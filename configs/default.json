@@ -453,6 +453,53 @@
     "enrich_with_llm": true,
     "strict_no_fallback": true
   },
+  "capability_registry": {
+    "schema_version": "1.0",
+    "description": "Telecom multi-domain capability orchestration registry (network_assurance active; 6G/IoT domains reserved for future expansion).",
+    "domains": {
+      "network_assurance": {
+        "cn": "移动网络体验保障",
+        "status": "active",
+        "capabilities": {
+          "network_assurance.experience_assurance": {
+            "cn": "单/多业务移动网络体验保障下发",
+            "output_standard": "3GPP_6G_Intent_Option2",
+            "supported_modes": ["single", "parallel", "independent", "sequential"]
+          }
+        }
+      },
+      "network_sensing": {
+        "cn": "无线通感与小区探测（预埋）",
+        "status": "reserved",
+        "capabilities": {
+          "network_sensing.cell_congestion_probe": {
+            "cn": "基站小区负载与无线质量探测",
+            "supported_modes": ["single", "parallel", "sequential"]
+          }
+        }
+      },
+      "edge_compute": {
+        "cn": "边缘算力 MEC 协同（预埋）",
+        "status": "reserved",
+        "capabilities": {
+          "edge_compute.mec_node_offload": {
+            "cn": "边缘计算节点就近算力卸载与渲染路由",
+            "supported_modes": ["sequential", "conditional"]
+          }
+        }
+      },
+      "iot_slice": {
+        "cn": "万物互联与低空切片（预埋）",
+        "status": "reserved",
+        "capabilities": {
+          "iot_slice.device_slice_isolation": {
+            "cn": "物联/低空/车联终端专用切片隔离与 QoS 调度",
+            "supported_modes": ["parallel", "independent", "sequential"]
+          }
+        }
+      }
+    }
+  },
   "qc": {
     "cosine_dedup_threshold": 0.88,
     "max_dedup_resamples": 3,
