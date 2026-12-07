@@ -30,6 +30,11 @@ class QaReviewUpsertRequest(BaseModel):
     reviewer_id: str = Field(default="", max_length=64)
 
 
+class QaReviewsClearRequest(BaseModel):
+    case_ids: list[str] = Field(default_factory=list, max_length=500)
+    reviewer_id: str = Field(default="", max_length=64)
+
+
 class StageBCaseEditRequest(BaseModel):
     user_turn1: str | None = None
     user_turn1_structured_opt1: dict[str, Any] | None = None

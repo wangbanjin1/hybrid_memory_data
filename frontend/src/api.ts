@@ -207,6 +207,8 @@ export interface StageBCaseRecord {
   gold_3gpp_intent: any;
   user_simulator_spec: Record<string, any> | null;
   expression_tags: string[];
+  time_expr_style?: string | null;
+  time_expr_style_cn?: string;
   is_cross: boolean;
   has_opt_kqi: boolean;
   has_typo: boolean;
@@ -377,6 +379,11 @@ export const api = {
   exportReviews: (runId: string) =>
     req<{ run_id: string; issue_count: number; markdown: string; items: ExportedReviewItem[] }>(
       `/api/runs/${encodeURIComponent(runId)}/reviews/export`
+    ),
+  clearReviews: (runId: string, body: { case_ids?: string[]; reviewer_id?: string }) =>
+    req<{ run_id: string; cleared_count: number; skipped_others_count: number }>(
+      `/api/runs/${encodeURIComponent(runId)}/reviews/clear`,
+      { method: 'POST', body: JSON.stringify(body) }
     ),
   editCase: (runId: string, caseId: string, body: Record<string, any>) =>
     req<{ dry_validate_only: boolean; edit_id?: number; case: Record<string, any>; audit: StageBAudit }>(

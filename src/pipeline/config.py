@@ -8,12 +8,15 @@ import math
 from pathlib import Path
 from typing import Any
 
+from .time_expression import ALLOWED_TIME_EXPR_STYLES
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = REPO_ROOT / "configs" / "default.json"
 
 REPLACE_DICT_KEYS = {
     "split_ratios",
     "input_modality_probs",
+    "time_expr_style_probs",
     "noise_band_probs",
     "complexity_targets",
     "time_span_days_probs",
@@ -112,6 +115,11 @@ def validate_config(cfg: dict[str, Any]) -> dict[str, Any]:
     unknown_mods = set(ratios["input_modality_probs"].keys()) - ALLOWED_INPUT_MODALITIES
     if unknown_mods:
         raise ValueError(f"UNSUPPORTED_INPUT_MODALITIES: {sorted(unknown_mods)}")
+    if "time_expr_style_probs" in ratios:
+        _check_probs(ratios["time_expr_style_probs"], "ratios.time_expr_style_probs")
+        unknown_styles = set(ratios["time_expr_style_probs"].keys()) - ALLOWED_TIME_EXPR_STYLES
+        if unknown_styles:
+            raise ValueError(f"UNSUPPORTED_TIME_EXPR_STYLES: {sorted(unknown_styles)}")
     _check_probs(ratios["noise_band_probs"], "ratios.noise_band_probs")
     for split_name, tiers in ratios["complexity_targets"].items():
         _check_probs(tiers, f"ratios.complexity_targets.{split_name}")

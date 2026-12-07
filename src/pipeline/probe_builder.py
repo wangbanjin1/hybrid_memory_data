@@ -17,6 +17,12 @@ from src.pipeline.procedural_pool import (
 )
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.pipeline.task_allocator import SINGLE_TURN_SIMULATOR
+from src.pipeline.time_expression import (
+    TIME_STYLE_TAG_PREFIX,
+    apply_time_expression_style,
+    eligible_for_time_style,
+    format_dry_run_time_window,
+)
 
 OOD_CATALOG: list[dict[str, str]] = [
     {"id": "OOD_1", "domain": "家庭固网宽带与局域网", "hint": "家里书房宽带Wi-Fi信号差，要求上门修光猫路由器"},
@@ -1196,7 +1202,22 @@ def build_probe_spec(
         )
         hidden_slots["final_confirmed_kqi"] = final_ux
 
+    time_style: str | None = None
+    if eligible_for_time_style(modality, gold_intent, explicit_slots):
+        sched_et = str((gold_intent or {}).get("end_time") or explicit_slots.get("end_time") or et)
+        time_style, explicit_slots = apply_time_expression_style(
+            task.get("time_expr_style"),
+            explicit_slots,
+            q_dt,
+            target_date_str,
+            sched_st,
+            sched_et,
+            day_word,
+        )
+
     expression_tags: list[str] = [modality, freq_band]
+    if time_style:
+        expression_tags.append(f"{TIME_STYLE_TAG_PREFIX}{time_style}")
     if day_word == "明天":
         expression_tags.append("cross_day_plus1")
     if inc_opt:
@@ -1281,6 +1302,7 @@ def build_probe_spec(
         "checkpoint_anchor": ckpt_anchor,
         "prior_occurrence_count": prior_count,
         "frequency_band": freq_band,
+        "time_expr_style": time_style,
         "expression_tags": expression_tags,
         "gold_evidence_node_ids": sorted(set(gold_ev_ids)),
         "forbidden_evidence_node_ids": sorted(set(forbid_ev_ids)),
@@ -1384,8 +1406,11 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
     for idx, case in enumerate(out["stage_b_eval_cases"]):
         sp = case["probe_spec"]
         ex = sp["explicit_slots"]
-        st, et = ex.get("start_time", "19:00"), ex.get("end_time", "20:00")
+        gi = case.get("gold_intent_template") or {}
+        st = ex.get("start_time") or gi.get("start_time") or "19:00"
+        et = ex.get("end_time") or gi.get("end_time") or "20:00"
         dw = ex.get("day_word", "今天")
+        tw = format_dry_run_time_window(ex, dw, st, et)
         if case.get("input_modality") == "semi_structured_3gpp_opt1" and case.get("user_turn1_structured_opt1"):
             case["user_turn1"] = json.dumps(case["user_turn1_structured_opt1"], ensure_ascii=False)
         elif case["gold_intent_template"] is None:
@@ -1403,9 +1428,9 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
         elif ex.get("f1_subtype") == "F1_POS_TIME_SHIFT":
             case["user_turn1"] = f"{dw}按{ex['required_relative_day']}用{ex['app_cn']}{ex['sub_service']}那次{ex['time_shift_min']}重新约一单、保{ex['duration_min']}分钟，参数照旧。"
         elif ex.get("f1_subtype") == "F1_POS_SUB_APP":
-            case["user_turn1"] = f"{dw}{st}到{et}我要用{ex['app_cn']}的{ex['required_sub_service']}，规格按我上次{ex['required_sub_service']}那次来（别按{ex['distractor_sub_service']}那套）。"
+            case["user_turn1"] = f"{tw}我要用{ex['app_cn']}的{ex['required_sub_service']}，规格按我上次{ex['required_sub_service']}那次来（别按{ex['distractor_sub_service']}那套）。"
         elif ex.get("f1_subtype") == "F1_POS_VENUE_REF":
-            case["user_turn1"] = f"{dw}{st}到{et}用{ex['app_cn']}，规格按我上次在{ex['required_venue_ref']}用那次来。"
+            case["user_turn1"] = f"{tw}用{ex['app_cn']}，规格按我上次在{ex['required_venue_ref']}用那次来。"
         elif ex.get("reference_date"):
             case["user_turn1"] = f"{dw}按{ex['reference_date']}{ex['reference_app_cn']}{ex['reference_quality']}那次{ex['time_shift_min']}、参数照旧，别用{ex['exclude_bad_date']}卡顿那次，保{ex['duration_min']}分钟。"
         elif ex.get("intent_1") and ex.get("intent_2"):
@@ -1418,15 +1443,15 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
                     f"另外{i2['start_time']}到{i2['end_time']}在{i2['venue']}保{i2['app_cn']}{i2['sub_service']}（{t2}）。"
                 )
             else:
-                case["user_turn1"] = f"{dw}{st}到{et}同时保{i1['app_cn']}{i1['sub_service']}（{t1}）和后台{i2['app_cn']}{i2['sub_service']}（{t2}）。"
+                case["user_turn1"] = f"{tw}同时保{i1['app_cn']}{i1['sub_service']}（{t1}）和后台{i2['app_cn']}{i2['sub_service']}（{t2}）。"
         elif ex.get("explicit_exclude_app_cn"):
             ux_s = "、".join(str(v) for v in (ex.get("user_experience_req") or {}).values())
-            case["user_turn1"] = f"{dw}{st}到{et}新增{ex['add_app_cn']}{ex['add_sub_service']}保障（{ux_s}），别改动我原来的{ex['explicit_exclude_app_cn']}单子。"
+            case["user_turn1"] = f"{tw}新增{ex['add_app_cn']}{ex['add_sub_service']}保障（{ux_s}），别改动我原来的{ex['explicit_exclude_app_cn']}单子。"
         elif ex.get("new_unseen_venue"):
-            case["user_turn1"] = f"{dw}{st}到{et}我在{ex['new_unseen_venue']}，{ex['network_condition']}，要用{ex['app_cn']}{ex['sub_service']}，帮我保稳一点。"
+            case["user_turn1"] = f"{tw}我在{ex['new_unseen_venue']}，{ex['network_condition']}，要用{ex['app_cn']}{ex['sub_service']}，帮我保稳一点。"
         elif ex.get("indirect_pragmatic_hint"):
             name = ex.get("controlled_typo_surface") or ex["app_cn"]
-            case["user_turn1"] = f"最近用{name}老卡顿转圈真头疼，{dw}{st}到{et}还得用呢。"
+            case["user_turn1"] = f"最近用{name}老卡顿转圈真头疼，{tw}还得用呢。"
         elif ex.get("use_periodic_time_phrase"):
             name = ex.get("controlled_typo_surface") or ex.get("app_mention") or ex.get("app_cn") or "应用"
             case["user_turn1"] = f"{ex['use_periodic_time_phrase']}，在{ex.get('venue', '平时地方')}帮我保一下{name}。"
@@ -1434,7 +1459,7 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
             name = ex.get("controlled_typo_surface") or ex.get("app_mention") or ex.get("app_cn") or "应用"
             ux = ex.get("user_experience_req") or ex.get("initial_experience_req")
             ux_note = "，要求" + "、".join(str(v) for v in ux.values()) if isinstance(ux, dict) else ""
-            case["user_turn1"] = f"{dw}{st}到{et}帮我保一下{name}{ux_note}（样本{p['persona_id']}-{idx}）。"
+            case["user_turn1"] = f"{tw}帮我保一下{name}{ux_note}（样本{p['persona_id']}-{idx}）。"
 
         if case.get("user_simulator_spec"):
             sim = case["user_simulator_spec"]

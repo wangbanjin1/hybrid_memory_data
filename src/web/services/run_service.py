@@ -15,6 +15,7 @@ from typing import Any
 from src.pipeline.config import load_config
 from src.pipeline.registry_sync import load_effective_registry
 from src.pipeline.subtype_registry import load_eval_subtypes, subtypes_by_dimension
+from src.pipeline.time_expression import TIME_EXPR_STYLE_CN, TIME_STYLE_TAG_PREFIX
 from src.pipeline.qa_auditor import (
     audit_memory_blueprint_lineage,
     audit_stage_a_carrier_cooperation,
@@ -118,6 +119,10 @@ def _build_subpoint_matrices(samples: list[dict[str, Any]], all_cases: list[dict
         ("要素与结构", "多指标权衡与降级容忍底线", "题", *match_b(lambda c: c.get("subtype_id") == "I1_NEG_TRADEOFF_FLOOR")),
         ("要素与结构", "跨天 +1 日期顺延", "题", *match_b(lambda c: "cross_day_plus1" in (c.get("expression_tags") or []))),
         ("要素与结构", "含可选 KQI 参数", "题", *match_b(lambda c: "with_optional_kqi" in (c.get("expression_tags") or []))),
+        ("要素与结构", "时间表达 · 中文口语钟点起止", "题", *match_b(lambda c: "time_style:colloquial_cn_clock" in (c.get("expression_tags") or []))),
+        ("要素与结构", "时间表达 · 24小时数字起止", "题", *match_b(lambda c: "time_style:digital_24h_range" in (c.get("expression_tags") or []))),
+        ("要素与结构", "时间表达 · 开始时刻+持续时长", "题", *match_b(lambda c: "time_style:start_plus_duration" in (c.get("expression_tags") or []))),
+        ("要素与结构", "时间表达 · 相对此刻偏移+时长", "题", *match_b(lambda c: "time_style:relative_lead_plus_duration" in (c.get("expression_tags") or []))),
         ("要素与结构", "半结构化输入（8 键结构）", "题", *match_b(lambda c: c.get("input_modality") == "semi_structured_3gpp_opt1")),
         ("语用与模糊", "间接抱怨 / 隐式诉求（I2.9）", "题", *match_b(lambda c: c.get("subtype_id") == "I2_POS_INDIRECT_COMPLAINT" or (not c.get("subtype_id") and c["expected_interaction_mode"] == "I2.9"))),
         ("语用与模糊", "下位活动词与场景理由暗示", "题", *match_b(lambda c: c.get("subtype_id") == "I2_POS_HYPONYM_OR_JUSTIFICATION")),
@@ -836,6 +841,17 @@ class RunService:
                     "gold_3gpp_intent": c.get("gold_3gpp_intent"),
                     "user_simulator_spec": c.get("user_simulator_spec"),
                     "expression_tags": etags,
+                    "time_expr_style": (
+                        c.get("time_expr_style")
+                        or next((t.removeprefix(TIME_STYLE_TAG_PREFIX) for t in etags if str(t).startswith(TIME_STYLE_TAG_PREFIX)), None)
+                    ),
+                    "time_expr_style_cn": TIME_EXPR_STYLE_CN.get(
+                        str(
+                            c.get("time_expr_style")
+                            or next((t.removeprefix(TIME_STYLE_TAG_PREFIX) for t in etags if str(t).startswith(TIME_STYLE_TAG_PREFIX)), "")
+                        ),
+                        "",
+                    ),
                     "is_cross": "cross_day_plus1" in etags,
                     "has_opt_kqi": "with_optional_kqi" in etags,
                     "has_typo": "typo_variant" in etags,

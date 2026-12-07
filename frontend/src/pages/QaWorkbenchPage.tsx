@@ -327,15 +327,15 @@ export function QaWorkbenchPage({
     <div className="space-y-3">
       {issueToast && (
         <div
-          className="surface-card px-4 py-2.5 flex items-center justify-between gap-2 text-xs"
+          className="fixed top-14 right-5 z-[60] max-w-md surface-card px-4 py-3 flex items-center justify-between gap-3 text-xs shadow-xl"
           style={{ borderColor: 'var(--ok-bd)', background: 'var(--ok-bg)', color: 'var(--ok-fg)' }}
         >
-          <span className="font-semibold">{issueToast.msg}</span>
-          <div className="flex items-center gap-2">
-            <a className="btn-soft py-0.5 px-2 text-xs no-underline" href={issueToast.url} target="_blank" rel="noreferrer">
-              <ExternalLink size={12} /> 前往 GitHub 查看
+          <span className="font-bold">✓ {issueToast.msg}</span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <a className="btn-soft py-1 px-2 text-xs no-underline" href={issueToast.url} target="_blank" rel="noreferrer">
+              <ExternalLink size={12} /> 查看 Issue
             </a>
-            <button type="button" className="btn-soft py-0.5 px-1.5" onClick={() => setIssueToast(null)}>
+            <button type="button" className="btn-soft py-1 px-1.5" onClick={() => setIssueToast(null)}>
               <X size={12} />
             </button>
           </div>
@@ -1459,6 +1459,7 @@ export function QaWorkbenchPage({
           reviewerId={reviewerId}
           githubConfigured={githubConfigured}
           onRequestReviewer={() => onRequestReviewer?.()}
+          onAnnotationsChanged={handleEditedRefresh}
           onJumpToCase={(cid) => {
             setShowBatchIssueModal(false);
             setViewMode('triage');
@@ -1472,7 +1473,6 @@ export function QaWorkbenchPage({
             }
           }}
           onSubmitted={(issue, meta) => {
-            setShowBatchIssueModal(false);
             void loadGithubIssues();
             const actionTxt = meta.created
               ? `已创建本批 GitHub Issue #${issue.issue_number}`

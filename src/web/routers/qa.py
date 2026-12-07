@@ -7,9 +7,10 @@ from typing import Any
 
 from fastapi import APIRouter, Query
 
-from src.web.deps import AdminGuardDep, DbDep, EditSvcDep, RunSvcDep
+from src.web.deps import AdminAuthDep, AdminGuardDep, DbDep, EditSvcDep, IsAdminDep, RunSvcDep
 from src.web.schemas import (
     QaReviewUpsertRequest,
+    QaReviewsClearRequest,
     RollbackRequest,
     StageADialogueEditRequest,
     StageBCaseEditRequest,
@@ -105,6 +106,26 @@ def export_review_markdown(run_id: str, svc: RunSvcDep, db: DbDep) -> dict[str, 
         sections = [f"## {cat}（{len(lines)}）\n" + "\n".join(lines) for cat, lines in grouped.items()]
         md = f"# 质检问题清单（{run_id}）\n\n" + "\n\n".join(sections) + "\n"
     return {"run_id": run_id, "issue_count": len(items), "markdown": md, "items": items}
+
+
+@router.post("/reviews/clear")
+def clear_reviews(
+    run_id: str,
+    body: QaReviewsClearRequest,
+    svc: RunSvcDep,
+    db: DbDep,
+    admin_auth: AdminAuthDep,
+    is_admin: IsAdminDep,
+) -> dict[str, Any]:
+    svc._load_run(run_id)
+    force_all = (not admin_auth.admin_required) or is_admin
+    res = db.clear_reviews(
+        run_id,
+        case_ids=body.case_ids or None,
+        reviewer_id=body.reviewer_id,
+        force_all=force_all,
+    )
+    return {"run_id": run_id, **res}
 
 
 @router.patch("/cases/{case_id}")

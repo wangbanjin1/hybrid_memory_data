@@ -14,6 +14,7 @@ from src.pipeline.prompts.dialogue_prompts import (
     STAGE_A_USER_TURN_SYSTEM,
     STAGE_B_PROBE_SYSTEM,
 )
+from src.pipeline.time_expression import validate_time_expression_style
 
 logger = logging.getLogger(__name__)
 
@@ -154,6 +155,17 @@ def _validate_probe_output(
         clk_m = EXPLICIT_CLOCK_RE.search(txt)
         if clk_m:
             issues.append(f"episodic time-shift case must not fabricate explicit clock time: {clk_m.group(0)}")
+
+    # Controlled time-window expression style check (only for NL probes with assigned style)
+    if modality == "natural_language" and explicit.get("time_expr_style"):
+        issues.extend(
+            validate_time_expression_style(
+                txt,
+                explicit.get("time_expr_style"),
+                explicit,
+                gold_intent=case.get("gold_intent_template"),
+            )
+        )
 
     # Controlled typo guard & unintended typo guard
     ctrl_typo = explicit.get("controlled_typo_surface")

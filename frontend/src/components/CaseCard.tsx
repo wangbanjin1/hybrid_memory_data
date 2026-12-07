@@ -277,6 +277,7 @@ export function CaseCard({
         </div>
         <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
           {item.is_opt1 ? '半结构化' : '自然语言'} · {CKPT_CN[item.checkpoint_anchor] || item.checkpoint_anchor} · {FREQ_CN[item.frequency_band] || item.frequency_band}
+          {item.time_expr_style_cn ? ` · 时间：${item.time_expr_style_cn}` : ''}
         </span>
       </div>
 

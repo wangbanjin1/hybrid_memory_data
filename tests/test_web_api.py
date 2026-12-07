@@ -550,5 +550,29 @@ def test_git_pull_and_webhook_sync(tmp_path: Path) -> None:
         new_info = client.get("/api/runs/run_from_git/download-info?bundle=agent_eval").json()
         assert new_info["sha256"] != old_info["sha256"]
 
+        # Test POST /reviews/clear: regular user clears own review while colleague's stays; admin clears all
+        tri_g = client.get("/api/runs/run_from_git/triage?page=1&page_size=5").json()["items"]
+        gcid1, gcid2 = tri_g[0]["case_id"], tri_g[1]["case_id"]
+        client.put(
+            f"/api/runs/run_from_git/reviews/{gcid1}",
+            json={"status": "issue", "taxonomy": "对话不自然", "note": "u1 note", "reviewer": "U1 (u001)", "reviewer_id": "u001"},
+        )
+        client.put(
+            f"/api/runs/run_from_git/reviews/{gcid2}",
+            json={"status": "issue", "taxonomy": "其他", "note": "admin note", "reviewer": "管理员 (admin)", "reviewer_id": "admin"},
+        )
+        c_user = client.post(
+            "/api/runs/run_from_git/reviews/clear",
+            json={"case_ids": [gcid1, gcid2], "reviewer_id": "u001"},
+        ).json()
+        assert c_user["cleared_count"] == 1 and c_user["skipped_others_count"] == 1
+        c_admin = client.post(
+            "/api/runs/run_from_git/reviews/clear",
+            headers=ah,
+            json={"case_ids": [gcid2], "reviewer_id": "admin"},
+        ).json()
+        assert c_admin["cleared_count"] == 1
+        assert client.get("/api/runs/run_from_git/reviews/export").json()["issue_count"] == 0
+
 
 

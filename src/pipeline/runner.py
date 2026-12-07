@@ -206,6 +206,7 @@ def run_pipeline(
                     "simulator_persona": t.get("simulator_persona"),
                     "checkpoint_anchor": t["checkpoint_anchor"],
                     "frequency_band": t["frequency_band"],
+                    "time_expr_style": t.get("time_expr_style"),
                     "typo_variant_enabled": bool(t.get("typo_variant_enabled")),
                     "include_optional_kqi": bool(t.get("include_optional_kqi")),
                 }

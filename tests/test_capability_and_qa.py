@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 
 from src.pipeline.capability_plan import build_capability_plan_from_gold, validate_capability_plan
@@ -20,6 +21,11 @@ from src.pipeline.qa_auditor import (
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.pipeline.runner import run_pipeline
 from src.pipeline.storyline_engine import TRANSIT_OUTDOOR_VENUE_KEYWORDS
+from src.pipeline.time_expression import (
+    TIME_EXPR_STYLES,
+    apply_time_expression_style,
+    validate_time_expression_style,
+)
 
 
 def test_capability_plan_builders_and_validation() -> None:
@@ -211,6 +217,7 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
 
     # Verify 4-turn natural-language alias_dialogue, zero 4G/5G wording, and 6-rule F3 pool coverage
     seen_f3_exps: set[str] = set()
+    seen_time_styles: set[str] = set()
     for u in all_samples:
         for ev in u["stage_a_events"]:
             if ev["role"] == "alias_dialogue":
@@ -258,6 +265,15 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
                 assert not EXACT_CALENDAR_DATE_RE.search(str(c.get("user_turn1") or "")), (
                     f"F1_POS leaked exact calendar date in {c['case_id']}: {c.get('user_turn1')}"
                 )
+            if c.get("time_expr_style"):
+                seen_time_styles.add(c["time_expr_style"])
+                style_errs = validate_time_expression_style(
+                    str(c.get("user_turn1") or ""),
+                    c["time_expr_style"],
+                    (c.get("probe_spec") or {}).get("explicit_slots"),
+                    gold_intent=c.get("gold_intent_template"),
+                )
+                assert style_errs == [], f"Time style {c['time_expr_style']} invalid in {c['case_id']}: {style_errs}"
         for ev in u["stage_a_events"]:
             if ev["carrier"] == "dialogue" and ev.get("input_modality") == "semi_structured_3gpp_opt1":
                 assert ev["role"] == "dual_source_conflict_dialogue", f"Unexpected Stage A semi-structured role: {ev['role']}"
@@ -265,6 +281,7 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
             e4_pols = {c["polarity"] for c in u["stage_b_eval_cases"] if c.get("is_e4_heldout")}
             assert e4_pols == {"positive", "negative"}, f"E4 user {u['persona_id']} missing E4 pair: {e4_pols}"
     assert len(seen_f3_exps) == 6, f"Expected all 6 procedural experiences, got {sorted(seen_f3_exps)}"
+    assert seen_time_styles == set(TIME_EXPR_STYLES), f"Expected all 4 time styles covered, got {seen_time_styles}"
 
     # Audit Stage A cooperation, memory lineage, and Stage B truth on first sample
     sample0 = all_samples[0]
@@ -284,6 +301,7 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
     assert 'id="wb-data" type="application/json"' in wb_html
     assert 'id="mosBiz"' in wb_html and 'id="mosCalcOut"' in wb_html
     assert "capability_registry" in wb_html
+    assert "时间表达 · 中文口语钟点起止" in wb_html
     assert "单句独立非并发多意图" in wb_html or "跨时段/跨场所独立多意图拆分" in wb_html
     m = re.search(r'<script id="wb-data" type="application/json">(.*?)</script>', wb_html, re.S)
     assert m is not None
@@ -317,3 +335,32 @@ def test_bidirectional_date_words_and_crowded_venue_true_downgrade() -> None:
             assert int(down_kqi["resolution"]) < int(norm_kqi["resolution"]), (
                 f"Fake downgrade for {pkg}/{app_id}: norm={norm_kqi} down={down_kqi}"
             )
+
+
+def test_time_expression_styles_and_validators() -> None:
+    q_dt = datetime(2026, 3, 20, 18, 15, 0)
+    base_slots = {"app_cn": "优酷", "start_time": "19:30", "end_time": "21:00", "day_word": "今天"}
+
+    s1, ex1 = apply_time_expression_style("colloquial_cn_clock", base_slots, q_dt, "2026-03-20", "19:30", "21:00", "今天")
+    assert s1 == "colloquial_cn_clock" and ex1["start_time"] == "19:30" and ex1["end_time"] == "21:00"
+    assert validate_time_expression_style("今晚七点半到九点我要看优酷视频点播", "colloquial_cn_clock", ex1) == []
+    assert "TIME_STYLE_DIGITAL_IN_COLLOQUIAL" in validate_time_expression_style("今晚19:30到21:00看优酷", "colloquial_cn_clock", ex1)
+
+    s2, ex2 = apply_time_expression_style("digital_24h_range", base_slots, q_dt, "2026-03-20", "19:30", "21:00", "今天")
+    assert s2 == "digital_24h_range"
+    assert validate_time_expression_style("今天 19:30 到 21:00 看优酷", "digital_24h_range", ex2) == []
+    assert "TIME_STYLE_MISSING_DIGITAL_RANGE" in validate_time_expression_style("今晚七点半到九点看优酷", "digital_24h_range", ex2)
+
+    s3, ex3 = apply_time_expression_style("start_plus_duration", base_slots, q_dt, "2026-03-20", "19:30", "21:00", "今天")
+    assert s3 == "start_plus_duration" and "end_time" not in ex3 and ex3["duration_min"] == 90
+    assert validate_time_expression_style("今晚七点半开始看优酷一个半小时", "start_plus_duration", ex3, gold_intent={"end_time": "21:00"}) == []
+    assert "TIME_STYLE_LEAKED_END_CLOCK" in validate_time_expression_style("今晚七点半看到九点，总共一个半小时", "start_plus_duration", ex3, gold_intent={"end_time": "21:00"})
+
+    s4, ex4 = apply_time_expression_style("relative_lead_plus_duration", base_slots, q_dt, "2026-03-20", "19:30", "21:00", "今天")
+    assert s4 == "relative_lead_plus_duration" and "start_time" not in ex4 and "end_time" not in ex4 and ex4["relative_lead_min"] == 75
+    assert validate_time_expression_style("今天最近有点卡，大概75分钟后要看优酷一个半小时", "relative_lead_plus_duration", ex4) == []
+    assert "TIME_STYLE_EXPLICIT_CLOCK_IN_RELATIVE" in validate_time_expression_style("大概一个小时后七点半开始看一个半小时", "relative_lead_plus_duration", ex4)
+
+    # Cross-day or large lead degrades cleanly from relative_lead_plus_duration -> start_plus_duration
+    s5, ex5 = apply_time_expression_style("relative_lead_plus_duration", base_slots, q_dt, "2026-03-21", "19:30", "21:00", "明天")
+    assert s5 == "start_plus_duration" and ex5["start_time"] == "19:30" and "end_time" not in ex5

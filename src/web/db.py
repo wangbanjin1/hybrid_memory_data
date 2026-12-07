@@ -404,6 +404,75 @@ class AppDatabase:
         ]
         return row
 
+    def clear_reviews(
+        self,
+        run_id: str,
+        *,
+        case_ids: list[str] | None = None,
+        reviewer_id: str = "",
+        force_all: bool = False,
+    ) -> dict[str, int]:
+        rid = self._extract_reviewer_id("", reviewer_id)
+        now = utc_now_iso()
+        cleared = 0
+        skipped = 0
+        with self.connect() as conn:
+            if case_ids:
+                targets = list(dict.fromkeys(c.strip() for c in case_ids if c and c.strip()))
+            else:
+                targets = [
+                    str(r["case_id"])
+                    for r in conn.execute("SELECT case_id FROM qa_reviews WHERE run_id = ?", (run_id,)).fetchall()
+                ]
+            for cid in targets:
+                rev_row = conn.execute(
+                    "SELECT * FROM qa_reviews WHERE run_id = ? AND case_id = ?",
+                    (run_id, cid),
+                ).fetchone()
+                if force_all:
+                    c1 = conn.execute("DELETE FROM qa_annotation_logs WHERE run_id = ? AND case_id = ?", (run_id, cid)).rowcount
+                    c2 = conn.execute("DELETE FROM qa_reviews WHERE run_id = ? AND case_id = ?", (run_id, cid)).rowcount
+                    if c1 or c2 or rev_row is not None:
+                        cleared += 1
+                    continue
+
+                removed_mine = 0
+                if rid:
+                    removed_mine = conn.execute(
+                        "DELETE FROM qa_annotation_logs WHERE run_id = ? AND case_id = ? AND employee_id = ?",
+                        (run_id, cid, rid),
+                    ).rowcount
+                remaining = conn.execute(
+                    "SELECT * FROM qa_annotation_logs WHERE run_id = ? AND case_id = ? ORDER BY updated_at DESC LIMIT 1",
+                    (run_id, cid),
+                ).fetchone()
+                if remaining is not None:
+                    rem_lbl = (
+                        f"{remaining['display_name']} ({remaining['employee_id']})"
+                        if remaining["display_name"]
+                        else remaining["employee_id"]
+                    )
+                    conn.execute(
+                        """
+                        UPDATE qa_reviews
+                        SET status = ?, taxonomy = ?, note = ?, reviewer = ?, reviewer_id = ?, updated_at = ?
+                        WHERE run_id = ? AND case_id = ?
+                        """,
+                        (remaining["status"], remaining["taxonomy"], remaining["note"], rem_lbl, remaining["employee_id"], now, run_id, cid),
+                    )
+                    if removed_mine:
+                        cleared += 1
+                    else:
+                        skipped += 1
+                elif rev_row is not None:
+                    owner_id = self._extract_reviewer_id(str(rev_row["reviewer"] or ""), str(rev_row["reviewer_id"] or ""))
+                    if not owner_id or (rid and owner_id == rid):
+                        conn.execute("DELETE FROM qa_reviews WHERE run_id = ? AND case_id = ?", (run_id, cid))
+                        cleared += 1
+                    else:
+                        skipped += 1
+        return {"cleared_count": cleared, "skipped_others_count": skipped}
+
     def record_edit(
         self,
         run_id: str,

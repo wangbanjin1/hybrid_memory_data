@@ -80,7 +80,18 @@ class GitHubService:
         if resp.status_code == 401:
             raise UpstreamServiceError("GitHub Token 无效或已过期，请检查 EVALBENCH_GITHUB_TOKEN", status_code=502)
         if resp.status_code == 403:
-            raise UpstreamServiceError("GitHub Token 权限不足或触发速率限制，请确认已授予目标仓库 Issues: Read and write", status_code=502)
+            detail = ""
+            try:
+                detail = str(resp.json().get("message", ""))
+            except Exception:
+                detail = resp.text[:200]
+            needed = resp.headers.get("X-Accepted-GitHub-Permissions", "")
+            logger.warning("GitHub API 403 on %s %s: %s (accepted_perms=%s)", method, path, detail, needed)
+            hint = f"；所需权限：{needed}" if needed else ""
+            raise UpstreamServiceError(
+                f"GitHub 拒绝访问 (403)：{detail or '权限不足'}{hint}。请在 Fine-grained Token 中将 Repository access 选为 Only select repositories（仅选 {self.repo}），并把 Permissions -> Repository permissions -> Issues 改为 Read and write",
+                status_code=502,
+            )
         if resp.status_code == 404:
             raise UpstreamServiceError(f"GitHub 目标仓库或 Issue 不存在：{self.repo}", status_code=502)
         if resp.status_code >= 400:

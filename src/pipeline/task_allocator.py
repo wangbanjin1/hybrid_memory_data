@@ -9,6 +9,7 @@ from typing import Any
 
 from src.pipeline.procedural_pool import select_procedural_experience
 from src.pipeline.subtype_registry import load_eval_subtypes, subtypes_for_primitive
+from src.pipeline.time_expression import TIME_EXPR_STYLES, task_supports_time_style
 
 logger = logging.getLogger(__name__)
 
@@ -713,6 +714,30 @@ def allocate_tasks_for_dataset(
     for t in nl_typo_pool[: min(target_typo, len(nl_typo_pool))]:
         t["typo_variant_enabled"] = True
 
+    # Controlled time-window expression style assignment across eligible NL clock probes.
+    style_probs = ratios.get("time_expr_style_probs") or {
+        "colloquial_cn_clock": 0.35,
+        "digital_24h_range": 0.30,
+        "start_plus_duration": 0.20,
+        "relative_lead_plus_duration": 0.15,
+    }
+    style_pool = [t for t in all_built if task_supports_time_style(t)]
+    rng.shuffle(style_pool)
+    for t in all_built:
+        t["time_expr_style"] = None
+    if style_pool:
+        raw_targets = [(s, float(style_probs.get(s, 0.0)) * len(style_pool)) for s in TIME_EXPR_STYLES]
+        counts = {s: int(v) for s, v in raw_targets}
+        rem = len(style_pool) - sum(counts.values())
+        for s, _ in sorted(raw_targets, key=lambda kv: kv[1] - int(kv[1]), reverse=True)[:rem]:
+            counts[s] += 1
+        cursor = 0
+        for s in TIME_EXPR_STYLES:
+            n_s = counts.get(s, 0)
+            for t in style_pool[cursor : cursor + n_s]:
+                t["time_expr_style"] = s
+            cursor += n_s
+
     # Compute final complexity tier & update per-user sample_factor_card summary.
     for t in all_built:
         dim = dim_by_code[t["primary_tag"]]
@@ -726,6 +751,11 @@ def allocate_tasks_for_dataset(
         fc["input_modality_counts"] = {
             "natural_language": sum(1 for t in u_tasks if t["input_modality"] == "natural_language"),
             "semi_structured_3gpp_opt1": sum(1 for t in u_tasks if t["input_modality"] == "semi_structured_3gpp_opt1"),
+        }
+        fc["time_expr_style_counts"] = {
+            s: sum(1 for t in u_tasks if t.get("time_expr_style") == s)
+            for s in TIME_EXPR_STYLES
+            if any(t.get("time_expr_style") == s for t in u_tasks)
         }
         fc["typo_variant_cases"] = [t["task_id"] for t in u_tasks if t["typo_variant_enabled"]]
         fc["stage_b_count"] = len(u_tasks)
@@ -760,6 +790,7 @@ def summarize_allocation(
     tiers_by_split: dict[str, dict[str, int]] = {}
     freq_counts: dict[str, int] = {}
     mod_counts: dict[str, int] = {}
+    style_counts: dict[str, int] = {}
 
     for t in all_tasks:
         pt = t["primary_tag"]
@@ -777,6 +808,9 @@ def summarize_allocation(
         freq_counts[fb] = freq_counts.get(fb, 0) + 1
         im = t.get("input_modality", "natural_language")
         mod_counts[im] = mod_counts.get(im, 0) + 1
+        ts = t.get("time_expr_style")
+        if ts:
+            style_counts[ts] = style_counts.get(ts, 0) + 1
 
     return {
         "total_users": len(personas),
@@ -791,6 +825,7 @@ def summarize_allocation(
             "natural_language_ratio": round(mod_counts.get("natural_language", 0) / total, 4),
         },
         "input_modality_counts": mod_counts,
+        "time_expr_style_counts": style_counts,
         "frequency_band_counts": freq_counts,
         "dimension_primary_counts": dim_primary,
         "dimension_expanded_counts": dim_all,

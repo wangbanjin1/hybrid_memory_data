@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckSquare, Copy, ExternalLink, FileText, GitBranch, RefreshCw, Send, Square, X } from 'lucide-react';
+import { CheckCircle2, CheckSquare, Copy, Eraser, ExternalLink, FileText, GitBranch, RefreshCw, Send, Square, Trash2, X } from 'lucide-react';
 import { api, ExportedReviewItem, GitHubIssueRecord, TAXONOMIES } from '../api';
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
   githubConfigured: boolean;
   onRequestReviewer: () => void;
   onJumpToCase?: (caseId: string) => void;
+  onAnnotationsChanged?: () => void;
   onSubmitted: (issue: GitHubIssueRecord, meta: { created: boolean; reopened: boolean }) => void;
   onClose: () => void;
 }
@@ -47,6 +48,7 @@ export function GitHubIssueModal({
   githubConfigured,
   onRequestReviewer,
   onJumpToCase,
+  onAnnotationsChanged,
   onSubmitted,
   onClose,
 }: Props) {
@@ -59,28 +61,36 @@ export function GitHubIssueModal({
   const [itemSearch, setItemSearch] = useState('');
   const [loadingExport, setLoadingExport] = useState(true);
   const [copiedMd, setCopiedMd] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [liveIssue, setLiveIssue] = useState<GitHubIssueRecord | null>(existingIssue || null);
+  const [submitResult, setSubmitResult] = useState<{ msg: string; url: string; issueNumber: number } | null>(null);
+  const [infoMsg, setInfoMsg] = useState('');
   const [err, setErr] = useState('');
 
   useEffect(() => {
     setLiveIssue(existingIssue || null);
   }, [existingIssue]);
 
-  useEffect(() => {
+  async function reloadExport() {
     setLoadingExport(true);
-    api
-      .exportReviews(runId)
-      .then((res) => {
-        const items = res.items || [];
-        setAnnotatedItems(items);
-        setSelectedIds(items.map((x) => x.case_id));
-        setCustomMd(res.markdown || '');
-        setMdEdited(false);
-      })
-      .catch(() => {})
-      .finally(() => setLoadingExport(false));
+    try {
+      const res = await api.exportReviews(runId);
+      const items = res.items || [];
+      setAnnotatedItems(items);
+      setSelectedIds(items.map((x) => x.case_id));
+      setCustomMd(res.markdown || '');
+      setMdEdited(false);
+    } catch {
+      // ignore load errors
+    } finally {
+      setLoadingExport(false);
+    }
+  }
+
+  useEffect(() => {
+    void reloadExport();
   }, [runId]);
 
   const selectedItems = useMemo(
@@ -106,6 +116,37 @@ export function GitHubIssueModal({
     setSelectedIds((prev) => (prev.includes(cid) ? prev.filter((x) => x !== cid) : [...prev, cid]));
   }
 
+  async function handleClearAnnotations(targetIds: string[], label: string) {
+    if (!targetIds.length) return;
+    if (!window.confirm(`确定清除 ${label} 的本地问题标记与批注内容吗？`)) return;
+    setErr('');
+    setInfoMsg('');
+    setClearing(true);
+    try {
+      const res = await api.clearReviews(runId, { case_ids: targetIds, reviewer_id: reviewerId });
+      await reloadExport();
+      onAnnotationsChanged?.();
+      if (res.skipped_others_count > 0) {
+        setInfoMsg(`已清除 ${res.cleared_count} 条批注；另有 ${res.skipped_others_count} 条由其他审阅人提交（需本人或管理员清除）。`);
+      } else {
+        setInfoMsg(`已清除 ${res.cleared_count} 条批注记录。`);
+      }
+    } catch (e: any) {
+      setErr(e?.message || '清除批注失败');
+    } finally {
+      setClearing(false);
+    }
+  }
+
+  function handleClearIssueDraft() {
+    setSelectedIds([]);
+    setTaxonomy('');
+    setSummaryNote('');
+    setMdEdited(true);
+    setCustomMd('');
+    setErr('');
+    setInfoMsg('已清空本次待发送的 Issue 草稿与勾选。');
+  }
   async function handleSyncState() {
     if (!liveIssue) return;
     setSyncing(true);
@@ -143,6 +184,12 @@ export function GitHubIssueModal({
         reviewer_id: reviewerId,
       });
       setLiveIssue(res.issue);
+      const msg = res.created
+        ? `已成功创建 GitHub Issue #${res.issue.issue_number}`
+        : res.reopened
+        ? `已成功重新打开 GitHub Issue #${res.issue.issue_number} 并追加评论`
+        : `已成功追加评论到 GitHub Issue #${res.issue.issue_number}`;
+      setSubmitResult({ msg, url: res.issue.issue_url, issueNumber: res.issue.issue_number });
       onSubmitted(res.issue, { created: res.created, reopened: res.reopened });
     } catch (e: any) {
       setErr(e?.message || '发送 GitHub Issue 失败');
@@ -213,7 +260,7 @@ export function GitHubIssueModal({
           <div className="surface-sub p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong>1. 当前已批注题目明细（勾选将一并打包进 Issue，已选 {selectedIds.length}/{annotatedItems.length} 题）</strong>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   type="button"
                   className="btn-soft py-0.5 px-2 text-[11px]"
@@ -222,8 +269,20 @@ export function GitHubIssueModal({
                   全选
                 </button>
                 <button type="button" className="btn-soft py-0.5 px-2 text-[11px]" onClick={() => setSelectedIds([])}>
-                  清空
+                  取消勾选
                 </button>
+                {selectedIds.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={clearing}
+                    className="btn-soft py-0.5 px-2 text-[11px]"
+                    style={{ color: 'var(--err-fg)' }}
+                    onClick={() => void handleClearAnnotations(selectedIds, `所选 ${selectedIds.length} 题`)}
+                    title="从本地质检记录中清除当前勾选的批注与问题标记"
+                  >
+                    <Trash2 size={11} /> 清空所选批注
+                  </button>
+                )}
               </div>
             </div>
 
@@ -284,15 +343,27 @@ export function GitHubIssueModal({
                             ))}
                         </div>
                       </div>
-                      {onJumpToCase && (
+                      <div className="flex items-center gap-1 shrink-0">
+                        {onJumpToCase && (
+                          <button
+                            type="button"
+                            className="btn-soft py-0.5 px-2 text-[11px]"
+                            onClick={() => onJumpToCase(it.case_id)}
+                          >
+                            定位看题
+                          </button>
+                        )}
                         <button
                           type="button"
-                          className="btn-soft py-0.5 px-2 text-[11px] shrink-0"
-                          onClick={() => onJumpToCase(it.case_id)}
+                          disabled={clearing}
+                          className="btn-soft py-0.5 px-1.5 text-[11px]"
+                          style={{ color: 'var(--err-fg)' }}
+                          onClick={() => void handleClearAnnotations([it.case_id], it.case_id)}
+                          title="清空本题的批注与问题标记"
                         >
-                          定位看题
+                          <Trash2 size={11} />
                         </button>
-                      )}
+                      </div>
                     </div>
                   );
                 })
@@ -358,6 +429,14 @@ export function GitHubIssueModal({
                   >
                     <Copy size={11} /> {copiedMd ? '已复制' : '复制清单'}
                   </button>
+                  <button
+                    type="button"
+                    className="btn-soft py-0.5 px-2 text-[11px]"
+                    onClick={handleClearIssueDraft}
+                    title="清空当前勾选、分类、补充说明与正文草稿（不删库里的历史批注）"
+                  >
+                    <Eraser size={11} /> 清空内容
+                  </button>
                 </div>
               </div>
               <textarea
@@ -371,6 +450,32 @@ export function GitHubIssueModal({
             </div>
           </div>
 
+          {submitResult && (
+            <div
+              className="p-3.5 rounded-lg border flex flex-wrap items-center justify-between gap-2"
+              style={{ background: 'var(--ok-bg)', color: 'var(--ok-fg)', borderColor: 'var(--ok-bd)' }}
+            >
+              <div className="flex items-center gap-2 font-bold text-xs">
+                <CheckCircle2 size={16} />
+                <span>{submitResult.msg}</span>
+              </div>
+              <a
+                className="btn-soft py-1 px-2.5 text-xs no-underline font-semibold"
+                href={submitResult.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ExternalLink size={12} /> 前往 GitHub 查看 #{submitResult.issueNumber}
+              </a>
+            </div>
+          )}
+
+          {infoMsg && (
+            <div className="p-2.5 rounded border text-xs" style={{ background: 'var(--accent-soft)', color: 'var(--text)', borderColor: 'var(--border)' }}>
+              {infoMsg}
+            </div>
+          )}
+
           {err && (
             <div className="p-2.5 rounded border" style={{ background: 'var(--err-bg)', color: 'var(--err-fg)', borderColor: 'var(--err-bd)' }}>
               {err}
@@ -382,7 +487,9 @@ export function GitHubIssueModal({
           className="px-5 py-3 border-t flex items-center justify-end gap-2"
           style={{ borderColor: 'var(--border)', background: 'var(--sub)' }}
         >
-          <button type="button" className="btn-soft text-xs" onClick={onClose}>关闭</button>
+          <button type="button" className="btn-soft text-xs" onClick={onClose}>
+            {submitResult ? '完成并关闭' : '关闭'}
+          </button>
           <button type="button" className="btn-accent text-xs font-bold" disabled={submitting} onClick={handleSubmit}>
             <Send size={13} />
             {submitting

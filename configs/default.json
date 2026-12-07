@@ -49,6 +49,12 @@
       "natural_language": 0.7,
       "semi_structured_3gpp_opt1": 0.3
     },
+    "time_expr_style_probs": {
+      "colloquial_cn_clock": 0.35,
+      "digital_24h_range": 0.3,
+      "start_plus_duration": 0.2,
+      "relative_lead_plus_duration": 0.15
+    },
     "noise_band_probs": {
       "low": 0.35,
       "medium": 0.4,
