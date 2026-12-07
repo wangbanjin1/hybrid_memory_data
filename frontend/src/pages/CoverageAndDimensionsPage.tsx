@@ -386,6 +386,19 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
                           <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
                             主考 {d.primary_total}（{d.primary_pos}正 / {d.primary_neg}反）· 兼考 +{extra}
                           </div>
+                          {Array.isArray(d.subtypes) && d.subtypes.length > 0 && (
+                            <div className="mt-1.5 flex flex-wrap gap-1">
+                              {d.subtypes.map((st: any) => (
+                                <span
+                                  key={st.subtype_id}
+                                  className={`pill text-[10px] py-0 px-1.5 ${st.count > 0 ? 'pill-ok' : 'pill-gray'}`}
+                                  title={st.subtype_id}
+                                >
+                                  {st.subtype_cn} · {st.count}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </>
                       )}
                     </td>

@@ -1,0 +1,50 @@
+{
+  "USER_001": {
+    "package_tier": "normal",
+    "package_cn": "标准档",
+    "mos_target": 2.5,
+    "mos_baseline": 2.5,
+    "allow_low_latency_boost": false,
+    "allow_uplink_boost": false
+  },
+  "USER_002": {
+    "package_tier": "vip",
+    "package_cn": "黄金VIP档",
+    "mos_target": 4.0,
+    "mos_baseline": 4.0,
+    "allow_low_latency_boost": true,
+    "allow_uplink_boost": true
+  },
+  "USER_003": {
+    "package_tier": "super_vip",
+    "package_cn": "钻石SVIP档",
+    "mos_target": 4.5,
+    "mos_baseline": 4.5,
+    "allow_low_latency_boost": true,
+    "allow_uplink_boost": true
+  },
+  "USER_004": {
+    "package_tier": "normal",
+    "package_cn": "标准档",
+    "mos_target": 2.5,
+    "mos_baseline": 2.5,
+    "allow_low_latency_boost": false,
+    "allow_uplink_boost": false
+  },
+  "USER_005": {
+    "package_tier": "vip",
+    "package_cn": "黄金VIP档",
+    "mos_target": 4.0,
+    "mos_baseline": 4.0,
+    "allow_low_latency_boost": true,
+    "allow_uplink_boost": true
+  },
+  "USER_006": {
+    "package_tier": "super_vip",
+    "package_cn": "钻石SVIP档",
+    "mos_target": 4.5,
+    "mos_baseline": 4.5,
+    "allow_low_latency_boost": true,
+    "allow_uplink_boost": true
+  }
+}

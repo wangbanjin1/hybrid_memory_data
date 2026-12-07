@@ -30,6 +30,21 @@ class ValidationAppError(AppError):
         super().__init__(message, status_code=422, code="VALIDATION_ERROR")
 
 
+class UnauthorizedError(AppError):
+    def __init__(self, message: str = "身份验证失败") -> None:
+        super().__init__(message, status_code=401, code="UNAUTHORIZED")
+
+
+class ForbiddenError(AppError):
+    def __init__(self, message: str = "需要管理员权限才能执行此操作") -> None:
+        super().__init__(message, status_code=403, code="FORBIDDEN")
+
+
+class UpstreamServiceError(AppError):
+    def __init__(self, message: str, status_code: int = 502) -> None:
+        super().__init__(message, status_code=status_code, code="UPSTREAM_ERROR")
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:

@@ -5,9 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Query
-from fastapi.responses import Response
+from fastapi.responses import FileResponse
 
-from src.web.deps import DbDep, RunSvcDep
+from src.web.deps import AdminGuardDep, DbDep, RunSvcDep
 from src.web.schemas import ReleaseUpdateRequest
 
 router = APIRouter(prefix="/api/runs", tags=["runs"])
@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/runs", tags=["runs"])
 
 @router.get("")
 def list_runs(svc: RunSvcDep) -> dict[str, Any]:
-    return {"items": svc.list_runs()}
+    return {"items": svc.list_runs(include_unreleased=True)}
 
 
 @router.get("/compare")
@@ -38,6 +38,7 @@ def update_run_release(
     body: ReleaseUpdateRequest,
     svc: RunSvcDep,
     db: DbDep,
+    _: AdminGuardDep,
 ) -> dict[str, Any]:
     svc._load_run(run_id)
     meta = db.update_run_release(
@@ -50,15 +51,36 @@ def update_run_release(
     return {"meta": meta}
 
 
+@router.get("/{run_id}/download-info")
+def get_run_download_info(
+    run_id: str,
+    svc: RunSvcDep,
+    bundle: str = Query(default="agent_eval"),
+) -> dict[str, Any]:
+    art = svc.get_export_zip_artifact(run_id, bundle=bundle)
+    return {
+        "run_id": run_id,
+        "bundle": art["bundle"],
+        "filename": art["filename"],
+        "sha256": art["sha256"],
+        "size_bytes": art["size_bytes"],
+        "release_status": art["release_status"],
+        "release_tag": art["release_tag"],
+        "release_notes": art["release_notes"],
+        "download_path": f"/api/runs/{run_id}/download?bundle={art['bundle']}",
+    }
+
+
 @router.get("/{run_id}/download")
 def download_run_bundle(
     run_id: str,
     svc: RunSvcDep,
     bundle: str = Query(default="agent_eval"),
-) -> Response:
-    payload, filename = svc.build_export_zip(run_id, bundle=bundle)
-    return Response(
-        content=payload,
+) -> FileResponse:
+    art = svc.get_export_zip_artifact(run_id, bundle=bundle)
+    return FileResponse(
+        path=art["path"],
         media_type="application/zip",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        filename=str(art["filename"]),
+        headers={"X-SHA256": str(art["sha256"])},
     )

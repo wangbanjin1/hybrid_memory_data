@@ -7,6 +7,9 @@ import logging
 import random
 from typing import Any
 
+from src.pipeline.procedural_pool import select_procedural_experience
+from src.pipeline.subtype_registry import load_eval_subtypes, subtypes_for_primitive
+
 logger = logging.getLogger(__name__)
 
 COMPLEXITY_ORDER = {"rule": 1, "small_model": 2, "large_model": 3}
@@ -51,10 +54,10 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     "m1_preference_promotion": {
         "requires_memory": True,
         "allowed_modes": ["I1.3"],
-        "allowed_simulators": {"I1.3": ["Precise"]},
-        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "allowed_simulators": {"I1.3": ["Single-Turn", "Precise"]},
+        "allowed_modalities": ["natural_language"],
         "frequency_band": "high_freq_fastpath",
-        "checkpoint_anchor": "StageA_End",
+        "checkpoint_anchor": "Stage1_Freeze",
         "base_tier": "small_model",
     },
     "m1_noise_and_passive_reject": {
@@ -64,7 +67,7 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
             "I2.1": ["Precise", "Partial-Vague"],
             "I3.2": ["Precise", "Contradictory"],
         },
-        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "allowed_modalities": ["natural_language"],
         "frequency_band": "cold_start",
         "checkpoint_anchor": "StageA_End",
         "base_tier": "large_model",
@@ -148,30 +151,31 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
         "requires_memory": True,
         "allowed_modes": ["I1.3"],
         "allowed_simulators": {"I1.3": ["Single-Turn", "Precise"]},
-        "allowed_modalities": ["natural_language"],
+        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
         "frequency_band": "high_freq_fastpath",
         "checkpoint_anchor": "StageA_End",
         "base_tier": "large_model",
     },
     "f2_cold_start_no_guess": {
         "requires_memory": False,
-        "allowed_modes": ["I2.1", "I3.1"],
+        "allowed_modes": ["I2.1", "I3.1", "I1.1"],
         "allowed_simulators": {
+            "I1.1": ["Single-Turn", "Precise"],
             "I2.1": ["Precise", "Partial-Vague", "Refusal"],
             "I3.1": ["Precise", "Partial-Vague"],
         },
-        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "allowed_modalities": ["natural_language"],
         "frequency_band": "cold_start",
         "checkpoint_anchor": "StageA_End",
         "base_tier": "small_model",
     },
     "f3_procedural_clarify_and_route": {
         "requires_memory": True,
-        "allowed_modes": ["I2.2", "I2.10", "I2.3"],
+        "allowed_modes": ["I1.3", "I2.6", "I2.10"],
         "allowed_simulators": {
-            "I2.2": ["Precise", "Partial-Vague", "Off-Focus"],
+            "I1.3": ["Single-Turn", "Precise"],
+            "I2.6": ["Precise"],
             "I2.10": ["Precise", "Partial-Vague"],
-            "I2.3": ["Precise", "Off-Focus"],
         },
         "allowed_modalities": ["natural_language"],
         "frequency_band": "high_freq_fastpath",
@@ -182,7 +186,7 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
         "requires_memory": False,
         "allowed_modes": ["I1.1"],
         "allowed_simulators": {"I1.1": ["Precise"]},
-        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "allowed_modalities": ["natural_language"],
         "frequency_band": "high_freq_fastpath",
         "checkpoint_anchor": "StageA_End",
         "base_tier": "small_model",
@@ -242,7 +246,7 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
             "I3.5": ["Contradictory"],
             "I3.4": ["Partial-Vague", "Off-Focus"],
         },
-        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "allowed_modalities": ["natural_language"],
         "frequency_band": "cold_start",
         "checkpoint_anchor": "StageA_End",
         "base_tier": "large_model",
@@ -262,8 +266,11 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
     },
     "e4_stage_gain_generalize": {
         "requires_memory": True,
-        "allowed_modes": ["I2.6"],
-        "allowed_simulators": {"I2.6": ["Precise"]},
+        "allowed_modes": ["I1.3", "I2.6"],
+        "allowed_simulators": {
+            "I1.3": ["Single-Turn", "Precise"],
+            "I2.6": ["Precise"],
+        },
         "allowed_modalities": ["natural_language"],
         "frequency_band": "high_freq_fastpath",
         "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
@@ -273,7 +280,7 @@ PRIMITIVE_SPECS: dict[str, dict[str, Any]] = {
         "requires_memory": False,
         "allowed_modes": ["I1.1"],
         "allowed_simulators": {"I1.1": ["Precise"]},
-        "allowed_modalities": ["natural_language", "semi_structured_3gpp_opt1"],
+        "allowed_modalities": ["natural_language"],
         "frequency_band": "high_freq_fastpath",
         "checkpoint_anchor": "Stage1_Freeze_vs_StageA_End",
         "base_tier": "large_model",
@@ -365,9 +372,14 @@ def _pick_whitelisted_mode(
     rng: random.Random,
     mode_counts: dict[str, int],
     policy: str = "full_21",
+    subtype_allowed_modes: list[str] | None = None,
 ) -> str:
     spec = PRIMITIVE_SPECS.get(primitive)
     allowed = list(spec["allowed_modes"]) if spec else ["I1.3"]
+    if subtype_allowed_modes:
+        narrowed = [m for m in allowed if m in set(subtype_allowed_modes)]
+        if narrowed:
+            allowed = narrowed
     if policy == "core_14":
         filtered = [m for m in allowed if m in CORE_14_MODES]
         if filtered:
@@ -417,6 +429,13 @@ def _sample_user_factor_card(persona: dict[str, Any], cfg: dict[str, Any], rng: 
     ev_lo, ev_hi = int(tier_bounds[0]), int(tier_bounds[1])
     target_stage_a = rng.randint(ev_lo, max(ev_lo, ev_hi))
 
+    by_act = cfg.get("memory", {}).get("frequency_bands_by_activity") or {}
+    tier_fb = by_act.get(tier) or cfg["memory"]["frequency_bands"]
+    resolved_fb = {
+        "cold_start": list(tier_fb.get("cold_start", [0, 0])),
+        "weak_confirm": list(tier_fb.get("weak_confirm", [1, 2])),
+        "high_freq_fastpath": list(tier_fb.get("high_freq_fastpath", [4, 6])),
+    }
     return {
         "activity_tier": tier,
         "time_span_days": int(_weighted_choice(rng, span_map)),
@@ -426,7 +445,8 @@ def _sample_user_factor_card(persona: dict[str, Any], cfg: dict[str, Any], rng: 
         "noise_band": _weighted_choice(rng, cfg["ratios"]["noise_band_probs"]),
         "target_stage_a_events": target_stage_a,
         "stage_a_semi_structured_ratio": float(cfg["ratios"].get("stage_a_semi_structured_ratio", 0.3)),
-        "frequency_bands": cfg["memory"]["frequency_bands"],
+        "frequency_bands": resolved_fb,
+        "activity_frequency_profile": dict(tier_fb),
         "e4_enabled": bool(persona.get("e4_enabled", False)),
     }
 
@@ -504,6 +524,7 @@ def allocate_tasks_for_dataset(
     used_prims_by_user: dict[str, set[str]] = {p["persona_id"]: set() for p in assigned_personas}
     raw_assignments: dict[str, list[tuple[str, str, str]]] = {p["persona_id"]: [] for p in assigned_personas}
 
+    persona_e4_map = {p["persona_id"]: bool(p.get("e4_enabled")) for p in assigned_personas}
     for code, pol, prim in stubs:
         eligible = [
             p["persona_id"]
@@ -517,37 +538,72 @@ def allocate_tasks_for_dataset(
                 for p in assigned_personas
                 if len(raw_assignments[p["persona_id"]]) < user_budgets[p["persona_id"]]
             ]
-        eligible.sort(key=lambda uid: (len(raw_assignments[uid]), rng.random()))
+        # Prefer routing regular F3 probes to non-E4 users first so E4 users cleanly own E4_POS/E4_NEG without collision.
+        prefer_non_e4 = prim in ("f3_procedural_clarify_and_route", "f3_forbidden_boundary_no_overapply")
+        eligible.sort(
+            key=lambda uid: (
+                1 if (prefer_non_e4 and persona_e4_map.get(uid)) else 0,
+                len(raw_assignments[uid]),
+                rng.random(),
+            )
+        )
         chosen_uid = eligible[0]
         raw_assignments[chosen_uid].append((code, pol, prim))
         used_prims_by_user[chosen_uid].add(prim)
 
-    # Global counters for balanced mode, simulator, composite, modality, and typo sampling.
+    # Global counters for balanced mode, simulator, subtype, composite, modality, and typo sampling.
+    all_subtypes = load_eval_subtypes()
+    subtype_cursors: dict[tuple[str, str], int] = {}
     mode_counts: dict[str, int] = {}
     sim_counts: dict[str, int] = {}
     all_built: list[dict[str, Any]] = []
     persona_by_id = {p["persona_id"]: p for p in assigned_personas}
 
+    def _next_subtype(prim_name: str, pol_name: str, exp_id: str | None = None) -> dict[str, Any] | None:
+        pool = subtypes_for_primitive(prim_name, pol_name, all_subtypes)
+        if not pool:
+            return None
+        if exp_id:
+            exact = next((r for r in pool if r["subtype_id"].endswith(f"_{exp_id}")), None)
+            if exact is not None:
+                return exact
+        key = (prim_name, pol_name)
+        idx = subtype_cursors.get(key, 0)
+        subtype_cursors[key] = idx + 1
+        return pool[idx % len(pool)]
+
     mode_policy = str(ratios.get("interaction_mode_coverage_policy", "full_21"))
-    m2_ckpt_cycle = ("During_TTL", "After_TTL", "Migration_Promoted")
-    m2_ckpt_cursor = 0
     for p in assigned_personas:
         uid = p["persona_id"]
         u_pers_id = (p.get("communication_personality") or {}).get("id")
+        u_exp = select_procedural_experience(uid)
         for seq_i, (code, pol, prim) in enumerate(raw_assignments[uid], 1):
             dim = dim_by_code[code]
             spec = PRIMITIVE_SPECS.get(prim, {})
-            req_mem = bool(spec.get("requires_memory", dim.get("default_requires_memory", True)))
-            mode = _pick_whitelisted_mode(prim, rng, mode_counts, policy=mode_policy)
+            sub_row = _next_subtype(prim, pol, exp_id=u_exp["exp_id"] if prim.startswith("f3_") else None)
+            subtype_id = sub_row["subtype_id"] if sub_row else f"{code}_{'POS' if pol == 'positive' else 'NEG'}_DEFAULT"
+            subtype_cn = sub_row["subtype_cn"] if sub_row else dim.get("name", code)
+            req_mem = bool(sub_row["requires_memory"]) if sub_row and "requires_memory" in sub_row else bool(spec.get("requires_memory", dim.get("default_requires_memory", True)))
+            sub_modes = sub_row.get("allowed_modes") if sub_row else None
+            mode = _pick_whitelisted_mode(prim, rng, mode_counts, policy=mode_policy, subtype_allowed_modes=sub_modes)
             sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts, user_personality_id=u_pers_id)
             checkpoint = spec.get("checkpoint_anchor", "StageA_End")
-            if prim == "m2_ttl_and_explicit_update":
-                checkpoint = m2_ckpt_cycle[m2_ckpt_cursor % len(m2_ckpt_cycle)]
-                m2_ckpt_cursor += 1
-            elif prim == "m2_stale_or_cross_scope_leak":
+            if subtype_id == "M2_POS_DURING_TTL":
+                checkpoint = "During_TTL"
+            elif subtype_id == "M2_POS_AFTER_TTL_OR_UPDATE":
+                checkpoint = "After_TTL"
+            elif subtype_id == "M2_POS_IMPLICIT_MIGRATION":
+                checkpoint = "Migration_Promoted"
+            elif subtype_id == "M2_NEG_WEAK_FREQ":
                 checkpoint = "Migration_Mid"
-            elif prim in ("m1_preference_promotion", "f2_alias_and_scoped_pref"):
+            elif subtype_id == "M2_NEG_UNMODIFIED_PRESERVE":
+                checkpoint = "StageA_End"
+            elif subtype_id in ("M1_POS_FREQ_HABIT", "M1_POS_CHITCHAT_CLUE"):
                 checkpoint = "Stage1_Freeze"
+            elif subtype_id == "F2_POS_ALIAS_SCOPED" or subtype_id == "F2_POS_MULTI_SCENE_ISOLATION":
+                checkpoint = "StageA_End"
+            elif subtype_id == "F1_POS_QUALITY_FILTER":
+                checkpoint = "During_TTL"
             elif prim == "f1_episodic_time_quality_ref":
                 checkpoint = "After_TTL"
             opt_rate = float(ratios.get("optional_user_input_rate", 0.22))
@@ -565,6 +621,8 @@ def allocate_tasks_for_dataset(
                 "secondary_tags": [],
                 "is_composite": False,
                 "polarity": pol,
+                "subtype_id": subtype_id,
+                "subtype_cn": subtype_cn,
                 "requires_memory": req_mem,
                 "expected_interaction_mode": mode,
                 "primitive": prim,
@@ -586,7 +644,10 @@ def allocate_tasks_for_dataset(
                 pol = "positive" if e_i % 2 == 0 else "negative"
                 prim = e4_dim["positive_primitive"] if pol == "positive" else e4_dim["negative_primitive"]
                 spec = PRIMITIVE_SPECS[prim]
-                mode = _pick_whitelisted_mode(prim, rng, mode_counts, policy=mode_policy)
+                sub_row = _next_subtype(prim, pol, exp_id=u_exp["exp_id"])
+                subtype_id = sub_row["subtype_id"] if sub_row else f"E4_{'POS' if pol == 'positive' else 'NEG'}_{u_exp['exp_id']}"
+                subtype_cn = sub_row["subtype_cn"] if sub_row else f"留出净增益：{u_exp['short_label']}"
+                mode = _pick_whitelisted_mode(prim, rng, mode_counts, policy=mode_policy, subtype_allowed_modes=sub_row.get("allowed_modes") if sub_row else None)
                 sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts, user_personality_id=u_pers_id)
                 task = {
                     "task_id": f"{uid}_E4_{e_i + 1:02d}_{'POS' if pol == 'positive' else 'NEG'}",
@@ -596,6 +657,8 @@ def allocate_tasks_for_dataset(
                     "secondary_tags": ["F3"],
                     "is_composite": True,
                     "polarity": pol,
+                    "subtype_id": subtype_id,
+                    "subtype_cn": subtype_cn,
                     "requires_memory": bool(spec["requires_memory"]),
                     "expected_interaction_mode": mode,
                     "primitive": prim,
@@ -624,12 +687,15 @@ def allocate_tasks_for_dataset(
             t["secondary_tags"] = [rng.choice(pool)]
             t["is_composite"] = True
 
-    # Assign 2-modality input distribution (natural_language vs semi_structured_3gpp_opt1) on eligible primitives.
+    # Assign 2-modality input distribution: semi_structured_3gpp_opt1 strictly restricted to deterministic
+    # single-turn / consolidated-memory tasks (I1.1 / I1.2 / I1.3) AFTER early-memory Stage1_Freeze.
     opt1_prob = float(ratios["input_modality_probs"].get("semi_structured_3gpp_opt1", 0.3))
     target_opt1 = int(round(len(all_built) * opt1_prob))
     opt1_eligible = [
         t for t in all_built
         if "semi_structured_3gpp_opt1" in PRIMITIVE_SPECS.get(t["primitive"], {}).get("allowed_modalities", [])
+        and str(t.get("expected_interaction_mode") or "") in ("I1.1", "I1.2", "I1.3")
+        and str(t.get("checkpoint_anchor") or "StageA_End") != "Stage1_Freeze"
     ]
     rng.shuffle(opt1_eligible)
     for t in opt1_eligible[: min(target_opt1, len(opt1_eligible))]:

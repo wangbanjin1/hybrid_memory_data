@@ -15,7 +15,7 @@ SEMANTIC_AUDIT_SYSTEM = """你是严格的移动网络保障评测集质检评�
    - hidden_slots 中的内容绝对没有在 user_turn1 中直接或间接泄露。
 4. alignment（与标准答案、交互模式及模拟规则的一致性）：
    - user_turn1 的业务用途、日期（今天/明天跨天递增）、时段与 gold_intent_template、expected_interaction_mode 完全吻合；
-   - F3_NEG / E4_NEG 为“5G满格常规室内禁用边界反例”，保持常规高规格不降档是完全正确的；
+   - F3_NEG / E4_NEG 为“程序经验禁用边界反例”（如常规稳定信号室内、或用户明确要求不提前预热/不顺延/正式开播/只旁听/临时短会），不误套经验、严格保持用户诉求是完全正确的；
    - 若存在 simulator_reply_rule，其最终收敛方向与必选分辨率/时延须与 gold_intent_template 严格一致。
 
 严格输出 JSON：

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,7 @@ from src.pipeline.prompts.enrichment_prompts import PERSONA_ENRICH_SYSTEM
 logger = logging.getLogger(__name__)
 
 BANNED_STYLE_TOKENS: tuple[str, ...] = ("家人们", "上链接", "老铁", "46000", "mos", "kqi", "kbps")
+ALIAS_LIKE_HABIT_RE = re.compile(r"(?:那个会|那个软件|那个应用|这软件|那软件)")
 
 RAW_APP_TO_CANONICAL: dict[str, str] = {
     "youku_vod": "youku_vod",
@@ -229,8 +231,7 @@ def _pick_expression_from_pool(
                 return choices[_det_index(seed_id, f"expr:{app_id}", len(choices))]
     if app_id in (tpl.get("aliases") or {}):
         return tpl["aliases"][app_id]
-    cn = cfg["business_rules"]["app_catalog"][app_id]["cn"]
-    return cn[:2] + "那边" if len(cn) > 2 else f"常用{cn}"
+    return "常用那款软件"
 
 
 def _select_coupled_apps(observed_apps: list[str], tpl: dict[str, Any], valid_apps: set[str]) -> list[str]:
@@ -410,19 +411,19 @@ def _valid_enrichment_json(res: dict[str, Any]) -> bool:
 def _merge_llm_enrichment(persona: dict[str, Any], res: dict[str, Any]) -> None:
     persona["speaking_style"] = str(res["speaking_style"]).strip()
     if isinstance(res.get("verbal_habits"), list) and res["verbal_habits"]:
-        cleaned = [str(x).strip() for x in res["verbal_habits"][:5] if not any(b in str(x) for b in BANNED_STYLE_TOKENS)]
+        cleaned = [
+            str(x).strip()
+            for x in res["verbal_habits"][:5]
+            if str(x).strip()
+            and not any(b in str(x) for b in BANNED_STYLE_TOKENS)
+            and not ALIAS_LIKE_HABIT_RE.search(str(x))
+        ]
         if cleaned:
             persona["verbal_habits"] = cleaned
     if isinstance(res.get("forbidden_phrases"), list) and res["forbidden_phrases"]:
         persona["forbidden_phrases"] = [str(x).strip() for x in res["forbidden_phrases"][:5]]
-    if isinstance(res.get("private_aliases"), dict):
-        for app_id, alias in res["private_aliases"].items():
-            a_txt = str(alias).strip()
-            if app_id in persona["dominant_apps"] and a_txt and not any(b in a_txt for b in BANNED_STYLE_TOKENS):
-                # Never assign livestream-only alias to non-live apps
-                if app_id not in ("douyin_live", "huya_live") and any(w in a_txt for w in ("开播", "推流", "直播")):
-                    continue
-                persona["private_aliases"][app_id] = a_txt
+    # Always preserve curated personalized expressions from configs/persona_catalog.json
+    # (prevents LLM cache from overwriting edited aliases with brand-leaking strings like "抖音那边").
     venues = [str(v).strip() for v in (res.get("venues") or []) if str(v).strip()]
     if len(venues) >= len(persona["cell_ids"]):
         persona["location_mapping_hidden"] = {

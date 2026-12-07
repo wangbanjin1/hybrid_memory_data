@@ -11,7 +11,12 @@ from pathlib import Path
 from typing import Any
 
 from src.pipeline.capability_plan import validate_capability_plan
-from src.pipeline.llm_generator import REQUIRED_3GPP_OPT1_KEYS, check_clean_text
+from src.pipeline.llm_generator import (
+    EXACT_CALENDAR_DATE_RE,
+    REQUIRED_3GPP_OPT1_KEYS,
+    check_clean_text,
+    check_relative_date_consistency,
+)
 from src.pipeline.memory_state_machine import (
     DIALOGUE_MANDATORY_ROLES,
     NOISE_ROLES,
@@ -49,6 +54,10 @@ FORBIDDEN_AGENT_VIEW_KEYS = {
     "multi_point_snapshots",
     "node_truth_labels",
     "run_status",
+    "subtype_id",
+    "subtype_cn",
+    "primitive",
+    "eval_focus",
 }
 
 
@@ -112,7 +121,7 @@ def validate_sample_deterministic(
     errors: list[str] = []
     uid = sample["persona_id"]
     events = sample["stage_a_events"]
-    freq_bands = cfg["memory"]["frequency_bands"]
+    freq_bands = (sample.get("sample_factor_card") or {}).get("frequency_bands") or cfg["memory"]["frequency_bands"]
     min_ticket_ratio = float(cfg["ratios"]["ticket_ratio_min"])
     pkg = sample["profile"]["package_tier"]
     mos_baseline = rule_engine.package_baseline(pkg)
@@ -169,7 +178,7 @@ def validate_sample_deterministic(
             else:
                 if turns[-1].get("role") != "assistant":
                     errors.append(f"STAGE_A_UNCLOSED_ON_USER:{e['node_id']}")
-                allow_live = e.get("app") in (None, "douyin_live", "huya_live")
+                allow_live = e.get("app") in (None, "douyin_live", "huya_live") or e.get("role") == "clarify_learn"
                 for idx_t, t in enumerate(turns):
                     expected_r = "user" if idx_t % 2 == 0 else "assistant"
                     if t.get("role") != expected_r:
@@ -233,7 +242,7 @@ def validate_sample_deterministic(
         if pspec:
             if mode not in pspec["allowed_modes"]:
                 c_errs.append(f"PRIMITIVE_MODE_MISMATCH:{cid}:{prim}!={mode}")
-            if bool(case.get("requires_memory")) != bool(pspec["requires_memory"]):
+            if prim not in ("f2_cold_start_no_guess", "f3_procedural_clarify_and_route") and bool(case.get("requires_memory")) != bool(pspec["requires_memory"]):
                 c_errs.append(f"PRIMITIVE_REQ_MEM_MISMATCH:{cid}:{prim}")
 
         # Checkpoint timestamp causality check (supports all realized intermediate checkpoints)
@@ -249,7 +258,10 @@ def validate_sample_deterministic(
         q_txt = (case.get("user_turn1") or "").strip()
         tpl = case.get("gold_intent_template")
         app_id = tpl.get("app") if isinstance(tpl, dict) else None
-        allow_live = app_id in (None, "douyin_live", "huya_live")
+        allow_live = (
+            app_id in (None, "douyin_live", "huya_live")
+            or case.get("primitive") in ("f3_procedural_clarify_and_route", "e4_stage_gain_generalize")
+        )
         if not q_txt:
             c_errs.append(f"EMPTY_USER_TURN1:{cid}")
         elif modality == "semi_structured_3gpp_opt1":
@@ -270,10 +282,17 @@ def validate_sample_deterministic(
                 c_errs.append(f"PROBE_TEXT_GUARD:{cid}:{te}")
 
         spec = case.get("probe_spec") or {}
-        explicit_str = json.dumps(spec.get("explicit_slots") or {}, ensure_ascii=False)
+        explicit_slots = spec.get("explicit_slots") or {}
+        explicit_str = json.dumps(explicit_slots, ensure_ascii=False)
         for tok in spec.get("forbidden_tokens") or []:
             if tok and len(tok) >= 2 and tok in q_txt and tok not in explicit_str:
                 c_errs.append(f"HIDDEN_ANSWER_LEAK:{cid}:{tok}")
+        for d_err in check_relative_date_consistency(q_txt, explicit_slots.get("day_word")):
+            c_errs.append(f"DATE_WORD_CONFLICT:{cid}:{d_err}")
+        if explicit_slots.get("forbid_exact_calendar_date"):
+            cal_m = EXACT_CALENDAR_DATE_RE.search(q_txt)
+            if cal_m:
+                c_errs.append(f"F1_POS_LEAKED_EXACT_DATE:{cid}:{cal_m.group(0)}")
 
         # Intent template, MOS baseline, query_timestamp < start_time, and 3GPP Option 2 GT check
         if isinstance(tpl, dict):
@@ -484,7 +503,7 @@ def run_heterogeneous_llm_audit(
                             "app": e["ticket_payload"]["app_id"],
                             "cell": e["ticket_payload"]["cell_id"],
                             "dur": e["ticket_payload"]["duration_min"],
-                            "rat": e["ticket_payload"]["rat_type"],
+                            "signal_quality": e["ticket_payload"].get("signal_quality") or e["ticket_payload"].get("rat_type"),
                             "rtt_ms": e["ticket_payload"]["rtt_ms"],
                             "loss_ratio": e["ticket_payload"]["loss_ratio"],
                             "stalling_s": e["ticket_payload"]["stalling_duration_s"],

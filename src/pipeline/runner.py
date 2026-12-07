@@ -35,12 +35,17 @@ logger = logging.getLogger(__name__)
 
 
 def _filter_failed_cases(samples: list[dict[str, Any]], per_sample_qc: list[dict[str, Any]]) -> int:
-    """Drop Stage B cases that failed deterministic QC so gap refill can replace them cleanly."""
+    """Drop Stage B cases that failed deterministic QC and log exact causes for traceability."""
     removed = 0
-    qc_by_uid = {r["persona_id"]: set(r.get("failed_case_ids") or []) for r in per_sample_qc}
+    qc_by_uid = {r["persona_id"]: r for r in per_sample_qc}
     for s in samples:
-        bad_ids = qc_by_uid.get(s["persona_id"], set())
+        uid = s["persona_id"]
+        rec = qc_by_uid.get(uid) or {}
+        bad_ids = set(rec.get("failed_case_ids") or [])
         if bad_ids:
+            for cid in sorted(bad_ids):
+                cid_errs = [e for e in (rec.get("errors") or []) if cid in e]
+                logger.warning("Dropping failed QC case %s (%s): %s", cid, uid, cid_errs or "unknown")
             before = len(s["stage_b_eval_cases"])
             s["stage_b_eval_cases"] = [c for c in s["stage_b_eval_cases"] if c["case_id"] not in bad_ids]
             removed += before - len(s["stage_b_eval_cases"])
@@ -121,7 +126,13 @@ def _append_refill_cases_for_gaps(
             "v_branch": list(p["location_mapping_hidden"].values())[1 % len(p["location_mapping_hidden"])],
             "v_edge": list(p["location_mapping_hidden"].values())[-1],
             "v_ent": list(p["location_mapping_hidden"].values())[-1],
+            "v_home_indoor": "家里客厅",
             "smooth_ref_node": smooth_ref,
+            "latest_smooth_before_stall": smooth_ref,
+            "first_smooth_seed_node": smooth_ref,
+            "chitchat_node": None,
+            "sub_app_pair": None,
+            "branch_tickets": [],
             "same_day_pair": (smooth_ref, same_day_alt),
             "stall_ref_node": stall_ref,
             "noise_node_ids": [],
@@ -187,6 +198,8 @@ def run_pipeline(
                     "primary_tag": t["primary_tag"],
                     "secondary_tags": t.get("secondary_tags") or [],
                     "polarity": t["polarity"],
+                    "subtype_id": t.get("subtype_id", ""),
+                    "subtype_cn": t.get("subtype_cn", ""),
                     "primitive": t["primitive"],
                     "expected_interaction_mode": t["expected_interaction_mode"],
                     "input_modality": t["input_modality"],

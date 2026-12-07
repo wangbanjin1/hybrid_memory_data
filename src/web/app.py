@@ -17,8 +17,12 @@ from fastapi.staticfiles import StaticFiles
 from src.pipeline.logging_setup import configure_logging
 from src.web.db import AppDatabase
 from src.web.errors import register_exception_handlers
-from src.web.routers import jobs, paradigms, qa, runs
+from src.web.github_store import GitHubIssueStore
+from src.web.routers import auth, github, jobs, paradigms, qa, runs
+from src.web.services.admin_auth import AdminAuthService
 from src.web.services.edit_service import EditService
+from src.web.services.git_sync_service import GitSyncService
+from src.web.services.github_service import GitHubService
 from src.web.services.job_service import JobService
 from src.web.services.paradigm_service import ParadigmService
 from src.web.services.run_service import RunService
@@ -34,17 +38,24 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         db = AppDatabase(cfg.db_path)
+        gh_store = GitHubIssueStore(db)
+        admin_auth = AdminAuthService(cfg, db)
+        github_svc = GitHubService(cfg, gh_store)
         paradigm_svc = ParadigmService(cfg)
         run_svc = RunService(cfg, db)
         edit_svc = EditService(run_svc, db)
         job_svc = JobService(cfg, db, paradigm_svc, run_svc)
+        git_sync_svc = GitSyncService(cfg, run_svc, db)
 
         app.state.settings = cfg
         app.state.db = db
+        app.state.admin_auth = admin_auth
+        app.state.github_service = github_svc
         app.state.paradigm_service = paradigm_svc
         app.state.run_service = run_svc
         app.state.edit_service = edit_svc
         app.state.job_service = job_svc
+        app.state.git_sync_service = git_sync_svc
 
         synced = run_svc.sync_all_runs()
         logger.info("EvalBench Studio ready (db=%s, synced_runs=%d)", cfg.db_path, len(synced))
@@ -57,7 +68,7 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
         allow_origins=list(cfg.cors_origins),
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Content-Type", "X-Request-Id"],
+        allow_headers=["Content-Type", "X-Request-Id", "X-Admin-Token"],
     )
 
     @app.middleware("http")
@@ -78,6 +89,8 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok", "service": "evalbench-studio"}
 
+    app.include_router(auth.router)
+    app.include_router(github.router)
     app.include_router(paradigms.router)
     app.include_router(runs.router)
     app.include_router(qa.router)

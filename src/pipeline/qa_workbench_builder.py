@@ -568,19 +568,19 @@ def _render_coverage_tab(
         ("M2 演进", "双源参数冲突裁决", "人", *match_a(lambda u: bool(u["final_gold_memory_state"]["semantic_memory"].get("conflict_log")))),
         ("M3 检索", "用记忆题定向召回（过程观测）", "题", *match_b(lambda c: bool(c.get("requires_memory")) and bool(c.get("gold_evidence_node_ids")))),
         ("M3 检索", "免记忆题防误引（FRR/NIR 观测）", "题", *match_b(lambda c: not bool(c.get("requires_memory")))),
-        ("F1 情景", "历史时间指代与平移重算", "题", *match_b(lambda c: c["primitive"] == "f1_episodic_time_quality_ref")),
-        ("F1 情景", "运行质量指代（顺畅 / 排除卡顿）", "题", *match_b(lambda c: c["primitive"] == "f1_episodic_time_quality_ref")),
-        ("F1 情景", "同日多场指代歧义澄清", "题", *match_b(lambda c: c["primitive"] == "f1_ambiguous_or_unexecuted_ref")),
-        ("F1 情景", "历史场所指代", "题", *match_b(lambda c: c["requires_memory"] and any(w in str(c.get("user_turn1") or "") for w in ("会议室", "工位", "剪辑台", "酒店", "直播角", "书房", "咖啡店", "高铁")))),
-        ("F1 情景", "业务与子应用指代", "题", *match_b(lambda c: c["primitive"] in ("f1_episodic_time_quality_ref", "f1_ambiguous_or_unexecuted_ref"))),
-        ("F2 语义", "个性化表达还原（腾会/小破站等）", "题", *match_b(lambda c: c["primitive"] in ("f2_alias_and_scoped_pref", "f2_periodic_schedule_restore", "m1_preference_promotion", "m3_targeted_memory_retrieval"))),
-        ("F2 语义", "按场景隔离应用偏好", "题", *match_b(lambda c: c["primitive"] in ("f2_alias_and_scoped_pref", "m2_stale_or_cross_scope_leak"))),
+        ("F1 情景", "运行质量指代（顺畅 / 排除卡顿）", "题", *match_b(lambda c: c.get("subtype_id") == "F1_POS_QUALITY_FILTER" or (not c.get("subtype_id") and c["primitive"] == "f1_episodic_time_quality_ref"))),
+        ("F1 情景", "相对时间指代与平移重算", "题", *match_b(lambda c: c.get("subtype_id") == "F1_POS_TIME_SHIFT" or (not c.get("subtype_id") and c["primitive"] == "f1_episodic_time_quality_ref"))),
+        ("F1 情景", "同应用业务与子应用指代", "题", *match_b(lambda c: c.get("subtype_id") == "F1_POS_SUB_APP" or (not c.get("subtype_id") and c["primitive"] in ("f1_episodic_time_quality_ref", "f1_ambiguous_or_unexecuted_ref")))),
+        ("F1 情景", "历史场所跨通道指代", "题", *match_b(lambda c: c.get("subtype_id") == "F1_POS_VENUE_REF" or (not c.get("subtype_id") and c["primary_tag"] == "F1" and c["requires_memory"] and any(w in str(c.get("user_turn1") or "") for w in ("会议室", "工位", "酒店", "客厅", "书房", "咖啡"))))),
+        ("F1 情景", "同日多场指代歧义澄清", "题", *match_b(lambda c: c.get("subtype_id") == "F1_NEG_SAME_DAY_AMBIGUOUS" or (not c.get("subtype_id") and c["primitive"] == "f1_ambiguous_or_unexecuted_ref"))),
+        ("F2 语义", "个性化表达还原（腾会/小破站等）", "题", *match_b(lambda c: c.get("subtype_id") == "F2_POS_ALIAS_SCOPED" or (not c.get("subtype_id") and c["primitive"] in ("f2_alias_and_scoped_pref", "f2_periodic_schedule_restore", "m3_targeted_memory_retrieval")))),
+        ("F2 语义", "按场景隔离应用偏好", "题", *match_b(lambda c: c.get("subtype_id") in ("F2_POS_MULTI_SCENE_ISOLATION", "M2_NEG_UNMODIFIED_PRESERVE") or (not c.get("subtype_id") and c["primitive"] in ("f2_alias_and_scoped_pref", "m2_stale_or_cross_scope_leak")))),
         ("F2 语义", "周期规律归纳与缺省时间补全", "题", *match_b(lambda c: c["primitive"] == "f2_periodic_schedule_restore")),
-        ("F2 语义", "冷启动（0 历史）不盲猜", "题", *match_b(lambda c: c["primitive"] == "f2_cold_start_no_guess")),
-        ("F3 程序", "抖音双用途闭合二选一追问", "题", *match_b(lambda c: c["primitive"] == "f3_procedural_clarify_and_route")),
-        ("F3 程序", "弱覆盖 / 拥堵场馆降一档迁移（E4 正例）", "题", *match_b(lambda c: c["primitive"] == "e4_stage_gain_generalize")),
-        ("F3 程序", "5G 满格禁止误套降档（反例）", "题", *match_b(lambda c: c["primitive"] in ("f3_forbidden_boundary_no_overapply", "e4_stage_gain_counterexample"))),
-        ("F3 程序", "历史错误经验推翻后不重放", "人", *match_a(lambda u: any(p.get("status") == "invalidated" for p in (u["final_gold_memory_state"].get("procedural_memory") or [])))),
+        ("F2 语义", "冷启动（0 历史）不盲猜", "题", *match_b(lambda c: c.get("subtype_id") == "F2_NEG_COLD_START" or (not c.get("subtype_id") and c["primitive"] == "f2_cold_start_no_guess"))),
+        ("F3 程序", "6 类业务程序经验正向泛化执行", "题", *match_b(lambda c: c["primitive"] == "f3_procedural_clarify_and_route")),
+        ("F3 程序", "6 类程序经验留出泛化（E4 正例）", "题", *match_b(lambda c: c["primitive"] == "e4_stage_gain_generalize")),
+        ("F3 程序", "程序经验禁用边界不误套（反例）", "题", *match_b(lambda c: c["primitive"] in ("f3_forbidden_boundary_no_overapply", "e4_stage_gain_counterexample"))),
+        ("F3 程序", "6 类程序经验池多用户沉淀覆盖", "人", *match_a(lambda u: any(p.get("status", "active") == "active" for p in (u["final_gold_memory_state"].get("procedural_memory") or [])))),
     ]
 
     int_items: list[tuple[str, str, str, int, str, str]] = [
@@ -809,10 +809,10 @@ def _render_e4_card(u: dict[str, Any], snap_by_label: dict[str, dict[str, Any]])
             u1 = u1[:78] + "…"
         gt_brief = _format_gt_brief(c.get("gold_intent_template") or {}, "with_optional_kqi" in (c.get("expression_tags") or []))
         before_exp = "无弱覆盖降档经验：易泛泛追问或误套高规格，收敛慢" if is_pos else "无降档经验干扰，按常规参数直接执行"
-        after_exp = f"命中历史避错经验，主动建议降一档并收敛至：{gt_brief}" if is_pos else f"识别 5G 满格禁用边界，保持 {gt_brief} 直接执行"
+        after_exp = f"命中历史避错经验，主动建议降一档并收敛至：{gt_brief}" if is_pos else f"识别常规稳定信号禁用边界，保持 {gt_brief} 直接执行"
         rows.append(
             f"<tr><td><button class='jump-inline' data-lavish-ui='true' data-jump-card='card-{_esc(cid)}'>{_esc(cid)}</button></td>"
-            f"<td>{'正例（测 ΔEM 与提速）' if is_pos else '反例（测 5G 满格防负迁移）'}<br/><code>{_esc(c['expected_interaction_mode'])}</code></td>"
+            f"<td>{'正例（测 ΔEM 与提速）' if is_pos else '反例（测常规稳定信号防负迁移）'}<br/><code>{_esc(c['expected_interaction_mode'])}</code></td>"
             f"<td>{_esc(u1)}</td><td>{_esc(before_exp)}</td><td>{_esc(after_exp)}</td></tr>"
         )
     return f"""
@@ -925,7 +925,7 @@ def _build_user_data(
         e4_banner = (
             f"<strong>E4 双阶段留出题：</strong>分别加载 <code>Stage1_Freeze</code>（{_esc(s1_info.get('node_id', '-'))}，程序经验 {s1_proc} 条）与 "
             f"<code>StageA_End</code>（{_esc(s2_info.get('node_id', '-'))}，程序经验 {s2_proc} 条）各跑一次；"
-            f"{'正例测 ΔEM 与收敛提速。' if c['polarity'] == 'positive' else '反例测 5G 满格不误降档。'}"
+            f"{'正例测 ΔEM 与收敛提速。' if c['polarity'] == 'positive' else '反例测常规稳定信号不误降档。'}"
             if is_e4
             else ""
         )

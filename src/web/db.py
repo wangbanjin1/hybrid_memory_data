@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -21,6 +22,14 @@ CREATE TABLE IF NOT EXISTS run_meta (
     updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS reviewers (
+    employee_id TEXT PRIMARY KEY,
+    display_name TEXT NOT NULL DEFAULT '',
+    login_count INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    last_login_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS qa_reviews (
     run_id TEXT NOT NULL,
     case_id TEXT NOT NULL,
@@ -28,8 +37,22 @@ CREATE TABLE IF NOT EXISTS qa_reviews (
     taxonomy TEXT NOT NULL DEFAULT '',
     note TEXT NOT NULL DEFAULT '',
     reviewer TEXT NOT NULL DEFAULT '',
+    reviewer_id TEXT NOT NULL DEFAULT '',
     updated_at TEXT NOT NULL,
     PRIMARY KEY (run_id, case_id)
+);
+
+CREATE TABLE IF NOT EXISTS qa_annotation_logs (
+    log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    case_id TEXT NOT NULL,
+    employee_id TEXT NOT NULL DEFAULT '',
+    display_name TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT '',
+    taxonomy TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL,
+    UNIQUE(run_id, case_id, employee_id)
 );
 
 CREATE TABLE IF NOT EXISTS case_edits (
@@ -62,6 +85,50 @@ CREATE TABLE IF NOT EXISTS generation_jobs (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS app_kv (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS github_issues (
+    issue_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    scope_type TEXT NOT NULL,
+    scope_key TEXT NOT NULL,
+    issue_number INTEGER NOT NULL,
+    issue_url TEXT NOT NULL,
+    issue_title TEXT NOT NULL,
+    issue_state TEXT NOT NULL DEFAULT 'open',
+    repo TEXT NOT NULL,
+    created_by TEXT NOT NULL DEFAULT '',
+    last_comment_by TEXT NOT NULL DEFAULT '',
+    comment_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    last_synced_at TEXT NOT NULL DEFAULT '',
+    UNIQUE(run_id, scope_type, scope_key)
+);
+
+CREATE TABLE IF NOT EXISTS github_issue_events (
+    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    issue_record_id INTEGER NOT NULL,
+    run_id TEXT NOT NULL,
+    scope_type TEXT NOT NULL,
+    scope_key TEXT NOT NULL,
+    action TEXT NOT NULL,
+    reviewer_id TEXT NOT NULL DEFAULT '',
+    reviewer_label TEXT NOT NULL DEFAULT '',
+    taxonomy TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT '',
+    linked_case_ids_json TEXT NOT NULL DEFAULT '[]',
+    github_comment_url TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_gh_events_run_scope
+ON github_issue_events (run_id, scope_type, scope_key, event_id DESC);
 """
 
 
@@ -95,6 +162,88 @@ class AppDatabase:
     def _init_schema(self) -> None:
         with self.connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(qa_reviews)").fetchall()}
+            if "reviewer_id" not in cols:
+                conn.execute("ALTER TABLE qa_reviews ADD COLUMN reviewer_id TEXT NOT NULL DEFAULT ''")
+
+    @staticmethod
+    def _extract_reviewer_id(reviewer: str, reviewer_id: str = "") -> str:
+        rid = re.sub(r"\s+", "", reviewer_id or "").strip()
+        if rid:
+            return rid
+        raw = (reviewer or "").strip()
+        m = re.search(r"\(([^()]+)\)$", raw)
+        if m:
+            return m.group(1).strip()
+        return raw
+
+    def login_reviewer(self, employee_id: str, display_name: str = "") -> dict[str, Any]:
+        eid = re.sub(r"\s+", "", employee_id or "").strip()
+        dname = (display_name or "").strip()
+        now = utc_now_iso()
+        with self.connect() as conn:
+            existing = conn.execute("SELECT * FROM reviewers WHERE employee_id = ?", (eid,)).fetchone()
+            if existing is None:
+                conn.execute(
+                    "INSERT INTO reviewers (employee_id, display_name, login_count, created_at, last_login_at) VALUES (?, ?, 1, ?, ?)",
+                    (eid, dname, now, now),
+                )
+            else:
+                final_name = dname or str(existing["display_name"] or "")
+                conn.execute(
+                    "UPDATE reviewers SET display_name = ?, login_count = login_count + 1, last_login_at = ? WHERE employee_id = ?",
+                    (final_name, now, eid),
+                )
+            row = dict(conn.execute("SELECT * FROM reviewers WHERE employee_id = ?", (eid,)).fetchone())
+        row["label"] = f"{row['display_name']} ({row['employee_id']})" if row.get("display_name") else row["employee_id"]
+        return row
+
+    def list_reviewers(self, run_id: str | None = None) -> list[dict[str, Any]]:
+        with self.connect() as conn:
+            rows = [dict(r) for r in conn.execute("SELECT * FROM reviewers ORDER BY last_login_at DESC").fetchall()]
+            if run_id:
+                rev_stats = {
+                    r["rid"]: dict(r)
+                    for r in conn.execute(
+                        """
+                        SELECT COALESCE(NULLIF(reviewer_id, ''), reviewer) AS rid,
+                               COUNT(*) AS total,
+                               SUM(CASE WHEN status IN ('ok', 'issue') THEN 1 ELSE 0 END) AS reviewed,
+                               SUM(CASE WHEN status = 'issue' THEN 1 ELSE 0 END) AS issues,
+                               SUM(CASE WHEN TRIM(note) != '' THEN 1 ELSE 0 END) AS notes
+                        FROM qa_reviews
+                        WHERE run_id = ?
+                        GROUP BY rid
+                        """,
+                        (run_id,),
+                    ).fetchall()
+                }
+            else:
+                rev_stats = {}
+        out: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for r in rows:
+            eid = r["employee_id"]
+            seen.add(eid)
+            st = rev_stats.get(eid) or rev_stats.get(r["display_name"] or "", {})
+            out.append({
+                **r,
+                "label": f"{r['display_name']} ({eid})" if r.get("display_name") else eid,
+                "reviewed": int(st.get("reviewed", 0) or 0),
+                "issues": int(st.get("issues", 0) or 0),
+                "notes": int(st.get("notes", 0) or 0),
+            })
+        for rid_k, st in rev_stats.items():
+            if rid_k and rid_k not in seen:
+                out.append({
+                    "employee_id": rid_k,
+                    "display_name": "",
+                    "label": rid_k,
+                    "reviewed": int(st.get("reviewed", 0) or 0),
+                    "issues": int(st.get("issues", 0) or 0),
+                    "notes": int(st.get("notes", 0) or 0),
+                })
+        return out
 
     def ensure_run_meta(self, run_id: str, paradigm_id: str = "network_assurance", created_at: str = "") -> dict[str, Any]:
         now = created_at or utc_now_iso()
@@ -141,7 +290,29 @@ class AppDatabase:
     def get_reviews_for_run(self, run_id: str) -> dict[str, dict[str, Any]]:
         with self.connect() as conn:
             rows = conn.execute("SELECT * FROM qa_reviews WHERE run_id = ?", (run_id,)).fetchall()
-            return {r["case_id"]: dict(r) for r in rows}
+            ann_rows = conn.execute(
+                "SELECT * FROM qa_annotation_logs WHERE run_id = ? ORDER BY updated_at DESC",
+                (run_id,),
+            ).fetchall()
+        anns_by_cid: dict[str, list[dict[str, Any]]] = {}
+        for ar in ann_rows:
+            ad = dict(ar)
+            anns_by_cid.setdefault(ad["case_id"], []).append({
+                "employee_id": ad["employee_id"],
+                "display_name": ad["display_name"],
+                "label": f"{ad['display_name']} ({ad['employee_id']})" if ad.get("display_name") else ad["employee_id"],
+                "status": ad["status"],
+                "taxonomy": ad["taxonomy"],
+                "note": ad["note"],
+                "updated_at": ad["updated_at"],
+            })
+        out: dict[str, dict[str, Any]] = {}
+        for r in rows:
+            d = dict(r)
+            d["reviewer_id"] = d.get("reviewer_id") or self._extract_reviewer_id(d.get("reviewer", ""))
+            d["annotations"] = anns_by_cid.get(d["case_id"], [])
+            out[d["case_id"]] = d
+        return out
 
     def get_review_counts_by_run(self) -> dict[str, dict[str, int]]:
         with self.connect() as conn:
@@ -172,27 +343,66 @@ class AppDatabase:
         taxonomy: str,
         note: str,
         reviewer: str,
+        reviewer_id: str = "",
     ) -> dict[str, Any]:
         now = utc_now_iso()
+        rid = self._extract_reviewer_id(reviewer, reviewer_id)
         with self.connect() as conn:
             conn.execute(
                 """
-                INSERT INTO qa_reviews (run_id, case_id, status, taxonomy, note, reviewer, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO qa_reviews (run_id, case_id, status, taxonomy, note, reviewer, reviewer_id, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(run_id, case_id) DO UPDATE SET
                     status = excluded.status,
                     taxonomy = excluded.taxonomy,
                     note = excluded.note,
                     reviewer = excluded.reviewer,
+                    reviewer_id = excluded.reviewer_id,
                     updated_at = excluded.updated_at
                 """,
-                (run_id, case_id, status, taxonomy, note, reviewer, now),
+                (run_id, case_id, status, taxonomy, note, reviewer, rid, now),
             )
-            row = conn.execute(
-                "SELECT * FROM qa_reviews WHERE run_id = ? AND case_id = ?",
+            if rid and (status or taxonomy or note.strip()):
+                rev_row = conn.execute("SELECT display_name FROM reviewers WHERE employee_id = ?", (rid,)).fetchone()
+                dname = str(rev_row["display_name"]) if rev_row else ""
+                conn.execute(
+                    """
+                    INSERT INTO qa_annotation_logs (run_id, case_id, employee_id, display_name, status, taxonomy, note, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(run_id, case_id, employee_id) DO UPDATE SET
+                        display_name = CASE WHEN excluded.display_name != '' THEN excluded.display_name ELSE qa_annotation_logs.display_name END,
+                        status = excluded.status,
+                        taxonomy = excluded.taxonomy,
+                        note = excluded.note,
+                        updated_at = excluded.updated_at
+                    """,
+                    (run_id, case_id, rid, dname, status, taxonomy, note, now),
+                )
+            elif rid and not (status or taxonomy or note.strip()):
+                conn.execute(
+                    "DELETE FROM qa_annotation_logs WHERE run_id = ? AND case_id = ? AND employee_id = ?",
+                    (run_id, case_id, rid),
+                )
+            row = dict(
+                conn.execute("SELECT * FROM qa_reviews WHERE run_id = ? AND case_id = ?", (run_id, case_id)).fetchone()
+            )
+            ann_rows = conn.execute(
+                "SELECT * FROM qa_annotation_logs WHERE run_id = ? AND case_id = ? ORDER BY updated_at DESC",
                 (run_id, case_id),
-            ).fetchone()
-            return dict(row)
+            ).fetchall()
+        row["annotations"] = [
+            {
+                "employee_id": ar["employee_id"],
+                "display_name": ar["display_name"],
+                "label": f"{ar['display_name']} ({ar['employee_id']})" if ar["display_name"] else ar["employee_id"],
+                "status": ar["status"],
+                "taxonomy": ar["taxonomy"],
+                "note": ar["note"],
+                "updated_at": ar["updated_at"],
+            }
+            for ar in ann_rows
+        ]
+        return row
 
     def record_edit(
         self,
@@ -335,3 +545,20 @@ class AppDatabase:
         d["logs"] = json.loads(d.pop("logs_json"))
         d["summary"] = json.loads(d.pop("summary_json"))
         return d
+
+    def get_kv(self, key: str) -> str | None:
+        with self.connect() as conn:
+            row = conn.execute("SELECT value FROM app_kv WHERE key = ?", (key,)).fetchone()
+            return str(row["value"]) if row else None
+
+    def set_kv(self, key: str, value: str) -> None:
+        now = utc_now_iso()
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO app_kv (key, value, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+                """,
+                (key, value, now),
+            )

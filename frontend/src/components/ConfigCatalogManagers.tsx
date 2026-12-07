@@ -3,6 +3,7 @@ import { Edit3, Plus, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { api } from '../api';
 
 interface Props {
+  readOnly?: boolean;
   onQaRulesChanged?: () => void;
 }
 
@@ -22,7 +23,7 @@ const CHECK_TYPES: Array<{ value: string; label: string; hint: string }> = [
   { value: 'turn1_length_max', label: '首轮自然语言字数上限（自定义）', hint: '{"max_chars": 150}' },
 ];
 
-export function ConfigCatalogManagers({ onQaRulesChanged }: Props) {
+export function ConfigCatalogManagers({ readOnly = false, onQaRulesChanged }: Props) {
   const [qaRules, setQaRules] = useState<Array<Record<string, any>>>([]);
   const [catalog, setCatalog] = useState<Record<string, any> | null>(null);
   const [catTab, setCatTab] = useState<'archetypes' | 'tags' | 'expressions'>('archetypes');
@@ -181,24 +182,26 @@ export function ConfigCatalogManagers({ onQaRulesChanged }: Props) {
               持久化在 <code>configs/qa_rules.json</code>，支持新增自定义拦截/提醒规则、调整阈值与一键启停；修改后立即对所有批次的红/黄/绿分级生效。
             </div>
           </div>
-          <button
-            className="btn-accent text-xs"
-            onClick={() => {
-              setErr('');
-              setRuleModal({
-                isNew: true,
-                rule_id: '',
-                name: '',
-                severity: 'yellow',
-                enabled: true,
-                check_type: 'turn1_regex_forbidden',
-                params_json: '{"pattern": ""}',
-                description: '',
-              });
-            }}
-          >
-            <Plus size={13} /> 新增质检规则
-          </button>
+          {!readOnly && (
+            <button
+              className="btn-accent text-xs"
+              onClick={() => {
+                setErr('');
+                setRuleModal({
+                  isNew: true,
+                  rule_id: '',
+                  name: '',
+                  severity: 'yellow',
+                  enabled: true,
+                  check_type: 'turn1_regex_forbidden',
+                  params_json: '{"pattern": ""}',
+                  description: '',
+                });
+              }}
+            >
+              <Plus size={13} /> 新增质检规则
+            </button>
+          )}
         </div>
 
         <div className="overflow-x-auto">
@@ -234,34 +237,40 @@ export function ConfigCatalogManagers({ onQaRulesChanged }: Props) {
                     </td>
                     <td className="text-xs max-w-[320px]" style={{ color: 'var(--muted)' }}>{r.description || '-'}</td>
                     <td className="whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          className={`pill cursor-pointer border ${r.enabled ? 'pill-ok' : 'pill-gray'}`}
-                          onClick={() => void toggleQaRule(r)}
-                        >
+                      {readOnly ? (
+                        <span className={`pill border ${r.enabled ? 'pill-ok' : 'pill-gray'}`}>
                           {r.enabled ? '已启用' : '已停用'}
-                        </button>
-                        <button
-                          className="btn-soft py-1 px-2 text-xs"
-                          onClick={() => {
-                            setErr('');
-                            setRuleModal({
-                              ...r,
-                              isNew: false,
-                              params_json: JSON.stringify(r.params || {}, null, 2),
-                            });
-                          }}
-                        >
-                          <Edit3 size={12} /> 编辑
-                        </button>
-                        <button
-                          className="btn-soft py-1 px-2 text-xs"
-                          style={{ color: 'var(--err-fg)' }}
-                          onClick={() => void removeQaRule(r.rule_id)}
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            className={`pill cursor-pointer border ${r.enabled ? 'pill-ok' : 'pill-gray'}`}
+                            onClick={() => void toggleQaRule(r)}
+                          >
+                            {r.enabled ? '已启用' : '已停用'}
+                          </button>
+                          <button
+                            className="btn-soft py-1 px-2 text-xs"
+                            onClick={() => {
+                              setErr('');
+                              setRuleModal({
+                                ...r,
+                                isNew: false,
+                                params_json: JSON.stringify(r.params || {}, null, 2),
+                              });
+                            }}
+                          >
+                            <Edit3 size={12} /> 编辑
+                          </button>
+                          <button
+                            className="btn-soft py-1 px-2 text-xs"
+                            style={{ color: 'var(--err-fg)' }}
+                            onClick={() => void removeQaRule(r.rule_id)}
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -297,33 +306,35 @@ export function ConfigCatalogManagers({ onQaRulesChanged }: Props) {
 
         {catTab === 'archetypes' && (
           <div className="space-y-2">
-            <div className="flex justify-end">
-              <button
-                className="btn-accent text-xs py-1"
-                onClick={() => {
-                  setErr('');
-                  setArchModal({
-                    isNew: true,
-                    id: '',
-                    archetype: '',
-                    enabled: true,
-                    primary_apps_str: 'tencentmeeting, bilibili_vod',
-                    venues_str: '办公室, 家里书房, 通勤地铁',
-                    style: '',
-                    habits_str: '稳一点, 老样子',
-                    forbidden_str: '敬请协助, 恳请您',
-                    aliases_json: '{"tencentmeeting": "腾会"}',
-                    match_hints: '',
-                  });
-                }}
-              >
-                <Plus size={13} /> 新增职业原型
-              </button>
-            </div>
+            {!readOnly && (
+              <div className="flex justify-end">
+                <button
+                  className="btn-accent text-xs py-1"
+                  onClick={() => {
+                    setErr('');
+                    setArchModal({
+                      isNew: true,
+                      id: '',
+                      archetype: '',
+                      enabled: true,
+                      primary_apps_str: 'tencentmeeting, bilibili_vod',
+                      venues_str: '办公室, 家里书房, 通勤地铁',
+                      style: '',
+                      habits_str: '稳一点, 老样子',
+                      forbidden_str: '敬请协助, 恳请您',
+                      aliases_json: '{"tencentmeeting": "腾会"}',
+                      match_hints: '',
+                    });
+                  }}
+                >
+                  <Plus size={13} /> 新增职业原型
+                </button>
+              </div>
+            )}
             <div className="overflow-x-auto">
               <table className="data-table">
                 <thead>
-                  <tr><th>职业名称</th><th>常用应用与场所</th><th>说话风格与口头禅</th><th>匹配说明</th><th>操作</th></tr>
+                  <tr><th>职业名称</th><th>常用应用与场所</th><th>说话风格与口头禅</th><th>匹配说明</th>{!readOnly && <th>操作</th>}</tr>
                 </thead>
                 <tbody>
                   {archetypes.map((a) => (
@@ -341,37 +352,39 @@ export function ConfigCatalogManagers({ onQaRulesChanged }: Props) {
                         <div style={{ color: 'var(--muted)' }}>口头禅：{(a.habits || []).join('、')}</div>
                       </td>
                       <td className="text-xs max-w-[220px]" style={{ color: 'var(--muted)' }}>{a.match_hints || '-'}</td>
-                      <td className="whitespace-nowrap">
-                        <div className="flex items-center gap-1">
-                          <button
-                            className="btn-soft py-1 px-2 text-xs"
-                            onClick={() => {
-                              setErr('');
-                              setArchModal({
-                                ...a,
-                                isNew: false,
-                                primary_apps_str: (a.primary_apps || []).join(', '),
-                                venues_str: (a.venues || []).join(', '),
-                                habits_str: (a.habits || []).join(', '),
-                                forbidden_str: (a.forbidden || []).join(', '),
-                                aliases_json: JSON.stringify(a.aliases || {}, null, 2),
-                              });
-                            }}
-                          >
-                            <Edit3 size={12} /> 编辑
-                          </button>
-                          <button
-                            className="btn-soft py-1 px-2 text-xs"
-                            style={{ color: 'var(--err-fg)' }}
-                            onClick={async () => {
-                              if (!window.confirm(`删除职业原型 ${a.archetype}？`)) return;
-                              setCatalog(await api.deletePersonaArchetype(a.id));
-                            }}
-                          >
-                            <Trash2 size={12} />
-                          </button>
-                        </div>
-                      </td>
+                      {!readOnly && (
+                        <td className="whitespace-nowrap">
+                          <div className="flex items-center gap-1">
+                            <button
+                              className="btn-soft py-1 px-2 text-xs"
+                              onClick={() => {
+                                setErr('');
+                                setArchModal({
+                                  ...a,
+                                  isNew: false,
+                                  primary_apps_str: (a.primary_apps || []).join(', '),
+                                  venues_str: (a.venues || []).join(', '),
+                                  habits_str: (a.habits || []).join(', '),
+                                  forbidden_str: (a.forbidden || []).join(', '),
+                                  aliases_json: JSON.stringify(a.aliases || {}, null, 2),
+                                });
+                              }}
+                            >
+                              <Edit3 size={12} /> 编辑
+                            </button>
+                            <button
+                              className="btn-soft py-1 px-2 text-xs"
+                              style={{ color: 'var(--err-fg)' }}
+                              onClick={async () => {
+                                if (!window.confirm(`删除职业原型 ${a.archetype}？`)) return;
+                                setCatalog(await api.deletePersonaArchetype(a.id));
+                              }}
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -382,21 +395,23 @@ export function ConfigCatalogManagers({ onQaRulesChanged }: Props) {
 
         {catTab === 'tags' && (
           <div className="space-y-2">
-            <div className="flex justify-end">
-              <button
-                className="btn-accent text-xs py-1"
-                onClick={() => {
-                  setErr('');
-                  setTagModal({ isNew: true, id: '', name: '', category: '作息时段', enabled: true, trigger_hint: '', prompt_effect: '' });
-                }}
-              >
-                <Plus size={13} /> 新增行为特征标签
-              </button>
-            </div>
+            {!readOnly && (
+              <div className="flex justify-end">
+                <button
+                  className="btn-accent text-xs py-1"
+                  onClick={() => {
+                    setErr('');
+                    setTagModal({ isNew: true, id: '', name: '', category: '作息时段', enabled: true, trigger_hint: '', prompt_effect: '' });
+                  }}
+                >
+                  <Plus size={13} /> 新增行为特征标签
+                </button>
+              </div>
+            )}
             <div className="overflow-x-auto">
               <table className="data-table">
                 <thead>
-                  <tr><th>标签名 / 分类</th><th>触发特征提示</th><th>对生成口吻与行为的影响</th><th>操作</th></tr>
+                  <tr><th>标签名 / 分类</th><th>触发特征提示</th><th>对生成口吻与行为的影响</th>{!readOnly && <th>操作</th>}</tr>
                 </thead>
                 <tbody>
                   {tags.map((t) => (
@@ -407,29 +422,31 @@ export function ConfigCatalogManagers({ onQaRulesChanged }: Props) {
                       </td>
                       <td className="text-xs">{t.trigger_hint}</td>
                       <td className="text-xs" style={{ color: 'var(--muted)' }}>{t.prompt_effect}</td>
-                      <td className="whitespace-nowrap">
-                        <div className="flex items-center gap-1">
-                          <button
-                            className="btn-soft py-1 px-2 text-xs"
-                            onClick={() => {
-                              setErr('');
-                              setTagModal({ ...t, isNew: false });
-                            }}
-                          >
-                            <Edit3 size={12} /> 编辑
-                          </button>
-                          <button
-                            className="btn-soft py-1 px-2 text-xs"
-                            style={{ color: 'var(--err-fg)' }}
-                            onClick={async () => {
-                              if (!window.confirm(`删除行为标签 ${t.name}？`)) return;
-                              setCatalog(await api.deletePersonaTag(t.id));
-                            }}
-                          >
-                            <Trash2 size={12} />
-                          </button>
-                        </div>
-                      </td>
+                      {!readOnly && (
+                        <td className="whitespace-nowrap">
+                          <div className="flex items-center gap-1">
+                            <button
+                              className="btn-soft py-1 px-2 text-xs"
+                              onClick={() => {
+                                setErr('');
+                                setTagModal({ ...t, isNew: false });
+                              }}
+                            >
+                              <Edit3 size={12} /> 编辑
+                            </button>
+                            <button
+                              className="btn-soft py-1 px-2 text-xs"
+                              style={{ color: 'var(--err-fg)' }}
+                              onClick={async () => {
+                                if (!window.confirm(`删除行为标签 ${t.name}？`)) return;
+                                setCatalog(await api.deletePersonaTag(t.id));
+                              }}
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -440,21 +457,23 @@ export function ConfigCatalogManagers({ onQaRulesChanged }: Props) {
 
         {catTab === 'expressions' && (
           <div className="space-y-2">
-            <div className="flex justify-end">
-              <button
-                className="btn-accent text-xs py-1"
-                onClick={() => {
-                  setErr('');
-                  setExprModal({ isNew: true, id: '', target_type: 'app', target_id: '', target_cn: '', enabled: true, expressions_str: '' });
-                }}
-              >
-                <Plus size={13} /> 新增个性化表达组
-              </button>
-            </div>
+            {!readOnly && (
+              <div className="flex justify-end">
+                <button
+                  className="btn-accent text-xs py-1"
+                  onClick={() => {
+                    setErr('');
+                    setExprModal({ isNew: true, id: '', target_type: 'app', target_id: '', target_cn: '', enabled: true, expressions_str: '' });
+                  }}
+                >
+                  <Plus size={13} /> 新增个性化表达组
+                </button>
+              </div>
+            )}
             <div className="overflow-x-auto">
               <table className="data-table">
                 <thead>
-                  <tr><th>对象类型 / 名称</th><th>候选个性化口语表达</th><th>操作</th></tr>
+                  <tr><th>对象类型 / 名称</th><th>候选个性化口语表达</th>{!readOnly && <th>操作</th>}</tr>
                 </thead>
                 <tbody>
                   {expressions.map((ex) => (
@@ -470,29 +489,31 @@ export function ConfigCatalogManagers({ onQaRulesChanged }: Props) {
                           ))}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap">
-                        <div className="flex items-center gap-1">
-                          <button
-                            className="btn-soft py-1 px-2 text-xs"
-                            onClick={() => {
-                              setErr('');
-                              setExprModal({ ...ex, isNew: false, expressions_str: (ex.expressions || []).join(', ') });
-                            }}
-                          >
-                            <Edit3 size={12} /> 编辑
-                          </button>
-                          <button
-                            className="btn-soft py-1 px-2 text-xs"
-                            style={{ color: 'var(--err-fg)' }}
-                            onClick={async () => {
-                              if (!window.confirm(`删除表达组 ${ex.target_cn}？`)) return;
-                              setCatalog(await api.deletePersonaExpression(ex.id));
-                            }}
-                          >
-                            <Trash2 size={12} />
-                          </button>
-                        </div>
-                      </td>
+                      {!readOnly && (
+                        <td className="whitespace-nowrap">
+                          <div className="flex items-center gap-1">
+                            <button
+                              className="btn-soft py-1 px-2 text-xs"
+                              onClick={() => {
+                                setErr('');
+                                setExprModal({ ...ex, isNew: false, expressions_str: (ex.expressions || []).join(', ') });
+                              }}
+                            >
+                              <Edit3 size={12} /> 编辑
+                            </button>
+                            <button
+                              className="btn-soft py-1 px-2 text-xs"
+                              style={{ color: 'var(--err-fg)' }}
+                              onClick={async () => {
+                                if (!window.confirm(`删除表达组 ${ex.target_cn}？`)) return;
+                                setCatalog(await api.deletePersonaExpression(ex.id));
+                              }}
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

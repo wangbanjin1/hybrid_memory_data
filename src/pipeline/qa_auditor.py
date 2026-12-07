@@ -60,13 +60,13 @@ ROLE_PURPOSE_CN: dict[str, str] = {
     "silent_ticket": "常规业务单据（积累隐式习惯或印证对话）",
     "short_ticket_noise": "短时无效单（<5分钟，应被过滤不入偏好）",
     "parallel_unrelated_ticket": "并发无关短单（噪音干扰，应被过滤）",
-    "alias_dialogue": "个性化表达与常驻规格约定（触发小区↔场所绑定）",
+    "alias_dialogue": "个性化表达首次澄清与熟悉约定（触发小区↔场所绑定）",
     "chitchat_clue_dialogue": "日常闲聊夹带晚间作息线索（去噪提炼）",
     "hypothetical_consult": "纯假设性咨询（未执行，严禁写入偏好）",
     "dual_source_conflict_dialogue": "双源参数冲突裁决（新规格覆盖旧单据）",
-    "branch_start": "弱覆盖卡顿触发的 TTL 临时支线 + 避错经验约定",
-    "clarify_learn": "TTL 到期后的抖音多轮闭合澄清（沉淀追问经验）",
-    "overrule_procedural_dialogue": "推翻前期不好用的切4G经验（标为作废不重放）",
+    "branch_start": "弱信号卡顿触发的短期临时偏好切换（到期回归原习惯）",
+    "clarify_learn": "历史踩坑纠偏与业务程序经验沉淀",
+    "overrule_procedural_dialogue": "推翻前期过度保守的强制最低画质建议（标为作废不重放）",
 }
 
 
@@ -200,26 +200,51 @@ def audit_stage_a_carrier_cooperation(
             biz_id = rule_engine.resolve_business_id(app_id, ev.get("sub_service")) if app_id else None
 
             if ev.get("run_status") == "stalling":
-                purpose = "4G 弱覆盖卡顿异常单（触发后续临时支线与避错约定，不入偏好）"
+                role_tag = "弱信号卡顿异常单"
+                purpose = "弱信号卡顿异常单（仅作情景依据并触发短期临时偏好，不入常规习惯）"
                 ok_stall, detail = _check_stalling_telemetry(tp, biz_id)
                 if not ok_stall:
                     issues.append(detail)
                 else:
                     pairings.append(detail)
-            elif role in ("short_ticket_noise", "parallel_unrelated_ticket"):
-                purpose = ROLE_PURPOSE_CN.get(role, "噪点单据")
-                if dur >= 5 and role == "short_ticket_noise":
+            elif role == "short_ticket_noise":
+                role_tag = "短时偶发单（<5分钟）"
+                purpose = "短时偶发单（<5分钟，应被过滤不写入长期偏好）"
+                if dur >= 5:
                     issues.append(f"短单时长={dur}m（应<5m）")
+            elif role == "parallel_unrelated_ticket":
+                role_tag = "无关并发单据"
+                purpose = "无关并发短单（噪音干扰，应被过滤不写入长期偏好）"
             elif "同日多场" in coop:
-                purpose = "同日多场对照单（用于 Stage B 考察同日多场指代歧义澄清）"
+                role_tag = "同日早晚多场对照单"
+                purpose = "同日早晚多场对照单（支撑情景记忆时间平移与同日多场澄清）"
             elif "弱频次" in coop:
-                purpose = "弱频次偶发单（1–2次，验证不误升为高频快路径习惯）"
+                role_tag = "偶发弱频次单"
+                purpose = "偶发弱频次单（仅 1–2 次，验证不误提炼为常用习惯）"
             elif "先对话后单据" in coop:
-                purpose = "对话后印证执行单（与同 App 对话 ≤45分钟共现，触发基站↔场所绑定）"
+                role_tag = "对话后印证执行单"
+                purpose = "对话后印证执行单（与同应用对话 ≤45 分钟共现，触发基站↔场所绑定）"
+            elif "TTL到期回退" in coop:
+                role_tag = "短期偏好到期回归常规单"
+                purpose = "短期临时偏好到期后的常规单据（验证已回归原习惯）"
+            elif "周期性规律" in coop:
+                role_tag = "周期性规律单据"
+                purpose = "连续工作日固定时段单据（归纳周期规律，支撑缺省时间补全）"
+            elif "正式路演长单" in coop:
+                role_tag = "正式路演长单参照"
+                purpose = "上周 90 分钟正式客户路演单（支撑正式路演模糊指代过滤近期短单）"
+            elif "近期临时短会" in coop:
+                role_tag = "近期临时短会单"
+                purpose = "近期 20 分钟临时短会单（用于考察正式路演时过滤临时短单）"
+            elif ev.get("module_id") == "MOD_TTL_BRANCH":
+                role_tag = "短期临时偏好期间单据"
+                purpose = "短期临时偏好有效期内的使用单据（验证临时偏好持续生效）"
             elif str(ev.get("scope") or "") == "晚间固定娱乐":
-                purpose = "晚间娱乐隐式行为单（累积或驱动无对话偏好迁移）"
+                role_tag = "晚间娱乐习惯单据"
+                purpose = "晚间娱乐行为单据（累积或驱动无对话习惯自然切换）"
             else:
-                purpose = ROLE_PURPOSE_CN.get(role, "常规网元单据")
+                role_tag = "常规习惯累积单"
+                purpose = "常规业务单据（跨多天累积稳定常用习惯）"
 
             # Link with nearby dialogues (by occurred_at for booking or uploaded timestamp for post-end trigger)
             for j, other in enumerate(events):
@@ -237,7 +262,7 @@ def audit_stage_a_carrier_cooperation(
                         pairings.append(f"↔ 同日双场配对 {other['node_id']}({_fmt_delta(dt_sec_occ)})")
 
             detail_summary = (
-                f"{tp.get('rat_type')} · cell={tp.get('cell_id')} · {dur}m · "
+                f"{tp.get('signal_quality') or tp.get('rat_type') or '信号正常'} · cell={tp.get('cell_id')} · {dur}m · "
                 f"rtt={tp.get('rtt_ms')}ms · loss={tp.get('loss_ratio')} · stall={tp.get('stalling_duration_s')}s"
             )
             if tp.get("initial_buffer_ms") is not None:
@@ -247,6 +272,16 @@ def audit_stage_a_carrier_cooperation(
         else:
             is_opt1 = ev.get("input_modality") == "semi_structured_3gpp_opt1"
             mod_lbl = "半结构化(3GPP)" if is_opt1 else "对话(自然语言)"
+            _DLG_TAG_MAP = {
+                "alias_dialogue": "个性化表达澄清对话",
+                "chitchat_clue_dialogue": "日常闲聊作息线索",
+                "hypothetical_consult": "纯咨询对话（未执行）",
+                "dual_source_conflict_dialogue": "对话更新覆盖旧规格",
+                "branch_start": "短期临时偏好约定对话",
+                "clarify_learn": "程序经验沉淀对话",
+                "overrule_procedural_dialogue": "推翻作废旧建议对话",
+            }
+            role_tag = _DLG_TAG_MAP.get(role, "历史交互对话")
             purpose = ROLE_PURPOSE_CN.get(role, f"历史对话（{role}）")
             turns = ev.get("dialogue_turns") or []
             if is_opt1 and turns:
@@ -272,16 +307,18 @@ def audit_stage_a_carrier_cooperation(
             if role == "branch_start" and not any("异常单" in p for p in pairings):
                 issues.append("临时支线对话前缺少卡顿触发单")
             if role == "overrule_procedural_dialogue":
-                pairings.append("→ 作废 branch_start 中的试行切4G规则")
+                pairings.append("→ 作废 branch_start 中的过度保守最低画质建议")
             if role == "dual_source_conflict_dialogue":
                 pairings.append("→ 对话更新覆盖前期常用单据的较宽松参数")
-            detail_summary = f"{len(turns)}轮 · 场所={ev.get('venue')} · 作用域={ev.get('scope')}"
+            round_cnt = max(1, (len(turns) + 1) // 2)
+            detail_summary = f"{round_cnt}轮 · 场所={ev.get('venue')} · 作用域={ev.get('scope')}"
 
         rows.append({
             "node_id": nid,
             "timestamp": ev.get("timestamp"),
             "carrier_label": mod_lbl,
             "role": role,
+            "role_tag": role_tag,
             "app": app_id,
             "checkpoints": ck_by_node.get(nid, []),
             "purpose": purpose,
@@ -504,7 +541,7 @@ def audit_stage_b_case(
             continue
         if ev["carrier"] == "ticket":
             tp = ev.get("ticket_payload") or {}
-            txt = f"{tp.get('start_time')} ({tp.get('duration_min')}m) {tp.get('app_id')} cell={tp.get('cell_id')} {tp.get('rat_type')} rtt={tp.get('rtt_ms')}ms stall={tp.get('stalling_duration_s')}s"
+            txt = f"{tp.get('start_time')} ({tp.get('duration_min')}m) {tp.get('app_id')} cell={tp.get('cell_id')} {tp.get('signal_quality') or tp.get('rat_type') or '信号正常'} rtt={tp.get('rtt_ms')}ms stall={tp.get('stalling_duration_s')}s"
         else:
             turns = ev.get("dialogue_turns") or []
             u_txt = str(turns[0].get("content") or "")[:90] if turns else ""

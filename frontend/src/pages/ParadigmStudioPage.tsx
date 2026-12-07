@@ -39,7 +39,7 @@ const BIZ_CN: Record<string, string> = {
   download: '大文件下载',
 };
 
-export function ParadigmStudioPage() {
+export function ParadigmStudioPage({ readOnly = false }: { readOnly?: boolean } = {}) {
   const [paradigms, setParadigms] = useState<Array<Record<string, any>>>([]);
   const [selectedPid, setSelectedPid] = useState('network_assurance');
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
@@ -173,37 +173,39 @@ export function ParadigmStudioPage() {
               ))}
             </select>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              className="btn-soft text-xs"
-              onClick={() => {
-                setErr('');
-                setEditParadigmModal({
-                  ...detail,
-                  checklist_text: (detail.onboarding_checklist || []).join('\n'),
-                  upgrade_note: '',
-                });
-              }}
-            >
-              <Edit3 size={13} /> 编辑 / 升级范式版本
-            </button>
-            <button
-              className="btn-accent text-xs"
-              onClick={() => {
-                setErr('');
-                setNewParadigmModal({
-                  paradigm_id: '',
-                  name: '',
-                  version: '1.0',
-                  owner: '',
-                  summary: '',
-                  clone_from: detail.paradigm_id,
-                });
-              }}
-            >
-              <Plus size={13} /> 新建场景范式
-            </button>
-          </div>
+          {!readOnly && (
+            <div className="flex items-center gap-2">
+              <button
+                className="btn-soft text-xs"
+                onClick={() => {
+                  setErr('');
+                  setEditParadigmModal({
+                    ...detail,
+                    checklist_text: (detail.onboarding_checklist || []).join('\n'),
+                    upgrade_note: '',
+                  });
+                }}
+              >
+                <Edit3 size={13} /> 编辑 / 升级范式版本
+              </button>
+              <button
+                className="btn-accent text-xs"
+                onClick={() => {
+                  setErr('');
+                  setNewParadigmModal({
+                    paradigm_id: '',
+                    name: '',
+                    version: '1.0',
+                    owner: '',
+                    summary: '',
+                    clone_from: detail.paradigm_id,
+                  });
+                }}
+              >
+                <Plus size={13} /> 新建场景范式
+              </button>
+            </div>
+          )}
         </div>
 
         <p className="text-xs m-0 mb-4" style={{ color: 'var(--muted)' }}>
@@ -354,7 +356,7 @@ V = \operatorname{clip}\!\left(5 - 4\bigl[g_1(5 - S_{\text{loss}}) + g_2(5 - S_{
       </div>
 
       {/* 4. 红/黄/绿质检规则配置 + 可扩展用户画像/标签/个性化表达配置库 */}
-      <ConfigCatalogManagers />
+      <ConfigCatalogManagers readOnly={readOnly} />
 
       {/* 5. 其他场景注册情况（全中文 + 可增改） */}
       <div className="surface-card p-5">
@@ -367,26 +369,28 @@ V = \operatorname{clip}\!\left(5 - 4\bigl[g_1(5 - S_{\text{loss}}) + g_2(5 - S_{
               记录当前已启用的保障场景与后续规划接入的其他电信场景（通感、边缘算力、物联切片等），支持在线新增或切换启用状态。
             </div>
           </div>
-          <button
-            className="btn-accent text-xs"
-            onClick={() => {
-              setErr('');
-              setScenarioModal({
-                domain_id: '',
-                cn: '',
-                status: 'reserved',
-                capability_id: '',
-                capability_cn: '',
-                supported_modes: ['single', 'parallel'],
-              });
-            }}
-          >
-            <Plus size={13} /> 注册新场景
-          </button>
+          {!readOnly && (
+            <button
+              className="btn-accent text-xs"
+              onClick={() => {
+                setErr('');
+                setScenarioModal({
+                  domain_id: '',
+                  cn: '',
+                  status: 'reserved',
+                  capability_id: '',
+                  capability_cn: '',
+                  supported_modes: ['single', 'parallel'],
+                });
+              }}
+            >
+              <Plus size={13} /> 注册新场景
+            </button>
+          )}
         </div>
         <table className="data-table">
           <thead>
-            <tr><th>场景名称</th><th>接入状态</th><th>已注册能力与编排方式</th><th>操作</th></tr>
+            <tr><th>场景名称</th><th>接入状态</th><th>已注册能力与编排方式</th>{!readOnly && <th>操作</th>}</tr>
           </thead>
           <tbody>
             {Object.entries(capDomains).map(([domId, dom]: [string, any]) => {
@@ -411,24 +415,26 @@ V = \operatorname{clip}\!\left(5 - 4\bigl[g_1(5 - S_{\text{loss}}) + g_2(5 - S_{
                       </div>
                     ))}
                   </td>
-                  <td>
-                    <button
-                      className="btn-soft py-1 px-2 text-xs"
-                      onClick={() => {
-                        setErr('');
-                        setScenarioModal({
-                          domain_id: domId,
-                          cn: dom.cn,
-                          status: dom.status,
-                          capability_id: firstCap ? firstCap[0] : `${domId}.main`,
-                          capability_cn: firstCap ? firstCap[1].cn : '',
-                          supported_modes: firstCap ? firstCap[1].supported_modes || ['single'] : ['single'],
-                        });
-                      }}
-                    >
-                      <Edit3 size={12} /> 编辑
-                    </button>
-                  </td>
+                  {!readOnly && (
+                    <td>
+                      <button
+                        className="btn-soft py-1 px-2 text-xs"
+                        onClick={() => {
+                          setErr('');
+                          setScenarioModal({
+                            domain_id: domId,
+                            cn: dom.cn,
+                            status: dom.status,
+                            capability_id: firstCap ? firstCap[0] : `${domId}.main`,
+                            capability_cn: firstCap ? firstCap[1].cn : '',
+                            supported_modes: firstCap ? firstCap[1].supported_modes || ['single'] : ['single'],
+                          });
+                        }}
+                      >
+                        <Edit3 size={12} /> 编辑
+                      </button>
+                    </td>
+                  )}
                 </tr>
               );
             })}

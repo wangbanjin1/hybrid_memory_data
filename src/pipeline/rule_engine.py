@@ -424,7 +424,7 @@ class BusinessRuleEngine:
                     "meeting": {"rtt_ms": {"good": "<=80", "average": "(80, 150]", "poor_stalling": ">150"}, "bitrate_mbps_max": 6, "mos_group": mos_map.get("meeting", "P4")},
                     "voip": {"rtt_ms": {"good": "<=80", "average": "(80, 150]", "poor_stalling": ">150"}, "bitrate_mbps_max": 6, "mos_group": mos_map.get("voip", "P1")},
                 },
-                "degradation_judgment": "Any ticket hitting poor_stalling on its business thresholds (or 4G passive coverage drop with elevated rtt/stalling) is degraded/stalling and must not be treated as voluntary user preference.",
+                "degradation_judgment": "Any ticket hitting poor_stalling on its business thresholds (or weak-signal passive coverage drop with elevated rtt/stalling) is degraded/stalling and must not be treated as voluntary user preference.",
             },
         }
         if capability_registry:

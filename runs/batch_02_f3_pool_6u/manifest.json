@@ -1,0 +1,100 @@
+{
+  "schema_version": "4.0",
+  "run_id": "batch_02_f3_pool_6u",
+  "created_at_utc": "2026-12-07T09:57:14.870800+00:00",
+  "python_version": "3.12.14",
+  "seed": 20261203,
+  "registry_source_hashes": {
+    "minimal_eval": "38122a0f35d9a5451cd79fac00d2780b7ad1e6f305989ca3e1f514a1e8799d7a",
+    "unified_tables": "b7d3d9faf3bb54894a162e9af732fbb9d9399e71b91f577fc9225c291068d2e1"
+  },
+  "override_applied": {
+    "disabled": [],
+    "overridden": [],
+    "custom_added": [],
+    "modes_overridden": [],
+    "custom_modes_added": []
+  },
+  "config_sha256": "402cf012a95859b3",
+  "code_hashes": {
+    "src/pipeline/__init__.py": "8b0abfb041faa9cb",
+    "src/pipeline/__main__.py": "129da8d0307cc5c1",
+    "src/pipeline/capability_plan.py": "9c92d4e8dfc3ddb7",
+    "src/pipeline/cli.py": "8dafd09639e974c5",
+    "src/pipeline/config.py": "bbe76a0d187a9d19",
+    "src/pipeline/dashboard_builder.py": "fdfe460914c2ddef",
+    "src/pipeline/exporter.py": "2c8fdc38da783f45",
+    "src/pipeline/llm_client.py": "73bd8355970e507f",
+    "src/pipeline/llm_generator.py": "4a0092c89c4503e8",
+    "src/pipeline/logging_setup.py": "fc1218e78eaed721",
+    "src/pipeline/memory_blueprint.py": "5a361396baeffb99",
+    "src/pipeline/memory_state_machine.py": "697a70df09314f0b",
+    "src/pipeline/probe_builder.py": "a9fba060cca5cc0d",
+    "src/pipeline/procedural_pool.py": "1806d7dd3bd22d72",
+    "src/pipeline/prompts/__init__.py": "aa37a552cd69668b",
+    "src/pipeline/prompts/audit_prompts.py": "88a6b77aa8f9e975",
+    "src/pipeline/prompts/dialogue_prompts.py": "a9ae3b5933e75ea8",
+    "src/pipeline/prompts/enrichment_prompts.py": "0ed1fb5da4d643da",
+    "src/pipeline/prompts/workbench_assets.py": "77ba6ecdbaa43986",
+    "src/pipeline/qa_auditor.py": "04f9d81e3b1d3513",
+    "src/pipeline/qa_workbench_builder.py": "024b42d5086f4fa0",
+    "src/pipeline/qc_gate.py": "d820658addfad76e",
+    "src/pipeline/registry_sync.py": "6c55aaaa6826637a",
+    "src/pipeline/rule_engine.py": "225332800e5b3171",
+    "src/pipeline/runner.py": "3920bee7f5a37f12",
+    "src/pipeline/seed_enricher.py": "77d30c99fcf997ba",
+    "src/pipeline/seed_loader.py": "e86f67267f520764",
+    "src/pipeline/storyline_engine.py": "273c4d04a76bbb15",
+    "src/pipeline/subtype_registry.py": "2611449f90edc0f1",
+    "src/pipeline/task_allocator.py": "8815be0e115b4acc"
+  },
+  "summary": {
+    "run_id": "batch_02_f3_pool_6u",
+    "created_at_utc": "2026-12-07T09:57:14.870800+00:00",
+    "dry_run": false,
+    "all_passed": true,
+    "total_users": 6,
+    "total_sessions": 59,
+    "split_user_counts": {
+      "Dev": 2,
+      "Eval": 2,
+      "Held-out": 2
+    },
+    "avg_ticket_ratio": 0.8317,
+    "stage_a_semi_structured_ratio": 0.2,
+    "actual_ratios": {
+      "requires_memory_ratio": 0.4746,
+      "positive_ratio": 0.5763,
+      "composite_ratio": 0.5593,
+      "semi_structured_3gpp_opt1_ratio": 0.1525,
+      "natural_language_ratio": 0.8475
+    },
+    "dimension_gap_count": 0,
+    "covered_modes_count": 21,
+    "deterministic_errors": 0,
+    "reload_isolation_errors": 0,
+    "llm_audit_avg_score": 4.85,
+    "llm_usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 93,
+        "text-embedding-v4": 20,
+        "qwen3.8-flash": 17
+      },
+      "prompt_tokens": 223956,
+      "completion_tokens": 16637,
+      "cache_hits": 73,
+      "retries": 2,
+      "errors": 0,
+      "estimated_cost_rmb": 0.233447
+    },
+    "gen_telemetry": {
+      "dialogues_generated": 30,
+      "dialogues_failed": 0,
+      "probes_generated": 60,
+      "probes_failed": 0,
+      "feedback_retries": 3,
+      "dedup_collisions": 15,
+      "dedup_resamples": 15
+    }
+  }
+}

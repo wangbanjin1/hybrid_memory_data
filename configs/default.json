@@ -126,6 +126,29 @@
       "weak_confirm": [1, 2],
       "high_freq_fastpath": [4, 6]
     },
+    "frequency_bands_by_activity": {
+      "short": {
+        "cold_start": [0, 0],
+        "weak_confirm": [1, 1],
+        "high_freq_fastpath": [4, 5],
+        "primary_seed_tickets": 3,
+        "migration_new_tickets": 4
+      },
+      "medium": {
+        "cold_start": [0, 0],
+        "weak_confirm": [1, 1],
+        "high_freq_fastpath": [5, 7],
+        "primary_seed_tickets": 4,
+        "migration_new_tickets": 5
+      },
+      "long": {
+        "cold_start": [0, 0],
+        "weak_confirm": [1, 2],
+        "high_freq_fastpath": [7, 10],
+        "primary_seed_tickets": 6,
+        "migration_new_tickets": 7
+      }
+    },
     "evidence_priority": [
       "corrections",
       "dialogue_and_ticket",

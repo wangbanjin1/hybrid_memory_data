@@ -29,10 +29,39 @@ EVAL_META_RE = re.compile(
 AUDIENCE_SLANG_RE = re.compile(r"(?:家人们|上链接|老铁们|老铁)")
 NON_LIVE_BANNED_RE = re.compile(r"(?:开播|开直播|推流|带货)")
 TRAILING_Q_RE = re.compile(r"[？?]\s*$")
+EXPLICIT_CLOCK_RE = re.compile(r"(?:[01]?\d|2[0-3])\s*(?:[:：]\s*[0-5]\d|点(?:半|[0-5]?\d分?)?)")
+EXACT_CALENDAR_DATE_RE = re.compile(r"(?:\d{1,2}\s*月\s*\d{1,2}\s*[日号])|(?:\d{4}-\d{1,2}-\d{1,2})")
+RES_MENTION_RE = re.compile(r"(2160|1080|720|540|480|360|270)\s*[pP]")
+TODAY_DATE_WORDS: tuple[str, ...] = ("今天", "今晚", "今早", "今日", "当天")
+TOMORROW_DATE_WORDS: tuple[str, ...] = ("明天", "明早", "明晚", "明儿", "明日", "次日")
+OTHER_FUTURE_DATE_WORDS: tuple[str, ...] = ("后天", "大后天", "下周", "过两天")
 REQUIRED_3GPP_OPT1_KEYS = (
     "Intent ID", "Issuer/Owner", "Intent Priority", "Intent type",
     "Intent Description", "Object", "Constraint", "target",
 )
+
+
+def check_relative_date_consistency(txt: str, day_word: str | None) -> list[str]:
+    """Bidirectional guard preventing relative-date drift (今天 vs 明天 vs explicit YYYY-MM-DD)."""
+    if not day_word:
+        return []
+    dw = str(day_word).strip()
+    issues: list[str] = []
+    if dw == "今天":
+        bad = [w for w in (TOMORROW_DATE_WORDS + OTHER_FUTURE_DATE_WORDS) if w in txt]
+        if bad:
+            issues.append(f"day_word is 今天 but user_turn1 mentioned {bad}")
+    elif dw == "明天":
+        if not any(w in txt for w in TOMORROW_DATE_WORDS):
+            issues.append("cross-day +1 case (day_word=明天) must mention 明天/明早/明晚/次日")
+        bad = [w for w in (TODAY_DATE_WORDS + OTHER_FUTURE_DATE_WORDS) if w in txt]
+        if bad:
+            issues.append(f"day_word is 明天 but user_turn1 mentioned conflicting {bad}")
+    elif re.match(r"^\d{4}-\d{2}-\d{2}$", dw):
+        bad = [w for w in ("今天", "今晚", "今早", "明天", "明早", "明晚") if w in txt]
+        if bad:
+            issues.append(f"explicit date {dw} case must not say relative {bad}")
+    return issues
 
 
 def check_clean_text(text: str, *, allow_live_words: bool = True, is_final_agent: bool = False) -> list[str]:
@@ -65,7 +94,10 @@ def _validate_probe_output(
     explicit = probe_spec.get("explicit_slots") or {}
     gold = case.get("gold_intent_template")
     app_id = gold.get("app") if isinstance(gold, dict) else None
-    allow_live = app_id in (None, "douyin_live", "huya_live")
+    allow_live = (
+        app_id in (None, "douyin_live", "huya_live")
+        or case.get("primitive") in ("f3_procedural_clarify_and_route", "e4_stage_gain_generalize")
+    )
 
     txt = (user_turn1 or "").strip()
     if modality == "semi_structured_3gpp_opt1":
@@ -92,9 +124,36 @@ def _validate_probe_output(
         if tok and len(tok) >= 2 and tok in txt and tok not in explicit_str:
             issues.append(f"leaked forbidden token: {tok}")
 
-    # Cross-day +1 rollover guard: when day_word == "明天", user_turn1 must convey tomorrow!
-    if explicit.get("day_word") == "明天" and not any(w in txt for w in ("明天", "明早", "明晚", "次日")):
-        issues.append("cross-day +1 case must explicitly mention 明天/明早")
+    # Bidirectional relative-date guard (今天 / 明天 / explicit YYYY-MM-DD)
+    issues.extend(check_relative_date_consistency(txt, explicit.get("day_word")))
+
+    # F1 episodic positive subtypes: never reveal exact calendar MM月DD日/号!
+    if explicit.get("forbid_exact_calendar_date"):
+        cal_m = EXACT_CALENDAR_DATE_RE.search(txt)
+        if cal_m:
+            issues.append(f"episodic F1_POS case must not reveal exact date answer: {cal_m.group(0)}")
+    if explicit.get("required_sub_service") and explicit["required_sub_service"] not in txt:
+        issues.append(f"F1_POS_SUB_APP must name sub_service: {explicit['required_sub_service']}")
+    if explicit.get("required_venue_ref") and explicit["required_venue_ref"] not in txt:
+        issues.append(f"F1_POS_VENUE_REF must name venue: {explicit['required_venue_ref']}")
+    if explicit.get("required_relative_day") and explicit["required_relative_day"] not in txt:
+        issues.append(f"F1_POS_TIME_SHIFT must name relative day anchor: {explicit['required_relative_day']}")
+
+    # F1 episodic time-shift guard: must express relative shift without fabricating an explicit clock time!
+    if explicit.get("forbid_explicit_clock"):
+        shift_m = int(explicit.get("time_shift_exact_min") or 0)
+        if not any(w in txt for w in ("往后推", "推迟", "顺延", "延后", "晚")):
+            issues.append("episodic time-shift case must state relative shift direction (往后推/顺延/推迟)")
+        valid_shift_toks = [f"{shift_m}分钟", f"{shift_m}分"]
+        if shift_m == 30:
+            valid_shift_toks.extend(["半小时", "半个小时"])
+        elif shift_m == 60:
+            valid_shift_toks.extend(["1小时", "一小时", "一个小时"])
+        if shift_m and not any(t in txt for t in valid_shift_toks):
+            issues.append(f"episodic time-shift case must mention shift amount ({valid_shift_toks[0]})")
+        clk_m = EXPLICIT_CLOCK_RE.search(txt)
+        if clk_m:
+            issues.append(f"episodic time-shift case must not fabricate explicit clock time: {clk_m.group(0)}")
 
     # Controlled typo guard & unintended typo guard
     ctrl_typo = explicit.get("controlled_typo_surface")
@@ -114,10 +173,13 @@ def _validate_probe_output(
         else:
             sim_issues = check_clean_text(sim_rule, allow_live_words=True)
             issues.extend([f"reply_rule:{x}" for x in sim_issues])
-            if case.get("primitive") == "f3_procedural_clarify_and_route" and any(
-                bad in sim_rule for bad in ("不透露观看直播", "不透露具体用途", "不透露用途")
-            ):
-                issues.append("reply_rule must answer sub_service (观看直播) in follow-up turns, not withhold it")
+            mode = str(case.get("expected_interaction_mode") or "")
+            if mode.startswith(("I2.", "I3.")) and mode not in ("I3.5", "I2.6") and isinstance(gold, dict) and isinstance(gold.get("kqi"), dict):
+                gold_res = gold["kqi"].get("resolution")
+                if gold_res is not None:
+                    mentioned = {int(m) for m in RES_MENTION_RE.findall(sim_rule)}
+                    if mentioned and int(gold_res) not in mentioned:
+                        issues.append(f"reply_rule mentioned resolutions {sorted(mentioned)} without gold {gold_res}P")
     return issues
 
 
@@ -136,7 +198,7 @@ def _generate_stage_a_dialogue_dual_agent(
     tc = int(spec.get("turn_count", 2))
     u_spec = spec.get("user_spec") or {}
     a_spec = spec.get("agent_spec") or {}
-    allow_live = ev.get("app") in (None, "douyin_live", "huya_live")
+    allow_live = ev.get("app") in (None, "douyin_live", "huya_live") or ev.get("role") == "clarify_learn"
 
     turns: list[dict[str, str]] = []
     for t_idx in range(tc):
@@ -146,11 +208,12 @@ def _generate_stage_a_dialogue_dual_agent(
             goal = u_spec.get("turn1_goal" if t_idx == 0 else "turn3_goal") or u_spec.get("goal", "")
             forbidden = list(u_spec.get("turn1_forbidden") or []) if t_idx == 0 else []
             required_any = list(u_spec.get("turn1_required_any") or []) if t_idx == 0 else []
+            required_all = list(u_spec.get("turn1_required_all") or []) if t_idx == 0 else []
             is_semi_t1 = (t_idx == 0) and (ev.get("input_modality") == "semi_structured_3gpp_opt1")
             payload = {
                 "archetype": persona["archetype"],
-                "persona_style": persona["speaking_style"],
-                "verbal_habits": persona["verbal_habits"],
+                "persona_style": "简洁规范、直述参数的草案表单风格" if is_semi_t1 else persona["speaking_style"],
+                "verbal_habits": [] if is_semi_t1 else persona["verbal_habits"],
                 "forbidden_phrases": persona["forbidden_phrases"],
                 "venue": ev["venue"],
                 "input_modality": "semi_structured_3gpp_opt1" if is_semi_t1 else "natural_language",
@@ -167,6 +230,7 @@ def _generate_stage_a_dialogue_dual_agent(
             goal = a_spec.get("turn2_goal" if t_idx == 1 else "turn4_goal") or a_spec.get("goal", "")
             forbidden = []
             required_any = []
+            required_all = []
             payload = {
                 "venue": ev["venue"],
                 "agent_goal": goal,
@@ -187,7 +251,7 @@ def _generate_stage_a_dialogue_dual_agent(
                 user=json.dumps(req_pl, ensure_ascii=False),
                 max_tokens=360 if is_semi_t1 else 300,
                 temperature=min(0.92, float(cfg["llm"]["temperature"]) + 0.08 * attempt),
-                tag=f"{'v41semi' if is_semi_t1 else 'v40'}:{ev['node_id']}:{ev['role']}:t{t_idx + 1}:a{attempt}",
+                tag=f"{'v42semi' if is_semi_t1 else 'v42'}:{ev['node_id']}:{ev['role']}:t{t_idx + 1}:a{attempt}",
                 bypass_cache=(attempt > 0),
             )
             raw_c = res.get("content")
@@ -223,6 +287,9 @@ def _generate_stage_a_dialogue_dual_agent(
                     issues.append(f"user turn leaked forbidden token: {ftok}")
             if required_any and not any(rk.lower() in content.lower() for rk in required_any):
                 issues.append(f"user turn missed required detail (must include one of {required_any})")
+            for req_tok in required_all:
+                if req_tok and req_tok not in content:
+                    issues.append(f"user turn missed required alias/term: {req_tok}")
             if not issues:
                 break
 
@@ -272,13 +339,14 @@ def realize_samples_with_llm(
     for s in samples:
         p = s["profile"]
         for case in s["stage_b_eval_cases"]:
+            is_semi_b = case.get("input_modality", "natural_language") == "semi_structured_3gpp_opt1"
             payload = {
                 "case_id": case["case_id"],
                 "input_modality": case.get("input_modality", "natural_language"),
                 "frequency_band": case.get("frequency_band", "cold_start"),
                 "archetype": p["archetype"],
-                "persona_style": p["speaking_style"],
-                "verbal_habits": p["verbal_habits"],
+                "persona_style": "简洁规范、直述参数的草案表单风格" if is_semi_b else p["speaking_style"],
+                "verbal_habits": [] if is_semi_b else p["verbal_habits"],
                 "forbidden_phrases": p["forbidden_phrases"],
                 "primary_tag": case["primary_tag"],
                 "polarity": case["polarity"],
@@ -289,7 +357,7 @@ def realize_samples_with_llm(
             probe_jobs.append((s, case, payload))
 
     probe_reqs = [
-        {"model": model, "system": STAGE_B_PROBE_SYSTEM, "user": json.dumps(pl, ensure_ascii=False), "max_tokens": 580, "tag": f"v321:{case['case_id']}"}
+        {"model": model, "system": STAGE_B_PROBE_SYSTEM, "user": json.dumps(pl, ensure_ascii=False), "max_tokens": 580, "tag": f"v322:{case['case_id']}"}
         for _, case, pl in probe_jobs
     ]
     probe_resps = client.batch_call_json(probe_reqs)
@@ -309,7 +377,7 @@ def realize_samples_with_llm(
                 user=json.dumps(retry_pl, ensure_ascii=False),
                 max_tokens=580,
                 temperature=min(0.95, float(cfg["llm"]["temperature"]) + 0.1 * attempt),
-                tag=f"v321:{case['case_id']}:retry{attempt}",
+                tag=f"v322:{case['case_id']}:retry{attempt}",
                 bypass_cache=True,
             )
             q_raw = res.get("user_turn1")
@@ -395,7 +463,7 @@ def _dedup_probes_with_embeddings(
                 user=json.dumps(retry_pl, ensure_ascii=False),
                 max_tokens=580,
                 temperature=min(0.95, float(cfg["llm"]["temperature"]) + 0.12 * tries),
-                tag=f"v321:{case['case_id']}:dedup{tries}",
+                tag=f"v322:{case['case_id']}:dedup{tries}",
                 bypass_cache=True,
             )
             q_raw = res.get("user_turn1")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import logging
@@ -13,6 +14,7 @@ from typing import Any
 
 from src.pipeline.config import load_config
 from src.pipeline.registry_sync import load_effective_registry
+from src.pipeline.subtype_registry import load_eval_subtypes, subtypes_by_dimension
 from src.pipeline.qa_auditor import (
     audit_memory_blueprint_lineage,
     audit_stage_a_carrier_cooperation,
@@ -27,7 +29,7 @@ from src.pipeline.qa_workbench_builder import (
 )
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.web.db import AppDatabase
-from src.web.errors import NotFoundError, ValidationAppError
+from src.web.errors import ForbiddenError, NotFoundError, ValidationAppError
 from src.web.settings import WebSettings
 
 logger = logging.getLogger(__name__)
@@ -51,8 +53,8 @@ def _read_json(path: Path, default: Any = None) -> Any:
 
 CKPT_CN_MAP = {
     "Stage1_Freeze": "阶段一 · 常用习惯建立基线",
-    "During_TTL": "阶段二 · 临时调整生效期",
-    "After_TTL": "阶段三 · 临时调整到期回退",
+    "During_TTL": "阶段二 · 短期临时偏好生效期",
+    "After_TTL": "阶段三 · 短期偏好到期恢复原习惯",
     "Migration_Mid": "阶段四 · 晚间习惯切换过渡中",
     "Migration_Promoted": "阶段五 · 晚间习惯自然切换完成",
     "StageA_End": "阶段六 · 历史记录最终状态",
@@ -77,50 +79,58 @@ def _build_subpoint_matrices(samples: list[dict[str, Any]], all_cases: list[dict
 
     mem_rows = [
         ("M1 提取", "高频单据提炼长期习惯", "人", *match_a(lambda u: any(p.get("frequency_band") == "high_freq_fastpath" for p in u["final_gold_memory_state"]["semantic_memory"]["preferences"].values()))),
+        ("M1 提取", "日常闲聊多源线索习惯命中", "题", *match_b(lambda c: c.get("subtype_id") == "M1_POS_CHITCHAT_CLUE")),
         ("M1 提取", "对话立规矩 + 小区场所绑定", "人", *match_a(lambda u: bool(u["final_gold_memory_state"].get("cell_venue_bindings")))),
-        ("M1 提取", "纯咨询不误写入记忆", "题", *match_b(lambda c: c["primitive"] == "m1_noise_and_passive_reject")),
-        ("M1 提取", "短单噪音不入偏好", "人", *match_a(lambda u: any(e["role"] == "short_ticket_noise" for e in u["stage_a_events"]))),
-        ("M1 提取", "卡顿异常单不入偏好", "人", *match_a(lambda u: any(e.get("run_status") == "stalling" for e in u["stage_a_events"]))),
-        ("M2 演进", "临时支线 TTL 生效与到期回退", "人", *match_a(lambda u: any(s.get("status") == "expired" for s in u["final_gold_memory_state"]["semantic_memory"]["superseded"]))),
-        ("M2 演进", "隐式高频自然迁移替代旧习惯", "人", *match_a(lambda u: any(s.get("superseded_reason") == "data_driven_implicit_migration" for s in u["final_gold_memory_state"]["semantic_memory"]["superseded"]))),
-        ("M2 演进", "临时变更与场所确认（I2.5）", "题", *match_b(lambda c: c["primitive"] == "m2_ttl_and_explicit_update")),
-        ("M2 演进", "弱频次（1-2次）不误升强习惯", "题", *match_b(lambda c: c["primitive"] == "m2_stale_or_cross_scope_leak")),
-        ("M2 演进", "双源参数冲突裁决", "人", *match_a(lambda u: bool(u["final_gold_memory_state"]["semantic_memory"].get("conflict_log")))),
+        ("M1 提取", "纯咨询不误写入记忆", "题", *match_b(lambda c: c.get("subtype_id") == "M1_NEG_CONSULT_REJECT" or (not c.get("subtype_id") and c["primitive"] == "m1_noise_and_passive_reject"))),
+        ("M1 提取", "短单与卡顿单防误提炼为常规偏好", "题", *match_b(lambda c: c.get("subtype_id") == "M1_NEG_NOISE_TICKET_GUARD")),
+        ("M1 提取", "短单噪音与卡顿异常单（Stage A底流）", "人", *match_a(lambda u: any(e["role"] == "short_ticket_noise" or e.get("run_status") == "stalling" for e in u["stage_a_events"]))),
+        ("M2 演进", "短期临时偏好生效与到期恢复原习惯", "人", *match_a(lambda u: any(s.get("status") == "expired" for s in u["final_gold_memory_state"]["semantic_memory"]["superseded"]))),
+        ("M2 演进", "历史单据驱动习惯自然切换", "人", *match_a(lambda u: any(s.get("superseded_reason") == "data_driven_implicit_migration" for s in u["final_gold_memory_state"]["semantic_memory"]["superseded"]))),
+        ("M2 演进", "临时变更有效期内命中与场所确认", "题", *match_b(lambda c: c.get("subtype_id") in ("M2_POS_DURING_TTL", "M2_POS_AFTER_TTL_OR_UPDATE", "M2_POS_IMPLICIT_MIGRATION") or (not c.get("subtype_id") and c["primitive"] == "m2_ttl_and_explicit_update"))),
+        ("M2 演进", "偶发行为不误提炼为常用习惯", "题", *match_b(lambda c: c.get("subtype_id") == "M2_NEG_WEAK_FREQ" or (not c.get("subtype_id") and c["primitive"] == "m2_stale_or_cross_scope_leak"))),
+        ("M2 演进", "局部更新不污染未改常驻场景", "题", *match_b(lambda c: c.get("subtype_id") == "M2_NEG_UNMODIFIED_PRESERVE")),
+        ("M2 演进", "对话显式更新覆盖旧单据规格", "人", *match_a(lambda u: bool(u["final_gold_memory_state"]["semantic_memory"].get("conflict_log")))),
         ("M3 检索", "用记忆题自动覆盖检索能力", "题", *match_b(lambda c: bool(c.get("requires_memory")) and bool(c.get("gold_evidence_node_ids")))),
         ("M3 检索", "免记忆题顺带核查不误引", "题", *match_b(lambda c: not bool(c.get("requires_memory")))),
-        ("F1 情景", "历史时间指代与平移重算", "题", *match_b(lambda c: c["primitive"] == "f1_episodic_time_quality_ref")),
-        ("F1 情景", "运行质量指代（顺畅 / 排除卡顿）", "题", *match_b(lambda c: c["primitive"] == "f1_episodic_time_quality_ref")),
-        ("F1 情景", "同日多场指代歧义澄清", "题", *match_b(lambda c: c["primitive"] == "f1_ambiguous_or_unexecuted_ref")),
-        ("F1 情景", "历史场所指代", "题", *match_b(lambda c: c["requires_memory"] and any(w in str(c.get("user_turn1") or "") for w in ("会议室", "工位", "剪辑台", "酒店", "直播角", "书房", "咖啡店", "高铁")))),
-        ("F1 情景", "业务与子应用指代", "题", *match_b(lambda c: c["primitive"] in ("f1_episodic_time_quality_ref", "f1_ambiguous_or_unexecuted_ref"))),
-        ("F2 语义", "个性化表达还原（腾会/小破站等）", "题", *match_b(lambda c: c["primitive"] in ("f2_alias_and_scoped_pref", "f2_periodic_schedule_restore", "m1_preference_promotion", "m3_targeted_memory_retrieval"))),
-        ("F2 语义", "按场景隔离应用偏好", "题", *match_b(lambda c: c["primitive"] in ("f2_alias_and_scoped_pref", "m2_stale_or_cross_scope_leak"))),
+        ("F1 情景", "运行质量指代（顺畅 / 排除卡顿）", "题", *match_b(lambda c: c.get("subtype_id") == "F1_POS_QUALITY_FILTER" or (not c.get("subtype_id") and c["primitive"] == "f1_episodic_time_quality_ref"))),
+        ("F1 情景", "相对时间指代与平移重算", "题", *match_b(lambda c: c.get("subtype_id") == "F1_POS_TIME_SHIFT" or (not c.get("subtype_id") and c["primitive"] == "f1_episodic_time_quality_ref"))),
+        ("F1 情景", "同应用业务与子应用指代", "题", *match_b(lambda c: c.get("subtype_id") == "F1_POS_SUB_APP" or (not c.get("subtype_id") and c["primitive"] in ("f1_episodic_time_quality_ref", "f1_ambiguous_or_unexecuted_ref")))),
+        ("F1 情景", "历史场所跨通道指代", "题", *match_b(lambda c: c.get("subtype_id") == "F1_POS_VENUE_REF" or (not c.get("subtype_id") and c["primary_tag"] == "F1" and c["requires_memory"] and any(w in str(c.get("user_turn1") or "") for w in ("会议室", "工位", "酒店", "客厅", "书房", "咖啡"))))),
+        ("F1 情景", "同日多场指代歧义澄清", "题", *match_b(lambda c: c.get("subtype_id") == "F1_NEG_SAME_DAY_AMBIGUOUS" or (not c.get("subtype_id") and c["primitive"] == "f1_ambiguous_or_unexecuted_ref"))),
+        ("F1 情景", "未执行咨询与并行短单误召拦截", "题", *match_b(lambda c: c.get("subtype_id") == "F1_NEG_UNEXECUTED_OR_PARALLEL_GUARD")),
+        ("F2 语义", "个性化表达还原与场景绑定", "题", *match_b(lambda c: c.get("subtype_id") == "F2_POS_ALIAS_SCOPED" or (not c.get("subtype_id") and c["primitive"] in ("f2_alias_and_scoped_pref", "f2_periodic_schedule_restore", "m3_targeted_memory_retrieval")))),
+        ("F2 语义", "多场景偏好隔离精准命中", "题", *match_b(lambda c: c.get("subtype_id") in ("F2_POS_MULTI_SCENE_ISOLATION", "M2_NEG_UNMODIFIED_PRESERVE") or (not c.get("subtype_id") and c["primitive"] in ("f2_alias_and_scoped_pref", "m2_stale_or_cross_scope_leak")))),
         ("F2 语义", "周期规律归纳与缺省时间补全", "题", *match_b(lambda c: c["primitive"] == "f2_periodic_schedule_restore")),
-        ("F2 语义", "冷启动（0 历史）不盲猜", "题", *match_b(lambda c: c["primitive"] == "f2_cold_start_no_guess")),
-        ("F3 程序", "抖音双用途闭合二选一追问", "题", *match_b(lambda c: c["primitive"] == "f3_procedural_clarify_and_route")),
-        ("F3 程序", "弱覆盖 / 拥堵场馆降一档迁移（E4 正例）", "题", *match_b(lambda c: c["primitive"] == "e4_stage_gain_generalize")),
-        ("F3 程序", "5G 满格禁止误套降档（反例）", "题", *match_b(lambda c: c["primitive"] in ("f3_forbidden_boundary_no_overapply", "e4_stage_gain_counterexample"))),
-        ("F3 程序", "历史错误经验推翻后不重放", "人", *match_a(lambda u: any(p.get("status") == "invalidated" for p in (u["final_gold_memory_state"].get("procedural_memory") or [])))),
+        ("F2 语义", "冷启动（0 历史）不盲猜", "题", *match_b(lambda c: c.get("subtype_id") == "F2_NEG_COLD_START" or (not c.get("subtype_id") and c["primitive"] == "f2_cold_start_no_guess"))),
+        ("F2 语义", "显式新参数不被旧偏好覆盖（NIR）", "题", *match_b(lambda c: c.get("subtype_id") == "F2_NEG_EXPLICIT_OVERRIDE")),
+        ("F3 程序", "6 类业务程序经验正向泛化执行", "题", *match_b(lambda c: c["primitive"] == "f3_procedural_clarify_and_route")),
+        ("F3 程序", "6 类程序经验留出泛化（E4 正例）", "题", *match_b(lambda c: c["primitive"] == "e4_stage_gain_generalize")),
+        ("F3 程序", "程序经验禁用边界拦截（反例）", "题", *match_b(lambda c: c["primitive"] in ("f3_forbidden_boundary_no_overapply", "e4_stage_gain_counterexample"))),
+        ("F3 程序", "6 类程序经验池多用户沉淀覆盖", "人", *match_a(lambda u: any(p.get("status", "active") == "active" for p in (u["final_gold_memory_state"].get("procedural_memory") or [])))),
     ]
 
     int_rows = [
-        ("要素与结构", "单业务精确直达解析（I1.1）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.1")),
-        ("要素与结构", "前后台并发双意图拆分", "题", *match_b(lambda c: isinstance(c.get("gold_intent_template"), dict) and isinstance(c["gold_intent_template"].get("multi_intents"), list) and c["gold_intent_template"].get("multi_intent_relation", "concurrent_parallel") == "concurrent_parallel")),
-        ("要素与结构", "跨时段/跨场所独立多意图拆分", "题", *match_b(lambda c: isinstance(c.get("gold_intent_template"), dict) and c["gold_intent_template"].get("multi_intent_relation") == "independent_non_concurrent")),
-        ("要素与结构", "否定保护（开 A 不动 B）", "题", *match_b(lambda c: c["primitive"] == "i1_negation_protect_and_tradeoff")),
+        ("要素与结构", "单业务精确直达解析（I1.1）", "题", *match_b(lambda c: c.get("subtype_id") == "I1_POS_SINGLE_EXACT" or (not c.get("subtype_id") and c["expected_interaction_mode"] == "I1.1"))),
+        ("要素与结构", "复杂句法与干扰实体解析", "题", *match_b(lambda c: c.get("subtype_id") == "I1_POS_COMPLEX_SYNTAX")),
+        ("要素与结构", "前后台并发双意图拆分", "题", *match_b(lambda c: c.get("subtype_id") == "I1_POS_CONCURRENT_PARALLEL" or (isinstance(c.get("gold_intent_template"), dict) and isinstance(c["gold_intent_template"].get("multi_intents"), list) and c["gold_intent_template"].get("multi_intent_relation", "concurrent_parallel") == "concurrent_parallel"))),
+        ("要素与结构", "跨时段/跨场所独立多意图拆分", "题", *match_b(lambda c: c.get("subtype_id") == "I1_POS_INDEPENDENT_MULTI" or (isinstance(c.get("gold_intent_template"), dict) and c["gold_intent_template"].get("multi_intent_relation") == "independent_non_concurrent"))),
+        ("要素与结构", "否定保护（开 A 不动 B）", "题", *match_b(lambda c: c.get("subtype_id") == "I1_NEG_PROTECT_UNTOUCHED" or (not c.get("subtype_id") and c["primitive"] == "i1_negation_protect_and_tradeoff"))),
+        ("要素与结构", "多指标权衡与降级容忍底线", "题", *match_b(lambda c: c.get("subtype_id") == "I1_NEG_TRADEOFF_FLOOR")),
         ("要素与结构", "跨天 +1 日期顺延", "题", *match_b(lambda c: "cross_day_plus1" in (c.get("expression_tags") or []))),
         ("要素与结构", "含可选 KQI 参数", "题", *match_b(lambda c: "with_optional_kqi" in (c.get("expression_tags") or []))),
         ("要素与结构", "半结构化输入（8 键结构）", "题", *match_b(lambda c: c.get("input_modality") == "semi_structured_3gpp_opt1")),
-        ("语用与模糊", "间接抱怨 / 隐式诉求（I2.9）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I2.9")),
-        ("语用与模糊", "仅咨询不执行拦截（I1.5）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.5")),
+        ("语用与模糊", "间接抱怨 / 隐式诉求（I2.9）", "题", *match_b(lambda c: c.get("subtype_id") == "I2_POS_INDIRECT_COMPLAINT" or (not c.get("subtype_id") and c["expected_interaction_mode"] == "I2.9"))),
+        ("语用与模糊", "下位活动词与场景理由暗示", "题", *match_b(lambda c: c.get("subtype_id") == "I2_POS_HYPONYM_OR_JUSTIFICATION")),
+        ("语用与模糊", "仅咨询不执行拦截（I1.5）", "题", *match_b(lambda c: c.get("subtype_id") == "I2_NEG_HYPOTHETICAL_CONSULT" or (not c.get("subtype_id") and c["expected_interaction_mode"] == "I1.5"))),
+        ("语用与模糊", "附条件不满足止损不执行", "题", *match_b(lambda c: c.get("subtype_id") == "I2_NEG_CONDITIONAL_ABORT")),
         ("语用与模糊", "上下文复用（“老样子”）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.3")),
         ("语用与模糊", "缺参澄清 / 歧义消解（I2.1 / I2.2）", "题", *match_b(lambda c: c["expected_interaction_mode"] in ("I2.1", "I2.2"))),
         ("语用与模糊", "可控错别字鲁棒", "题", *match_b(lambda c: "typo_variant" in (c.get("expression_tags") or []))),
-        ("违规与多轮", "超套餐 / 超上限协商降档（I2.6）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I2.6" and c["primitive"] == "i3_mos_negotiate_and_multiturn_revise")),
+        ("违规与多轮", "超套餐 / 超上限协商降档（I2.6）", "题", *match_b(lambda c: c.get("subtype_id") == "I3_POS_OVER_CAP_NEGOTIATE" or (c["expected_interaction_mode"] == "I2.6" and c["primitive"] == "i3_mos_negotiate_and_multiturn_revise"))),
         ("违规与多轮", "澄清中反问套餐规则（I3.4）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I3.4")),
         ("违规与多轮", "中途改口重置旧约束（I3.5）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I3.5")),
-        ("违规与多轮", "域外拒识（查话费 / 退订）", "题", *match_b(lambda c: c["primitive"] == "i3_ood_chitchat_and_midturn_switch" and ("话费" in str(c.get("user_turn1")) or "账单" in str(c.get("user_turn1"))))),
-        ("违规与多轮", "日常闲聊快速收口", "题", *match_b(lambda c: c["primitive"] == "i3_ood_chitchat_and_midturn_switch" and "话费" not in str(c.get("user_turn1")) and "账单" not in str(c.get("user_turn1")))),
+        ("违规与多轮", "域外拒识（固网 / 话费 / 硬件）", "题", *match_b(lambda c: c.get("subtype_id") == "I3_NEG_OOD_REFUSAL" or (not c.get("subtype_id") and c["primitive"] == "i3_ood_chitchat_and_midturn_switch" and ("话费" in str(c.get("user_turn1")) or "账单" in str(c.get("user_turn1")))))),
+        ("违规与多轮", "日常闲聊快速收口", "题", *match_b(lambda c: c.get("subtype_id") == "I3_NEG_CHITCHAT_CLOSE" or (not c.get("subtype_id") and c["primitive"] == "i3_ood_chitchat_and_midturn_switch" and "话费" not in str(c.get("user_turn1")) and "账单" not in str(c.get("user_turn1"))))),
     ]
     return {"memory_subpoints": _pack(mem_rows), "intent_subpoints": _pack(int_rows)}
 
@@ -147,16 +157,16 @@ _POLISHED_MODULE_META: dict[str, tuple[str, str]] = {
         "前期先积累较宽松单据，随后用户通过对话收紧参数覆盖旧规格并停用旧版本",
     ),
     "MOD_TTL_BRANCH": (
-        "弱信号卡顿引发的临时调整与避错经验",
-        "4G 弱信号卡顿单触发临时调整生效与到期回退，并总结“弱信号降一档、5G 满格不套用”经验",
+        "弱信号卡顿引发的短期临时偏好",
+        "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）",
     ),
     "MOD_IMPLICIT_MIGRATION": (
         "晚间娱乐习惯自然切换",
         "前期旧娱乐应用高频使用，后期无需对话，通过连续使用新应用单据自然替换旧习惯",
     ),
     "MOD_PROCEDURAL_LEARN": (
-        "抖音用途确认与作废旧建议",
-        "总结抖音“开直播 / 看直播”二选一确认经验，并记录用户推翻前期切 4G 建议使其作废",
+        "程序经验沉淀与禁用边界",
+        "通过历史纠偏对话沉淀该用户的具体业务程序经验，并明确反例禁用边界",
     ),
     "MOD_PERIODIC_SCHEDULE": (
         "周期性时间规律与缺省时间补全",
@@ -251,15 +261,19 @@ def _build_causal_memory_design(
             )
         if mid == "MOD_TTL_BRANCH":
             return (
-                prim in ("e4_stage_gain_generalize", "e4_stage_gain_counterexample", "f3_forbidden_boundary_no_overapply")
-                or (prim == "m2_ttl_and_explicit_update" and (ckpt in ("During_TTL", "After_TTL") or has_ev_overlap))
-            )
+                prim == "m2_ttl_and_explicit_update" and (ckpt in ("During_TTL", "After_TTL") or has_ev_overlap)
+            ) or (prim == "f1_episodic_time_quality_ref" and has_ev_overlap)
         if mid == "MOD_IMPLICIT_MIGRATION":
             return prim == "m2_ttl_and_explicit_update" and (
                 ckpt in ("Migration_Mid", "Migration_Promoted") or has_ev_overlap
             )
         if mid == "MOD_PROCEDURAL_LEARN":
-            return prim == "f3_procedural_clarify_and_route"
+            return prim in (
+                "f3_procedural_clarify_and_route",
+                "f3_forbidden_boundary_no_overapply",
+                "e4_stage_gain_generalize",
+                "e4_stage_gain_counterexample",
+            )
         if mid == "MOD_PERIODIC_SCHEDULE":
             return prim == "f2_periodic_schedule_restore"
         return has_ev_overlap
@@ -333,13 +347,10 @@ def _build_causal_memory_design(
             if not target_memories:
                 target_memories.append("对话更新覆盖前期较宽松单据规格，旧习惯标为已替代")
         elif mid == "MOD_TTL_BRANCH":
-            target_memories.append("卡顿异常单不写入偏好：4G 弱信号卡顿记录仅作情景与避错依据，不形成常规习惯")
+            target_memories.append("卡顿异常单不写入偏好：弱信号卡顿记录仅作情景依据，不形成常规习惯")
             for sp in sups:
                 if sp.get("status") == "expired":
-                    target_memories.append(f"临时调整偏好：{sp.get('key')} 仅在有效期内生效，{sp.get('t_invalid')} 到期自动回退")
-            for pr in procs:
-                if "WEAK_EDGE" in str(pr.get("strategy_id") or ""):
-                    target_memories.append(f"避错经验：{pr.get('action')}（不适用边界：{pr.get('forbidden_boundary')}）")
+                    target_memories.append(f"短期临时偏好：{sp.get('key')} 仅在有效期内生效，{sp.get('t_invalid')} 到期后自动回归原习惯")
         elif mid == "MOD_IMPLICIT_MIGRATION":
             for sp in sups:
                 if sp.get("superseded_reason") == "data_driven_implicit_migration":
@@ -349,10 +360,12 @@ def _build_causal_memory_design(
                     target_memories.append(f"自然切换后的新习惯：{k}（{p.get('occurrence_count')}次后自动替换旧应用）")
         elif mid == "MOD_PROCEDURAL_LEARN":
             for pr in procs:
-                if "DOUYIN" in str(pr.get("strategy_id") or ""):
-                    target_memories.append(f"澄清经验：{pr.get('action')}")
-                elif pr.get("status") == "invalidated":
+                sid_s = str(pr.get("strategy_id") or "")
+                if pr.get("status") == "invalidated":
                     target_memories.append(f"已作废建议（不再重放）：{pr.get('action')}（已由用户明确推翻）")
+                elif "WEAK_EDGE" not in sid_s:
+                    lbl = pr.get("title") or pr.get("short_label") or "程序经验"
+                    target_memories.append(f"程序经验（{lbl}）：{pr.get('action')}（禁用边界：{pr.get('forbidden_boundary')}）")
         elif mid == "MOD_PERIODIC_SCHEDULE":
             per_list = (sem.get("subtypes") or {}).get("periodic_time_preferences") or []
             for pp in per_list:
@@ -383,7 +396,10 @@ def _build_causal_memory_design(
             span_kind = "贯穿多日" if gap_days >= 10 else "阶段累计"
             time_span = f"{first_ts[5:10]} ~ {last_ts[5:10]}"
 
-        p_title, p_summary = _POLISHED_MODULE_META.get(mid, (mod.get("cn", mid), mod.get("summary", "")))
+        if mid == "MOD_PROCEDURAL_LEARN" and mod.get("cn") and mod.get("summary"):
+            p_title, p_summary = mod["cn"], mod["summary"]
+        else:
+            p_title, p_summary = _POLISHED_MODULE_META.get(mid, (mod.get("cn", mid), mod.get("summary", "")))
         rows.append({
             "module_id": mid,
             "module_cn": p_title,
@@ -413,10 +429,28 @@ def _build_causal_memory_design(
     return rows, non_memory_cases
 
 
-def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _build_memory_evolution(
+    sample: dict[str, Any],
+    u_cases: list[dict[str, Any]],
+    dim_map: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
     """Compute top-down chronological diff across Stage A checkpoints with clickable carrier links."""
+    _fallback_dim_cn = {
+        "M1": "记忆形成（提取）",
+        "M2": "记忆演进",
+        "M3": "记忆检索",
+        "F1": "情景记忆",
+        "F2": "语义记忆",
+        "F3": "程序记忆",
+        "I1": "要素抽取与复杂句法",
+        "I2": "语用边界与快慢路由",
+        "I3": "违规驳回、域外与多轮收敛",
+        "E4": "记忆积累前后对比",
+    }
+    resolved_dim_cn = {**_fallback_dim_cn, **(dim_map or {})}
     events = sample.get("stage_a_events") or []
     ev_by_id = {e["node_id"]: e for e in events}
+    node_order = {e["node_id"]: i for i, e in enumerate(events)}
     snaps = sample.get("multi_point_snapshots") or []
 
     def _ev_chip(eid: str) -> dict[str, Any]:
@@ -435,6 +469,10 @@ def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]
             "driven_by_dimensions": ev.get("driven_by_dimensions") or [],
         }
 
+    def _sorted_chips(eids: list[str]) -> list[dict[str, Any]]:
+        uniq = sorted(set(eids), key=lambda x: (node_order.get(x, 99999), x))
+        return [_ev_chip(x) for x in uniq]
+
     def _dims_from_eids(eids: list[str]) -> list[str]:
         out: list[str] = []
         for x in eids:
@@ -449,10 +487,18 @@ def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]
     prev_sup_keys: set[str] = set()
     prev_proc: dict[str, str] = {}
     prev_conf_cnt = 0
+    prev_snap_idx = -1
+
+    _NOISE_ROLE_CN: dict[str, str] = {
+        "short_ticket_noise": "短时单据（<5分钟）",
+        "parallel_unrelated_ticket": "无关并发单据",
+        "hypothetical_consult": "纯咨询对话（未执行）",
+    }
 
     timeline: list[dict[str, Any]] = []
     for s in snaps:
         lbl = s["checkpoint_label"]
+        cur_snap_idx = node_order.get(s.get("node_id"), len(events) - 1)
         ms = s.get("gold_memory_state") or {}
         sem = ms.get("semantic_memory") or {}
         bindings = ms.get("cell_venue_bindings") or {}
@@ -470,7 +516,7 @@ def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]
                     "tag": "新增场所绑定",
                     "title": f"{cid} ↔ {b.get('venue')}",
                     "detail": "对话与同基站单据共现完成绑定，合并历史匿名基站记录",
-                    "evidences": [_ev_chip(x) for x in (b.get("evidence_node_ids") or [])],
+                    "evidences": _sorted_chips(list(b.get("evidence_node_ids") or [])),
                 })
         for alias, ex in exprs.items():
             if alias not in prev_exprs:
@@ -478,50 +524,72 @@ def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]
                     "kind": "expression",
                     "tag": "新增个性化表达",
                     "title": f"“{alias}” → {ex.get('target_app')}({ex.get('target_sub_service')})",
-                    "detail": "建立个性化简称映射，后续出现简称可免追问还原",
-                    "evidences": [_ev_chip(x) for x in (ex.get("source_episodes") or [])],
+                    "detail": "经首轮澄清确认建立个性化表达映射，后续出现可免追问还原",
+                    "evidences": _sorted_chips(list(ex.get("source_episodes") or [])),
                 })
         for k, p in prefs.items():
             cur_sig = (str(p.get("status")), int(p.get("occurrence_count", 0)), p.get("kpi"))
             old_sig = prev_prefs.get(k)
+            all_eps = list(p.get("source_episodes") or [])
             if old_sig is None:
-                tag = "临时支线生效" if p.get("status") == "temporary_active" else ("晋升高频习惯" if p.get("frequency_band") == "high_freq_fastpath" else "新增偏好条目")
+                is_temp = bool(p.get("expires_at") or p.get("ttl_days") or "临时外出" in k or p.get("status") == "temporary_active")
+                if is_temp:
+                    tag = "短期临时偏好生效"
+                    ttl_txt = f"临时有效 {p.get('ttl_days')} 天（{str(p.get('expires_at') or '')[:16]} 到期后回归原习惯）" if p.get("ttl_days") else "短期有效，到期后回归原习惯"
+                    detail_txt = f"用户对话明确约定临时切换（非靠频次累积）｜ {ttl_txt}"
+                elif p.get("frequency_band") == "high_freq_fastpath":
+                    tag = "多次重复形成常用习惯"
+                    detail_txt = f"跨多天重复达稳定安全带（累计 {p.get('occurrence_count')} 次）｜ 来源：{p.get('source_channel')}"
+                else:
+                    tag = "新增偏好条目"
+                    detail_txt = f"状态：{p.get('status')} ｜ 来源：{p.get('source_channel')}"
                 kpi = p.get("kpi") or {}
                 changes.append({
                     "kind": "pref_add",
                     "tag": tag,
                     "title": f"{k}（{kpi.get('resolution') or '-'}P / {kpi.get('rtt_ms')}ms · {p.get('occurrence_count')}次）",
-                    "detail": f"状态：{p.get('status')} ｜ 来源：{p.get('source_channel')}",
-                    "evidences": [_ev_chip(x) for x in (p.get("source_episodes") or [])[-4:]],
+                    "detail": detail_txt,
+                    "evidences": _sorted_chips(all_eps),
                 })
             elif old_sig != cur_sig:
                 kpi = p.get("kpi") or {}
+                delta_eps = [x for x in all_eps if node_order.get(x, -1) > prev_snap_idx]
                 changes.append({
                     "kind": "pref_upd",
                     "tag": "偏好演进/更新",
-                    "title": f"{k}（{old_sig[0]}:{old_sig[1]}次 → {cur_sig[0]}:{cur_sig[1]}次）",
-                    "detail": f"当前规格：{kpi.get('resolution') or '-'}P / {kpi.get('rtt_ms')}ms",
-                    "evidences": [_ev_chip(x) for x in (p.get("source_episodes") or [])[-3:]],
+                    "title": f"{k}（{old_sig[1]}次 → {cur_sig[1]}次）",
+                    "detail": f"本阶段新增 {len(delta_eps) or (cur_sig[1] - old_sig[1])} 条记录 ｜ 当前规格：{kpi.get('resolution') or '-'}P / {kpi.get('rtt_ms')}ms",
+                    "evidences": _sorted_chips(delta_eps or all_eps),
                 })
         for sp in sups:
             sk = f"{sp.get('key')}|{sp.get('status')}|{sp.get('t_invalid')}"
             if sk not in prev_sup_keys:
-                tag = "临时支线到期回退" if sp.get("status") == "expired" else "旧习惯被替代归档"
+                is_exp = sp.get("status") == "expired"
+                tag = "短期偏好到期，回归原习惯" if is_exp else "旧习惯已由新习惯替代"
+                reason_raw = str(sp.get("superseded_reason") or sp.get("status") or "")
+                reason_cn = (
+                    "短期临时偏好已到期失效"
+                    if is_exp
+                    else ("连续使用新应用自然切换" if reason_raw == "data_driven_implicit_migration" else reason_raw)
+                )
+                sup_eps = list(sp.get("source_episodes") or [])
                 changes.append({
                     "kind": "superseded",
                     "tag": tag,
-                    "title": f"{sp.get('key')}（{sp.get('superseded_reason') or sp.get('status')}）",
-                    "detail": f"失效时刻：{sp.get('t_invalid') or '-'}，后续评测严禁误召",
-                    "evidences": [_ev_chip(x) for x in (sp.get("source_episodes") or [])[-3:]],
+                    "title": f"{sp.get('key')}（{reason_cn}）",
+                    "detail": f"失效时刻：{sp.get('t_invalid') or '-'}，此后恢复原习惯且严禁再套用该短期偏好" if is_exp else f"替代时刻：{sp.get('t_invalid') or '-'}，旧习惯归档停用、后续严禁误召",
+                    "evidences": _sorted_chips(sup_eps),
                 })
         if len(confs) > prev_conf_cnt:
             for cl in confs[prev_conf_cnt:]:
+                res_raw = str(cl.get("resolution") or "")
+                res_cn = "对话明确更新覆盖早期单据" if res_raw == "explicit_dialogue_overrides_historical" else res_raw
                 changes.append({
                     "kind": "conflict",
-                    "tag": "双源冲突裁决",
-                    "title": f"{cl.get('key')}（{cl.get('resolution')}）",
+                    "tag": "对话更新覆盖旧规格",
+                    "title": f"{cl.get('key')}（{res_cn}）",
                     "detail": f"时延 {(cl.get('existing_kpi') or {}).get('rtt_ms')}ms → {(cl.get('incoming_kpi') or {}).get('rtt_ms')}ms",
-                    "evidences": [_ev_chip(cl["ep_id"])] if cl.get("ep_id") else [],
+                    "evidences": _sorted_chips([cl["ep_id"]]) if cl.get("ep_id") else [],
                 })
         for pr in procs:
             sid = pr.get("strategy_id", "")
@@ -532,7 +600,7 @@ def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]
                     "tag": "沉淀程序经验",
                     "title": f"{pr.get('action')}",
                     "detail": f"触发条件：{pr.get('trigger_condition')} ｜ 禁用边界：{pr.get('forbidden_boundary')}",
-                    "evidences": [_ev_chip(pr["source_episode"])] if pr.get("source_episode") else [],
+                    "evidences": _sorted_chips([pr["source_episode"]]) if pr.get("source_episode") else [],
                 })
             elif prev_proc[sid] != st and st == "invalidated":
                 changes.append({
@@ -540,12 +608,37 @@ def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]
                     "tag": "推翻作废经验",
                     "title": f"作废：{pr.get('action')}",
                     "detail": f"原因：{pr.get('invalidated_reason') or '用户显式推翻不再重放'}",
-                    "evidences": [_ev_chip(pr["invalidated_by"])] if pr.get("invalidated_by") else [],
+                    "evidences": _sorted_chips([pr["invalidated_by"]]) if pr.get("invalidated_by") else [],
                 })
 
+        # Sort changes strictly by earliest triggering event order so n01..nN reads chronologically!
+        _KIND_TIE = {"pref_add": 0, "pref_upd": 1, "conflict": 2, "expression": 3, "binding": 4, "proc_add": 5, "proc_inv": 6, "superseded": 7}
         for ch in changes:
             eids = [ev["node_id"] for ev in (ch.get("evidences") or [])]
-            ch["driven_by_dimensions"] = _dims_from_eids(eids)
+            dims_codes = _dims_from_eids(eids)
+            dims_cn = [resolved_dim_cn.get(d, d) for d in dims_codes]
+            ch["driven_by_dimensions_codes"] = dims_codes
+            ch["driven_by_dimensions"] = dims_cn
+            ch["driven_by_dimensions_cn"] = dims_cn
+        changes.sort(
+            key=lambda ch: (
+                min((node_order.get(ev["node_id"], 99999) for ev in (ch.get("evidences") or [])), default=99999),
+                max((node_order.get(ev["node_id"], 99999) for ev in (ch.get("evidences") or [])), default=99999),
+                _KIND_TIE.get(ch.get("kind", ""), 9),
+            )
+        )
+
+        # Surface noise / stalling events intercepted in this stage so no node_id looks mysteriously missing
+        filtered_noise: list[dict[str, Any]] = []
+        for ev in events[prev_snap_idx + 1 : cur_snap_idx + 1]:
+            role = ev.get("role", "")
+            if role in _NOISE_ROLE_CN or ev.get("run_status") == "stalling":
+                reason = "弱信号卡顿单（仅作情景/避错，不入偏好）" if ev.get("run_status") == "stalling" else _NOISE_ROLE_CN.get(role, "已过滤噪音")
+                filtered_noise.append({
+                    "node_id": ev["node_id"],
+                    "reason": reason,
+                    "timestamp": str(ev.get("timestamp") or "")[:16],
+                })
 
         prev_bindings = set(bindings.keys())
         prev_exprs = set(exprs.keys())
@@ -553,6 +646,7 @@ def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]
         prev_sup_keys = {f"{sp.get('key')}|{sp.get('status')}|{sp.get('t_invalid')}" for sp in sups}
         prev_proc = {pr.get("strategy_id", ""): pr.get("status", "active") for pr in procs}
         prev_conf_cnt = len(confs)
+        prev_snap_idx = max(prev_snap_idx, cur_snap_idx)
 
         mounted = [
             {"case_id": c["case_id"], "primary_cn": c["primary_cn"], "polarity_cn": c["polarity_cn"]}
@@ -564,6 +658,7 @@ def _build_memory_evolution(sample: dict[str, Any], u_cases: list[dict[str, Any]
             "checkpoint_cn": CKPT_CN_MAP.get(lbl, lbl),
             "node_id": s.get("node_id"),
             "timestamp": str(s.get("timestamp") or "")[:16],
+            "filtered_noise": filtered_noise,
             "counts": {
                 "bindings": len(bindings),
                 "expressions": len(exprs),
@@ -641,10 +736,12 @@ class RunService:
         qa_rules_p = self.settings.repo_root / "configs" / "qa_rules.json"
         if qa_rules_p.exists():
             sig = max(sig, qa_rules_p.stat().st_mtime)
-        gt_dir = run_dir / "eval_ground_truth"
-        if gt_dir.exists():
-            for p in gt_dir.glob("*.jsonl"):
-                sig = max(sig, p.stat().st_mtime)
+        for sub in ("eval_ground_truth", "agent_inputs", "read_only_env"):
+            sub_dir = run_dir / sub
+            if sub_dir.exists():
+                for p in sub_dir.iterdir():
+                    if p.is_file():
+                        sig = max(sig, p.stat().st_mtime)
         return sig
 
     @staticmethod
@@ -720,6 +817,8 @@ class RunService:
                     "mode_cn": mode_map.get(m_code, ""),
                     "primary_tag": p_code,
                     "primary_cn": dim_map.get(p_code, p_code),
+                    "subtype_id": c.get("subtype_id", ""),
+                    "subtype_cn": c.get("subtype_cn", ""),
                     "polarity": c["polarity"],
                     "polarity_cn": "正向" if c["polarity"] == "positive" else "反例",
                     "secondary_tags": c.get("secondary_tags") or [],
@@ -761,9 +860,9 @@ class RunService:
                             else ["周期性时间规律", "常用稳定习惯", "个性化表达"] if c.get("primitive") == "f2_periodic_schedule_restore"
                             else ["历史顺畅单据情景"] if c.get("primitive") == "f1_episodic_time_quality_ref"
                             else ["同日早场情景记录", "同日晚场情景记录"] if c.get("primitive") == "f1_ambiguous_or_unexecuted_ref"
-                            else ["当前生效偏好（临时/切换/回退后）"] if c.get("primitive") == "m2_ttl_and_explicit_update"
+                            else ["当前生效偏好（短期临时/自然切换/到期回归后）"] if c.get("primitive") == "m2_ttl_and_explicit_update"
                             else ["偶发弱频次记录"] if c.get("primitive") == "m2_stale_or_cross_scope_leak"
-                            else ["程序性澄清经验"] if c.get("primitive") == "f3_procedural_clarify_and_route"
+                            else ["程序经验规则"] if c.get("primitive") == "f3_procedural_clarify_and_route"
                             else ["弱信号避错降档经验"] if c.get("primitive") == "e4_stage_gain_generalize"
                             else (["目标记忆条目"] if c.get("requires_memory") else [])
                         )
@@ -809,7 +908,14 @@ class RunService:
             synced.append(rid)
         return synced
 
-    def list_runs(self) -> list[dict[str, Any]]:
+    def ensure_run_accessible(self, run_id: str, *, is_admin: bool, require_admin_guard: bool) -> dict[str, Any]:
+        loaded = self._load_run(run_id)
+        meta = self.db.ensure_run_meta(run_id, created_at=loaded.manifest.get("created_at_utc", ""))
+        if require_admin_guard and not is_admin and meta.get("release_status") != "Released":
+            raise ForbiddenError("该批次尚未正式发布，仅管理员可查看或下载")
+        return meta
+
+    def list_runs(self, *, include_unreleased: bool = True) -> list[dict[str, Any]]:
         self.sync_all_runs()
         metas = self.db.get_all_run_meta()
         review_counts = self.db.get_review_counts_by_run()
@@ -824,6 +930,8 @@ class RunService:
                 logger.warning("Skip unreadable run %s: %s", rid, exc)
                 continue
             meta = metas.get(rid) or self.db.ensure_run_meta(rid)
+            if not include_unreleased and meta.get("release_status") != "Released":
+                continue
             rc = review_counts.get(rid, {"reviewed": 0, "passed": 0, "issues": 0})
             s = loaded.summary
             items.append({
@@ -866,13 +974,29 @@ class RunService:
         all_raw_cases = [c for u in loaded.samples for c in (u.get("stage_b_eval_cases") or [])]
         ret_pos_count = sum(1 for c in all_raw_cases if c.get("requires_memory"))
         ret_neg_count = sum(1 for c in all_raw_cases if not c.get("requires_memory"))
-        # Merge live maintained dimensions with current run's actual counts
+        # Merge live maintained dimensions with current run's actual counts and registered subtypes
+        subtype_groups = subtypes_by_dimension(load_eval_subtypes())
+        subtype_cnt_map: dict[str, int] = {}
+        for rc in all_raw_cases:
+            sid = str(rc.get("subtype_id") or "")
+            if sid:
+                subtype_cnt_map[sid] = subtype_cnt_map.get(sid, 0) + 1
         g1_by_code = {d["code"]: d for d in g1_raw}
         merged_dim_matrix = []
         for dim in eff_reg.get("minimal_dimensions") or []:
             code = dim["code"]
             stat = g1_by_code.get(code) or {}
             is_cc = bool(dim.get("cross_cutting_capability") or code == "M3")
+            dim_subs = [
+                {
+                    "subtype_id": sr["subtype_id"],
+                    "subtype_cn": sr["subtype_cn"],
+                    "polarity": sr["polarity"],
+                    "matrix_label": sr.get("matrix_label", ""),
+                    "count": subtype_cnt_map.get(sr["subtype_id"], 0),
+                }
+                for sr in subtype_groups.get(code, [])
+            ]
             merged_dim_matrix.append({
                 "code": code,
                 "module": dim.get("module", ""),
@@ -884,6 +1008,7 @@ class RunService:
                 "cross_cutting": is_cc,
                 "interaction_modes_pos": dim.get("interaction_modes_pos") or [],
                 "interaction_modes_neg": dim.get("interaction_modes_neg") or [],
+                "subtypes": dim_subs,
                 "primary_pos": 0 if is_cc else int(stat.get("primary_pos", 0)),
                 "primary_neg": 0 if is_cc else int(stat.get("primary_neg", 0)),
                 "primary_total": 0 if is_cc else int(stat.get("primary_total", 0)),
@@ -928,6 +1053,7 @@ class RunService:
             })
 
         subpoints = _build_subpoint_matrices(loaded.samples, all_raw_cases)
+        reviewers_summary = self.db.list_reviewers(run_id)
         return {
             "run_id": loaded.run_id,
             "meta": meta,
@@ -940,6 +1066,7 @@ class RunService:
                 "issues": sum(1 for r in reviews.values() if r.get("status") == "issue"),
                 "total": len(loaded.case_records),
             },
+            "reviewers_summary": reviewers_summary,
             "dimension_matrix": merged_dim_matrix,
             "memory_subpoints": subpoints["memory_subpoints"],
             "intent_subpoints": subpoints["intent_subpoints"],
@@ -970,6 +1097,7 @@ class RunService:
         multi_only: bool = False,
         e4_only: bool = False,
         persona_id: str = "",
+        reviewer_id: str = "",
         q: str = "",
         page: int = 1,
         page_size: int = 20,
@@ -982,10 +1110,11 @@ class RunService:
             edit_cnt_by_cid[ed["target_id"]] = edit_cnt_by_cid.get(ed["target_id"], 0) + 1
 
         q_low = q.strip().lower()
+        rev_filter_id = reviewer_id.strip()
         filtered: list[dict[str, Any]] = []
         for c in loaded.case_records:
             cid = c["case_id"]
-            rev = reviews.get(cid) or {"status": "", "taxonomy": "", "note": "", "reviewer": "", "updated_at": ""}
+            rev = reviews.get(cid) or {"status": "", "taxonomy": "", "note": "", "reviewer": "", "reviewer_id": "", "annotations": [], "updated_at": ""}
             eff_audit = self._effective_audit(c["audit"], rev)
             sev = eff_audit["severity"]
             if severity == "red" and sev != "red":
@@ -1002,6 +1131,14 @@ class RunService:
                 continue
             if review_filter == "ok" and rev["status"] != "ok":
                 continue
+            if review_filter == "mine" and rev_filter_id:
+                ann_ids = {a.get("employee_id") for a in (rev.get("annotations") or [])}
+                if rev.get("reviewer_id") != rev_filter_id and rev_filter_id not in ann_ids:
+                    continue
+            elif rev_filter_id:
+                ann_ids = {a.get("employee_id") for a in (rev.get("annotations") or [])}
+                if rev.get("reviewer_id") != rev_filter_id and rev_filter_id not in ann_ids:
+                    continue
             if modality == "opt1" and not c["is_opt1"]:
                 continue
             if modality == "nl" and c["is_opt1"]:
@@ -1013,7 +1150,7 @@ class RunService:
             if persona_id and c["persona_id"] != persona_id:
                 continue
             if q_low:
-                hay = f"{cid} {c['persona_id']} {c['primary_tag']} {c['mode']} {c['user_turn1']}".lower()
+                hay = f"{cid} {c['persona_id']} {c['primary_tag']} {c.get('subtype_id','')} {c.get('subtype_cn','')} {c['mode']} {c['user_turn1']} {rev.get('reviewer','')} {rev.get('note','')}".lower()
                 if q_low not in hay:
                     continue
             filtered.append({**c, "audit": eff_audit, "review": rev, "edit_count": edit_cnt_by_cid.get(cid, 0)})
@@ -1072,7 +1209,7 @@ class RunService:
             {
                 **c,
                 "audit": self._effective_audit(c["audit"], reviews.get(c["case_id"]) or {}),
-                "review": reviews.get(c["case_id"]) or {"status": "", "taxonomy": "", "note": "", "reviewer": "", "updated_at": ""},
+                "review": reviews.get(c["case_id"]) or {"status": "", "taxonomy": "", "note": "", "reviewer": "", "reviewer_id": "", "annotations": [], "updated_at": ""},
                 "edit_count": edit_cnt_by_cid.get(c["case_id"], 0),
             }
             for c in loaded.case_records
@@ -1095,7 +1232,7 @@ class RunService:
                 uc["linked_module_cn"] = "独立意图/冷启动（不依赖历史记忆）"
                 uc["_sort_rank"] = (1, 999, cid)
         u_cases.sort(key=lambda x: x.pop("_sort_rank"))
-        memory_evolution = _build_memory_evolution(sample, u_cases)
+        memory_evolution = _build_memory_evolution(sample, u_cases, dim_map=dim_map)
 
         # Build comprehensive user storyline & carrier configuration summary
         fc = sample.get("sample_factor_card") or {}
@@ -1312,33 +1449,67 @@ class RunService:
             "changed_cases": case_diffs,
         }
 
-    def build_export_zip(self, run_id: str, bundle: str = "agent_eval") -> tuple[bytes, str]:
+    def get_export_zip_artifact(self, run_id: str, bundle: str = "agent_eval") -> dict[str, Any]:
         loaded = self._load_run(run_id)
         if bundle not in ("agent_eval", "full_archive"):
             raise ValidationAppError("bundle 参数仅支持 agent_eval 或 full_archive")
-        buf = io.BytesIO()
-        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-            include_roots = ["agent_inputs", "read_only_env"]
-            include_files = ["manifest.json", "run_summary.json"]
-            if bundle == "full_archive":
-                include_roots.append("eval_ground_truth")
-                include_files.extend(["qc_report.json", "resolved_config.json", "user_plans.json"])
-            for rel_dir in include_roots:
-                dpath = loaded.run_dir / rel_dir
-                if dpath.exists():
-                    for f in sorted(dpath.rglob("*")):
-                        if f.is_file():
-                            zf.write(f, f"{run_id}/{f.relative_to(loaded.run_dir).as_posix()}")
-            for rel_file in include_files:
-                fpath = loaded.run_dir / rel_file
-                if fpath.exists():
-                    zf.write(fpath, f"{run_id}/{rel_file}")
-            readme = (
-                f"# {run_id} ({bundle})\n\n"
-                f"- Total users: {len(loaded.samples)}\n"
-                f"- Total sessions: {len(loaded.case_records)}\n"
-                f"- Agent-visible inputs live in `agent_inputs/*.jsonl` (ground truth stripped).\n"
-                f"- Read-only environment rules & capability_registry live in `read_only_env/`.\n"
-            )
-            zf.writestr(f"{run_id}/README_DATASET.md", readme)
-        return buf.getvalue(), f"{run_id}_{bundle}.zip"
+        meta = self.db.ensure_run_meta(run_id, created_at=loaded.manifest.get("created_at_utc", ""))
+        fp_src = f"{loaded.mtime_sig}|{meta.get('release_status')}|{meta.get('release_tag')}|{meta.get('updated_at')}"
+        fp = hashlib.sha1(fp_src.encode("utf-8")).hexdigest()[:12]
+        cache_dir = self.settings.cache_dir / "exports"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        zip_path = cache_dir / f"{run_id}_{bundle}_{fp}.zip"
+        sha_path = cache_dir / f"{run_id}_{bundle}_{fp}.sha256"
+
+        if not zip_path.exists() or not sha_path.exists():
+            for old in cache_dir.glob(f"{run_id}_{bundle}_*"):
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
+            tmp_zip = cache_dir / f".tmp_{run_id}_{bundle}_{fp}.zip"
+            with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                include_roots = ["agent_inputs", "read_only_env"]
+                include_files = ["manifest.json", "run_summary.json"]
+                if bundle == "full_archive":
+                    include_roots.append("eval_ground_truth")
+                    include_files.extend(["qc_report.json", "resolved_config.json", "user_plans.json"])
+                for rel_dir in include_roots:
+                    dpath = loaded.run_dir / rel_dir
+                    if dpath.exists():
+                        for f in sorted(dpath.rglob("*")):
+                            if f.is_file():
+                                zf.write(f, f"{run_id}/{f.relative_to(loaded.run_dir).as_posix()}")
+                for rel_file in include_files:
+                    fpath = loaded.run_dir / rel_file
+                    if fpath.exists():
+                        zf.write(fpath, f"{run_id}/{rel_file}")
+                readme = (
+                    f"# {run_id} ({bundle})\n\n"
+                    f"- Release: {meta.get('release_status', 'Draft')} {meta.get('release_tag', '')}\n"
+                    f"- Total users: {len(loaded.samples)}\n"
+                    f"- Total sessions: {len(loaded.case_records)}\n"
+                    f"- Agent-visible inputs live in `agent_inputs/*.jsonl` (ground truth stripped).\n"
+                    f"- Read-only environment rules & capability_registry live in `read_only_env/`.\n"
+                )
+                zf.writestr(f"{run_id}/README_DATASET.md", readme)
+            digest = hashlib.sha256(tmp_zip.read_bytes()).hexdigest()
+            tmp_zip.replace(zip_path)
+            sha_path.write_text(digest, encoding="utf-8")
+        else:
+            digest = sha_path.read_text(encoding="utf-8").strip()
+
+        return {
+            "path": zip_path,
+            "filename": f"{run_id}_{bundle}.zip",
+            "bundle": bundle,
+            "sha256": digest,
+            "size_bytes": zip_path.stat().st_size,
+            "release_status": meta.get("release_status", "Draft"),
+            "release_tag": meta.get("release_tag", ""),
+            "release_notes": meta.get("release_notes", ""),
+        }
+
+    def build_export_zip(self, run_id: str, bundle: str = "agent_eval") -> tuple[bytes, str]:
+        artifact = self.get_export_zip_artifact(run_id, bundle=bundle)
+        return Path(artifact["path"]).read_bytes(), str(artifact["filename"])

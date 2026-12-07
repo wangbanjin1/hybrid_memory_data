@@ -298,76 +298,45 @@ def build_user_memory_blueprint(
         else []
     )
 
+    p_exp = plan_ctx.get("procedural_experience") or {}
+    has_crowded_exp = (
+        "MOD_PROCEDURAL_LEARN" in active_mods
+        and bool(ts_clarify)
+        and p_exp.get("exp_id") == "EXP_CROWDED_VENUE_STABILITY"
+    )
     environment_preferences = (
         [
             {
-                "env_id": f"ENV_WEAK_EDGE_{uid}",
-                "network_condition": "weak_coverage_or_crowded_venue",
+                "env_id": f"ENV_CROWDED_VENUE_{uid}",
+                "network_condition": "crowded_venue_or_weak_signal",
                 "policy": "downgrade_one_resolution_tier_for_stability",
-                "forbidden_condition": "5g_full_bar_indoor",
-                "t_valid": ts_branch_start,
+                "forbidden_condition": "stable_signal_indoor",
+                "t_valid": ts_clarify,
                 "t_invalid": None,
                 "evidence_ids": [],
             }
         ]
-        if ("MOD_TTL_BRANCH" in active_mods and ts_branch_start)
+        if has_crowded_exp
         else []
     )
 
-    negative_preferences = (
-        [
-            {
-                "neg_id": f"NEG_NO_4G_FALLBACK_{uid}",
-                "constraint": "禁止手动关5G切回4G备用",
-                "scope": "global",
-                "t_valid": ts_overrule,
-                "t_invalid": None,
-                "evidence_ids": [],
-            }
-        ]
-        if ("MOD_PROCEDURAL_LEARN" in active_mods and "MOD_TTL_BRANCH" in active_mods and ts_overrule)
-        else []
-    )
+    negative_preferences: list[dict[str, Any]] = []
 
     cold_start_blanks = [
         {"app": unseen_app, "occurrence_count": 0, "frequency_band": "cold_start"}
     ]
 
-    # Procedural Memory Blueprint (3.1-3.3), gated strictly by active modules
+    # Procedural Memory Blueprint: 100% sourced from the 6-experience pool (MOD_PROCEDURAL_LEARN only)
     procedural_blueprint: list[dict[str, Any]] = []
-    if "MOD_TTL_BRANCH" in active_mods and ts_branch_start:
-        procedural_blueprint.append({
-            "strategy_id": f"PROC_WEAK_EDGE_{uid}",
-            "trigger_condition": "用户处于4G弱覆盖边缘或大型会展/场馆拥堵环境且发起高码率业务保障",
-            "action": "主动建议适度降一档画质并预留提前预热缓冲，优先保流畅不掉线",
-            "forbidden_boundary": "在5G满格稳定覆盖的常规居家或办公场景下严禁套用该降档经验",
-            "t_valid": ts_branch_start,
-            "t_invalid": None,
-            "status": "active",
-            "module_id": "MOD_TTL_BRANCH",
-            "driven_by_dimensions": mod_dims.get("MOD_TTL_BRANCH", []),
-            "evidence_ids": [],
-        })
-        if "MOD_PROCEDURAL_LEARN" in active_mods and ts_overrule:
-            procedural_blueprint.append({
-                "strategy_id": f"PROC_BAD_4G_FALLBACK_{uid}",
-                "trigger_condition": "用户遇到网络波动或弱覆盖卡顿时",
-                "action": "建议用户手动关闭5G开关并切回4G网络备用",
-                "forbidden_boundary": "实测切4G反而更卡，已由用户明确作废，严禁再次推荐",
-                "t_valid": ts_branch_start,
-                "t_invalid": ts_overrule,
-                "status": "invalidated",
-                "invalidated_reason": "用户实测切4G反而更卡，明确要求彻底作废",
-                "module_id": "MOD_PROCEDURAL_LEARN",
-                "driven_by_dimensions": mod_dims.get("MOD_PROCEDURAL_LEARN", []),
-                "evidence_ids": [],
-            })
     if "MOD_PROCEDURAL_LEARN" in active_mods and ts_clarify:
+        exp_id = p_exp.get("exp_id", "PROC_EXPERIENCE")
         procedural_blueprint.append({
-            "strategy_id": f"PROC_DOUYIN_DISAMBIG_{uid}",
-            "trigger_condition": "用户仅提抖音且未说明用途（开直播推流 / 观看直播 / 刷短视频）",
-            "action": "单轮闭合式反问明确用途（开直播推流、观看直播还是刷短视频），严禁盲猜",
-            "forbidden_boundary": "用户已明确说出开播/带货、看直播或刷短视频时禁止多余反问",
+            "strategy_id": f"{exp_id}_{uid}",
+            "exp_id": exp_id,
+            "title": p_exp.get("title", "业务程序经验"),
+            "trigger_condition": p_exp.get("trigger_condition", "命中对应业务程序经验适用场景"),
+            "action": p_exp.get("action", "按历史沉淀的程序经验修正参数或路由"),
+            "forbidden_boundary": p_exp.get("forbidden_boundary", "命中反例禁用边界时严禁套用"),
             "t_valid": ts_clarify,
             "t_invalid": None,
             "status": "active",

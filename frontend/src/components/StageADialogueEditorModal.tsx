@@ -52,7 +52,7 @@ export function StageADialogueEditorModal({ runId, personaId, event, reviewer, o
           {turns.map((t, idx) => (
             <div key={idx} className="surface-sub p-3 space-y-1.5">
               <div className="text-xs font-bold" style={{ color: 'var(--muted)' }}>
-                第 {idx + 1} 轮 · {t.role === 'user' ? '用户 (user)' : '助手 (assistant)'}
+                第 {Math.floor(idx / 2) + 1} 轮 · {t.role === 'user' ? '用户 (user)' : '助手 (assistant)'}
               </div>
               <textarea
                 className="inp-soft w-full min-h-[76px] font-mono text-xs"

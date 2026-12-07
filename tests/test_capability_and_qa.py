@@ -8,6 +8,9 @@ from pathlib import Path
 
 from src.pipeline.capability_plan import build_capability_plan_from_gold, validate_capability_plan
 from src.pipeline.config import load_config
+from src.pipeline.llm_generator import EXACT_CALENDAR_DATE_RE, check_relative_date_consistency
+from src.pipeline.procedural_pool import _crowded_venue_kqi_pair
+from src.pipeline.probe_builder import legal_kqi_for_user
 from src.pipeline.qa_auditor import (
     audit_memory_blueprint_lineage,
     audit_stage_a_carrier_cooperation,
@@ -16,6 +19,7 @@ from src.pipeline.qa_auditor import (
 )
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.pipeline.runner import run_pipeline
+from src.pipeline.storyline_engine import TRANSIT_OUTDOOR_VENUE_KEYWORDS
 
 
 def test_capability_plan_builders_and_validation() -> None:
@@ -205,6 +209,63 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
             if c.get("gold_intent_template") is not None:
                 assert c["user_simulator_spec"]["final_confirmation_required"] is True
 
+    # Verify 4-turn natural-language alias_dialogue, zero 4G/5G wording, and 6-rule F3 pool coverage
+    seen_f3_exps: set[str] = set()
+    for u in all_samples:
+        for ev in u["stage_a_events"]:
+            if ev["role"] == "alias_dialogue":
+                assert ev["input_modality"] == "natural_language"
+                assert len(ev["dialogue_turns"]) == 4
+            if ev["role"] == "hypothetical_consult":
+                assert ev["input_modality"] == "natural_language"
+            if ev["role"] == "clarify_learn":
+                exp_id = (ev.get("dialogue_spec") or {}).get("exp_id")
+                if exp_id:
+                    seen_f3_exps.add(exp_id)
+            blob = json.dumps(ev.get("dialogue_turns") or ev.get("ticket_payload"), ensure_ascii=False)
+            assert not re.search(r"[45]G", blob), f"Unexpected 4G/5G in {ev['node_id']}: {blob}"
+        for c in u["stage_b_eval_cases"]:
+            assert not re.search(r"[45]G", str(c.get("user_turn1") or "")), f"Unexpected 4G/5G in {c['case_id']}"
+            ovr = (c.get("probe_spec") or {}).get("explicit_slots", {}).get("explicit_boundary_override")
+            if ovr and c.get("input_modality") == "semi_structured_3gpp_opt1":
+                assert ovr in str(c["user_turn1"]), f"Missing explicit_boundary_override in {c['case_id']}"
+            if c.get("input_modality") == "semi_structured_3gpp_opt1":
+                assert c["expected_interaction_mode"] in ("I1.1", "I1.2", "I1.3"), (
+                    f"Clarification/multi-turn mode must not use semi_structured_3gpp_opt1: {c['case_id']}"
+                )
+                assert c["primary_tag"] not in ("F3", "E4"), (
+                    f"Procedural/E4 exception case must not use semi_structured_3gpp_opt1: {c['case_id']}"
+                )
+                assert c.get("checkpoint_anchor") != "Stage1_Freeze", (
+                    f"Early-memory Stage1_Freeze case must not use semi_structured_3gpp_opt1: {c['case_id']}"
+                )
+            if c.get("primitive") == "f3_forbidden_boundary_no_overapply" or c.get("primitive") == "e4_stage_gain_counterexample":
+                ex_s = (c.get("probe_spec") or {}).get("explicit_slots") or {}
+                if ex_s.get("procedural_exp_id") == "EXP_CROWDED_VENUE_STABILITY":
+                    v_txt = str(ex_s.get("venue") or "")
+                    assert not any(k in v_txt for k in TRANSIT_OUTDOOR_VENUE_KEYWORDS), f"Transit venue in indoor counterexample: {v_txt}"
+            assert not check_relative_date_consistency(
+                str(c.get("user_turn1") or ""),
+                ((c.get("probe_spec") or {}).get("explicit_slots") or {}).get("day_word"),
+            ), f"Date-word drift in {c['case_id']}"
+            if c.get("primitive") == "f1_episodic_time_quality_ref":
+                assert c.get("subtype_id") in (
+                    "F1_POS_QUALITY_FILTER",
+                    "F1_POS_TIME_SHIFT",
+                    "F1_POS_SUB_APP",
+                    "F1_POS_VENUE_REF",
+                ), f"Unexpected F1_POS subtype: {c.get('subtype_id')}"
+                assert not EXACT_CALENDAR_DATE_RE.search(str(c.get("user_turn1") or "")), (
+                    f"F1_POS leaked exact calendar date in {c['case_id']}: {c.get('user_turn1')}"
+                )
+        for ev in u["stage_a_events"]:
+            if ev["carrier"] == "dialogue" and ev.get("input_modality") == "semi_structured_3gpp_opt1":
+                assert ev["role"] == "dual_source_conflict_dialogue", f"Unexpected Stage A semi-structured role: {ev['role']}"
+        if u.get("e4_enabled"):
+            e4_pols = {c["polarity"] for c in u["stage_b_eval_cases"] if c.get("is_e4_heldout")}
+            assert e4_pols == {"positive", "negative"}, f"E4 user {u['persona_id']} missing E4 pair: {e4_pols}"
+    assert len(seen_f3_exps) == 6, f"Expected all 6 procedural experiences, got {sorted(seen_f3_exps)}"
+
     # Audit Stage A cooperation, memory lineage, and Stage B truth on first sample
     sample0 = all_samples[0]
     coop_rows = audit_stage_a_carrier_cooperation(sample0, eng)
@@ -232,3 +293,27 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
     first_u = wb_data["users"][wb_data["userOrder"][0]]
     assert len(first_u["coop_rows"]) > 0
     assert len(first_u["lineage_rows"]) > 0
+
+
+def test_bidirectional_date_words_and_crowded_venue_true_downgrade() -> None:
+    # Bidirectional date word guards
+    assert check_relative_date_consistency("今天下午2点开会", "今天") == []
+    for bad in ("明天", "明早", "明晚", "明儿", "明日", "次日", "后天", "大后天", "下周", "过两天"):
+        assert check_relative_date_consistency(f"{bad}按平时老时间就行", "今天"), f"Expected {bad} blocked for 今天"
+    assert check_relative_date_consistency("明晚按老时间开", "明天") == []
+    assert check_relative_date_consistency("按老时间开", "明天")
+    for bad in ("今天", "今晚", "今早", "今日", "当天", "后天", "下周"):
+        assert check_relative_date_consistency(f"明天或者{bad}都行", "明天"), f"Expected {bad} blocked for 明天"
+    assert check_relative_date_consistency("2026-02-18例行周会", "2026-02-18") == []
+    assert check_relative_date_consistency("明天2026-02-18例行周会", "2026-02-18")
+
+    # True 1-tier resolution downgrade across normal / vip / super_vip
+    cfg = load_config()
+    eng = BusinessRuleEngine(cfg["business_rules"])
+    for pkg in ("normal", "vip", "super_vip"):
+        for app_id, sub in (("tencentmeeting", "视频会议"), ("bilibili_vod", "视频点播"), ("douyin_live", "开直播推流")):
+            base_kqi = legal_kqi_for_user(app_id, sub, pkg, eng)
+            _, _, _, norm_kqi, down_kqi = _crowded_venue_kqi_pair(app_id, sub, base_kqi, pkg, eng, legal_kqi_for_user)
+            assert int(down_kqi["resolution"]) < int(norm_kqi["resolution"]), (
+                f"Fake downgrade for {pkg}/{app_id}: norm={norm_kqi} down={down_kqi}"
+            )

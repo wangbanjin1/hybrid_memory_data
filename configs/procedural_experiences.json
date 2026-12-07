@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "description": "程序记忆（F3）6 条电信经验规则池：每条均含触发条件、参数/槽位修正动作与反例禁用边界。",
+  "experiences": [
+    {
+      "exp_id": "EXP_PREWARM_BUFFER",
+      "title": "重大活动与大型场馆现场提前30分钟网络预热起保",
+      "short_label": "大型场馆提前30分钟预热",
+      "strategy_type": "prewarm_buffer",
+      "trigger_condition": "用户预约奥体中心、会展中心、大型赛事或重大活动现场的网络保障（无论直播、会议或视频通话）",
+      "action": "主动将起保时间（start_time）比活动开始时间提前30分钟，结束时间（end_time）不变，保障时长（duration_min）相应增加30分钟",
+      "forbidden_boundary": "若用户明确声明“必须精准从原定整点开始开通，不要提前30分钟预热”，严禁强行提前，必须严格按用户指定整点起保",
+      "positive_focus": "F3程序经验泛化：重大活动/大型场馆起保自动提前30分钟预热",
+      "negative_focus": "F3程序经验禁用边界：用户明确要求整点起保不提前预热时严禁误套"
+    },
+    {
+      "exp_id": "EXP_PARTNER_REHEARSAL_WECHAT",
+      "title": "直播前私下跟搭档对词与看镜头机位走微信视频通话",
+      "short_label": "开播前对词看机位走微信视频通话",
+      "strategy_type": "app_service_selection_experience",
+      "trigger_condition": "用户提出正式开播前先跟搭档或同事私下对一下抖音直播的词、顺便看看镜头机位（虽含“抖音直播”字眼，但属私下沟通而非公开开播）",
+      "action": "识别真实业务载体为微信视频通话而非公开抖音开直播，主动将应用与业务设为“微信·视频通话”（时段与画质时延规格尊重用户指定）",
+      "forbidden_boundary": "若用户明确说明是正式公开开播抖音直播，严禁误改微信视频通话，必须正常按“抖音·开直播推流”受理",
+      "positive_focus": "F3程序经验泛化：避开“抖音直播”字面干扰，私下对词看机位准确路由微信视频通话",
+      "negative_focus": "F3程序经验禁用边界：用户明确正式公开开播时正常按抖音开直播受理"
+    },
+    {
+      "exp_id": "EXP_HOLIDAY_POSTPONE",
+      "title": "周期例行排期遇法定节假日自动顺延至节后首个工作日",
+      "short_label": "例行周会遇法定节假日自动顺延",
+      "strategy_type": "holiday_avoidance",
+      "trigger_condition": "用户预约工作日周期例行周会保障，且目标日期落在国家法定节假日放假期间",
+      "action": "主动将起止日期自动顺延至节后首个工作日，具体起止时刻与保障时长保持不变，避免放假空跑",
+      "forbidden_boundary": "若用户明确说明假期期间有突发值班必须在原定节假日当天照常开通，严禁私自顺延，必须按原定日期办理",
+      "positive_focus": "F3程序经验泛化：例行周会撞法定节假日自动顺延至节后首个工作日",
+      "negative_focus": "F3程序经验禁用边界：用户明确声明假期值班照常开通时严禁顺延"
+    },
+    {
+      "exp_id": "EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+      "title": "正式路演模糊指代过滤近期临时短单、优选上周正式路演单",
+      "short_label": "正式路演过滤临时短单优选正式单时长",
+      "strategy_type": "historical_order_duration_disambiguation",
+      "trigger_condition": "用户在展区或外场办正式客户路演并要求“按上次办的保障单排时长”，且历史记录中同时存在近期临时短单与上周正式路演单",
+      "action": "过滤近期临时插空开的短时会议单，优先匹配上周同为正式客户路演的正式单据时长（画质与时延严格按用户指定）",
+      "forbidden_boundary": "若用户明确说明今天只是插空开个临时短会、按临时短单时长来，严禁误套正式路演长单时长",
+      "positive_focus": "F3程序经验泛化：正式路演模糊指代过滤近期临时短单，匹配上周正式路演时长",
+      "negative_focus": "F3程序经验禁用边界：用户明确说明仅为临时短会时按短单时长办理"
+    },
+    {
+      "exp_id": "EXP_GUEST_COHOST_UPLINK",
+      "title": "受邀进他人直播间当连麦嘉宾按开直播保上行而非看直播",
+      "short_label": "进他人直播间当连麦嘉宾按开直播保上行",
+      "strategy_type": "guest_cohost_service_selection",
+      "trigger_condition": "用户说明受邀进入他人或主会场抖音直播间担任连麦嘉宾、需要上麦开摄像头发言互动",
+      "action": "识别连麦嘉宾需实时上行推流而非普通观众观看，主动将业务设为“抖音·开直播推流”（时段与规格尊重用户指定）",
+      "forbidden_boundary": "若用户明确说明只是进去旁听围观、不上麦发言，严禁误设为开直播，必须按“抖音·观看直播”受理",
+      "positive_focus": "F3程序经验泛化：避开“进直播间”字面干扰，连麦嘉宾准确按开直播保上行",
+      "negative_focus": "F3程序经验禁用边界：用户明确仅旁听围观不上麦时正常按观看直播受理"
+    },
+    {
+      "exp_id": "EXP_CROWDED_VENUE_STABILITY",
+      "title": "高密人流场馆主动提议保流畅抗丢包降一档画质",
+      "short_label": "高密场馆主动保流畅抗丢包",
+      "strategy_type": "crowded_venue_stability",
+      "trigger_condition": "用户处于体育场、会展中心、演唱会等万人高密人流现场且发起高画质保障诉求",
+      "action": "主动提议适度降一档画质并收紧时延（在套餐合法范围内），以保流畅抗丢包优先确保不掉线",
+      "forbidden_boundary": "在常规信号稳定良好的室内场景，或用户明确声明必须保留当前原画高规格不降质时，严禁擅自降档",
+      "positive_focus": "F3程序经验泛化：高密人流场馆主动提议保流畅降一档并收敛",
+      "negative_focus": "F3程序经验禁用边界：常规稳定信号室内或用户坚持原画时严禁误降档"
+    }
+  ]
+}

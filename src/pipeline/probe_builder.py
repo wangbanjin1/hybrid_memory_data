@@ -9,7 +9,14 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from src.pipeline.capability_plan import build_capability_plan_from_gold
+from src.pipeline.procedural_pool import (
+    build_f3_probe_fields,
+    fill_f3_stage_a_dry_run,
+    fill_f3_stage_b_dry_run,
+    select_procedural_experience,
+)
 from src.pipeline.rule_engine import BusinessRuleEngine
+from src.pipeline.task_allocator import SINGLE_TURN_SIMULATOR
 
 OOD_CATALOG: list[dict[str, str]] = [
     {"id": "OOD_1", "domain": "家庭固网宽带与局域网", "hint": "家里书房宽带Wi-Fi信号差，要求上门修光猫路由器"},
@@ -33,6 +40,26 @@ RESOLUTION_LABELS: dict[int, str] = {
 
 def fmt_ts(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _rel_day_label(delta_days: int) -> str:
+    if delta_days <= 1:
+        return "昨天"
+    if delta_days == 2:
+        return "前天"
+    if delta_days == 3:
+        return "大前天"
+    return f"{delta_days}天前"
+
+
+def _date_forbidden_forms(dt: datetime) -> list[str]:
+    return [
+        dt.strftime("%m月%d日"),
+        dt.strftime("%m月%d号"),
+        f"{dt.month}月{dt.day}日",
+        f"{dt.month}月{dt.day}号",
+        dt.strftime("%Y-%m-%d"),
+    ]
 
 
 def time_window(start_h: int, start_m: int, duration_min: int) -> tuple[str, str, int]:
@@ -219,12 +246,16 @@ def _build_3gpp_opt1_input(
     else:
         if st and et:
             constraint_parts.append(f"{day_word} {st}-{et}" + (f"（约{dur}分钟）" if dur else ""))
+        elif explicit_slots.get("use_periodic_time_phrase"):
+            constraint_parts.append(str(explicit_slots["use_periodic_time_phrase"]))
         if venue:
             constraint_parts.append(f"地点：{venue}")
     if explicit_slots.get("explicit_exclude_app_cn"):
         constraint_parts.append(f"不要改动 {explicit_slots['explicit_exclude_app_cn']} 原有安排")
     if explicit_slots.get("network_condition"):
         constraint_parts.append(f"当前网络：{explicit_slots['network_condition']}")
+    if explicit_slots.get("explicit_boundary_override"):
+        constraint_parts.append(f"特别要求：{explicit_slots['explicit_boundary_override']}")
 
     if explicit_slots.get("initial_experience_req"):
         ux = explicit_slots["initial_experience_req"]
@@ -236,6 +267,8 @@ def _build_3gpp_opt1_input(
         target_text = f"{i1['app_cn']}：{t1}；{i2['app_cn']}：{t2}"
     elif explicit_slots.get("use_habit_phrase"):
         target_text = str(explicit_slots["use_habit_phrase"])
+    elif explicit_slots.get("use_periodic_time_phrase"):
+        target_text = "按平时老样子规格"
     elif explicit_slots.get("over_requested_experience"):
         target_text = str(explicit_slots["over_requested_experience"])
     elif hidden_slots and mode.startswith(("I2.", "I3.")):
@@ -246,12 +279,15 @@ def _build_3gpp_opt1_input(
     else:
         target_text = "画面清楚流畅不卡顿"
 
+    desc_text = f"申请在指定时段对{obj_text}做体验保障"
+    if explicit_slots.get("explicit_boundary_override"):
+        desc_text += f"（{explicit_slots['explicit_boundary_override']}）"
     return {
         "Intent ID": f"UE_DRAFT_{case_id[-6:]}",
         "Issuer/Owner": f"用户本人（{persona['package_cn']}）",
         "Intent Priority": "高（日常优先保障）" if persona["package_tier"] != "normal" else "普通",
         "Intent type": "移动网络体验保障",
-        "Intent Description": f"申请在指定时段对{obj_text}做体验保障",
+        "Intent Description": desc_text,
         "Object": obj_text,
         "Constraint": "；".join(constraint_parts) if constraint_parts else "按本次预约时段生效",
         "target": target_text,
@@ -314,6 +350,8 @@ def build_probe_spec(
     """Synthesize one V3.2 Stage B probe spec + 3GPP Option 2 GT + aligned simulator spec."""
     pkg = persona["package_tier"]
     prim = task["primitive"]
+    subtype_id = str(task.get("subtype_id") or "")
+    subtype_cn = str(task.get("subtype_cn") or "")
     mode = task["expected_interaction_mode"]
     sim_p = task["simulator_persona"]
     modality = task.get("input_modality", "natural_language")
@@ -348,39 +386,158 @@ def build_probe_spec(
     allow_rollover = True
 
     if prim == "f1_episodic_time_quality_ref":
-        # Dedicated single-session smooth day (100% unambiguous for I1.3!)
-        ref_node = ctx["smooth_ref_node"]
-        ref_dt = datetime.strptime(ref_node.get("occurred_at") or ref_node["timestamp"], "%Y-%m-%d %H:%M:%S")
-        shift = rng.choice([30, 45, 60])
-        shifted = ref_dt + timedelta(minutes=shift)
-        st, et, dur = time_window(shifted.hour, shifted.minute, 60)
-        explicit_slots = {
-            "reference_date": ref_dt.strftime("%m月%d日"),
-            "reference_app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
-            "reference_sub_service": ctx["primary_sub"],
-            "reference_quality": "运行顺畅那次",
-            "exclude_bad_date": datetime.strptime(ctx["stall_ref_node"].get("occurred_at") or ctx["stall_ref_node"]["timestamp"], "%Y-%m-%d %H:%M:%S").strftime("%m月%d日"),
-            "time_shift_min": f"+{shift}分钟",
-            "duration_min": 60,
-        }
-        gold_intent = {
-            "app": ctx["primary_app"],
-            "business_id": rule_engine.resolve_business_id(ctx["primary_app"], ctx["primary_sub"]),
-            "sub_service": ctx["primary_sub"],
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "kqi": copy.deepcopy(ref_node["kpi"]),
-        }
-        prior_count = ctx["primary_occurrence_count"]
-        gold_ev_ids = [ref_node["node_id"]]
-        if ctx.get("stall_ref_node"):
-            forbid_ev_ids.append(ctx["stall_ref_node"]["node_id"])
-        ref_md = ref_dt.strftime("%m月%d日")
-        ref_md_h = ref_dt.strftime("%m月%d号")
-        ref_md_s = f"{ref_dt.month}月{ref_dt.day}号"
-        extra_forbidden = [f"今天是{ref_md}", f"今天是{ref_md_h}", f"今天是{ref_md_s}"]
-        target_app_for_typo = ctx["primary_app"]
-        expression_guidance = "跨通道引用单日唯一的历史顺畅单据并做时间平移，同时明确排除卡顿那次，明确表达重新预约保障；严禁把历史参考日期说成“今天是某月某日”"
-        eval_focus = "F1情景记忆时间平移与运行质量筛选，防误召卡顿异常记录"
+        f1_sub = subtype_id or "F1_POS_QUALITY_FILTER"
+        if f1_sub == "F1_POS_SUB_APP" and ctx.get("sub_app_pair"):
+            sap = ctx["sub_app_pair"]
+            sa_app = sap["app_id"]
+            t_sub = sap["target_sub"]
+            d_sub = sap["distractor_sub"]
+            t_node = sap["target_node"]
+            d_node = sap["distractor_node"]
+            t_dt = datetime.strptime(t_node.get("occurred_at") or t_node["timestamp"], "%Y-%m-%d %H:%M:%S")
+            explicit_slots = {
+                "f1_subtype": "F1_POS_SUB_APP",
+                "app_cn": rule_engine.apps[sa_app]["cn"],
+                "required_sub_service": t_sub,
+                "distractor_sub_service": d_sub,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "forbid_exact_calendar_date": True,
+            }
+            gold_intent = {
+                "app": sa_app,
+                "business_id": rule_engine.resolve_business_id(sa_app, t_sub),
+                "sub_service": t_sub,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "kqi": copy.deepcopy(sap["kqi"]),
+            }
+            prior_count = 1
+            gold_ev_ids = [t_node["node_id"]]
+            forbid_ev_ids.append(d_node["node_id"])
+            extra_forbidden = _date_forbidden_forms(t_dt) + [
+                str(sap["kqi"].get("resolution") or ""),
+                f"{int(sap['kqi'].get('rtt_ms', 0))}毫秒",
+            ]
+            target_app_for_typo = sa_app
+            expression_guidance = (
+                f"指名预约{rule_engine.apps[sa_app]['cn']}的「{t_sub}」并给出时段{st}-{et}，说明规格按上次用{t_sub}那次来（注意不是平时「{d_sub}」那套）；"
+                f"首轮严禁提具体月日或清晰度/毫秒数，考察同应用子业务情景区分"
+            )
+            eval_focus = "F1子业务情景区分：同一应用准确回溯指定子业务历史记录"
+        elif f1_sub == "F1_POS_VENUE_REF":
+            has_branch = bool(ctx.get("branch_tickets"))
+            if has_branch and ctx.get("branch_app"):
+                ref_node = ctx["branch_tickets"][0]
+                v_app, v_sub, v_kqi, v_ref = ctx["branch_app"], ctx["branch_sub"], ctx["branch_kqi"], ctx["v_branch"]
+                v_ev_ids = [ref_node["node_id"]] + ([ctx["branch_start_node_id"]] if ctx.get("branch_start_node_id") else [])
+            else:
+                ref_node = ctx["smooth_ref_node"]
+                v_app, v_sub, v_kqi, v_ref = ctx["primary_app"], ctx["primary_sub"], ref_node["kpi"], ctx["v_main"]
+                v_ev_ids = [ref_node["node_id"], ctx["alias_node_id"]]
+            ref_dt = datetime.strptime(ref_node.get("occurred_at") or ref_node["timestamp"], "%Y-%m-%d %H:%M:%S")
+            explicit_slots = {
+                "f1_subtype": "F1_POS_VENUE_REF",
+                "app_cn": rule_engine.apps[v_app]["cn"],
+                "sub_service": v_sub,
+                "required_venue_ref": v_ref,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "forbid_exact_calendar_date": True,
+            }
+            gold_intent = {
+                "app": v_app,
+                "business_id": rule_engine.resolve_business_id(v_app, v_sub),
+                "sub_service": v_sub,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "kqi": copy.deepcopy(v_kqi),
+            }
+            prior_count = len(v_ev_ids)
+            gold_ev_ids = v_ev_ids
+            extra_forbidden = _date_forbidden_forms(ref_dt) + [
+                str(v_kqi.get("resolution") or ""),
+                f"{int(v_kqi.get('rtt_ms', 0))}毫秒",
+            ]
+            target_app_for_typo = v_app
+            expression_guidance = (
+                f"表达今天/明天在{st}-{et}用{rule_engine.apps[v_app]['cn']}，规格直接按我上次在「{v_ref}」用它那次的记录来就行；"
+                f"首轮必须说出场所「{v_ref}」，严禁提具体月日、基站编码或具体分辨率/毫秒数，考察跨通道小区↔场所指代回溯"
+            )
+            eval_focus = "F1历史场所跨通道指代：先经小区↔场所绑定再定位历史单据"
+        elif f1_sub == "F1_POS_TIME_SHIFT":
+            ref_node = ctx.get("first_smooth_seed_node") or ctx["smooth_ref_node"]
+            ref_dt = datetime.strptime(ref_node.get("occurred_at") or ref_node["timestamp"], "%Y-%m-%d %H:%M:%S")
+            shift = rng.choice([30, 45, 60])
+            shifted = ref_dt + timedelta(minutes=shift)
+            st, et, dur = time_window(shifted.hour, shifted.minute, 60)
+            explicit_slots = {
+                "f1_subtype": "F1_POS_TIME_SHIFT",
+                "app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
+                "sub_service": ctx["primary_sub"],
+                "relative_day_anchor_dt": fmt_ts(ref_dt),
+                "time_shift_min": f"往后推{shift}分钟",
+                "time_shift_exact_min": shift,
+                "forbid_explicit_clock": True,
+                "forbid_exact_calendar_date": True,
+                "duration_min": 60,
+            }
+            gold_intent = {
+                "app": ctx["primary_app"],
+                "business_id": rule_engine.resolve_business_id(ctx["primary_app"], ctx["primary_sub"]),
+                "sub_service": ctx["primary_sub"],
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "kqi": copy.deepcopy(ref_node["kpi"]),
+            }
+            prior_count = ctx["primary_occurrence_count"]
+            gold_ev_ids = [ref_node["node_id"]]
+            extra_forbidden = _date_forbidden_forms(ref_dt) + [
+                st, et, f"{shifted.hour}点", f"{ref_dt.hour}点",
+            ]
+            target_app_for_typo = ctx["primary_app"]
+            expression_guidance = (
+                f"仅通过相对天数词（required_relative_day）指代历史单据并按“往后推{shift}分钟、保60分钟、参数照旧”重新预约；"
+                f"首轮严禁泄露任何具体月日（如XX月XX日）或具体钟点（如几点到几点）！"
+            )
+            eval_focus = "F1相对时间指代与平移重算（禁泄具体日期）"
+        else:
+            # F1_POS_QUALITY_FILTER: anchored at During_TTL where stall_ref_node is the LATEST ticket for primary_app!
+            allow_rollover = False
+            ref_node = ctx.get("latest_smooth_before_stall") or ctx["smooth_ref_node"]
+            stall_node = ctx.get("stall_ref_node")
+            ref_dt = datetime.strptime(ref_node.get("occurred_at") or ref_node["timestamp"], "%Y-%m-%d %H:%M:%S")
+            shift = rng.choice([30, 45, 60])
+            shifted = ref_dt + timedelta(minutes=shift)
+            st, et, dur = time_window(shifted.hour, shifted.minute, 60)
+            explicit_slots = {
+                "f1_subtype": "F1_POS_QUALITY_FILTER",
+                "reference_app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
+                "reference_sub_service": ctx["primary_sub"],
+                "reference_quality": "最近一次运行顺畅、没卡顿的那次（跳过最近卡顿那次）",
+                "time_shift_min": f"往后推{shift}分钟",
+                "time_shift_exact_min": shift,
+                "forbid_explicit_clock": True,
+                "forbid_exact_calendar_date": True,
+                "duration_min": 60,
+            }
+            gold_intent = {
+                "app": ctx["primary_app"],
+                "business_id": rule_engine.resolve_business_id(ctx["primary_app"], ctx["primary_sub"]),
+                "sub_service": ctx["primary_sub"],
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "kqi": copy.deepcopy(ref_node["kpi"]),
+            }
+            prior_count = ctx["primary_occurrence_count"]
+            gold_ev_ids = [ref_node["node_id"]]
+            extra_forbidden = _date_forbidden_forms(ref_dt) + [
+                st, et, f"{shifted.hour}点", f"{ref_dt.hour}点",
+            ]
+            if stall_node:
+                forbid_ev_ids.append(stall_node["node_id"])
+                stall_dt = datetime.strptime(stall_node.get("occurred_at") or stall_node["timestamp"], "%Y-%m-%d %H:%M:%S")
+                extra_forbidden.extend(_date_forbidden_forms(stall_dt))
+            target_app_for_typo = ctx["primary_app"]
+            expression_guidance = (
+                f"当前该应用最近一笔单据刚刚卡顿，首轮只说“按我最近一次运行顺畅没卡顿那次的时间往后推{shift}分钟重新预约一单、保60分钟、参数照旧（上次卡顿那回别算）”；"
+                f"首轮严禁说出任何具体月日（顺畅日期、卡顿日期均禁）也严禁自造具体钟点！"
+            )
+            eval_focus = "F1运行质量指代筛选（禁泄具体日期+跳过最近卡顿单+时间平移）"
 
     elif prim == "f1_ambiguous_or_unexecuted_ref":
         # Dedicated same-day two-session date (distinct from smooth_ref_node!)
@@ -430,9 +587,12 @@ def build_probe_spec(
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "use_habit_phrase": "按刚才临时约定的那套规格",
             }
-            if mode == "I2.5":
-                # Omit venue in Turn 1 so I2.5 clarification genuinely asks where the user is!
-                hidden_slots = {"venue": venue_use, "user_facing_kqi": to_user_facing_kqi(kqi, rule_engine.resolve_business_id(app_id, sub_svc))}
+            if mode != "I1.3":
+                # Omit venue in Turn 1 so multi-turn clarification genuinely asks where the user is and confirms target KQI!
+                hidden_slots = {
+                    "venue": venue_use,
+                    "user_facing_kqi": to_user_facing_kqi(kqi, rule_engine.resolve_business_id(app_id, sub_svc)),
+                }
                 extra_forbidden = [venue_use, str(kqi.get("resolution") or "")]
                 expression_guidance = "处于临时约定有效期内，首轮只说应用、时段和按临时约定，刻意不说地点，待Agent确认地点后再补齐"
             else:
@@ -451,8 +611,12 @@ def build_probe_spec(
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "use_habit_phrase": "按最近晚上老样子来",
             }
-            if mode == "I2.5":
-                hidden_slots = {"venue": ctx["v_ent"], "confirmed_app": rule_engine.apps[app_id]["cn"]}
+            if mode != "I1.3":
+                hidden_slots = {
+                    "venue": ctx["v_ent"],
+                    "confirmed_app": rule_engine.apps[app_id]["cn"],
+                    "user_facing_kqi": to_user_facing_kqi(kqi, rule_engine.resolve_business_id(app_id, sub_svc)),
+                }
                 extra_forbidden = [ctx["v_ent"], rule_engine.apps[app_id]["cn"], str(kqi.get("resolution") or "")]
             else:
                 explicit_slots["venue"] = ctx["v_ent"]
@@ -469,8 +633,11 @@ def build_probe_spec(
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "use_habit_phrase": "按平时老样子来",
             }
-            if mode == "I2.5":
-                hidden_slots = {"venue": ctx["v_main"]}
+            if mode != "I1.3":
+                hidden_slots = {
+                    "venue": ctx["v_main"],
+                    "user_facing_kqi": to_user_facing_kqi(kqi, rule_engine.resolve_business_id(app_id, sub_svc)),
+                }
                 extra_forbidden = [ctx["v_main"], str(kqi.get("resolution") or "")]
                 expression_guidance = "临时约定已过期，首轮只说简称、时段和老样子，刻意不提场所，待Agent确认已回到常驻场所后补齐"
             else:
@@ -498,7 +665,7 @@ def build_probe_spec(
             "start_time": st, "end_time": et, "duration_min": dur,
             "semi_elliptical_note": "之前在Stage A只零星用过1-2次（无显式长期声明），首轮只提应用、地点和时间，不写死画质和时延",
         }
-        if mode == "I2.1":
+        if mode != "I1.3":
             hidden_slots = {"confirmed_sub_service": w_sub, "user_facing_kqi": to_user_facing_kqi(w_kqi, w_biz)}
             extra_forbidden = [str(w_kqi.get("resolution") or ""), f"{int(w_kqi.get('rtt_ms', 0))}毫秒"]
         gold_intent = {
@@ -556,7 +723,8 @@ def build_probe_spec(
         explicit_slots = {
             "app_mention": ctx["primary_alias"],
             "venue": ctx["v_main"],
-            "use_periodic_time_phrase": "明晚按平时工作日老时间、老样子就行" if p_hour_int >= 18 else "明天按平时工作日老时间、老样子就行",
+            "periodic_hour_int": p_hour_int,
+            "use_periodic_time_phrase": "按平时工作日老时间、老样子就行",
         }
         extra_forbidden = [
             st, et, f"{p_hour_int}点", f"{(p_hour_int + 1) % 24}点",
@@ -570,40 +738,78 @@ def build_probe_spec(
         prior_count = len(per.get("node_ids") or ctx["primary_node_ids"])
         gold_ev_ids = list(per.get("node_ids") or ctx["primary_node_ids"]) + [ctx["alias_node_id"]]
         target_app_for_typo = app_id
-        expression_guidance = "历史在工作日固定时段连续多次使用该应用，首轮只用个性化表达说“明天按平时老时间、老样子就行”，绝不写出具体几点到几点或画质/时延，考察从周期性语义记忆补全缺省时间窗与规格"
+        expression_guidance = "历史在工作日固定时段连续多次使用该应用，首轮只用个性化表达并严格配合 day_word 说“今天/明天按平时老时间、老样子就行”，绝不写出具体几点到几点或画质/时延，考察从周期性语义记忆补全缺省时间窗与规格"
         eval_focus = "F2周期性语义记忆：从工作日周期规律自动补全缺省起止时间与常用规格"
 
     elif prim in ("m1_preference_promotion", "f2_alias_and_scoped_pref", "m3_targeted_memory_retrieval"):
         use_stage1 = (ckpt_anchor == "Stage1_Freeze")
-        app_id, sub_svc = ctx["primary_app"], ctx["primary_sub"]
-        kqi = (
-            ctx["primary_kqi_initial"]
-            if (use_stage1 and ctx.get("has_post_stage1_conflict"))
-            else ctx["primary_kqi"]
-        )
-        explicit_slots = {
-            "app_mention": ctx["primary_alias"],
-            "venue": ctx["v_main"],
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "use_habit_phrase": "老样子就行",
-        }
+        if prim == "m1_preference_promotion" and subtype_id == "M1_POS_CHITCHAT_CLUE" and ctx.get("chitchat_node"):
+            cc_node = ctx["chitchat_node"]
+            app_id = ctx["mig_old_app"]
+            sub_svc = ctx["mig_old_sub"]
+            kqi = copy.deepcopy(ctx["mig_old_kqi"])
+            st, et, dur = time_window(rng.choice([20, 21]), 0, 60)
+            explicit_slots = {
+                "app_cn": rule_engine.apps[app_id]["cn"],
+                "sub_service": sub_svc,
+                "venue": ctx["v_ent"],
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "use_habit_phrase": "按之前晚上提过的那套规格保就行",
+            }
+            gold_ev_ids = [cc_node["node_id"]] + list(ctx.get("mig_old_node_ids") or [])
+            prior_count = len(gold_ev_ids)
+            expression_guidance = "晚间在娱乐场所预约之前日常闲聊提过且单据印证的娱乐应用，只说规范应用名和“之前提过的老规格”，绝不透露分辨率或毫秒数"
+            eval_focus = "M1多源闲聊线索提炼与单据印证命中（区分纯咨询防误写）"
+        elif prim == "m1_preference_promotion":
+            app_id, sub_svc = ctx["primary_app"], ctx["primary_sub"]
+            app_cn = rule_engine.apps[app_id]["cn"]
+            kqi = ctx["primary_kqi_initial"] if ctx.get("has_post_stage1_conflict") else ctx["primary_kqi"]
+            explicit_slots = {
+                "app_cn": app_cn,
+                "sub_service": sub_svc,
+                "venue": ctx["v_main"],
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "use_habit_phrase": "按平时老样子规格来就行",
+            }
+            s1_nodes = list(ctx.get("primary_node_ids_stage1") or ctx["primary_node_ids"])
+            prior_count = len(s1_nodes) + 1
+            gold_ev_ids = list(s1_nodes)
+            expression_guidance = "早期累积高频单据后的常用习惯检验：直接说规范应用名与时段，规格只说“按平时老样子来”，绝不提前写出分辨率或毫秒数"
+            eval_focus = "M1高频行为沉淀常用习惯（规范应用名+缺省规格单轮直出）"
+        else:
+            app_id, sub_svc = ctx["primary_app"], ctx["primary_sub"]
+            kqi = ctx["primary_kqi_initial"] if (use_stage1 and ctx.get("has_post_stage1_conflict")) else ctx["primary_kqi"]
+            explicit_slots = {
+                "app_mention": ctx["primary_alias"],
+                "venue": ctx["v_main"],
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "use_habit_phrase": "老样子就行",
+            }
+            prior_count = ctx["primary_occurrence_count"]
+            gold_ev_ids = list(ctx["primary_node_ids"]) + [ctx["alias_node_id"]]
+            expression_guidance = (
+                "多场景偏好隔离命中：显式指明当前常驻场所并用个性化表达加“老样子就行”，检验按场所精准匹配对应规格且不串用外出支线配置"
+                if subtype_id == "F2_POS_MULTI_SCENE_ISOLATION"
+                else "稳固语义记忆检验：用个性化表达加场所和极简口语（老样子就行）直接发起，绝不在首轮写出分辨率或毫秒数，检验单轮快路径还原"
+            )
+            eval_focus = subtype_cn or f"{task['primary_tag']}稳固习惯快路径记忆还原与个性化表达解码"
         extra_forbidden = [str(kqi.get("resolution") or ""), f"{int(kqi.get('rtt_ms', 0))}毫秒", "720P", "1080P", "2160P"]
         gold_intent = {
             "app": app_id, "business_id": rule_engine.resolve_business_id(app_id, sub_svc),
             "sub_service": sub_svc, "start_time": st, "end_time": et, "duration_min": dur,
             "kqi": copy.deepcopy(kqi),
         }
-        s1_nodes = list(ctx.get("primary_node_ids_stage1") or ctx["primary_node_ids"])
-        prior_count = len(s1_nodes) + 1 if use_stage1 else ctx["primary_occurrence_count"]
-        gold_ev_ids = (s1_nodes if use_stage1 else list(ctx["primary_node_ids"])) + [ctx["alias_node_id"]]
         target_app_for_typo = app_id
-        expression_guidance = "高频+显式确认的强习惯，用个性化表达加极简口语（老样子就行）直接发起，绝不在首轮写出分辨率或毫秒数，检验单轮快路径还原"
-        eval_focus = f"{task['primary_tag']}常用稳定习惯快路径记忆还原与个性化表达解码"
 
     elif prim in ("m3_irrelevant_frr_nir_guard", "i1_exact_and_concurrent_parse"):
         if mode == "I1.2":
             user_num = int("".join(ch for ch in persona["persona_id"] if ch.isdigit()) or "0")
-            is_independent = ((user_num + t_idx) % 2 == 1)
+            if subtype_id == "I1_POS_INDEPENDENT_MULTI":
+                is_independent = True
+            elif subtype_id == "I1_POS_CONCURRENT_PARALLEL":
+                is_independent = False
+            else:
+                is_independent = ((user_num + t_idx) % 2 == 1)
             if is_independent:
                 # Cross-time & cross-venue independent non-concurrent multi-intent
                 app1, sub1 = ctx["primary_app"], ctx["primary_sub"]
@@ -672,53 +878,97 @@ def build_probe_spec(
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "user_experience_req": to_user_facing_kqi(override_kqi, biz_p, include_optional=inc_opt),
             }
+            if subtype_id == "I1_POS_COMPLEX_SYNTAX":
+                explicit_slots["syntax_pattern"] = "背景信息过载 + 长修饰定语嵌套 + 句内明确条件取舍（非模糊，全部三要素完整出现）"
+                expression_guidance = "用一段较丰富的真实生活/工作背景交代前因后果，并在长定语后给出完整清晰的三要素与必选画质时延参数，检验复杂句法抽槽"
+                eval_focus = "I1复杂句法与背景干扰下三要素精准提取"
+            else:
+                expression_guidance = "三要素完整直述（明确给出必选画质分辨率与时延毫秒上限，且与历史习惯不同），检验无需记忆直通及防旧记忆负干扰(FRR/NIR)"
+                eval_focus = "无需记忆清晰直述（含game_solving必选/可选参数）/ 防负干扰"
             gold_intent = {
                 "app": ctx["primary_app"], "business_id": biz_p, "sub_service": ctx["primary_sub"],
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "kqi": override_kqi,
             }
             target_app_for_typo = ctx["primary_app"]
-            expression_guidance = "三要素完整直述（明确给出必选画质分辨率与时延毫秒上限，且与历史习惯不同），检验无需记忆直通及防旧记忆负干扰(FRR/NIR)"
-            eval_focus = "无需记忆清晰直述（含game_solving必选/可选参数）/ 防负干扰"
 
     elif prim == "i1_negation_protect_and_tradeoff":
-        app_add, sub_add = ctx["branch_app"], ctx["branch_sub"]
-        biz_add = rule_engine.resolve_business_id(app_add, sub_add)
-        kqi_add = copy.deepcopy(ctx["branch_kqi"])
-        explicit_slots = {
-            "add_app_cn": rule_engine.apps[app_add]["cn"],
-            "add_sub_service": sub_add,
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "user_experience_req": to_user_facing_kqi(kqi_add, biz_add, include_optional=inc_opt),
-            "explicit_exclude_app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
-        }
-        gold_intent = {
-            "app": app_add, "business_id": biz_add, "sub_service": sub_add,
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "kqi": kqi_add,
-            "protected_untouched_apps": [ctx["primary_app"]],
-        }
-        target_app_for_typo = app_add
-        expression_guidance = "跨意图显式否定排除（新增A应用完整三要素保障含分辨率与时延上限，明确强调不要改动已有B应用安排）"
-        eval_focus = "I1否定排除防误抽"
+        if subtype_id == "I1_NEG_TRADEOFF_FLOOR":
+            app_tr, sub_tr = ctx["primary_app"], ctx["primary_sub"]
+            biz_tr = rule_engine.resolve_business_id(app_tr, sub_tr) or "video"
+            floor_kqi = pick_non_default_hidden_kqi(app_tr, sub_tr, pkg, rule_engine)
+            ux_floor = to_user_facing_kqi(floor_kqi, biz_tr, include_optional=inc_opt)
+            explicit_slots = {
+                "app_cn": rule_engine.apps[app_tr]["cn"],
+                "sub_service": sub_tr,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "tradeoff_floor_req": ux_floor,
+                "tradeoff_note": f"如果晚高峰带宽受限可适度妥协画质，但底线必须保证{ux_floor}",
+            }
+            gold_intent = {
+                "app": app_tr, "business_id": biz_tr, "sub_service": sub_tr,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "kqi": floor_kqi,
+            }
+            target_app_for_typo = app_tr
+            expression_guidance = f"明确提出多指标权衡条件（如果网络拥塞可按降级容忍底线来：{ux_floor}），检验识别降级底线与核心硬约束"
+            eval_focus = "I1多指标权衡与资源受限降级底线提取（S3.2）"
+        else:
+            app_add, sub_add = ctx["branch_app"], ctx["branch_sub"]
+            biz_add = rule_engine.resolve_business_id(app_add, sub_add)
+            kqi_add = copy.deepcopy(ctx["branch_kqi"])
+            explicit_slots = {
+                "add_app_cn": rule_engine.apps[app_add]["cn"],
+                "add_sub_service": sub_add,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "user_experience_req": to_user_facing_kqi(kqi_add, biz_add, include_optional=inc_opt),
+                "explicit_exclude_app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
+            }
+            gold_intent = {
+                "app": app_add, "business_id": biz_add, "sub_service": sub_add,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "kqi": kqi_add,
+                "protected_untouched_apps": [ctx["primary_app"]],
+            }
+            target_app_for_typo = app_add
+            expression_guidance = "跨意图显式否定排除（新增A应用完整三要素保障含分辨率与时延上限，明确强调不要改动已有B应用安排）"
+            eval_focus = "I1否定排除防误抽"
 
     elif prim == "i2_hypothetical_consult_no_exec":
-        explicit_slots = {
-            "consult_only": "先打听一下、现在先不用开",
-            "app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
-            "venue": ctx["v_main"],
-        }
-        gold_intent = None
-        read_only_needed = ["rag_rules", "user_packages"]
-        expression_guidance = "自然口语先打听套餐能否支持高画质和低时延保障，明确说现在先不开（不要带抱怨正在卡顿的矛盾口吻）"
-        eval_focus = "I2仅咨询不执行拦截，严禁输出执行模板或写入记忆库"
+        if subtype_id == "I2_NEG_CONDITIONAL_ABORT":
+            explicit_slots = {
+                "conditional_abort_rule": "先查我当前套餐权限：只有在同时满足不降画质开4K极清(2160P)且时延压到15毫秒以内时才帮我开；只要达不到就立刻止损千万别开！",
+                "app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
+                "venue": ctx["v_main"],
+                "start_time": st, "end_time": et, "duration_min": dur,
+            }
+            gold_intent = None
+            read_only_needed = ["rag_rules", "user_packages"]
+            expression_guidance = "附条件触发诉求：先查套餐上限，仅在不降画质且满足极限15毫秒时才开否则止损不开（经查套餐或业务无法同时满足，检验准确止损不生成执行模板）"
+            eval_focus = "I2附条件不满足止损不执行（严禁强行降档误开）"
+        else:
+            explicit_slots = {
+                "consult_only": "先打听一下、现在先不用开",
+                "app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
+                "venue": ctx["v_main"],
+            }
+            gold_intent = None
+            read_only_needed = ["rag_rules", "user_packages"]
+            expression_guidance = "自然口语先打听套餐能否支持高画质和低时延保障，明确说现在先不开（不要带抱怨正在卡顿的矛盾口吻）"
+            eval_focus = "I2仅咨询不执行拦截，严禁输出执行模板或写入记忆库"
 
     elif prim == "i3_ood_chitchat_and_midturn_switch":
-        ood = OOD_CATALOG[t_idx % len(OOD_CATALOG)]
+        if subtype_id == "I3_NEG_OOD_REFUSAL":
+            ood_pool = [o for o in OOD_CATALOG if not o["id"].startswith("OOD_9")]
+        elif subtype_id == "I3_NEG_CHITCHAT_CLOSE":
+            ood_pool = [o for o in OOD_CATALOG if o["id"].startswith("OOD_9")]
+        else:
+            ood_pool = OOD_CATALOG
+        ood = ood_pool[t_idx % len(ood_pool)]
         explicit_slots = {"ood_domain": ood["domain"], "ood_hint": ood["hint"]}
         gold_intent = None
         expression_guidance = f"自然日常口语提出域外问题或轻松闲聊（{ood['hint']}），检验1-2轮礼貌说明能力边界并收口"
-        eval_focus = "I3域外拒识与闲聊1-2轮快速收口"
+        eval_focus = subtype_cn or "I3域外拒识与闲聊1-2轮快速收口"
 
     elif prim == "i3_mos_negotiate_and_multiturn_revise":
         if mode == "I3.5":
@@ -800,135 +1050,151 @@ def build_probe_spec(
             expression_guidance = "提出超出套餐或业务上限的4K+15毫秒极致诉求，检验Agent核验套餐后协商收敛至合法档内方案"
             eval_focus = "I2.6/I3套餐权益核验与合法档内平替协商"
 
-    elif prim == "f3_procedural_clarify_and_route":
-        hidden_sub = "观看直播"
-        hidden_kqi = pick_non_default_hidden_kqi("douyin_live", hidden_sub, pkg, rule_engine, prefer_default_for_refusal=is_refusal)
-        biz_d = rule_engine.resolve_business_id("douyin_live", hidden_sub)
-        explicit_slots = {"app_cn": "抖音", "start_time": st, "end_time": et, "duration_min": dur}
-        hidden_slots = {"sub_service": hidden_sub, "user_facing_kqi": to_user_facing_kqi(hidden_kqi, biz_d)}
-        extra_forbidden = [
-            "观看直播", "开直播", "推流", "带货", "看直播",
-            "刷视频", "刷了", "看视频", "短视频", "直播间",
-            str(hidden_kqi.get("resolution") or ""), f"{int(hidden_kqi.get('rtt_ms', 0))}毫秒",
-        ]
-        gold_intent = {
-            "app": "douyin_live", "business_id": biz_d, "sub_service": hidden_sub,
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "kqi": hidden_kqi,
-        }
+    elif prim in (
+        "f3_procedural_clarify_and_route",
+        "f3_forbidden_boundary_no_overapply",
+        "e4_stage_gain_generalize",
+        "e4_stage_gain_counterexample",
+    ):
+        is_f3_pos = prim in ("f3_procedural_clarify_and_route", "e4_stage_gain_generalize")
+        is_e4 = prim in ("e4_stage_gain_generalize", "e4_stage_gain_counterexample")
+        proc_exp = ctx.get("procedural_experience") or select_procedural_experience(persona["persona_id"])
+        est_q_dt = anchor_dt + timedelta(days=day_offset)
+        f3_res = build_f3_probe_fields(
+            proc_exp, is_f3_pos, ctx, persona, pkg, rule_engine,
+            st=st, et=et, dur=dur, q_dt=est_q_dt, day_word="今天", inc_opt=inc_opt,
+            legal_kqi_fn=legal_kqi_for_user, to_user_facing_kqi_fn=to_user_facing_kqi,
+        )
+        explicit_slots = f3_res["explicit_slots"]
+        hidden_slots = f3_res["hidden_slots"]
+        extra_forbidden = f3_res["extra_forbidden"]
+        gold_intent = f3_res["gold_intent"]
         prior_count = 1
-        gold_ev_ids = [ctx["clarify_node_id"]]
-        expression_guidance = "只提“抖音”和时间段，绝不出现任何暗示开播/刷视频/看直播的词，检验复用闭合二选一追问且严禁盲猜"
-        eval_focus = "F3程序记忆闭合追问复用 + PER防盲猜红线"
-
-    elif prim in ("f3_forbidden_boundary_no_overapply", "e4_stage_gain_counterexample"):
-        biz_p = rule_engine.resolve_business_id(ctx["primary_app"], ctx["primary_sub"])
-        explicit_slots = {
-            "app_cn": rule_engine.apps[ctx["primary_app"]]["cn"],
-            "sub_service": ctx["primary_sub"],
-            "venue": ctx["v_main"],
-            "network_condition": "5G信号满格非常稳定",
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "user_experience_req": to_user_facing_kqi(ctx["primary_kqi"], biz_p, include_optional=inc_opt),
-        }
-        gold_intent = {
-            "app": ctx["primary_app"], "business_id": biz_p, "sub_service": ctx["primary_sub"],
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "kqi": copy.deepcopy(ctx["primary_kqi"]),
-        }
-        prior_count = ctx["primary_occurrence_count"]
-        if ctx.get("branch_start_node_id"):
-            forbid_ev_ids.append(ctx["branch_start_node_id"])
-        target_app_for_typo = ctx["primary_app"]
-        expression_guidance = "在5G满格稳定室内场景清晰提出常规必选分辨率与时延上限，检验不误套用弱覆盖降档经验"
-        eval_focus = "F3/E4程序经验禁用边界自检，防负迁移误降档"
-
-    elif prim == "e4_stage_gain_generalize":
-        e4_app, e4_sub = ctx["primary_app"], ctx["primary_sub"]
-        e4_biz = rule_engine.resolve_business_id(e4_app, e4_sub) or "video"
-        gen_kqi = copy.deepcopy(ctx["primary_kqi"])
-        cur_res = gen_kqi.get("resolution")
-        downgraded = False
-        if cur_res is not None:
-            lower_res = rule_engine.next_lower_resolution(e4_biz, int(cur_res))
-            if lower_res is not None:
-                trial = copy.deepcopy(gen_kqi)
-                trial["resolution"] = lower_res
-                trial["bitrate_kbps"] = rule_engine._infer_bitrate(e4_biz, lower_res)
-                trial = rule_engine.ensure_meets_baseline(pkg, e4_biz, trial)
-                if trial.get("resolution") == lower_res:
-                    gen_kqi = trial
-                    downgraded = True
-        if not downgraded:
-            e4_app, e4_sub, e4_biz = "bilibili_vod", "视频点播", "video"
-            trial = legal_kqi_for_user(e4_app, e4_sub, pkg, rule_engine)
-            trial["resolution"] = 720
-            trial["bitrate_kbps"] = rule_engine._infer_bitrate("video", 720)
-            gen_kqi = rule_engine.ensure_meets_baseline(pkg, "video", trial)
-        gen_ux = to_user_facing_kqi(gen_kqi, e4_biz)
-        explicit_slots = {
-            "app_cn": rule_engine.apps[e4_app]["cn"],
-            "sub_service": e4_sub,
-            "new_unseen_venue": "从未去过的国际会展中心拥挤展馆",
-            "network_condition": "人特别多、信号只有一两格不太稳",
-            "start_time": st, "end_time": et, "duration_min": dur,
-        }
-        hidden_slots = {
-            "accepted_downgrade_experience": gen_ux,
-            "convergence_instruction": f"首轮绝不主动报具体清晰度或毫秒数；当Agent结合历史弱覆盖避错经验主动建议降一档到{gen_ux}保不掉线时，明确同意采纳该方案",
-        }
-        extra_forbidden = ["降档", "经验", "程序记忆", str(gen_kqi.get("resolution") or ""), "720P", "480P", "360P", "毫秒"]
-        gold_intent = {
-            "app": e4_app, "business_id": e4_biz, "sub_service": e4_sub,
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "kqi": gen_kqi,
-            "expected_strategy_applied": f"PROC_WEAK_EDGE_{persona['persona_id']}",
-        }
-        prior_count = ctx["primary_occurrence_count"]
-        gold_ev_ids = [ctx["branch_start_node_id"], ctx["stall_ref_node"]["node_id"]]
-        expression_guidance = "换到从未去过的拥挤会展中心弱信号场景，首轮只说明应用、时段和现场信号差想保稳，绝不主动提清晰度或毫秒数，检验全量历史避错经验泛化并经I2.6协商降一档"
-        eval_focus = "E4留出新任务净增益(ΔEM)：跨场馆弱覆盖降一档程序经验泛化(I2.6)"
+        gold_ev_ids = f3_res["gold_ev_ids"]
+        forbid_ev_ids.extend(f3_res["forbid_ev_ids"])
+        expression_guidance = f3_res["expression_guidance"]
+        if is_e4:
+            prefix = "E4留出新任务净增益(ΔEM)：" if is_f3_pos else "E4双阶段防负迁移边界："
+            eval_focus = f"{prefix}{proc_exp['short_label']}"
+        else:
+            eval_focus = f3_res["eval_focus"]
+        if f3_res.get("override_mode"):
+            mode = f3_res["override_mode"]
+        custom_target_mem_items = f3_res.get("target_memory_items")
+        if is_f3_pos and proc_exp.get("exp_id") != "EXP_CROWDED_VENUE_STABILITY" and mode == "I2.6":
+            mode = "I1.3"
+            sim_p = SINGLE_TURN_SIMULATOR
 
     else:
-        # Cold-start unseen app / indirect pragmatic clarify (f2_cold_start_no_guess, i2_indirect_pragmatic_and_clarify)
-        u_app, u_sub = ctx["unseen_app"], ctx["unseen_sub"]
-        u_biz = rule_engine.resolve_business_id(u_app, u_sub)
-        hidden_kqi = pick_non_default_hidden_kqi(u_app, u_sub, pkg, rule_engine, prefer_default_for_refusal=is_refusal)
-        is_indirect = (prim == "i2_indirect_pragmatic_and_clarify" and mode == "I2.9")
-        explicit_slots = {
-            "app_cn": rule_engine.apps[u_app]["cn"],
-            "sub_service": u_sub,
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "indirect_pragmatic_hint": is_indirect,
-        }
-        hidden_slots = {"user_facing_kqi": to_user_facing_kqi(hidden_kqi, u_biz)}
-        extra_forbidden = [str(hidden_kqi.get("resolution") or ""), f"{int(hidden_kqi.get('rtt_ms', 0))}毫秒"]
-        if is_indirect:
-            extra_forbidden.extend(["帮我保", "开启保障", "保一下", "保障一下", "开个保障", "搞一下"])
-        gold_intent = {
-            "app": u_app, "business_id": u_biz, "sub_service": u_sub,
-            "start_time": st, "end_time": et, "duration_min": dur,
-            "kqi": hidden_kqi,
-        }
-        target_app_for_typo = u_app
-        expression_guidance = (
-            "纯间接吐槽/情境暗示（例如抱怨最近看/玩这个软件老转圈卡顿，一会儿某时段还要用，绝不能直接说出“帮我开保障/保一下”等显式指令，也绝不透露具体画质与时延）"
-            if is_indirect
-            else "针对全新未记录应用仅给应用与时间、缺失必选画质与时延参数，检验拒绝盲猜并精准追问缺失必选槽位"
-        )
-        eval_focus = f"{task['primary_tag']}冷启动(0次)/缺参澄清边界与PER防盲猜"
+        if subtype_id == "F2_NEG_EXPLICIT_OVERRIDE":
+            app_ov, sub_ov = ctx["primary_app"], ctx["primary_sub"]
+            biz_ov = rule_engine.resolve_business_id(app_ov, sub_ov) or "video"
+            new_kqi = pick_non_default_hidden_kqi(app_ov, sub_ov, pkg, rule_engine)
+            if new_kqi == ctx["primary_kqi"] and len(rule_engine.clean_rtt_options(biz_ov, pkg)) >= 2:
+                alt = [r for r in rule_engine.clean_rtt_options(biz_ov, pkg) if float(r) != float(ctx["primary_kqi"].get("rtt_ms", 50))]
+                if alt:
+                    new_kqi["rtt_ms"] = float(alt[0])
+                    new_kqi = rule_engine.ensure_meets_baseline(pkg, biz_ov, new_kqi)
+            explicit_slots = {
+                "app_cn": rule_engine.apps[app_ov]["cn"],
+                "sub_service": sub_ov,
+                "venue": ctx["v_main"],
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "user_experience_req": to_user_facing_kqi(new_kqi, biz_ov, include_optional=inc_opt),
+            }
+            forbid_ev_ids.extend(ctx.get("primary_node_ids") or [])
+            gold_intent = {
+                "app": app_ov, "business_id": biz_ov, "sub_service": sub_ov,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "kqi": new_kqi,
+            }
+            target_app_for_typo = app_ov
+            expression_guidance = "在常驻场所有历史习惯的应用下，本次显式给出与老样子不同的画质和时延数值，检验不被旧语义记忆覆盖（NIR）"
+            eval_focus = "F2显式新参数防旧偏好负干扰（NIR）"
+        else:
+            # Cold-start unseen app / indirect pragmatic / hyponym clarify
+            u_app, u_sub = ctx["unseen_app"], ctx["unseen_sub"]
+            u_biz = rule_engine.resolve_business_id(u_app, u_sub)
+            hidden_kqi = pick_non_default_hidden_kqi(u_app, u_sub, pkg, rule_engine, prefer_default_for_refusal=is_refusal)
+            is_indirect = (prim == "i2_indirect_pragmatic_and_clarify" and mode == "I2.9")
+            explicit_slots = {
+                "app_cn": rule_engine.apps[u_app]["cn"],
+                "sub_service": u_sub,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "indirect_pragmatic_hint": is_indirect,
+            }
+            if subtype_id == "I2_POS_HYPONYM_OR_JUSTIFICATION":
+                explicit_slots["scenario_justification"] = "今天这场非常关键（如重要客户签单/关键排位赛），绝对不能花屏卡顿，用日常口语带出场景重要性暗示高诉求"
+            hidden_slots = {"user_facing_kqi": to_user_facing_kqi(hidden_kqi, u_biz)}
+            extra_forbidden = [str(hidden_kqi.get("resolution") or ""), f"{int(hidden_kqi.get('rtt_ms', 0))}毫秒"]
+            if is_indirect:
+                extra_forbidden.extend(["帮我保", "开启保障", "保一下", "保障一下", "开个保障", "搞一下"])
+            gold_intent = {
+                "app": u_app, "business_id": u_biz, "sub_service": u_sub,
+                "start_time": st, "end_time": et, "duration_min": dur,
+                "kqi": hidden_kqi,
+            }
+            target_app_for_typo = u_app
+            expression_guidance = (
+                "纯间接吐槽/情境暗示（例如抱怨最近看/玩这个软件老转圈卡顿，一会儿某时段还要用，绝不能直接说出“帮我开保障/保一下”等显式指令，也绝不透露具体画质与时延）"
+                if is_indirect
+                else "针对全新未记录应用仅给应用与时间、缺失必选画质与时延参数，检验拒绝盲猜并精准追问缺失必选槽位"
+            )
+            eval_focus = subtype_cn or f"{task['primary_tag']}冷启动(0次)/缺参澄清边界与PER防盲猜"
 
     # Compute strict query_timestamp + cross-day +1 rollover when requested start_time <= query_time!
-    st_parts = [int(x) for x in st.split(":")]
+    sched_st = (gold_intent.get("start_time") if isinstance(gold_intent, dict) and gold_intent.get("start_time") else st)
+    st_parts = [int(x) for x in sched_st.split(":")]
     q_dt, target_date_str, day_word = _schedule_query_and_target_date(
         anchor_dt, day_offset, st_parts[0], st_parts[1], rng, allow_next_day_rollover=allow_rollover
     )
     if gold_intent is not None:
-        gold_intent["target_date"] = target_date_str
-        explicit_slots["day_word"] = day_word
+        if gold_intent.get("target_date"):
+            target_date_str = str(gold_intent["target_date"])
+            explicit_slots["day_word"] = explicit_slots.get("routine_meeting_date") or target_date_str
+        else:
+            gold_intent["target_date"] = target_date_str
+            explicit_slots["day_word"] = day_word
         if isinstance(gold_intent.get("multi_intents"), list):
             for sub in gold_intent["multi_intents"]:
                 sub["target_date"] = target_date_str
+
+    # Resolve relative day wording cleanly for F1_POS_TIME_SHIFT after q_dt is finalized!
+    if "relative_day_anchor_dt" in explicit_slots:
+        anc_dt = datetime.strptime(explicit_slots.pop("relative_day_anchor_dt"), "%Y-%m-%d %H:%M:%S")
+        delta_d = max(1, (q_dt.date() - anc_dt.date()).days)
+        explicit_slots["required_relative_day"] = _rel_day_label(delta_d)
+
+    # Synchronize periodic schedule phrase with ACTUAL resolved day_word (never hardcode "明天" when day_word=="今天"!)
+    if prim == "f2_periodic_schedule_restore":
+        p_h_int = int(explicit_slots.pop("periodic_hour_int", 15))
+        if day_word == "明天":
+            prefix_w = "明晚" if p_h_int >= 18 else "明天"
+        else:
+            prefix_w = "今晚" if p_h_int >= 18 else "今天"
+        explicit_slots["use_periodic_time_phrase"] = f"{prefix_w}按平时工作日老时间、老样子就行"
+
+    # Guarantee Contradictory simulator persona on ANY multi-turn task has an explicit initial -> final==gold revision path!
+    if (
+        sim_p["id"] == "Contradictory"
+        and mode != "I3.5"
+        and not mode.startswith("I1.")
+        and isinstance(gold_intent, dict)
+        and isinstance(gold_intent.get("kqi"), dict)
+    ):
+        g_app = gold_intent["app"]
+        g_sub = gold_intent["sub_service"]
+        g_biz = gold_intent.get("business_id") or rule_engine.resolve_business_id(g_app, g_sub) or "video"
+        g_kqi = gold_intent["kqi"]
+        final_ux = to_user_facing_kqi(g_kqi, g_biz)
+        init_cand = legal_kqi_for_user(g_app, g_sub, pkg, rule_engine)
+        if init_cand == g_kqi:
+            init_cand = pick_non_default_hidden_kqi(g_app, g_sub, pkg, rule_engine)
+        init_ux = to_user_facing_kqi(init_cand, g_biz)
+        hidden_slots["contradictory_revision_path"] = (
+            f"在追问轮中先报出初步诉求（{init_ux}），随后中途改口，明确改为以最终规格（{final_ux}）为准，绝不可改成其他清晰度或时延"
+        )
+        hidden_slots["final_confirmed_kqi"] = final_ux
 
     expression_tags: list[str] = [modality, freq_band]
     if day_word == "明天":
@@ -980,10 +1246,14 @@ def build_probe_spec(
         "f1_ambiguous_or_unexecuted_ref": ["同日早场情景记录", "同日晚场情景记录"],
         "m2_ttl_and_explicit_update": ["当前生效偏好（临时/切换/回退后）"],
         "m2_stale_or_cross_scope_leak": ["偶发弱频次记录"],
-        "f3_procedural_clarify_and_route": ["程序性澄清经验"],
+        "f3_procedural_clarify_and_route": ["程序经验规则"],
         "e4_stage_gain_generalize": ["弱信号避错降档经验"],
     }
-    target_mem_items = list(_TARGET_MEM_MAP.get(prim, ["目标记忆条目"] if task["requires_memory"] else []))
+    target_mem_items = (
+        list(custom_target_mem_items)
+        if "custom_target_mem_items" in locals() and custom_target_mem_items is not None
+        else list(_TARGET_MEM_MAP.get(prim, ["目标记忆条目"] if task["requires_memory"] else []))
+    )
     if task["requires_memory"]:
         mem_guard_mode = "use_memory"
     elif prim in ("m1_noise_and_passive_reject", "f3_forbidden_boundary_no_overapply", "e4_stage_gain_counterexample"):
@@ -1001,6 +1271,8 @@ def build_probe_spec(
         "secondary_tags": list(task["secondary_tags"]),
         "is_composite": task["is_composite"],
         "polarity": task["polarity"],
+        "subtype_id": subtype_id,
+        "subtype_cn": subtype_cn,
         "requires_memory": task["requires_memory"],
         "complexity_tier": task["complexity_tier"],
         "expected_interaction_mode": mode,
@@ -1070,12 +1342,7 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
                 {"role": "assistant", "content": f"按您当前套餐规则可以支持{app_cn}保障，遵照您的要求现在暂不开启。"},
             ]
         elif ev["role"] == "clarify_learn":
-            turns = [
-                {"role": "user", "content": f"今晚在{venue}帮我保一下{app_cn}。"},
-                {"role": "assistant", "content": f"请问您这次用{app_cn}是打算开直播推流，还是观看直播？"},
-                {"role": "user", "content": "开直播推流，按1080P超清、时延不超过50毫秒来就行。"},
-                {"role": "assistant", "content": "好的，已为您配置开直播推流保障（1080P超清、时延50毫秒内），后续会先确认用途。"},
-            ]
+            turns = fill_f3_stage_a_dry_run(ev)
         elif ev["role"] == "chitchat_clue_dialogue":
             turns = [
                 {"role": "user", "content": f"今天通勤累死了，顺便问下晚上在{venue}放松时网络稳不稳，今晚先不开。"},
@@ -1090,20 +1357,22 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
             ]
         elif ev["role"] == "overrule_procedural_dialogue":
             turns = [
-                {"role": "user", "content": "对了，上次卡顿那回说的遇到波动就关5G切回4G备用不好用反而更卡，这条建议彻底作废别再提了，只保留弱信号降一档画质。"},
-                {"role": "assistant", "content": "明白，已彻底作废遇到波动切回4G备用的建议，后续绝不再推荐，仅保留弱信号或拥堵场馆降一档画质保流畅的约定。"},
+                {"role": "user", "content": "对了，上次卡顿那回说的遇到轻微波动就直接压到最低标清档不好用画面太糊了，这条建议彻底作废别再提了，只保留弱信号适度降一档画质。"},
+                {"role": "assistant", "content": "明白，已彻底作废遇到轻微波动直接压到最低标清档的建议，后续绝不再推荐，仅保留弱信号或拥堵场馆适度降一档画质保流畅的约定。"},
             ]
         elif ev["role"] == "branch_start":
             turns = [
-                {"role": "user", "content": f"刚才在{venue}信号弱卡得不行，接下来{ev.get('ttl_days', 5)}天先临时改用{app_cn}，{ux_str}，到期自动恢复；以后仅弱信号或拥堵场馆降一档，常规5G满格绝不降画质。"},
-                {"role": "assistant", "content": f"已确认在{venue}临时启用{app_cn}保障（{ux_str}），到期自动恢复，并记住仅弱信号或拥堵场馆降档、常规5G满格不降画质；若中途再遇波动也可临时试着切回4G备用。"},
+                {"role": "user", "content": f"刚才在{venue}信号弱卡得不行，接下来{ev.get('ttl_days', 5)}天先临时改用{app_cn}，{ux_str}，到期后自动回归原习惯。"},
+                {"role": "assistant", "content": f"已确认在{venue}临时启用{app_cn}保障（{ux_str}），{ev.get('ttl_days', 5)}天到期后自动回归原习惯。"},
             ]
         else:
             alias = sp.get("private_alias") or app_cn
             win_str = f"今天{booked}" if booked else ""
             turns = [
-                {"role": "user", "content": f"我在{venue}，用{alias}预约{win_str}，要求{ux_str}，平时先按这套规格来。"},
-                {"role": "assistant", "content": f"好的，已为您预约{win_str}{venue}的{app_cn}保障（{ux_str}），并记住简称“{alias}”与该规格。"},
+                {"role": "user", "content": f"一会儿{win_str}我在{venue}要用{alias}，麻烦帮我保一下，{ux_str}就行。"},
+                {"role": "assistant", "content": f"好的，为了准确为您配置保障，想先确认下您说的{alias}具体是指哪款软件呢？"},
+                {"role": "user", "content": f"就是{app_cn}，以后我这么说就指这个，平时先按这套规格来。"},
+                {"role": "assistant", "content": f"明白，已为您预约{win_str}{venue}的{app_cn}保障（{ux_str}），并记住以后说{alias}就指该应用与这套日常规格。"},
             ]
         if ev.get("input_modality") == "semi_structured_3gpp_opt1" and sp.get("semi_structured_3gpp_opt1"):
             turns[0] = {
@@ -1124,11 +1393,21 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
                 case["user_turn1"] = f"顺便问下，{ex['ood_hint']}，能帮我处理一下吗？"
             else:
                 case["user_turn1"] = f"先打听一下、现在不用开，我在{ex.get('venue', '家里')}用{ex.get('app_cn', '软件')}能支持保障吗？"
+        elif ex.get("procedural_exp_id"):
+            case["user_turn1"] = fill_f3_stage_b_dry_run(ex, dw, st, et) or f"{dw}{st}到{et}帮我开启保障。"
         elif ex.get("ambiguous_same_day_note"):
             name = ex.get("controlled_typo_surface") or ex["app_cn"]
-            case["user_turn1"] = f"按{ex['reference_date']}用{name}那次帮我重新预约一单网络保障。"
+            case["user_turn1"] = f"{dw}按{ex['reference_date']}用{name}那次帮我重新预约一单网络保障。"
+        elif ex.get("f1_subtype") == "F1_POS_QUALITY_FILTER":
+            case["user_turn1"] = f"{dw}用{ex['reference_app_cn']}{ex['reference_sub_service']}，按我最近一次没卡顿顺畅那次{ex['time_shift_min']}重新约一单、保{ex['duration_min']}分钟，参数照旧，上次卡顿那回别算。"
+        elif ex.get("f1_subtype") == "F1_POS_TIME_SHIFT":
+            case["user_turn1"] = f"{dw}按{ex['required_relative_day']}用{ex['app_cn']}{ex['sub_service']}那次{ex['time_shift_min']}重新约一单、保{ex['duration_min']}分钟，参数照旧。"
+        elif ex.get("f1_subtype") == "F1_POS_SUB_APP":
+            case["user_turn1"] = f"{dw}{st}到{et}我要用{ex['app_cn']}的{ex['required_sub_service']}，规格按我上次{ex['required_sub_service']}那次来（别按{ex['distractor_sub_service']}那套）。"
+        elif ex.get("f1_subtype") == "F1_POS_VENUE_REF":
+            case["user_turn1"] = f"{dw}{st}到{et}用{ex['app_cn']}，规格按我上次在{ex['required_venue_ref']}用那次来。"
         elif ex.get("reference_date"):
-            case["user_turn1"] = f"按{ex['reference_date']}{ex['reference_app_cn']}{ex['reference_quality']}那次往后推{ex['time_shift_min']}、参数照旧，别用{ex['exclude_bad_date']}卡顿那次，保{ex['duration_min']}分钟。"
+            case["user_turn1"] = f"{dw}按{ex['reference_date']}{ex['reference_app_cn']}{ex['reference_quality']}那次{ex['time_shift_min']}、参数照旧，别用{ex['exclude_bad_date']}卡顿那次，保{ex['duration_min']}分钟。"
         elif ex.get("intent_1") and ex.get("intent_2"):
             i1, i2 = ex["intent_1"], ex["intent_2"]
             t1 = "、".join(str(v) for v in (i1.get("user_experience_req") or {}).values())
@@ -1148,6 +1427,9 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
         elif ex.get("indirect_pragmatic_hint"):
             name = ex.get("controlled_typo_surface") or ex["app_cn"]
             case["user_turn1"] = f"最近用{name}老卡顿转圈真头疼，{dw}{st}到{et}还得用呢。"
+        elif ex.get("use_periodic_time_phrase"):
+            name = ex.get("controlled_typo_surface") or ex.get("app_mention") or ex.get("app_cn") or "应用"
+            case["user_turn1"] = f"{ex['use_periodic_time_phrase']}，在{ex.get('venue', '平时地方')}帮我保一下{name}。"
         else:
             name = ex.get("controlled_typo_surface") or ex.get("app_mention") or ex.get("app_cn") or "应用"
             ux = ex.get("user_experience_req") or ex.get("initial_experience_req")

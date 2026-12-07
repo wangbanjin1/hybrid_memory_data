@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, BookOpen, Database, SunMoon, User, Wrench } from 'lucide-react';
-import { api, RunListItem } from './api';
+import { BarChart3, BookOpen, Database, LogOut, ShieldCheck, SunMoon, UserCheck, Wrench } from 'lucide-react';
+import { api, AuthUser, RunListItem, SessionCapabilities, setAdminToken } from './api';
+import { LoginGate } from './components/LoginGate';
 import { CoverageAndDimensionsPage } from './pages/CoverageAndDimensionsPage';
 import { DatasetHubPage } from './pages/DatasetHubPage';
 import { ParadigmStudioPage } from './pages/ParadigmStudioPage';
@@ -14,138 +15,349 @@ const RELEASE_CN: Record<string, string> = {
   Released: '正式发布',
 };
 
+const AUTH_STORAGE_KEY = 'evalbench_auth_session_v2';
+
+function readInitialUrlParams(): { run: string; tab: NavTab; caseId: string } {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const rawTab = sp.get('tab');
+    const validTab: NavTab =
+      rawTab === 'qa' || rawTab === 'coverage' || rawTab === 'hub' || rawTab === 'paradigm' ? rawTab : 'hub';
+    const caseId = sp.get('case') || '';
+    return {
+      run: sp.get('run') || '',
+      tab: caseId ? 'qa' : validTab,
+      caseId,
+    };
+  } catch {
+    return { run: '', tab: 'hub', caseId: '' };
+  }
+}
+
 export function App() {
-  const [tab, setTab] = useState<NavTab>('qa');
+  const initialParams = readInitialUrlParams();
+  const [tab, setTab] = useState<NavTab>(initialParams.tab);
   const [theme, setTheme] = useState<'parchment' | 'github'>('github');
-  const [reviewer, setReviewer] = useState(() => localStorage.getItem('evalbench_reviewer') || '');
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(AUTH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.employee_id) return parsed as AuthUser;
+      }
+    } catch {
+      // ignore corrupted storage
+    }
+    return null;
+  });
+  const [session, setSession] = useState<SessionCapabilities>({
+    admin_required: false,
+    is_admin: false,
+    github: { configured: false, repo: '', repo_url: '' },
+    public_base_url: '',
+  });
+  const [sessionLoaded, setSessionLoaded] = useState(false);
+
   const [runs, setRuns] = useState<RunListItem[]>([]);
-  const [activeRunId, setActiveRunId] = useState('');
+  const [activeRunId, setActiveRunId] = useState(initialParams.run);
   const [qaJumpQuery, setQaJumpQuery] = useState('');
+  const [pendingDeepLinkCase, setPendingDeepLinkCase] = useState(initialParams.caseId);
+  const [urlCaseId, setUrlCaseId] = useState(initialParams.caseId);
+
+  const loadSession = useCallback(async () => {
+    try {
+      const s = await api.getSession();
+      setSession(s);
+      if (s.admin_required && !s.is_admin) {
+        setAdminToken(null);
+        setAuthUser((prev) => {
+          if (prev && prev.display_name === '管理员') {
+            sessionStorage.removeItem(AUTH_STORAGE_KEY);
+            return null;
+          }
+          return prev;
+        });
+      }
+      return s;
+    } catch {
+      return null;
+    } finally {
+      setSessionLoaded(true);
+    }
+  }, []);
 
   const loadRuns = useCallback(async () => {
     const res = await api.listRuns();
     setRuns(res.items);
     setActiveRunId((prev) => {
       if (prev && res.items.some((r) => r.run_id === prev)) return prev;
-      const pref = res.items.find((r) => r.run_id === 'batch_01_minimal_6u') || res.items[0];
-      return pref?.run_id || '';
+      return res.items[0]?.run_id || '';
     });
   }, []);
 
   useEffect(() => {
-    void loadRuns();
-  }, [loadRuns]);
+    void loadSession();
+  }, [loadSession]);
+
+  useEffect(() => {
+    if (sessionLoaded && authUser) {
+      void loadRuns();
+    }
+  }, [sessionLoaded, authUser, loadRuns]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  function updateReviewer(val: string) {
-    setReviewer(val);
-    localStorage.setItem('evalbench_reviewer', val);
+  useEffect(() => {
+    if (!authUser) return;
+    try {
+      const sp = new URLSearchParams();
+      if (activeRunId) sp.set('run', activeRunId);
+      if (tab) sp.set('tab', tab);
+      if (tab === 'qa' && urlCaseId) sp.set('case', urlCaseId);
+      const next = `${window.location.pathname}?${sp.toString()}`;
+      window.history.replaceState(null, '', next);
+    } catch {
+      // ignore history errors
+    }
+  }, [authUser, activeRunId, tab, urlCaseId]);
+
+  async function handleLoginSuccess(user: AuthUser, isAdminLogin: boolean) {
+    if (!isAdminLogin) {
+      setAdminToken(null);
+    }
+    setAuthUser(user);
+    sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+    sessionStorage.setItem('evalbench_reviewer', user.label);
+    await loadSession();
+    await loadRuns();
   }
 
+  function handleLogout() {
+    setAdminToken(null);
+    setAuthUser(null);
+    setRuns([]);
+    sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    void loadSession();
+  }
+
+  if (!authUser) {
+    return (
+      <LoginGate
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'parchment' ? 'github' : 'parchment'))}
+        onLoginSuccess={(u, isAdm) => void handleLoginSuccess(u, isAdm)}
+      />
+    );
+  }
+
+  const isAdmin = sessionLoaded && (!session.admin_required || session.is_admin);
+  const reviewerLabel = authUser.label || authUser.employee_id;
+  const reviewerId = authUser.employee_id;
+  const activeRun = runs.find((r) => r.run_id === activeRunId);
+
+  const navItems = [
+    ['hub', `批次下载与管理 (${runs.length})`, Database],
+    ['qa', isAdmin ? '质检与编辑' : '数据浏览与反馈', Wrench],
+    ['coverage', '覆盖与维度', BarChart3],
+    ['paradigm', '范式与规则', BookOpen],
+  ] as const;
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <header
-        className="sticky top-0 z-30 border-b px-5 py-2.5 flex flex-wrap items-center justify-between gap-3"
+    <div className="min-h-screen flex flex-col md:flex-row">
+      {/* 左侧主导航栏 */}
+      <aside
+        className="w-full md:w-[196px] shrink-0 border-b md:border-b-0 md:border-r flex flex-col justify-between md:sticky md:top-0 md:h-screen z-30"
         style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
       >
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="font-extrabold text-base tracking-tight" style={{ color: 'var(--accent)' }}>
-            混合记忆与意图评测工作台
+        <div className="p-3.5 space-y-4">
+          <div className="px-1.5">
+            <div className="font-extrabold text-[13.5px] leading-snug tracking-tight" style={{ color: 'var(--accent)' }}>
+              记忆意图数据集构建
+            </div>
+            <div className="text-[11px] mt-0.5 flex items-center gap-1.5" style={{ color: 'var(--muted)' }}>
+              <span>EvalBench Studio</span>
+              <span className={`pill text-[10px] py-0 px-1.5 ${isAdmin ? 'pill-ok' : 'pill-gray'}`}>
+                {isAdmin ? '管理员' : '普通用户'}
+              </span>
+            </div>
           </div>
-          <select
-            className="inp-soft font-mono text-xs"
-            value={activeRunId}
-            onChange={(e) => setActiveRunId(e.target.value)}
-            title="切换当前查看的数据批次"
-          >
-            {runs.map((r) => (
-              <option key={r.run_id} value={r.run_id}>
-                {r.run_id}（{r.total_users}人/{r.total_sessions}题 · {RELEASE_CN[r.release_status] || r.release_status}）
-              </option>
-            ))}
-          </select>
+
+          <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible">
+            {navItems.map(([id, label, Icon]) => {
+              const active = tab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTab(id)}
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left shrink-0 border-0"
+                  style={
+                    active
+                      ? { background: 'var(--accent-soft)', color: 'var(--accent)' }
+                      : { background: 'transparent', color: 'var(--text)' }
+                  }
+                >
+                  <Icon size={15} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 text-xs">
-            <User size={13} style={{ color: 'var(--muted)' }} />
-            <input
-              className="inp-soft w-28 py-1 text-xs"
-              placeholder="审阅人姓名..."
-              value={reviewer}
-              onChange={(e) => updateReviewer(e.target.value)}
+        {/* 左下角：当前账号身份与角色切换 */}
+        <div className="hidden md:block p-3 border-t space-y-2" style={{ borderColor: 'var(--border)', background: 'var(--sub)' }}>
+          <div className="flex items-center gap-1.5 text-xs font-mono font-bold truncate" title={`当前账号：${reviewerLabel}`}>
+            {isAdmin ? (
+              <ShieldCheck size={13} style={{ color: 'var(--ok-fg)' }} />
+            ) : (
+              <UserCheck size={13} style={{ color: 'var(--accent)' }} />
+            )}
+            <span className="truncate">{reviewerLabel}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              className="btn-soft py-1 px-2 text-[11px] flex-1 justify-center"
+              onClick={handleLogout}
+              title="退出并切换普通用户或管理员账号"
+            >
+              <LogOut size={12} /> 切换账号
+            </button>
+            <button
+              type="button"
+              className="btn-soft py-1 px-2 text-[11px]"
+              onClick={() => setTheme((t) => (t === 'parchment' ? 'github' : 'parchment'))}
+              title={theme === 'parchment' ? '切换简洁主题' : '切换暖阳米纸'}
+            >
+              <SunMoon size={13} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* 右侧主区域：顶部纯批次上下文条 + 主内容 */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header
+          className="sticky top-0 z-20 border-b px-4 h-12 flex items-center justify-between gap-3"
+          style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="text-xs font-semibold shrink-0" style={{ color: 'var(--muted)' }}>
+              当前批次
+            </span>
+            <select
+              className="inp-soft font-mono text-xs py-1 min-w-[210px]"
+              value={activeRunId}
+              onChange={(e) => {
+                setActiveRunId(e.target.value);
+                setPendingDeepLinkCase('');
+                setUrlCaseId('');
+              }}
+              title="切换当前查看的数据批次"
+            >
+              {runs.length === 0 ? (
+                <option value="">暂无可访问批次</option>
+              ) : (
+                runs.map((r) => (
+                  <option key={r.run_id} value={r.run_id}>
+                    {r.run_id}
+                  </option>
+                ))
+              )}
+            </select>
+            {activeRun && (
+              <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+                <span className="pill pill-gray">
+                  {activeRun.total_users} 人 · {activeRun.total_sessions} 题
+                </span>
+                <span
+                  className={`pill ${
+                    activeRun.release_status === 'Released'
+                      ? 'pill-ok'
+                      : activeRun.release_status === 'Verified'
+                      ? 'pill-blue'
+                      : 'pill-gray'
+                  }`}
+                >
+                  {RELEASE_CN[activeRun.release_status] || activeRun.release_status}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex md:hidden items-center gap-1.5">
+            <span className={`pill text-[11px] font-mono ${isAdmin ? 'pill-ok' : 'pill-blue'}`}>
+              {isAdmin ? '管理员' : reviewerLabel}
+            </span>
+            <button type="button" className="btn-soft py-1 px-2 text-xs" onClick={handleLogout}>
+              切换
+            </button>
+            <button
+              type="button"
+              className="btn-soft py-1 px-2 text-xs"
+              onClick={() => setTheme((t) => (t === 'parchment' ? 'github' : 'parchment'))}
+            >
+              <SunMoon size={13} />
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 w-full px-4 py-3">
+          {tab === 'qa' && (
+            <QaWorkbenchPage
+              runId={activeRunId}
+              reviewer={reviewerLabel}
+              reviewerId={reviewerId}
+              canEdit={isAdmin}
+              githubConfigured={session.github.configured}
+              initialQuery={qaJumpQuery}
+              initialCaseId={pendingDeepLinkCase}
+              onRequestReviewer={handleLogout}
+              onSelectCaseChange={setUrlCaseId}
+              onDataMutated={loadRuns}
             />
-          </div>
-          <button
-            className="btn-soft py-1 text-xs"
-            onClick={() => setTheme((t) => (t === 'parchment' ? 'github' : 'parchment'))}
-          >
-            <SunMoon size={13} /> {theme === 'parchment' ? '切换简洁主题' : '切换暖阳米纸'}
-          </button>
-        </div>
-      </header>
-
-      <nav
-        className="sticky top-[49px] z-20 border-b px-5 py-2 flex items-center gap-2 overflow-x-auto"
-        style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}
-      >
-        {(
-          [
-            ['qa', '质检与在线编辑', Wrench],
-            ['coverage', '当前批次覆盖与维度维护', BarChart3],
-            ['hub', `数据批次管理与生成 (${runs.length})`, Database],
-            ['paradigm', '范式与业务规则', BookOpen],
-          ] as const
-        ).map(([id, label, Icon]) => (
-          <button
-            key={id}
-            className={tab === id ? 'btn-accent' : 'btn-soft'}
-            onClick={() => setTab(id)}
-          >
-            <Icon size={14} /> {label}
-          </button>
-        ))}
-      </nav>
-
-      <main className="flex-1 w-full max-w-[1780px] mx-auto px-5 py-5">
-        {tab === 'qa' && (
-          <QaWorkbenchPage
-            runId={activeRunId}
-            reviewer={reviewer}
-            initialQuery={qaJumpQuery}
-            onDataMutated={loadRuns}
-          />
-        )}
-        {tab === 'coverage' && (
-          <CoverageAndDimensionsPage
-            runId={activeRunId}
-            onJumpQaQuery={(query) => {
-              setQaJumpQuery(query);
-              setTab('qa');
-            }}
-          />
-        )}
-        {tab === 'hub' && (
-          <DatasetHubPage
-            runs={runs}
-            reviewer={reviewer}
-            onRefresh={loadRuns}
-            onOpenQa={(rid) => {
-              setActiveRunId(rid);
-              setQaJumpQuery('');
-              setTab('qa');
-            }}
-            onOpenCoverage={(rid) => {
-              setActiveRunId(rid);
-              setTab('coverage');
-            }}
-          />
-        )}
-        {tab === 'paradigm' && <ParadigmStudioPage />}
-      </main>
+          )}
+          {tab === 'coverage' && (
+            <CoverageAndDimensionsPage
+              runId={activeRunId}
+              onJumpQaQuery={(query) => {
+                setQaJumpQuery(query);
+                setPendingDeepLinkCase('');
+                setUrlCaseId('');
+                setTab('qa');
+              }}
+            />
+          )}
+          {tab === 'hub' && (
+            <DatasetHubPage
+              runs={runs}
+              reviewer={reviewerLabel}
+              reviewerId={reviewerId}
+              isAdmin={isAdmin}
+              adminRequired={session.admin_required}
+              githubConfigured={session.github.configured}
+              onRefresh={loadRuns}
+              onOpenQa={(rid) => {
+                setActiveRunId(rid);
+                setQaJumpQuery('');
+                setPendingDeepLinkCase('');
+                setUrlCaseId('');
+                setTab('qa');
+              }}
+              onOpenCoverage={(rid) => {
+                setActiveRunId(rid);
+                setTab('coverage');
+              }}
+              onRequestReviewer={handleLogout}
+              onOpenAdminUnlock={handleLogout}
+            />
+          )}
+          {tab === 'paradigm' && <ParadigmStudioPage readOnly={!isAdmin} />}
+        </main>
+      </div>
     </div>
   );
 }

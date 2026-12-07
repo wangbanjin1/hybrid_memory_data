@@ -17,11 +17,17 @@ class ReleaseUpdateRequest(BaseModel):
     owner: str = Field(default="", max_length=64)
 
 
+class EmployeeLoginRequest(BaseModel):
+    employee_id: str = Field(..., min_length=2, max_length=64)
+    display_name: str = Field(default="", max_length=64)
+
+
 class QaReviewUpsertRequest(BaseModel):
     status: ReviewStatus = ""
     taxonomy: str = Field(default="", max_length=64)
     note: str = Field(default="", max_length=2000)
     reviewer: str = Field(default="", max_length=64)
+    reviewer_id: str = Field(default="", max_length=64)
 
 
 class StageBCaseEditRequest(BaseModel):
@@ -151,5 +157,22 @@ class PersonaExpressionUpsertRequest(BaseModel):
     target_cn: str = Field(..., min_length=1, max_length=120)
     enabled: bool = True
     expressions: list[str] = Field(default_factory=list)
+
+
+class AdminLoginRequest(BaseModel):
+    username: str = Field(default="admin", max_length=64)
+    password: str = Field(..., min_length=1, max_length=256)
+
+
+class GitHubIssueSubmitRequest(BaseModel):
+    scope_type: Literal["batch", "case"] = "batch"
+    case_id: str = Field(default="", max_length=80)
+    linked_case_ids: list[str] = Field(default_factory=list, max_length=200)
+    taxonomy: str = Field(default="", max_length=64)
+    note: str = Field(default="", max_length=8000)
+    exported_markdown: str = Field(default="", max_length=24000)
+    reviewer: str = Field(default="", max_length=64)
+    reviewer_id: str = Field(default="", max_length=64)
+
 
 

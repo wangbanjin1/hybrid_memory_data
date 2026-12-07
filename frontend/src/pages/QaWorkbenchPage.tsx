@@ -1,14 +1,31 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ArrowDownRight, Copy, Edit3, FileText, GitCommitHorizontal, Layers, ListFilter, Search, Users, X } from 'lucide-react';
-import { api, QaReview, StageBCaseRecord, UserDetail } from '../api';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowDownRight,
+  Edit3,
+  ExternalLink,
+  GitCommitHorizontal,
+  HelpCircle,
+  Layers,
+  Search,
+  Send,
+  X,
+} from 'lucide-react';
+import { api, GitHubIssueRecord, QaReview, StageBCaseRecord, UserDetail } from '../api';
 import { CaseCard } from '../components/CaseCard';
 import { CaseEditorModal } from '../components/CaseEditorModal';
+import { GitHubIssueModal } from '../components/GitHubIssueModal';
 import { StageADialogueEditorModal } from '../components/StageADialogueEditorModal';
 
 interface Props {
   runId: string;
   reviewer: string;
+  reviewerId?: string;
+  canEdit?: boolean;
+  githubConfigured?: boolean;
   initialQuery?: string;
+  initialCaseId?: string;
+  onRequestReviewer?: () => void;
+  onSelectCaseChange?: (caseId: string) => void;
   onDataMutated: () => void;
 }
 
@@ -41,7 +58,18 @@ const CHANGE_BADGE_CLS: Record<string, string> = {
   proc_inv: 'pill-err',
 };
 
-export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMutated }: Props) {
+export function QaWorkbenchPage({
+  runId,
+  reviewer,
+  reviewerId = '',
+  canEdit = true,
+  githubConfigured = false,
+  initialQuery = '',
+  initialCaseId = '',
+  onRequestReviewer,
+  onSelectCaseChange,
+  onDataMutated,
+}: Props) {
   const [viewMode, setViewMode] = useState<'triage' | 'user'>('triage');
   const [overview, setOverview] = useState<Record<string, any> | null>(null);
 
@@ -60,6 +88,7 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
     items: [],
   });
   const [focusedIdx, setFocusedIdx] = useState(-1);
+  const handledDeepLinkRef = useRef('');
 
   // User deep-inspect state
   const [activeUid, setActiveUid] = useState('');
@@ -69,11 +98,12 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
   const [activeSnapLabel, setActiveSnapLabel] = useState('StageA_End');
   const [highlightedNodeId, setHighlightedNodeId] = useState('');
 
-  // Modals
+  // GitHub issues & Modals
+  const [githubIssues, setGithubIssues] = useState<GitHubIssueRecord[]>([]);
+  const [showBatchIssueModal, setShowBatchIssueModal] = useState(false);
+  const [issueToast, setIssueToast] = useState<{ msg: string; url: string } | null>(null);
   const [editingCase, setEditingCase] = useState<StageBCaseRecord | null>(null);
   const [editingStageA, setEditingStageA] = useState<Record<string, any> | null>(null);
-  const [exportMd, setExportMd] = useState<string | null>(null);
-  const [copiedMd, setCopiedMd] = useState(false);
 
   useEffect(() => {
     if (initialQuery) {
@@ -85,12 +115,28 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
   }, [initialQuery]);
 
   useEffect(() => {
+    if (initialCaseId && handledDeepLinkRef.current !== initialCaseId) {
+      setViewMode('triage');
+    }
+  }, [initialCaseId]);
+
+  useEffect(() => {
     const t = window.setTimeout(() => {
       setDebouncedQ(q);
       setPage(1);
     }, 200);
     return () => window.clearTimeout(t);
   }, [q]);
+
+  const loadGithubIssues = useCallback(async () => {
+    if (!runId) return;
+    try {
+      const res = await api.listGitHubIssues(runId);
+      setGithubIssues(res.items || []);
+    } catch {
+      setGithubIssues([]);
+    }
+  }, [runId]);
 
   const loadOverview = useCallback(async () => {
     if (!runId) return;
@@ -106,13 +152,37 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
       review_filter: reviewFilter,
       modality,
       multi_only: multiOnly,
+      reviewer_id: reviewFilter === 'mine' ? reviewerId : '',
       q: debouncedQ,
       page,
-      page_size: 20,
+      page_size: 100,
     });
     setTriageRes(res);
-    setFocusedIdx(-1);
-  }, [runId, severity, reviewFilter, modality, multiOnly, debouncedQ, page]);
+    if (initialCaseId && handledDeepLinkRef.current !== initialCaseId) {
+      const exactIdx = res.items.findIndex((c) => c.case_id === initialCaseId);
+      if (exactIdx >= 0) {
+        handledDeepLinkRef.current = initialCaseId;
+        setFocusedIdx(exactIdx);
+        window.setTimeout(() => {
+          document.getElementById(`qitem-${initialCaseId}`)?.scrollIntoView({ block: 'nearest' });
+        }, 40);
+        return;
+      }
+      if (res.total_pages > 1 && debouncedQ === '') {
+        handledDeepLinkRef.current = initialCaseId;
+        setQ(initialCaseId);
+        setDebouncedQ(initialCaseId);
+        setPage(1);
+        return;
+      }
+      handledDeepLinkRef.current = initialCaseId;
+    }
+    setFocusedIdx((prev) => {
+      if (res.items.length === 0) return -1;
+      if (prev >= 0 && prev < res.items.length) return prev;
+      return 0;
+    });
+  }, [runId, severity, reviewFilter, modality, multiOnly, reviewerId, debouncedQ, page, initialCaseId]);
 
   const loadUser = useCallback(async () => {
     if (!runId || !activeUid) return;
@@ -127,6 +197,7 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
   useEffect(() => {
     setActiveUid('');
     void loadOverview();
+    void loadGithubIssues();
   }, [runId]);
 
   useEffect(() => {
@@ -148,22 +219,32 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
       if (k === 'j' || k === 'k') {
         e.preventDefault();
         setFocusedIdx((prev) => {
-          const nxt = k === 'j' ? Math.min(items.length - 1, prev + 1) : Math.max(0, prev - 1);
+          const base = prev < 0 ? 0 : prev;
+          const nxt = k === 'j' ? Math.min(items.length - 1, base + 1) : Math.max(0, base - 1);
           const cid = items[nxt]?.case_id;
-          if (cid) document.getElementById(`case-${cid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (cid) {
+            document.getElementById(`qitem-${cid}`)?.scrollIntoView({ block: 'nearest' });
+            if (viewMode === 'user') {
+              document.getElementById(`case-${cid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
           return nxt;
         });
       } else if ((k === '1' || k === '2') && focusedIdx >= 0 && items[focusedIdx]) {
+        if (!reviewerId && onRequestReviewer) {
+          onRequestReviewer();
+          return;
+        }
         const cur = items[focusedIdx];
         const nextSt = k === '1' ? (cur.review.status === 'ok' ? '' : 'ok') : cur.review.status === 'issue' ? '' : 'issue';
-        api.upsertReview(runId, cur.case_id, { ...cur.review, status: nextSt, reviewer }).then((res) => {
+        api.upsertReview(runId, cur.case_id, { ...cur.review, status: nextSt, reviewer, reviewer_id: reviewerId }).then((res) => {
           handleReviewUpdated(cur.case_id, res.review);
         });
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [viewMode, triageRes.items, userDetail, focusedIdx, editingCase, editingStageA, runId, reviewer]);
+  }, [viewMode, triageRes.items, userDetail, focusedIdx, editingCase, editingStageA, runId, reviewer, reviewerId, onRequestReviewer]);
 
   function applyLocalReview(c: StageBCaseRecord, review: QaReview): StageBCaseRecord {
     const autoSev = c.audit.auto_severity || c.audit.severity;
@@ -215,11 +296,19 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
     }, 40);
   }
 
-  async function handleExportMd() {
-    const res = await api.exportReviews(runId);
-    setExportMd(res.markdown);
-    setCopiedMd(false);
-  }
+  const activeTriageIdx = focusedIdx >= 0 && focusedIdx < triageRes.items.length ? focusedIdx : 0;
+  const activeTriageCase = triageRes.items[activeTriageIdx] || null;
+
+  useEffect(() => {
+    if (runId && viewMode === 'triage' && activeTriageCase) {
+      onSelectCaseChange?.(activeTriageCase.case_id);
+    }
+  }, [runId, viewMode, activeTriageCase?.case_id, onSelectCaseChange]);
+
+  const batchIssue = useMemo(
+    () => githubIssues.find((it) => it.scope_type === 'batch') || null,
+    [githubIssues]
+  );
 
   if (!runId) {
     return <div className="surface-card p-6 text-sm">请先在顶部选择一个评测批次。</div>;
@@ -231,125 +320,236 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
   const activeStep = evolution.find((s) => s.checkpoint_label === activeSnapLabel) || evolution[evolution.length - 1];
   const rawActiveSnap = userDetail?.multi_point_snapshots.find((s) => s.checkpoint_label === activeSnapLabel);
 
+  const myRevRow = (overview?.reviewers_summary || []).find((r: any) => r.employee_id === reviewerId);
+  const myReviewedCount = myRevRow ? Number(myRevRow.reviewed || 0) : 0;
+
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-2.5">
-        <div className="surface-card p-3">
-          <div className="text-xs" style={{ color: 'var(--muted)' }}>当前批次总题量</div>
-          <div className="text-xl font-bold">{revCnt.total} 题</div>
-        </div>
-        <div className="surface-card p-3">
-          <div className="text-xs" style={{ color: 'var(--muted)' }}>红 · 硬错</div>
-          <div className="text-xl font-bold" style={{ color: 'var(--err-fg)' }}>{sevCnt.red} 题</div>
-        </div>
-        <div className="surface-card p-3">
-          <div className="text-xs" style={{ color: 'var(--muted)' }}>黄 · 边界待确认</div>
-          <div className="text-xl font-bold" style={{ color: 'var(--warn-fg)' }}>{sevCnt.yellow} 题</div>
-        </div>
-        <div className="surface-card p-3">
-          <div className="text-xs" style={{ color: 'var(--muted)' }}>绿 · 常规抽检</div>
-          <div className="text-xl font-bold" style={{ color: 'var(--ok-fg)' }}>{sevCnt.green} 题</div>
-        </div>
-        <div className="surface-card p-3">
-          <div className="text-xs" style={{ color: 'var(--muted)' }}>已持久化复核</div>
-          <div className="text-xl font-bold" style={{ color: 'var(--accent)' }}>
-            {revCnt.reviewed} / {revCnt.total}
+    <div className="space-y-3">
+      {issueToast && (
+        <div
+          className="surface-card px-4 py-2.5 flex items-center justify-between gap-2 text-xs"
+          style={{ borderColor: 'var(--ok-bd)', background: 'var(--ok-bg)', color: 'var(--ok-fg)' }}
+        >
+          <span className="font-semibold">{issueToast.msg}</span>
+          <div className="flex items-center gap-2">
+            <a className="btn-soft py-0.5 px-2 text-xs no-underline" href={issueToast.url} target="_blank" rel="noreferrer">
+              <ExternalLink size={12} /> 前往 GitHub 查看
+            </a>
+            <button type="button" className="btn-soft py-0.5 px-1.5" onClick={() => setIssueToast(null)}>
+              <X size={12} />
+            </button>
           </div>
         </div>
-        <div className="surface-card p-3">
-          <div className="text-xs" style={{ color: 'var(--muted)' }}>标为问题</div>
-          <div className="text-xl font-bold" style={{ color: 'var(--err-fg)' }}>{revCnt.issues} 题</div>
-        </div>
-      </div>
+      )}
+      {/* 合并后的单行聚焦工具条：视图下拉 + 提示 + 可点击分级计数 + 精准筛选 + 搜索 + 导出 */}
+      <div className="surface-card px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>审阅方式</span>
+            <select
+              className="inp-soft text-xs py-1 font-semibold"
+              value={viewMode}
+              onChange={(e) => setViewMode(e.target.value as 'triage' | 'user')}
+              title="切换质检视图：聚焦队列审阅适合快速逐题审核，按用户深检适合串行核对单个用户的记忆演进链路"
+            >
+              <option value="triage">问题会话列表审阅</option>
+              <option value="user">用户粒度审阅（画像→演进→载体→考题）</option>
+            </select>
+            <span
+              className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded"
+              style={{ color: 'var(--muted)' }}
+              title={
+                viewMode === 'triage'
+                  ? '按红→黄→绿排序逐题审核；点右侧红/黄/已审标签可直接筛选；快捷键 J/K 切题、1 通过、2 问题'
+                  : '在左侧先选定一个用户，再按 1~5 内部大纲从画像、记忆演进、底层载体流到考题完整核查'
+              }
+            >
+              <HelpCircle size={12} />
+              <span className="hidden xl:inline">
+                {viewMode === 'triage'
+                  ? '红→黄→绿排序 · 点击右侧状态标签快速筛选'
+                  : '先选左侧用户，再按 1~5 大纲核对完整记忆链路'}
+              </span>
+            </span>
+          </div>
 
-      <div className="surface-card p-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <button className={viewMode === 'triage' ? 'btn-accent' : 'btn-soft'} onClick={() => setViewMode('triage')}>
-            <ListFilter size={14} /> 异常优先审核队列（红→黄→绿）
-          </button>
-          <button className={viewMode === 'user' ? 'btn-accent' : 'btn-soft'} onClick={() => setViewMode('user')}>
-            <Users size={14} /> 按用户深检（配置表 → 记忆演进 → 载体定位 → 评测题）
-          </button>
+          {viewMode === 'triage' && (
+            <>
+              <span className="mx-0.5 h-4 w-px inline-block" style={{ background: 'var(--border)' }} />
+              <button
+                type="button"
+                className={`pill cursor-pointer ${severity === 'all' && reviewFilter === 'all' ? 'pill-blue' : 'pill-gray'}`}
+                onClick={() => { setSeverity('all'); setReviewFilter('all'); setPage(1); }}
+              >
+                全 {revCnt.total}
+              </button>
+              <button
+                type="button"
+                className={`pill cursor-pointer ${severity === 'red' ? 'pill-err' : sevCnt.red > 0 ? 'pill-err' : 'pill-gray'}`}
+                onClick={() => { setSeverity(severity === 'red' ? 'all' : 'red'); setPage(1); }}
+              >
+                红 {sevCnt.red}
+              </button>
+              <button
+                type="button"
+                className={`pill cursor-pointer ${severity === 'red_yellow' ? 'pill-warn' : 'pill-gray'}`}
+                onClick={() => { setSeverity(severity === 'red_yellow' ? 'all' : 'red_yellow'); setPage(1); }}
+                title="筛选红+黄待确认"
+              >
+                黄 {sevCnt.yellow}
+              </button>
+              <span className="pill pill-ok">绿 {sevCnt.green}</span>
+              <button
+                type="button"
+                className={`pill cursor-pointer ${reviewFilter === 'mine' ? 'pill-blue' : 'pill-gray'}`}
+                onClick={() => { setReviewFilter(reviewFilter === 'mine' ? 'all' : 'mine'); setPage(1); }}
+                title="只看当前工号已审/批注"
+              >
+                已审 {revCnt.reviewed}/{revCnt.total} · 我 {myReviewedCount}
+              </button>
+              <select className="inp-soft text-xs py-1" value={reviewFilter} onChange={(e) => { setReviewFilter(e.target.value); setPage(1); }}>
+                <option value="all">状态:全部</option>
+                <option value="unreviewed">未复核</option>
+                <option value="mine">我的批注</option>
+                <option value="issue">标为问题({revCnt.issues})</option>
+                <option value="ok">已通过</option>
+              </select>
+              <select className="inp-soft text-xs py-1" value={modality} onChange={(e) => { setModality(e.target.value); setPage(1); }}>
+                <option value="all">模态:全部</option>
+                <option value="opt1">半结构化</option>
+                <option value="nl">自然语言</option>
+              </select>
+              <button className={multiOnly ? 'btn-accent py-1 px-2 text-xs' : 'btn-soft py-1 px-2 text-xs'} onClick={() => { setMultiOnly((v) => !v); setPage(1); }}>
+                多意图
+              </button>
+            </>
+          )}
         </div>
-        <div className="flex items-center gap-2 text-xs">
-          <span className="pill pill-gray">快捷键：J/K 切题 · 1 通过 · 2 问题</span>
-          <button className="btn-soft" onClick={handleExportMd}>
-            <FileText size={14} /> 导出分类修订清单
+
+        <div className="flex items-center gap-2 flex-1 min-w-[180px] max-w-md justify-end">
+          {viewMode === 'triage' && (
+            <div className="relative flex-1 max-w-xs">
+              <Search size={13} className="absolute left-2.5 top-2" style={{ color: 'var(--muted)' }} />
+              <input
+                className="inp-soft pl-7 w-full text-xs"
+                placeholder="搜题号 / 子题型 / 用户 / 关键词..."
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+          )}
+          <span className="hidden 2xl:inline pill pill-gray text-[11px]">J/K 切题 · 1/2 判题</span>
+          {batchIssue && (
+            <a
+              href={batchIssue.issue_url}
+              target="_blank"
+              rel="noreferrer"
+              className={`pill no-underline shrink-0 ${batchIssue.issue_state === 'closed' ? 'pill-gray' : 'pill-purple'}`}
+              title={`本批主 Issue：${batchIssue.issue_title}`}
+            >
+              <ExternalLink size={11} /> #{batchIssue.issue_number} · {batchIssue.issue_state === 'closed' ? '已关闭' : '处理中'}
+            </a>
+          )}
+          <button
+            type="button"
+            className="btn-accent py-1 px-2.5 text-xs shrink-0"
+            onClick={() => setShowBatchIssueModal(true)}
+            title="查看当前已批注题目与导出清单，并统一发送至本批 GitHub Issue"
+          >
+            <Send size={13} /> 批注汇总 / 发 Issue{revCnt.issues > 0 ? ` (${revCnt.issues})` : ''}
           </button>
         </div>
       </div>
 
       {viewMode === 'triage' ? (
-        <div className="space-y-3">
-          <div className="surface-card p-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {[
-                ['all', '全部'],
-                ['red', `红·硬错 (${sevCnt.red})`],
-                ['red_yellow', `红+黄 (${sevCnt.red + sevCnt.yellow})`],
-              ].map(([k, lbl]) => (
-                <button
-                  key={k}
-                  className={severity === k ? 'btn-accent py-1 text-xs' : 'btn-soft py-1 text-xs'}
-                  onClick={() => { setSeverity(k); setPage(1); }}
-                >
-                  {lbl}
-                </button>
-              ))}
-              <select className="inp-soft text-xs py-1" value={reviewFilter} onChange={(e) => { setReviewFilter(e.target.value); setPage(1); }}>
-                <option value="all">复核状态：全部</option>
-                <option value="unreviewed">仅未复核</option>
-                <option value="issue">仅标为问题</option>
-                <option value="ok">仅已通过</option>
-              </select>
-              <select className="inp-soft text-xs py-1" value={modality} onChange={(e) => { setModality(e.target.value); setPage(1); }}>
-                <option value="all">输入模态：全部</option>
-                <option value="opt1">仅半结构化</option>
-                <option value="nl">仅自然语言</option>
-              </select>
-              <button className={multiOnly ? 'btn-accent py-1 text-xs' : 'btn-soft py-1 text-xs'} onClick={() => { setMultiOnly((v) => !v); setPage(1); }}>
-                多意图
-              </button>
-            </div>
-            <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-2" style={{ color: 'var(--muted)' }} />
-              <input
-                className="inp-soft pl-7 w-56 text-xs"
-                placeholder="搜索题号 / 用户 / 关键词..."
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-              />
-            </div>
-          </div>
+        triageRes.items.length === 0 ? (
+          <div className="surface-card p-6 text-sm" style={{ color: 'var(--muted)' }}>当前筛选条件下无匹配样本。</div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-3.5 items-start">
+            {/* 左栏：紧凑题单导航队列，一屏定位 12~15 题 */}
+            <aside className="surface-card overflow-hidden lg:sticky lg:top-[58px] flex flex-col lg:max-h-[calc(100vh-120px)]">
+              <div className="px-3 py-2 border-b flex items-center justify-between text-xs" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
+                <span className="font-bold">题单 {activeTriageIdx + 1} / {triageRes.items.length}（共 {triageRes.total} 题）</span>
+                {triageRes.total_pages > 1 && (
+                  <div className="flex items-center gap-1">
+                    <button className="btn-soft py-0.5 px-1.5 text-[11px]" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>上页</button>
+                    <button className="btn-soft py-0.5 px-1.5 text-[11px]" disabled={page >= triageRes.total_pages} onClick={() => setPage((p) => p + 1)}>下页</button>
+                  </div>
+                )}
+              </div>
+              <div className="overflow-y-auto p-1.5 space-y-1 flex-1">
+                {triageRes.items.map((c, idx) => {
+                  const isSel = idx === activeTriageIdx;
+                  const s = c.audit.severity;
+                  const dotCol = s === 'red' ? 'var(--err-fg)' : s === 'yellow' ? 'var(--warn-fg)' : 'var(--ok-fg)';
+                  return (
+                    <button
+                      key={c.case_id}
+                      id={`qitem-${c.case_id}`}
+                      type="button"
+                      onClick={() => setFocusedIdx(idx)}
+                      className="w-full text-left px-2.5 py-2 rounded-lg border transition-colors cursor-pointer"
+                      style={
+                        isSel
+                          ? { background: 'var(--accent-soft)', borderColor: 'var(--accent)' }
+                          : { background: 'transparent', borderColor: 'transparent' }
+                      }
+                    >
+                      <div className="flex items-center justify-between gap-1 text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 font-mono font-bold">
+                          <span className="w-2 h-2 rounded-full inline-block shrink-0" style={{ background: dotCol }} />
+                          {c.case_id}
+                        </span>
+                        <span className="font-bold shrink-0">
+                          {c.review.status === 'ok' ? (
+                            <span style={{ color: 'var(--ok-fg)' }}>✓ 已过</span>
+                          ) : c.review.status === 'issue' ? (
+                            <span style={{ color: 'var(--err-fg)' }}>⚠ 问题</span>
+                          ) : (
+                            <span style={{ color: 'var(--muted)' }}>待审</span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-semibold truncate mt-0.5" style={{ color: 'var(--accent)' }}>
+                        {c.primary_cn}{c.subtype_cn ? ` · ${c.subtype_cn}` : ''}
+                      </div>
+                      <div className="text-[11px] truncate mt-0.5" style={{ color: 'var(--muted)' }}>
+                        {c.user_turn1}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
 
-          <div className="flex items-center justify-between text-xs" style={{ color: 'var(--muted)' }}>
-            <button className="btn-soft" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>上一页</button>
-            <span>共 {triageRes.total} 题 · 第 {triageRes.page} / {triageRes.total_pages} 页</span>
-            <button className="btn-soft" disabled={page >= triageRes.total_pages} onClick={() => setPage((p) => p + 1)}>下一页</button>
+            {/* 右栏：当前单题聚焦审阅舞台 */}
+            <div className="min-w-0">
+              {activeTriageCase && (
+                <CaseCard
+                  key={activeTriageCase.case_id}
+                  runId={runId}
+                  item={activeTriageCase}
+                  reviewer={reviewer}
+                  reviewerId={reviewerId}
+                  canEdit={canEdit}
+                  focused
+                  showUserJump
+                  hasPrev={activeTriageIdx > 0}
+                  hasNext={activeTriageIdx < triageRes.items.length - 1}
+                  onPrevCase={() => setFocusedIdx(Math.max(0, activeTriageIdx - 1))}
+                  onNextCase={() => setFocusedIdx(Math.min(triageRes.items.length - 1, activeTriageIdx + 1))}
+                  onJumpUser={(uid) => { setActiveUid(uid); setViewMode('user'); }}
+                  onReviewUpdated={handleReviewUpdated}
+                  onOpenEditor={setEditingCase}
+                  onRequestReviewer={onRequestReviewer}
+                />
+              )}
+            </div>
           </div>
-
-          <div className="space-y-3">
-            {triageRes.items.map((c, idx) => (
-              <CaseCard
-                key={c.case_id}
-                runId={runId}
-                item={c}
-                reviewer={reviewer}
-                focused={focusedIdx === idx}
-                showUserJump
-                onJumpUser={(uid) => { setActiveUid(uid); setViewMode('user'); }}
-                onReviewUpdated={handleReviewUpdated}
-                onOpenEditor={setEditingCase}
-              />
-            ))}
-            {triageRes.items.length === 0 && (
-              <div className="surface-card p-6 text-sm" style={{ color: 'var(--muted)' }}>当前筛选条件下无匹配样本。</div>
-            )}
-          </div>
-        </div>
+        )
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-4 items-start">
-          <aside className="surface-card p-3 space-y-1.5 lg:sticky lg:top-20 max-h-[82vh] overflow-y-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-[195px_minmax(0,1fr)] gap-3.5 items-start">
+          <aside className="surface-card p-2.5 space-y-1.5 lg:sticky lg:top-[58px] max-h-[calc(100vh-80px)] overflow-y-auto">
             <div className="text-xs font-bold px-1 mb-2" style={{ color: 'var(--muted)' }}>
               用户列表（{(overview?.users || []).length} 人）
             </div>
@@ -380,8 +580,44 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
 
           {userDetail && (
             <div className="min-w-0 space-y-4">
+              {/* 吸顶内部大纲：一键定位 1~5 模块，避免长页面反复滚动 */}
+              <div
+                className="surface-card px-3 py-2 sticky top-[49px] z-20 flex flex-wrap items-center justify-between gap-2 shadow-sm"
+                style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
+              >
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="font-bold mr-1" style={{ color: 'var(--muted)' }}>
+                    {userDetail.persona_id} 大纲：
+                  </span>
+                  {([
+                    ['user-sec-1', '1. 画像与题单'],
+                    ...((userDetail.causal_memory_design || []).length > 0 ? [['user-sec-2', '2. 因果与记忆设计']] : []),
+                    ['user-sec-3', '3. 时间演进脉络'],
+                    ['user-sec-4', `4. 底层载体流 (${userDetail.stage_a_events.length})`],
+                    ['user-sec-5', `5. 评测题 (${userDetail.cases.length})`],
+                  ] as [string, string][]).map(([secId, label]) => (
+                    <button
+                      key={secId}
+                      className="btn-soft py-1 px-2.5 text-xs"
+                      onClick={() => {
+                        const el = document.getElementById(secId);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  className="btn-soft py-1 px-2 text-[11px]"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                >
+                  ↑ 回顶部
+                </button>
+              </div>
+
               {/* 第 1 层（顶层）：用户画像、故事线配置与预分配评测题单 */}
-              <div className="surface-card p-4 space-y-3">
+              <div id="user-sec-1" className="surface-card p-4 space-y-3 scroll-mt-32">
                 <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
                   1. 用户配置表与故事线规划（{userDetail.persona_id} · {userDetail.partition} 分区）
                 </h3>
@@ -534,8 +770,8 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                           const srcCnt = (c.gold_evidence_node_ids || []).length;
                           const ckptCnMap: Record<string, string> = {
                             Stage1_Freeze: '阶段一冻结',
-                            During_TTL: '临时调整期内',
-                            After_TTL: '临时调整到期后',
+                            During_TTL: '短期临时偏好生效期',
+                            After_TTL: '短期偏好到期回归后',
                             Migration_Mid: '自然切换过渡中',
                             Migration_Promoted: '自然切换完成',
                             StageA_End: '全历史结束',
@@ -590,7 +826,7 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
 
               {/* 第 2 层：因果设计总表（定评测维度 → 应该有什么事件 → 应该形成怎样的记忆） */}
               {(userDetail.causal_memory_design || []).length > 0 && (
-                <div className="surface-card p-4 space-y-2.5">
+                <div id="user-sec-2" className="surface-card p-4 space-y-2.5 scroll-mt-32">
                   <div>
                     <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
                       2. 记忆设计因果链（按时间先后：定好评测维度 → 历史事件安排 → 形成的目标记忆）
@@ -693,14 +929,14 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
               )}
 
               {/* 第 3 层：记忆真值随时间演进时间轴（点击证据直达下方载体） */}
-              <div className="surface-card p-4 space-y-3">
+              <div id="user-sec-3" className="surface-card p-4 space-y-3 scroll-mt-32">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
                       3. 记忆真值随时间演进脉络（按时间节点观察目标记忆如何生效、变更与失效）
                     </h3>
                     <div className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
-                      按关键时间节点逐段展示记忆的新增、提炼、临时生效、到期回退、隐式迁移与推翻作废，以及每一项变化对应的底层载体节点。
+                      按关键时间节点逐段展示记忆的新增、提炼、短期临时生效、到期回归原习惯、习惯自然切换与推翻作废，以及每一项变化对应的底层载体节点。
                     </div>
                   </div>
                 </div>
@@ -723,7 +959,7 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                           <span className="pill pill-gray">{st.timestamp}</span>
                         </div>
                         <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-                          切点：
+                          截至节点：
                           <button
                             className="font-mono underline bg-transparent border-0 cursor-pointer p-0 mx-0.5"
                             style={{ color: 'var(--accent)' }}
@@ -742,8 +978,8 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                               <div key={ci} className="surface-card p-2 space-y-1">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span className={`pill ${CHANGE_BADGE_CLS[ch.kind] || 'pill-gray'}`}>{ch.tag}</span>
-                                  {(ch.driven_by_dimensions || []).length > 0 && (
-                                    <span className="pill pill-gray">← 驱动维度：{ch.driven_by_dimensions.join('/')}</span>
+                                  {(ch.driven_by_dimensions_cn || ch.driven_by_dimensions || []).length > 0 && (
+                                    <span className="pill pill-gray">← 驱动维度：{(ch.driven_by_dimensions_cn || ch.driven_by_dimensions).join('、')}</span>
                                   )}
                                   <span className="font-semibold break-all">{ch.title}</span>
                                 </div>
@@ -763,6 +999,22 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                                   </div>
                                 )}
                               </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {st.filtered_noise?.length > 0 && (
+                          <div className="pt-1 border-t flex flex-wrap items-center gap-1" style={{ borderColor: 'var(--border)' }}>
+                            <span className="text-[11px]" style={{ color: 'var(--muted)' }}>本阶段拦截未入偏好：</span>
+                            {st.filtered_noise.map((fn: any) => (
+                              <button
+                                key={fn.node_id}
+                                className="pill pill-gray cursor-pointer"
+                                title={`点击定位到被过滤节点 ${fn.node_id}`}
+                                onClick={(e) => { e.stopPropagation(); jumpToStageANode(fn.node_id); }}
+                              >
+                                {fn.node_id.replace(`${userDetail.persona_id}_`, '')} {fn.reason}
+                              </button>
                             ))}
                           </div>
                         )}
@@ -790,7 +1042,7 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                 {activeStep && (
                   <div className="surface-sub p-3.5 space-y-2.5 text-xs">
                     <div className="flex items-center justify-between flex-wrap gap-2">
-                      <strong>当前选中切点记忆全景：{activeStep.checkpoint_cn}（{activeStep.timestamp}）</strong>
+                      <strong>当前选中时间节点记忆全景：{activeStep.checkpoint_cn}（{activeStep.timestamp}）</strong>
                       <span style={{ color: 'var(--muted)' }}>点击下方任意载体编号可立即定位到第 3 层原始单据或对话</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -902,7 +1154,7 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
               </div>
 
               {/* 第 4 层（底层载体明细）：Stage A 原始单据与对话 + 配合核对 + 三联核对 */}
-              <div className="surface-card p-4">
+              <div id="user-sec-4" className="surface-card p-4 scroll-mt-32">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
                     4. 底层历史载体流（{userDetail.stage_a_events.length} 条）· 单据与对话配合明细
@@ -938,10 +1190,22 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                       ))}
                     </div>
                     <div className="space-y-2 max-h-[560px] overflow-y-auto pr-1">
-                      {userDetail.stage_a_events
+                      {(() => {
+                        const coopById = new Map((userDetail.coop_rows || []).map((r: any) => [r.node_id, r]));
+                        return userDetail.stage_a_events
                         .filter((e) => streamCarrierFilter === 'all' || e.carrier === streamCarrierFilter)
                         .map((ev) => {
                           const isHi = highlightedNodeId === ev.node_id;
+                          const coopInfo: any = coopById.get(ev.node_id);
+                          const roleTag = coopInfo?.role_tag || (ev.carrier === 'ticket' ? '常规习惯累积单' : ev.role);
+                          const isNoiseTag = ev.role === 'short_ticket_noise' || ev.role === 'parallel_unrelated_ticket' || ev.role === 'hypothetical_consult';
+                          const rolePillCls = ev.run_status === 'stalling'
+                            ? 'pill-err'
+                            : isNoiseTag
+                              ? 'pill-warn'
+                              : (roleTag.includes('印证') || roleTag.includes('规律') || roleTag.includes('沉淀') || roleTag.includes('覆盖') || roleTag.includes('澄清'))
+                                ? 'pill-ok'
+                                : 'pill-purple';
                           return ev.carrier === 'dialogue' ? (
                             <div
                               key={ev.node_id}
@@ -955,12 +1219,21 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span className="pill pill-blue">{ev.input_modality === 'semi_structured_3gpp_opt1' ? '半结构化对话' : '自然语言对话'}</span>
-                                  <code>{ev.node_id}</code> · <strong>{ev.role}</strong> · {ev.timestamp} · {ev.venue}
+                                  <span className={`pill ${rolePillCls}`}>{roleTag}</span>
+                                  <code>{ev.node_id}</code> · {ev.timestamp} · {ev.venue}
                                 </div>
-                                <button className="btn-soft py-0.5 px-2 text-[11px]" onClick={() => setEditingStageA(ev)}>
-                                  <Edit3 size={11} /> 编辑对话
-                                </button>
+                                {canEdit && (
+                                  <button className="btn-soft py-0.5 px-2 text-[11px]" onClick={() => setEditingStageA(ev)}>
+                                    <Edit3 size={11} /> 编辑对话
+                                  </button>
+                                )}
                               </div>
+                              {coopInfo?.purpose && (
+                                <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                                  <strong>作用：</strong>{coopInfo.purpose}
+                                  {coopInfo.pairing && coopInfo.pairing !== '-' && ` ｜ 联动：${coopInfo.pairing}`}
+                                </div>
+                              )}
                               {(ev.dialogue_turns || []).map((t: any, idx: number) => {
                                 const raw = String(t.content || '');
                                 let parsedOpt1: Record<string, any> | null = null;
@@ -1009,15 +1282,22 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                                   <span className={`pill ${ev.run_status === 'stalling' ? 'pill-err' : 'pill-gray'}`}>
                                     网元单据{ev.run_status === 'stalling' ? '·卡顿异常' : ''}
                                   </span>
+                                  <span className={`pill ${rolePillCls}`}>{roleTag}</span>
                                   <code>{ev.node_id}</code> · <strong>{ev.app}</strong> ({ev.sub_service}) · 运行 {ev.ticket_payload?.start_time}～{(ev.ticket_payload?.end_time || '').slice(11, 16) || '-'}（{ev.ticket_payload?.duration_min}分钟）
                                   {(ev.ticket_payload?.uploaded_at || ev.uploaded_at) && (
                                     <span className="pill pill-gray">上报入库 {(ev.ticket_payload?.uploaded_at || ev.uploaded_at).slice(5, 16)}</span>
                                   )}
                                 </div>
                                 <span className="pill pill-blue">
-                                  {ev.ticket_payload?.rat_type} · 基站 {ev.ticket_payload?.cell_id}
+                                  {ev.ticket_payload?.signal_quality || ev.ticket_payload?.rat_type || '信号正常'} · 基站 {ev.ticket_payload?.cell_id}
                                 </span>
                               </div>
+                              {coopInfo?.purpose && (
+                                <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                                  <strong>作用：</strong>{coopInfo.purpose}
+                                  {coopInfo.pairing && coopInfo.pairing !== '-' && ` ｜ 联动：${coopInfo.pairing}`}
+                                </div>
+                              )}
                               {ev.mos_audit ? (
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <span className={`pill ${ev.mos_audit.reasonable ? 'pill-ok' : 'pill-err'}`}>
@@ -1046,7 +1326,8 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                               </details>
                             </div>
                           );
-                        })}
+                        });
+                      })()}
                     </div>
                   </div>
                 )}
@@ -1056,7 +1337,7 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                     <table className="data-table">
                       <thead>
                         <tr>
-                          <th>节点 / 切点</th>
+                          <th>载体节点 / 阶段</th>
                           <th>载体</th>
                           <th>该事件作用定位</th>
                           <th>与前后对话/单据配合方式</th>
@@ -1145,7 +1426,7 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
               </div>
 
               {/* 第 5 层：Stage B 评测题 */}
-              <div className="space-y-3">
+              <div id="user-sec-5" className="space-y-3 scroll-mt-32">
                 <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
                   5. 评测题与在线编辑（共 {userDetail.cases.length} 题）
                 </h3>
@@ -1155,9 +1436,12 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
                     runId={runId}
                     item={c}
                     reviewer={reviewer}
+                    reviewerId={reviewerId}
+                    canEdit={canEdit}
                     focused={focusedIdx === idx}
                     onReviewUpdated={handleReviewUpdated}
                     onOpenEditor={setEditingCase}
+                    onRequestReviewer={onRequestReviewer}
                   />
                 ))}
               </div>
@@ -1166,7 +1450,42 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
         </div>
       )}
 
-      {editingCase && (
+      {showBatchIssueModal && (
+        <GitHubIssueModal
+          runId={runId}
+          mode="batch"
+          existingIssue={batchIssue}
+          reviewer={reviewer}
+          reviewerId={reviewerId}
+          githubConfigured={githubConfigured}
+          onRequestReviewer={() => onRequestReviewer?.()}
+          onJumpToCase={(cid) => {
+            setShowBatchIssueModal(false);
+            setViewMode('triage');
+            const idx = triageRes.items.findIndex((c) => c.case_id === cid);
+            if (idx >= 0) {
+              setFocusedIdx(idx);
+            } else {
+              setQ(cid);
+              setDebouncedQ(cid);
+              setPage(1);
+            }
+          }}
+          onSubmitted={(issue, meta) => {
+            setShowBatchIssueModal(false);
+            void loadGithubIssues();
+            const actionTxt = meta.created
+              ? `已创建本批 GitHub Issue #${issue.issue_number}`
+              : meta.reopened
+              ? `已重新打开 GitHub Issue #${issue.issue_number} 并追加本批评论`
+              : `已追加本批评论到 GitHub Issue #${issue.issue_number}`;
+            setIssueToast({ msg: actionTxt, url: issue.issue_url });
+          }}
+          onClose={() => setShowBatchIssueModal(false)}
+        />
+      )}
+
+      {editingCase && canEdit && (
         <CaseEditorModal
           runId={runId}
           item={editingCase}
@@ -1185,26 +1504,6 @@ export function QaWorkbenchPage({ runId, reviewer, initialQuery = '', onDataMuta
           onClose={() => setEditingStageA(null)}
           onSaved={handleEditedRefresh}
         />
-      )}
-
-      {exportMd !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="surface-card w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'var(--border)', background: 'var(--sub)' }}>
-              <strong>分类修订清单（Markdown · 已持久化 SQLite）</strong>
-              <div className="flex gap-2">
-                <button
-                  className="btn-accent py-1 text-xs"
-                  onClick={() => { navigator.clipboard.writeText(exportMd); setCopiedMd(true); }}
-                >
-                  <Copy size={13} /> {copiedMd ? '已复制' : '一键复制'}
-                </button>
-                <button className="btn-soft" onClick={() => setExportMd(null)}><X size={14} /></button>
-              </div>
-            </div>
-            <pre className="code-panel m-4 p-3 flex-1 overflow-auto">{exportMd}</pre>
-          </div>
-        </div>
       )}
     </div>
   );

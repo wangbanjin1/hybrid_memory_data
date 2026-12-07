@@ -1,13 +1,36 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BarChart3, BookOpen, CheckCircle2, Copy, Download, KeyRound, Play, RefreshCw, Search, Tag, Wrench, X } from 'lucide-react';
-import { api, RunListItem } from '../api';
+import {
+  BarChart3,
+  BookOpen,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  KeyRound,
+  Lock,
+  Play,
+  RefreshCw,
+  Search,
+  Send,
+  Tag,
+  Wrench,
+  X,
+} from 'lucide-react';
+import { api, DownloadInfo, GitHubIssueRecord, GitSyncResult, GitSyncStatus, RunListItem } from '../api';
+import { GitHubIssueModal } from '../components/GitHubIssueModal';
 
 interface Props {
   runs: RunListItem[];
   reviewer: string;
+  reviewerId?: string;
+  isAdmin?: boolean;
+  adminRequired?: boolean;
+  githubConfigured?: boolean;
   onRefresh: () => void;
   onOpenQa: (runId: string) => void;
   onOpenCoverage: (runId: string) => void;
+  onRequestReviewer?: () => void;
+  onOpenAdminUnlock?: () => void;
 }
 
 const RELEASE_CN: Record<string, string> = {
@@ -23,13 +46,37 @@ const JOB_STATUS_CN: Record<string, string> = {
   failed: '失败',
 };
 
-export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCoverage }: Props) {
+export function DatasetHubPage({
+  runs,
+  reviewer,
+  reviewerId = '',
+  isAdmin = true,
+  adminRequired = false,
+  githubConfigured = false,
+  onRefresh,
+  onOpenQa,
+  onOpenCoverage,
+  onRequestReviewer,
+  onOpenAdminUnlock,
+}: Props) {
   const [statusFilter, setStatusFilter] = useState<'all' | 'Draft' | 'Verified' | 'Released'>('all');
   const [q, setQ] = useState('');
   const [cardData, setCardData] = useState<Record<string, any> | null>(null);
+  const [downloadInfo, setDownloadInfo] = useState<DownloadInfo | null>(null);
+  const [copiedCurl, setCopiedCurl] = useState(false);
   const [releaseRun, setReleaseRun] = useState<RunListItem | null>(null);
   const [relForm, setRelForm] = useState({ release_status: 'Verified', release_tag: '', release_notes: '', owner: '' });
   const [copied, setCopied] = useState(false);
+
+  // Git sync state (admin only)
+  const [gitStatus, setGitStatus] = useState<GitSyncStatus | null>(null);
+  const [gitPulling, setGitPulling] = useState(false);
+  const [gitBanner, setGitBanner] = useState<{ ok: boolean; msg: string } | null>(null);
+
+  // Batch-level GitHub issue modal
+  const [issueRunId, setIssueRunId] = useState<string | null>(null);
+  const [batchIssueMap, setBatchIssueMap] = useState<Record<string, GitHubIssueRecord | null>>({});
+  const [issueToast, setIssueToast] = useState<{ msg: string; url: string } | null>(null);
 
   // Integrated batch generation launcher with custom API URL & Token
   const [showLauncher, setShowLauncher] = useState(false);
@@ -49,9 +96,50 @@ export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCove
   const [launchErr, setLaunchErr] = useState('');
 
   useEffect(() => {
+    if (!isAdmin) return;
     api.getLlmDefaults().then(setLlmDefaults).catch(() => {});
     api.listJobs().then((r) => setJobs(r.items)).catch(() => {});
-  }, []);
+    api.getGitSyncStatus().then(setGitStatus).catch(() => {});
+  }, [isAdmin]);
+
+  async function handleGitPull() {
+    setGitPulling(true);
+    setGitBanner(null);
+    try {
+      const res: GitSyncResult = await api.triggerGitSync();
+      const addedTxt = res.added_runs.length ? ` · 新增批次：${res.added_runs.join('、')}` : '';
+      const frontTxt = res.frontend_changed ? '（检测到前端源码变更，建议重编 frontend）' : '';
+      setGitBanner({
+        ok: true,
+        msg: res.already_up_to_date
+          ? `仓库 ${res.branch} @ ${res.head_commit} 已是最新，当前共 ${res.total_runs} 个批次`
+          : `同步完成：${res.before_commit} → ${res.head_commit}${addedTxt}${frontTxt}`,
+      });
+      const st = await api.getGitSyncStatus();
+      setGitStatus(st);
+      onRefresh();
+    } catch (e: any) {
+      setGitBanner({ ok: false, msg: e?.message || 'git pull 失败' });
+    } finally {
+      setGitPulling(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!runs.length) return;
+    Promise.all(
+      runs.map((r) =>
+        api
+          .listGitHubIssues(r.run_id)
+          .then((res) => [r.run_id, res.items.find((it) => it.scope_type === 'batch') || null] as const)
+          .catch(() => [r.run_id, null] as const)
+      )
+    ).then((pairs) => {
+      const m: Record<string, GitHubIssueRecord | null> = {};
+      for (const [rid, it] of pairs) m[rid] = it;
+      setBatchIssueMap(m);
+    });
+  }, [runs]);
 
   useEffect(() => {
     const running = jobs.some((j) => j.status === 'queued' || j.status === 'running');
@@ -112,9 +200,15 @@ export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCove
   }
 
   async function openCard(runId: string) {
-    const data = await api.getRunOverview(runId);
-    setCardData(data);
+    setDownloadInfo(null);
+    setCopiedCurl(false);
     setCopied(false);
+    const [data, dinfo] = await Promise.all([
+      api.getRunOverview(runId),
+      api.getDownloadInfo(runId, 'agent_eval').catch(() => null),
+    ]);
+    setCardData(data);
+    setDownloadInfo(dinfo);
   }
 
   function openRelease(r: RunListItem) {
@@ -136,6 +230,55 @@ export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCove
 
   return (
     <div className="space-y-4">
+      {issueToast && (
+        <div
+          className="surface-card px-4 py-2.5 flex items-center justify-between gap-2 text-xs"
+          style={{ borderColor: 'var(--ok-bd)', background: 'var(--ok-bg)', color: 'var(--ok-fg)' }}
+        >
+          <span className="font-semibold">{issueToast.msg}</span>
+          <div className="flex items-center gap-2">
+            <a className="btn-soft py-0.5 px-2 text-xs no-underline" href={issueToast.url} target="_blank" rel="noreferrer">
+              <ExternalLink size={12} /> 前往 GitHub 查看
+            </a>
+            <button type="button" className="btn-soft py-0.5 px-1.5" onClick={() => setIssueToast(null)}>
+              <X size={12} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {gitBanner && (
+        <div
+          className="surface-card px-4 py-2.5 flex items-center justify-between gap-2 text-xs"
+          style={
+            gitBanner.ok
+              ? { borderColor: 'var(--ok-bd)', background: 'var(--ok-bg)', color: 'var(--ok-fg)' }
+              : { borderColor: 'var(--err-bd)', background: 'var(--err-bg)', color: 'var(--err-fg)' }
+          }
+        >
+          <span className="font-semibold">{gitBanner.msg}</span>
+          <button type="button" className="btn-soft py-0.5 px-1.5" onClick={() => setGitBanner(null)}>
+            <X size={12} />
+          </button>
+        </div>
+      )}
+
+      {!isAdmin && adminRequired && runs.length === 0 && (
+        <div className="surface-card p-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="text-base font-bold m-0">当前暂无已正式发布的数据批次</h2>
+            <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
+              普通用户仅可浏览和下载状态为「正式发布 (Released)」的数据集；如果您是维护者，请切换账号使用管理员登录以查看草稿并发布版本。
+            </p>
+          </div>
+          {onOpenAdminUnlock && (
+            <button type="button" className="btn-accent text-xs" onClick={onOpenAdminUnlock}>
+              <Lock size={13} /> 切换为管理员登录
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="surface-card p-3.5">
           <div className="text-xs" style={{ color: 'var(--muted)' }}>已纳管数据批次</div>
@@ -157,8 +300,9 @@ export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCove
         </div>
       </div>
 
-      {/* 可折叠的在线生成新批次面板（支持自由填 API 接口与 Token） */}
-      <div className="surface-card p-4">
+      {/* 可折叠的在线生成新批次面板（仅管理员可见） */}
+      {isAdmin && (
+        <div className="surface-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
@@ -300,6 +444,7 @@ export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCove
           </div>
         )}
       </div>
+      )}
 
       {/* 历史批次整合管理表 */}
       <div className="surface-card p-4">
@@ -308,6 +453,22 @@ export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCove
             历史生成数据批次总览（共 {filtered.length} 批）
           </h2>
           <div className="flex flex-wrap items-center gap-2">
+            {isAdmin && (
+              <button
+                type="button"
+                className="btn-soft py-1 px-2.5 text-xs"
+                disabled={gitPulling}
+                onClick={handleGitPull}
+                title={
+                  gitStatus
+                    ? `分支 ${gitStatus.branch || '-'} @ ${gitStatus.head_commit || '-'} · Webhook ${gitStatus.webhook_configured ? '已配置' : '未配置'}`
+                    : '从 GitHub 仓库拉取最新数据与代码 (git pull --ff-only)'
+                }
+              >
+                <RefreshCw size={12} className={gitPulling ? 'animate-spin' : ''} />
+                {gitPulling ? '拉取中...' : `拉取仓库更新${gitStatus?.head_commit ? ` (${gitStatus.head_commit})` : ''}`}
+              </button>
+            )}
             {([
               ['all', '全部状态'],
               ['Released', '正式发布'],
@@ -394,16 +555,21 @@ export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCove
                     <td>
                       <div className="flex flex-wrap gap-1.5">
                         <button className="btn-accent py-1 px-2 text-xs" onClick={() => onOpenQa(r.run_id)}>
-                          <Wrench size={12} /> 质检编辑
+                          <Wrench size={12} /> {isAdmin ? '质检编辑' : '查看题目'}
                         </button>
                         <button className="btn-soft py-1 px-2 text-xs" onClick={() => onOpenCoverage(r.run_id)}>
                           <BarChart3 size={12} /> 覆盖分析
                         </button>
-                        <button className="btn-soft py-1 px-2 text-xs" onClick={() => openRelease(r)}>
-                          <Tag size={12} /> 打标
+                        <button className="btn-soft py-1 px-2 text-xs" onClick={() => setIssueRunId(r.run_id)}>
+                          <Send size={12} /> 批次 Issue{batchIssueMap[r.run_id] ? ` #${batchIssueMap[r.run_id]?.issue_number}` : ''}
                         </button>
+                        {isAdmin && (
+                          <button className="btn-soft py-1 px-2 text-xs" onClick={() => openRelease(r)}>
+                            <Tag size={12} /> 打标
+                          </button>
+                        )}
                         <button className="btn-soft py-1 px-2 text-xs" onClick={() => openCard(r.run_id)}>
-                          <BookOpen size={12} /> 使用说明
+                          <BookOpen size={12} /> 下载与说明
                         </button>
                         <a
                           className="btn-soft py-1 px-2 text-xs no-underline"
@@ -486,6 +652,35 @@ export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCove
                   <div className="text-base font-bold">{RELEASE_CN[cardData.meta?.release_status] || cardData.meta?.release_status} {cardData.meta?.release_tag}</div>
                 </div>
               </div>
+              {cardData.meta?.release_notes && (
+                <div className="surface-sub p-3 space-y-1">
+                  <div className="font-bold">版本发布说明</div>
+                  <div style={{ color: 'var(--muted)' }}>{cardData.meta.release_notes}</div>
+                </div>
+              )}
+              {downloadInfo && (
+                <div className="surface-sub p-3 space-y-1.5">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <strong>终端直连下载（curl · 含 SHA-256 校验）</strong>
+                    <button
+                      type="button"
+                      className="btn-soft py-1"
+                      onClick={() => {
+                        const cmd = `curl -fL -o "${downloadInfo.filename}" "${window.location.origin}${downloadInfo.download_path}"`;
+                        navigator.clipboard.writeText(cmd);
+                        setCopiedCurl(true);
+                      }}
+                    >
+                      <Copy size={12} /> {copiedCurl ? '已复制命令' : '复制 curl 命令'}
+                    </button>
+                  </div>
+                  <pre className="code-panel p-2.5">{`curl -fL -o "${downloadInfo.filename}" "${window.location.origin}${downloadInfo.download_path}"`}</pre>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono" style={{ color: 'var(--muted)' }}>
+                    <span>大小：{(downloadInfo.size_bytes / 1024).toFixed(1)} KB</span>
+                    <span>SHA-256：{downloadInfo.sha256}</span>
+                  </div>
+                </div>
+              )}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <strong>Python 读取示例（仅加载被测输入与只读环境规则，零真值泄露）</strong>
@@ -509,6 +704,29 @@ export function DatasetHubPage({ runs, reviewer, onRefresh, onOpenQa, onOpenCove
             </div>
           </div>
         </div>
+      )}
+
+      {issueRunId && (
+        <GitHubIssueModal
+          runId={issueRunId}
+          mode="batch"
+          existingIssue={batchIssueMap[issueRunId] || null}
+          reviewer={reviewer}
+          reviewerId={reviewerId}
+          githubConfigured={githubConfigured}
+          onRequestReviewer={() => onRequestReviewer?.()}
+          onSubmitted={(issue, meta) => {
+            setBatchIssueMap((prev) => ({ ...prev, [issueRunId]: issue }));
+            setIssueRunId(null);
+            const actionTxt = meta.created
+              ? `已创建批次 Issue #${issue.issue_number}`
+              : meta.reopened
+              ? `已重新打开批次 Issue #${issue.issue_number} 并追加评论`
+              : `已追加评论到批次 Issue #${issue.issue_number}`;
+            setIssueToast({ msg: actionTxt, url: issue.issue_url });
+          }}
+          onClose={() => setIssueRunId(null)}
+        />
       )}
     </div>
   );

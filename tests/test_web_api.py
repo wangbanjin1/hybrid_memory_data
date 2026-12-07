@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import io
 import json
+import os
 import re
+import subprocess
+import time
 import zipfile
 from pathlib import Path
 
+import httpx
 from fastapi.testclient import TestClient
 
 from src.pipeline.config import REPO_ROOT
@@ -165,5 +171,384 @@ def test_web_api_full_lifecycle(tmp_path: Path) -> None:
         # 11. Run overview includes rich interaction mode content & merged dimensions
         ov2 = client.get("/api/runs/run_alpha").json()
         assert any(m["code"] == "I1.1" and m.get("flow") and m.get("eval_role") for m in ov2["interaction_modes"])
-        assert any(d["code"] == "M1" and d.get("scenarios") for d in ov2["dimension_matrix"])
+        assert any(d["code"] == "M1" and d.get("scenarios") and d.get("subtypes") for d in ov2["dimension_matrix"])
+
+        # 12. Employee ID login, multi-reviewer annotation attribution, and reviewer_id filtering
+        bad_login = client.post("/api/auth/login", json={"employee_id": "invalid id!", "display_name": "X"})
+        assert bad_login.status_code in (400, 422)
+        l1 = client.post("/api/auth/login", json={"employee_id": "w00123456", "display_name": "张工"})
+        assert l1.status_code == 200
+        assert l1.json()["user"]["label"] == "张工 (w00123456)"
+        l2 = client.post("/api/auth/login", json={"employee_id": "w00999888", "display_name": "李工"})
+        assert l2.status_code == 200
+
+        second_cid = tri["items"][1]["case_id"]
+        client.put(
+            f"/api/runs/run_alpha/reviews/{second_cid}",
+            json={"status": "issue", "taxonomy": "对话不自然", "note": "w00123456批注", "reviewer": "张工 (w00123456)", "reviewer_id": "w00123456"},
+        )
+        r_b = client.put(
+            f"/api/runs/run_alpha/reviews/{second_cid}",
+            json={"status": "ok", "taxonomy": "", "note": "w00999888复核通过", "reviewer": "李工 (w00999888)", "reviewer_id": "w00999888"},
+        )
+        anns = r_b.json()["review"]["annotations"]
+        assert {a["employee_id"] for a in anns} == {"w00123456", "w00999888"}
+
+        mine = client.get("/api/runs/run_alpha/triage?review_filter=mine&reviewer_id=w00123456").json()
+        assert any(x["case_id"] == second_cid for x in mine["items"])
+        revs = client.get("/api/auth/reviewers?run_id=run_alpha").json()["items"]
+        assert any(r["employee_id"] == "w00999888" and r["reviewed"] >= 1 for r in revs)
+
+
+def test_visitor_admin_isolation_download_cache_and_github_issues(tmp_path: Path) -> None:
+    runs_dir = tmp_path / "runs"
+    dash_root = tmp_path / "lavish"
+    db_path = tmp_path / "app.db"
+    cache_dir = tmp_path / "cache"
+
+    res = run_pipeline(
+        preset_path="configs/presets/smoke_6.json",
+        cli_overrides=[
+            f"paths.runs_dir={json.dumps(str(runs_dir))}",
+            f"paths.dashboard_root={json.dumps(str(dash_root))}",
+            "seed=202609",
+        ],
+        dry_run=True,
+        run_id="run_pub_test",
+    )
+    assert res["summary"]["all_passed"] is True
+
+    fake_issues: dict[int, dict] = {}
+    fake_comments: dict[int, list[dict]] = {}
+    next_num = {"val": 100}
+
+    def mock_gh_handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if request.method == "POST" and path == "/repos/wangbanjin1/hybrid_memory_data/labels":
+            return httpx.Response(201, json={"name": "dataset-qa"})
+        if request.method == "POST" and path == "/repos/wangbanjin1/hybrid_memory_data/issues":
+            payload = json.loads(request.content.decode("utf-8"))
+            next_num["val"] += 1
+            num = next_num["val"]
+            rec = {
+                "number": num,
+                "html_url": f"https://github.com/wangbanjin1/hybrid_memory_data/issues/{num}",
+                "title": payload["title"],
+                "body": payload["body"],
+                "state": "open",
+            }
+            fake_issues[num] = rec
+            fake_comments[num] = []
+            return httpx.Response(201, json=rec)
+        if path.startswith("/repos/wangbanjin1/hybrid_memory_data/issues/"):
+            parts = path.strip("/").split("/")
+            num = int(parts[4])
+            if request.method == "GET" and len(parts) == 5:
+                return httpx.Response(200, json=fake_issues[num])
+            if request.method == "PATCH" and len(parts) == 5:
+                payload = json.loads(request.content.decode("utf-8"))
+                fake_issues[num]["state"] = payload["state"]
+                return httpx.Response(200, json=fake_issues[num])
+            if request.method == "POST" and len(parts) == 6 and parts[5] == "comments":
+                payload = json.loads(request.content.decode("utf-8"))
+                cid = len(fake_comments[num]) + 1
+                cmt = {
+                    "id": cid,
+                    "html_url": f"{fake_issues[num]['html_url']}#issuecomment-{cid}",
+                    "body": payload["body"],
+                }
+                fake_comments[num].append(cmt)
+                return httpx.Response(201, json=cmt)
+        return httpx.Response(404, json={"message": f"Unhandled {request.method} {path}"})
+
+    settings = WebSettings(
+        repo_root=REPO_ROOT,
+        runs_dir=runs_dir,
+        paradigms_dir=REPO_ROOT / "paradigms",
+        dashboard_root=dash_root,
+        db_path=db_path,
+        cache_dir=cache_dir,
+        frontend_dist_dir=tmp_path / "no_dist",
+        admin_password="secret_admin_pw",
+        github_token="ghp_test_token",
+        github_repo="wangbanjin1/hybrid_memory_data",
+        public_base_url="http://eval.example.com:8000",
+    )
+
+    app = create_app(settings)
+    with TestClient(app) as client:
+        app.state.github_service._transport = httpx.MockTransport(mock_gh_handler)
+
+        # 1. Regular user can list, browse & download batches, but cannot edit/delete/launch jobs/release
+        sess = client.get("/api/auth/session").json()
+        assert sess["admin_required"] is True
+        assert sess["is_admin"] is False
+        assert sess["github"]["configured"] is True
+
+        vis_runs = client.get("/api/runs").json()["items"]
+        assert [r["run_id"] for r in vis_runs] == ["run_pub_test"]
+        assert client.get("/api/runs/run_pub_test").status_code == 200
+        assert client.get("/api/jobs").status_code == 403
+        assert (
+            client.patch(
+                "/api/runs/run_pub_test/release",
+                json={"release_status": "Released", "release_tag": "v1", "release_notes": "", "owner": ""},
+            ).status_code
+            == 403
+        )
+        assert (
+            client.post("/api/runs/run_pub_test/edits/1/rollback", json={"editor": "user"}).status_code == 403
+        )
+        assert client.delete("/api/paradigms/qa-rules/r1").status_code == 403
+
+        # 2. Admin login & publish run (regular login cannot impersonate admin)
+        assert client.post("/api/auth/login", json={"employee_id": "admin", "display_name": "fake"}).status_code == 403
+        assert client.post("/api/auth/admin-login", json={"username": "other", "password": "secret_admin_pw"}).status_code == 401
+        assert client.post("/api/auth/admin-login", json={"username": "admin", "password": "wrong"}).status_code == 401
+        login_res = client.post("/api/auth/admin-login", json={"username": "admin", "password": "secret_admin_pw"})
+        assert login_res.status_code == 200
+        assert login_res.json()["user"]["employee_id"] == "admin"
+        admin_headers = {"X-Admin-Token": login_res.json()["admin_token"]}
+
+        pub_res = client.patch(
+            "/api/runs/run_pub_test/release",
+            headers=admin_headers,
+            json={"release_status": "Released", "release_tag": "v1.0", "release_notes": "首次对外发布", "owner": "wangbanjin1"},
+        )
+        assert pub_res.status_code == 200
+
+        # 3. Regular user downloads both agent_eval and full_archive with SHA256 cache
+        assert client.get("/api/runs/run_pub_test/download?bundle=full_archive").status_code == 200
+
+        dinfo = client.get("/api/runs/run_pub_test/download-info?bundle=agent_eval").json()
+        zresp = client.get("/api/runs/run_pub_test/download?bundle=agent_eval")
+        assert zresp.status_code == 200
+        assert zresp.headers["X-SHA256"] == dinfo["sha256"]
+        assert hashlib.sha256(zresp.content).hexdigest() == dinfo["sha256"]
+        assert list((cache_dir / "exports").glob("run_pub_test_agent_eval_*.zip"))
+
+        # 4. Single-case GitHub Issue: create -> comment append -> Closed on GitHub -> Reopen + comment
+        tri = client.get("/api/runs/run_pub_test/triage?page=1&page_size=5").json()
+        cid1 = tri["items"][0]["case_id"]
+        cid2 = tri["items"][1]["case_id"]
+
+        r1 = client.post(
+            "/api/runs/run_pub_test/github/issues",
+            json={
+                "scope_type": "case",
+                "case_id": cid1,
+                "taxonomy": "对话不自然",
+                "note": "首轮问句偏书面",
+                "reviewer": "张工 (w00123456)",
+                "reviewer_id": "w00123456",
+            },
+        )
+        assert r1.status_code == 200
+        d1 = r1.json()
+        assert d1["created"] is True and d1["reopened"] is False
+        num_case = d1["issue"]["issue_number"]
+        assert f"case={cid1}" in fake_issues[num_case]["body"]
+
+        r2 = client.post(
+            "/api/runs/run_pub_test/github/issues",
+            json={
+                "scope_type": "case",
+                "case_id": cid1,
+                "taxonomy": "对话不自然",
+                "note": "同感，建议口语化",
+                "reviewer": "李工 (w00999888)",
+                "reviewer_id": "w00999888",
+            },
+        )
+        assert r2.status_code == 200
+        assert r2.json()["created"] is False and r2.json()["reopened"] is False
+        assert r2.json()["issue"]["issue_number"] == num_case
+        assert len(fake_comments[num_case]) == 1
+
+        # Simulate owner closing issue on GitHub, then reviewer re-submits -> Reopen (方式 1)
+        fake_issues[num_case]["state"] = "closed"
+        sync_res = client.post(f"/api/runs/run_pub_test/github/issues/case/{cid1}/sync").json()
+        assert sync_res["issue"]["issue_state"] == "closed"
+
+        r3 = client.post(
+            "/api/runs/run_pub_test/github/issues",
+            json={
+                "scope_type": "case",
+                "case_id": cid1,
+                "taxonomy": "真值计算有误",
+                "note": "关闭后发现真值还有问题",
+                "reviewer": "王工 (w00222333)",
+                "reviewer_id": "w00222333",
+            },
+        )
+        assert r3.status_code == 200
+        assert r3.json()["created"] is False and r3.json()["reopened"] is True
+        assert fake_issues[num_case]["state"] == "open"
+        assert len(fake_comments[num_case]) == 2
+        assert "Reopen" in fake_comments[num_case][1]["body"]
+
+        # 5. Batch-level GitHub Issue with exported_markdown stitched directly & multiple linked cases -> append comment
+        client.put(
+            f"/api/runs/run_pub_test/reviews/{cid1}",
+            json={"status": "issue", "taxonomy": "对话不自然", "note": "首轮措辞问题", "reviewer": "张工 (w00123456)", "reviewer_id": "w00123456"},
+        )
+        exp_pub = client.get("/api/runs/run_pub_test/reviews/export").json()
+        assert exp_pub["issue_count"] == 1
+        assert exp_pub["items"][0]["case_id"] == cid1
+
+        b1 = client.post(
+            "/api/runs/run_pub_test/github/issues",
+            json={
+                "scope_type": "batch",
+                "linked_case_ids": [cid1, cid2],
+                "taxonomy": "其他",
+                "note": "",
+                "exported_markdown": exp_pub["markdown"],
+                "reviewer": "张工 (w00123456)",
+                "reviewer_id": "w00123456",
+            },
+        )
+        assert b1.status_code == 200
+        bnum = b1.json()["issue"]["issue_number"]
+        assert bnum != num_case
+        assert cid1 in fake_issues[bnum]["body"] and cid2 in fake_issues[bnum]["body"]
+        assert "首轮措辞问题" in fake_issues[bnum]["body"]
+
+        b2 = client.post(
+            "/api/runs/run_pub_test/github/issues",
+            json={
+                "scope_type": "batch",
+                "linked_case_ids": [cid2],
+                "taxonomy": "其他",
+                "note": "补充：已确认第二题时段也有类似现象",
+                "reviewer": "李工 (w00999888)",
+                "reviewer_id": "w00999888",
+            },
+        )
+        assert b2.status_code == 200
+        assert b2.json()["issue"]["issue_number"] == bnum
+        assert len(fake_comments[bnum]) == 1
+
+
+def test_git_pull_and_webhook_sync(tmp_path: Path) -> None:
+    def run_git(cwd: Path, *args: str) -> None:
+        proc = subprocess.run(
+            ["git", "-C", str(cwd), *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        assert proc.returncode == 0, f"git {' '.join(args)} failed: {proc.stdout}\n{proc.stderr}"
+
+    bare_repo = tmp_path / "origin.git"
+    bare_repo.mkdir()
+    run_git(bare_repo, "init", "--bare", "-b", "main")
+
+    author_repo = tmp_path / "author"
+    author_repo.mkdir()
+    run_git(author_repo, "init")
+    run_git(author_repo, "config", "user.email", "tester@example.com")
+    run_git(author_repo, "config", "user.name", "Tester")
+
+    run_pipeline(
+        preset_path="configs/presets/smoke_6.json",
+        cli_overrides=[
+            f"paths.runs_dir={json.dumps(str(author_repo / 'runs'))}",
+            f"paths.dashboard_root={json.dumps(str(tmp_path / 'lavish_author'))}",
+            "seed=202611",
+        ],
+        dry_run=True,
+        run_id="run_init",
+    )
+    run_git(author_repo, "add", ".")
+    run_git(author_repo, "commit", "-m", "init run")
+    run_git(author_repo, "branch", "-M", "main")
+    run_git(author_repo, "remote", "add", "origin", str(bare_repo))
+    run_git(author_repo, "push", "-u", "origin", "main")
+
+    server_repo = tmp_path / "server_repo"
+    proc = subprocess.run(
+        ["git", "clone", str(bare_repo), str(server_repo)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+
+    wh_secret = "whsec_test_123"
+    settings = WebSettings(
+        repo_root=server_repo,
+        runs_dir=server_repo / "runs",
+        paradigms_dir=REPO_ROOT / "paradigms",
+        dashboard_root=tmp_path / "lavish",
+        db_path=tmp_path / "app.db",
+        cache_dir=tmp_path / "cache",
+        frontend_dist_dir=tmp_path / "no_dist",
+        admin_password="pw",
+        github_webhook_secret=wh_secret,
+        git_sync_branch="main",
+    )
+
+    with TestClient(create_app(settings)) as client:
+        assert [r["run_id"] for r in client.get("/api/runs").json()["items"]] == ["run_init"]
+        assert client.post("/api/github/sync").status_code == 403
+
+        tok = client.post("/api/auth/admin-login", json={"username": "admin", "password": "pw"}).json()["admin_token"]
+        ah = {"X-Admin-Token": tok}
+
+        # Author pushes a new run and triggers webhook
+        run_pipeline(
+            preset_path="configs/presets/smoke_6.json",
+            cli_overrides=[
+                f"paths.runs_dir={json.dumps(str(author_repo / 'runs'))}",
+                f"paths.dashboard_root={json.dumps(str(tmp_path / 'lavish_author'))}",
+                "seed=202612",
+            ],
+            dry_run=True,
+            run_id="run_from_git",
+        )
+        run_git(author_repo, "add", ".")
+        run_git(author_repo, "commit", "-m", "add run_from_git")
+        run_git(author_repo, "push")
+
+        bad_sig = client.post(
+            "/api/github/webhook",
+            headers={"X-GitHub-Event": "push", "X-Hub-Signature-256": "sha256=deadbeef"},
+            content=b'{"ref":"refs/heads/main"}',
+        )
+        assert bad_sig.status_code == 403
+
+        push_body = json.dumps({"ref": "refs/heads/main"}).encode("utf-8")
+        good_sig = "sha256=" + hmac.new(wh_secret.encode("utf-8"), push_body, hashlib.sha256).hexdigest()
+        wh_res = client.post(
+            "/api/github/webhook",
+            headers={"X-GitHub-Event": "push", "X-Hub-Signature-256": good_sig},
+            content=push_body,
+        )
+        assert wh_res.status_code == 200
+        assert wh_res.json()["added_runs"] == ["run_from_git"]
+        assert "run_from_git" in {r["run_id"] for r in client.get("/api/runs").json()["items"]}
+
+        # Push another update modifying agent_inputs only -> manual admin sync & export cache invalidates
+        old_info = client.get("/api/runs/run_from_git/download-info?bundle=agent_eval").json()
+        eval_ai = author_repo / "runs" / "run_from_git" / "agent_inputs" / "Eval.jsonl"
+        eval_ai.write_text(eval_ai.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+        run_git(author_repo, "add", ".")
+        run_git(author_repo, "commit", "-m", "update agent_inputs")
+        run_git(author_repo, "push")
+        time.sleep(0.05)
+
+        man_res = client.post("/api/github/sync", headers=ah)
+        assert man_res.status_code == 200
+        assert man_res.json()["already_up_to_date"] is False
+
+        # Ensure mtime bump in server_repo guarantees SHA256 cache refresh
+        ev_file = server_repo / "runs" / "run_from_git" / "agent_inputs" / "Eval.jsonl"
+        now_t = time.time() + 2
+        os.utime(ev_file, (now_t, now_t))
+        new_info = client.get("/api/runs/run_from_git/download-info?bundle=agent_eval").json()
+        assert new_info["sha256"] != old_info["sha256"]
+
+
 

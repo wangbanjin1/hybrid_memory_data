@@ -48,11 +48,130 @@ export interface StageBAudit {
   capability_plan: Record<string, any> | null;
 }
 
+export interface ExportedReviewItem {
+  case_id: string;
+  status: string;
+  taxonomy: string;
+  note: string;
+  reviewer: string;
+  reviewer_id: string;
+  updated_at: string;
+  annotations: ReviewerAnnotation[];
+}
+
+export interface GitHubStatus {
+  configured: boolean;
+  repo: string;
+  repo_url: string;
+  token_present?: boolean;
+}
+
+export interface SessionCapabilities {
+  admin_required: boolean;
+  is_admin: boolean;
+  github: GitHubStatus;
+  public_base_url: string;
+}
+
+export interface DownloadInfo {
+  run_id: string;
+  bundle: string;
+  filename: string;
+  sha256: string;
+  size_bytes: number;
+  release_status: string;
+  release_tag: string;
+  release_notes: string;
+  download_path: string;
+}
+
+export interface GitHubIssueEvent {
+  event_id: number;
+  action: 'create' | 'comment' | 'reopen_and_comment' | string;
+  reviewer_id: string;
+  reviewer_label: string;
+  taxonomy: string;
+  note: string;
+  linked_case_ids: string[];
+  github_comment_url: string;
+  created_at: string;
+}
+
+export interface GitHubIssueRecord {
+  issue_id: number;
+  run_id: string;
+  scope_type: 'batch' | 'case';
+  scope_key: string;
+  issue_number: number;
+  issue_url: string;
+  issue_title: string;
+  issue_state: 'open' | 'closed' | string;
+  repo: string;
+  created_by: string;
+  last_comment_by: string;
+  comment_count: number;
+  created_at: string;
+  updated_at: string;
+  last_synced_at: string;
+  events?: GitHubIssueEvent[];
+}
+
+export interface GitSyncResult {
+  ok: boolean;
+  trigger: string;
+  already_up_to_date: boolean;
+  before_commit: string;
+  head_commit: string;
+  branch: string;
+  added_runs: string[];
+  total_runs: number;
+  frontend_changed: boolean;
+  output: string;
+  synced_at: string;
+}
+
+export interface GitSyncStatus {
+  git_available: boolean;
+  branch: string;
+  target_branch: string;
+  head_commit: string;
+  webhook_configured: boolean;
+  last_sync: GitSyncResult | null;
+}
+
+export interface AuthUser {
+  employee_id: string;
+  display_name: string;
+  label: string;
+  last_login_at?: string;
+}
+
+export interface ReviewerSummary {
+  employee_id: string;
+  display_name: string;
+  label: string;
+  reviewed: number;
+  issues: number;
+  notes: number;
+}
+
+export interface ReviewerAnnotation {
+  employee_id: string;
+  display_name: string;
+  label: string;
+  status: string;
+  taxonomy: string;
+  note: string;
+  updated_at: string;
+}
+
 export interface QaReview {
   status: '' | 'ok' | 'issue';
   taxonomy: string;
   note: string;
   reviewer: string;
+  reviewer_id?: string;
+  annotations?: ReviewerAnnotation[];
   updated_at?: string;
 }
 
@@ -69,6 +188,8 @@ export interface StageBCaseRecord {
   mode_cn: string;
   primary_tag: string;
   primary_cn: string;
+  subtype_id?: string;
+  subtype_cn?: string;
   polarity: string;
   polarity_cn: string;
   secondary_tags: string[];
@@ -172,9 +293,33 @@ export const TAXONOMIES = [
   '其他',
 ] as const;
 
+export const ADMIN_TOKEN_STORAGE_KEY = 'evalbench_admin_token_v2';
+
+export function getAdminToken(): string {
+  try {
+    return sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setAdminToken(token: string | null): void {
+  try {
+    if (token) sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+    else sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage failures
+  }
+}
+
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
+  const adminToken = getAdminToken();
   const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(adminToken ? { 'X-Admin-Token': adminToken } : {}),
+      ...(init?.headers || {}),
+    },
     ...init,
   });
   if (!res.ok) {
@@ -191,6 +336,19 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getSession: () => req<SessionCapabilities>('/api/auth/session'),
+  adminLogin: (password: string, username: string) =>
+    req<{ admin_token: string; is_admin: boolean; admin_required: boolean; user: AuthUser }>('/api/auth/admin-login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    }),
+  loginEmployee: (employee_id: string, display_name = '') =>
+    req<{ user: AuthUser }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ employee_id, display_name }),
+    }),
+  listReviewers: (runId = '') =>
+    req<{ items: ReviewerSummary[] }>(`/api/auth/reviewers${runId ? `?run_id=${encodeURIComponent(runId)}` : ''}`),
   listRuns: () => req<{ items: RunListItem[] }>('/api/runs'),
   getRunOverview: (runId: string) => req<Record<string, any>>(`/api/runs/${encodeURIComponent(runId)}`),
   updateRelease: (runId: string, body: { release_status: string; release_tag: string; release_notes: string; owner: string }) =>
@@ -217,7 +375,9 @@ export const api = {
       body: JSON.stringify(body),
     }),
   exportReviews: (runId: string) =>
-    req<{ run_id: string; issue_count: number; markdown: string }>(`/api/runs/${encodeURIComponent(runId)}/reviews/export`),
+    req<{ run_id: string; issue_count: number; markdown: string; items: ExportedReviewItem[] }>(
+      `/api/runs/${encodeURIComponent(runId)}/reviews/export`
+    ),
   editCase: (runId: string, caseId: string, body: Record<string, any>) =>
     req<{ dry_validate_only: boolean; edit_id?: number; case: Record<string, any>; audit: StageBAudit }>(
       `/api/runs/${encodeURIComponent(runId)}/cases/${encodeURIComponent(caseId)}`,
@@ -273,4 +433,32 @@ export const api = {
   listJobs: () => req<{ items: Array<Record<string, any>> }>('/api/jobs'),
   launchJob: (body: Record<string, any>) => req<{ job: Record<string, any> }>('/api/jobs', { method: 'POST', body: JSON.stringify(body) }),
   getJob: (jobId: string) => req<{ job: Record<string, any> }>(`/api/jobs/${encodeURIComponent(jobId)}`),
+  getDownloadInfo: (runId: string, bundle: 'agent_eval' | 'full_archive' = 'agent_eval') =>
+    req<DownloadInfo>(`/api/runs/${encodeURIComponent(runId)}/download-info?bundle=${encodeURIComponent(bundle)}`),
+  listGitHubIssues: (runId: string) =>
+    req<{ items: GitHubIssueRecord[] }>(`/api/runs/${encodeURIComponent(runId)}/github/issues`),
+  submitGitHubIssue: (
+    runId: string,
+    body: {
+      scope_type: 'batch' | 'case';
+      case_id?: string;
+      linked_case_ids?: string[];
+      taxonomy: string;
+      note: string;
+      exported_markdown?: string;
+      reviewer: string;
+      reviewer_id: string;
+    }
+  ) =>
+    req<{ created: boolean; reopened: boolean; issue: GitHubIssueRecord; event: GitHubIssueEvent }>(
+      `/api/runs/${encodeURIComponent(runId)}/github/issues`,
+      { method: 'POST', body: JSON.stringify(body) }
+    ),
+  syncGitHubIssue: (runId: string, scopeType: 'batch' | 'case', scopeKey: string) =>
+    req<{ issue: GitHubIssueRecord }>(
+      `/api/runs/${encodeURIComponent(runId)}/github/issues/${encodeURIComponent(scopeType)}/${encodeURIComponent(scopeKey)}/sync`,
+      { method: 'POST' }
+    ),
+  getGitSyncStatus: () => req<GitSyncStatus>('/api/github/sync-status'),
+  triggerGitSync: () => req<GitSyncResult>('/api/github/sync', { method: 'POST' }),
 };
