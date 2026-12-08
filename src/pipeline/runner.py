@@ -117,7 +117,7 @@ def _append_refill_cases_for_gaps(
             "mig_old_app": "youku_vod",
             "mig_old_node_ids": [],
             "mig_new_app": "bilibili_vod",
-            "mig_new_sub": "视频点播",
+            "mig_new_sub": "视频",
             "mig_new_kqi": rule_engine.apps["bilibili_vod"]["default_kqi"],
             "mig_new_node_ids": [],
             "unseen_app": unseen,

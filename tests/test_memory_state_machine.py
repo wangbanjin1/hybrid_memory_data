@@ -30,13 +30,13 @@ def test_zero_venue_leakage_before_dialogue_binding() -> None:
             "carrier": "ticket",
             "role": "silent_ticket",
             "app": "tencentmeeting",
-            "sub_service": "视频会议",
+            "sub_service": "会议",
             "scope": "cell:460001A",
             "kpi": {"resolution": 720, "rtt_ms": 35},
             "cell_id": "460001A",
         },
     )
-    assert "tencentmeeting|视频会议|cell:460001A" in state["semantic_memory"]["preferences"]
+    assert "tencentmeeting|会议|cell:460001A" in state["semantic_memory"]["preferences"]
     assert state["cell_venue_bindings"] == {}
 
     # Dialogue at 19:45 books 20:00 session at venue "科技园会议室", followed by ticket at 20:00 -> binds cell <-> venue!
@@ -49,7 +49,7 @@ def test_zero_venue_leakage_before_dialogue_binding() -> None:
             "carrier": "dialogue",
             "role": "alias_dialogue",
             "app": "tencentmeeting",
-            "sub_service": "视频会议",
+            "sub_service": "会议",
             "scope": "场所_科技园会议室",
             "venue": "科技园会议室",
             "private_alias": "腾会",
@@ -65,7 +65,7 @@ def test_zero_venue_leakage_before_dialogue_binding() -> None:
             "carrier": "ticket",
             "role": "silent_ticket",
             "app": "tencentmeeting",
-            "sub_service": "视频会议",
+            "sub_service": "会议",
             "scope": "cell:460001A",
             "kpi": {"resolution": 720, "rtt_ms": 35},
             "cell_id": "460001A",
@@ -76,9 +76,9 @@ def test_zero_venue_leakage_before_dialogue_binding() -> None:
     assert any(ev["op"] == "BIND_CELL_VENUE" for ev in evs)
     # V3.2 invariant: once cell <-> venue binds, old cell:<cid> key is merged & deleted (zero split duplicates)
     prefs = state["semantic_memory"]["preferences"]
-    assert "tencentmeeting|视频会议|cell:460001A" not in prefs
-    assert "tencentmeeting|视频会议|场所_科技园会议室" in prefs
-    assert prefs["tencentmeeting|视频会议|场所_科技园会议室"]["occurrence_count"] == 3
+    assert "tencentmeeting|会议|cell:460001A" not in prefs
+    assert "tencentmeeting|会议|场所_科技园会议室" in prefs
+    assert prefs["tencentmeeting|会议|场所_科技园会议室"]["occurrence_count"] == 3
 
 
 def test_validate_memory_invariants_catches_duplicates_and_passes_clean() -> None:
@@ -90,8 +90,8 @@ def test_validate_memory_invariants_catches_duplicates_and_passes_clean() -> Non
             "cell_venue_bindings": {"460001A": {"venue": "会议室", "bound_at": "2026-01-06 20:00:00"}},
             "semantic_memory": {
                 "preferences": {
-                    "tencentmeeting|视频会议|cell:460001A": {"app": "tencentmeeting", "scope": "cell:460001A"},
-                    "tencentmeeting|视频会议|场所_会议室": {"app": "tencentmeeting", "scope": "场所_会议室"},
+                    "tencentmeeting|会议|cell:460001A": {"app": "tencentmeeting", "scope": "cell:460001A"},
+                    "tencentmeeting|会议|场所_会议室": {"app": "tencentmeeting", "scope": "场所_会议室"},
                 },
                 "superseded": [],
             },
@@ -107,7 +107,7 @@ def test_validate_memory_invariants_catches_duplicates_and_passes_clean() -> Non
             "cell_venue_bindings": {"460001A": {"venue": "会议室", "bound_at": "2026-01-06 20:00:00"}},
             "semantic_memory": {
                 "preferences": {
-                    "tencentmeeting|视频会议|场所_会议室": {"app": "tencentmeeting", "scope": "场所_会议室"},
+                    "tencentmeeting|会议|场所_会议室": {"app": "tencentmeeting", "scope": "场所_会议室"},
                 },
                 "superseded": [],
             },
@@ -127,14 +127,14 @@ def test_data_driven_implicit_migration_without_hint_flag() -> None:
                 "carrier": "ticket",
                 "role": "silent_ticket",
                 "app": "youku_vod",
-                "sub_service": "视频点播",
+                "sub_service": "视频",
                 "scope": "晚间固定娱乐",
                 "kpi": {"resolution": 1080, "rtt_ms": 40},
                 "cell_id": "460001A",
             },
         )
-    assert "youku_vod|视频点播|晚间固定娱乐" in state["semantic_memory"]["preferences"]
-    assert state["semantic_memory"]["preferences"]["youku_vod|视频点播|晚间固定娱乐"]["frequency_band"] == "high_freq_fastpath"
+    assert "youku_vod|视频|晚间固定娱乐" in state["semantic_memory"]["preferences"]
+    assert state["semantic_memory"]["preferences"]["youku_vod|视频|晚间固定娱乐"]["frequency_band"] == "high_freq_fastpath"
 
     for i, day in enumerate((10, 12, 14, 16), 5):
         state, _ = apply_node_to_memory(
@@ -145,15 +145,15 @@ def test_data_driven_implicit_migration_without_hint_flag() -> None:
                 "carrier": "ticket",
                 "role": "silent_ticket",
                 "app": "bilibili_vod",
-                "sub_service": "视频点播",
+                "sub_service": "视频",
                 "scope": "晚间固定娱乐",
                 "kpi": {"resolution": 1080, "rtt_ms": 38},
                 "cell_id": "460001A",
             },
         )
     prefs = state["semantic_memory"]["preferences"]
-    assert "bilibili_vod|视频点播|晚间固定娱乐" in prefs
-    assert "youku_vod|视频点播|晚间固定娱乐" not in prefs
+    assert "bilibili_vod|视频|晚间固定娱乐" in prefs
+    assert "youku_vod|视频|晚间固定娱乐" not in prefs
     assert any(s["app"] == "youku_vod" and s["status"] == "superseded" for s in state["semantic_memory"]["superseded"])
 
 
@@ -167,7 +167,7 @@ def test_ttl_expiry_and_noise_invariance() -> None:
             "carrier": "dialogue",
             "role": "branch_start",
             "app": "tencentmeeting",
-            "sub_service": "视频会议",
+            "sub_service": "会议",
             "scope": "办公",
             "kpi": {"resolution": 720, "rtt_ms": 40},
             "venue": "会议室",
@@ -183,7 +183,7 @@ def test_ttl_expiry_and_noise_invariance() -> None:
             "carrier": "dialogue",
             "role": "hypothetical_consult",
             "app": "huya_live",
-            "sub_service": "开直播推流",
+            "sub_service": "开直播",
             "venue": "客厅",
         },
     )
@@ -197,9 +197,9 @@ def test_ttl_expiry_and_noise_invariance() -> None:
             "carrier": "ticket",
             "role": "short_ticket_noise",
             "app": "youku_vod",
-            "sub_service": "视频点播",
+            "sub_service": "视频",
             "cell_id": "460001A",
         },
     )
-    assert "tencentmeeting|视频会议|办公" not in state["semantic_memory"]["preferences"]
+    assert "tencentmeeting|会议|办公" not in state["semantic_memory"]["preferences"]
     assert any(s["status"] == "expired" for s in state["semantic_memory"]["superseded"])

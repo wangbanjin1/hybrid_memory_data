@@ -846,7 +846,7 @@ def build_probe_spec(
             if is_independent:
                 # Cross-time & cross-venue independent non-concurrent multi-intent
                 app1, sub1 = ctx["primary_app"], ctx["primary_sub"]
-                app2, sub2 = ctx.get("mig_new_app") or "wangzherongyao_game", ctx.get("mig_new_sub") or "竞技手游"
+                app2, sub2 = ctx.get("mig_new_app") or "wangzherongyao_game", ctx.get("mig_new_sub") or "游戏"
                 biz1 = rule_engine.resolve_business_id(app1, sub1)
                 biz2 = rule_engine.resolve_business_id(app2, sub2)
                 kqi1 = copy.deepcopy(ctx["primary_kqi"])

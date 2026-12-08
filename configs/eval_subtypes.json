@@ -167,7 +167,7 @@
       "allowed_modes": ["I1.3"],
       "enabled": true,
       "quota_weight": 1.0,
-      "description": "同一应用存在多个子业务（如抖音开直播推流 vs 观看直播），按指定子业务回溯对应历史单据参数，防串用同应用其他子业务。"
+      "description": "同一应用存在多个子业务（如抖音开直播与看直播），按指定子业务回溯对应历史单据参数，防串用同应用其他子业务。"
     },
     {
       "subtype_id": "F1_POS_VENUE_REF",
@@ -293,7 +293,7 @@
       "allowed_modes": ["I1.2"],
       "enabled": true,
       "quota_weight": 1.0,
-      "description": "同一句同一时段并发请求两个业务（如视频会议 + 后台网盘大文件传输），拆分为 2 个并行子意图且参数互不混淆。"
+      "description": "同一句同一时段并发请求两个业务（如会议 + 后台网盘大文件传输），拆分为 2 个并行子意图且参数互不混淆。"
     },
     {
       "subtype_id": "I1_POS_INDEPENDENT_MULTI",

@@ -172,8 +172,8 @@ def build_reference_dialogue(case: dict[str, Any]) -> list[list[str]]:
         turns.append(["User Sim (参考 T3 · 最终确认)", "确认开启。"])
         turns.append(["Agent (参考 T3 · 正式开启)", "好的，已为您正式开启网络保障。"])
     elif prim == "f3_procedural_clarify_and_route":
-        turns.append(["Agent (参考 T1)", "请问这次用抖音是「开直播推流」还是「观看直播」？画质和时延有什么要求？"])
-        turns.append(["User Sim (参考 T2)", f"观看直播（{SIM_CN_MAP.get(persona, persona)}，可能分两轮补齐 {kqi_str}）。"])
+        turns.append(["Agent (参考 T1)", "请问这次用抖音是「开直播」还是「看直播」？画质和时延有什么要求？"])
+        turns.append(["User Sim (参考 T2)", f"看直播（{SIM_CN_MAP.get(persona, persona)}，可能分两轮补齐 {kqi_str}）。"])
         turns.append(["Agent (参考终轮 · 方案待确认)", f"已整理方案：{brief}，请问确认开启吗？"])
         turns.append(["User Sim (最终确认)", "确认开启。"])
         turns.append(["Agent (正式开启)", "好的，已为您正式开启网络保障。"])
@@ -245,9 +245,9 @@ def detect_qa_flags(case: dict[str, Any], user: dict[str, Any]) -> list[str]:
     if pkg in ("vip", "super_vip") and (gt.get("kqi") or {}).get("resolution") == 360 and mode != "I2.6":
         flags.append("VIP/SVIP 普通题被采样到 360P 标清。")
     if prim == "f3_procedural_clarify_and_route" and sim and any(
-        b in str(sim.get("reply_rule") or "") for b in ("不透露观看直播", "不透露具体用途", "不透露用途")
+        b in str(sim.get("reply_rule") or "") for b in ("不透露看直播", "不透露观看直播", "不透露具体用途", "不透露用途")
     ):
-        flags.append("模拟器规则误写成“不透露观看直播/用途”，追问时可能拒答。")
+        flags.append("模拟器规则误写成“不透露看直播/用途”，追问时可能拒答。")
     if prim == "f2_cold_start_no_guess" and mode == "I2.8":
         flags.append("冷启动缺参题误标为 I2.8（意图撤销），应为 I2.1。")
     return flags

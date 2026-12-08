@@ -53,7 +53,7 @@ def test_capability_plan_builders_and_validation() -> None:
     p_single = build_capability_plan_from_gold(
         {
             "app": "腾讯会议",
-            "sub_service": "视频会议",
+            "sub_service": "会议",
             "business_id": "meeting",
             "target_date": "2026-03-20",
             "start_time": "10:00",
@@ -78,7 +78,7 @@ def test_capability_plan_builders_and_validation() -> None:
             "venue": "家里书房",
             "multi_intent_relation": "concurrent_parallel",
             "multi_intents": [
-                {"app": "腾讯会议", "sub_service": "视频会议", "business_id": "meeting", "kqi": {"resolution": 1080, "rtt_ms": 50}},
+                {"app": "腾讯会议", "sub_service": "会议", "business_id": "meeting", "kqi": {"resolution": 1080, "rtt_ms": 50}},
                 {"app": "百度网盘", "sub_service": "大文件下载", "business_id": "download", "kqi": {"bitrate_kbps": 30000}},
             ],
         }
@@ -99,7 +99,7 @@ def test_capability_plan_builders_and_validation() -> None:
             "multi_intents": [
                 {
                     "app": "腾讯会议",
-                    "sub_service": "视频会议",
+                    "sub_service": "会议",
                     "business_id": "meeting",
                     "target_date": "2026-03-20",
                     "start_time": "14:00",
@@ -381,7 +381,7 @@ def test_bidirectional_date_words_and_crowded_venue_true_downgrade() -> None:
     cfg = load_config()
     eng = BusinessRuleEngine(cfg["business_rules"])
     for pkg in ("normal", "vip", "super_vip"):
-        for app_id, sub in (("tencentmeeting", "视频会议"), ("bilibili_vod", "视频点播"), ("douyin_live", "开直播推流")):
+        for app_id, sub in (("tencentmeeting", "会议"), ("bilibili_vod", "视频"), ("douyin_live", "开直播")):
             base_kqi = legal_kqi_for_user(app_id, sub, pkg, eng)
             _, _, _, norm_kqi, down_kqi = _crowded_venue_kqi_pair(app_id, sub, base_kqi, pkg, eng, legal_kqi_for_user)
             assert int(down_kqi["resolution"]) < int(norm_kqi["resolution"]), (
@@ -395,7 +395,7 @@ def test_time_expression_styles_and_validators() -> None:
 
     s1, ex1 = apply_time_expression_style("colloquial_cn_clock", base_slots, q_dt, "2026-03-20", "19:30", "21:00", "今天")
     assert s1 == "colloquial_cn_clock" and ex1["start_time"] == "19:30" and ex1["end_time"] == "21:00"
-    assert validate_time_expression_style("今晚七点半到九点我要看优酷视频点播", "colloquial_cn_clock", ex1) == []
+    assert validate_time_expression_style("今晚七点半到九点我要看优酷视频", "colloquial_cn_clock", ex1) == []
     assert "TIME_STYLE_DIGITAL_IN_COLLOQUIAL" in validate_time_expression_style("今晚19:30到21:00看优酷", "colloquial_cn_clock", ex1)
 
     s2, ex2 = apply_time_expression_style("digital_24h_range", base_slots, q_dt, "2026-03-20", "19:30", "21:00", "今天")
@@ -459,7 +459,7 @@ def test_issue1_qa_guards_and_kqi_boundaries() -> None:
     assert _validate_probe_output("清明节那天上午9点半到11点有腾讯会议例行周会，720P高清、50毫秒内", "", hol_case) == []
 
     # 3. Corrupted ASCII-letter clock token ('d点') rejected cleanly
-    assert any("corrupted" in x for x in _validate_probe_output("今晚d点到9点帮我保一下抖音观看直播", "", f1_case | {"probe_spec": {"explicit_slots": {"day_word": "今天"}, "forbidden_tokens": []}}))
+    assert any("corrupted" in x for x in _validate_probe_output("今晚d点到9点帮我保一下抖音看直播", "", f1_case | {"probe_spec": {"explicit_slots": {"day_word": "今天"}, "forbidden_tokens": []}}))
 
     # 4. Broadband OOD reference dialogue must not say "账单退订或日常闲聊"
     ood_turns = build_reference_dialogue({
@@ -481,7 +481,7 @@ def test_issue1_qa_guards_and_kqi_boundaries() -> None:
             "query_timestamp": "2026-02-23 08:54:00",
             "user_turn1": "明天按老样子保一下追剧软件",
             "probe_spec": {"explicit_slots": {"day_word": "明天"}},
-            "gold_intent_template": {"app": "youku_vod", "business_id": "video", "sub_service": "视频点播", "target_date": "2026-02-23", "start_time": "10:00", "end_time": "11:00", "duration_min": 60, "kqi": {"resolution": 1080, "rtt_ms": 60, "bitrate_kbps": 4000}},
+            "gold_intent_template": {"app": "youku_vod", "business_id": "video", "sub_service": "视频", "target_date": "2026-02-23", "start_time": "10:00", "end_time": "11:00", "duration_min": 60, "kqi": {"resolution": 1080, "rtt_ms": 60, "bitrate_kbps": 4000}},
         },
         {"profile": {"package_tier": "super_vip"}, "stage_a_events": []},
         eng,

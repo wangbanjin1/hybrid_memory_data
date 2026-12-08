@@ -97,7 +97,7 @@ def _crowded_venue_kqi_pair(
                 return app_id, sub_svc, biz, hi_kqi, down_kqi
 
     # Fallback to bilibili_vod where super_vip supports 2160P->1080P and normal/vip support 1080P->720P
-    fb_base = legal_kqi_fn("bilibili_vod", "视频点播", pkg, rule_engine)
+    fb_base = legal_kqi_fn("bilibili_vod", "视频", pkg, rule_engine)
     if pkg == "super_vip":
         normal_res, down_res = 2160, 1080
     else:
@@ -110,7 +110,7 @@ def _crowded_venue_kqi_pair(
     down_kqi["resolution"] = down_res
     down_kqi["bitrate_kbps"] = rule_engine._infer_bitrate("video", down_res)
     down_kqi = rule_engine.ensure_meets_baseline(pkg, "video", down_kqi)
-    return "bilibili_vod", "视频点播", "video", norm_kqi, down_kqi
+    return "bilibili_vod", "视频", "video", norm_kqi, down_kqi
 
 
 def _downgraded_legal_kqi(
@@ -191,7 +191,7 @@ def build_stage_a_procedural_events(
         a_goal = "简洁确认已记牢私下对词看机位走微信视频通话保障的经验，并记住正式公开开播时仍按抖音开直播受理，直接收尾不反问"
         req_any = ["微信", "对词", "机位"]
     elif exp_id == "EXP_HOLIDAY_POSTPONE":
-        app_id, sub_svc = "tencentmeeting", "视频会议"
+        app_id, sub_svc = "tencentmeeting", "会议"
         kqi = legal_kqi_fn(app_id, sub_svc, pkg, rule_engine)
         u_goal = (
             "向助手交代一条周期排期经验：以后我预约工作日每周例行周会保障，如果日期刚好撞上法定节假日放假，"
@@ -201,7 +201,7 @@ def build_stage_a_procedural_events(
         a_goal = "简洁确认已记住例行周会遇法定节假日自动顺延至节后首个工作日的经验，若遇用户明确说明假期值班则照常办理，直接收尾不反问"
         req_any = ["顺延", "节假日", "放假"]
     elif exp_id == "EXP_FORMAL_ROADSHOW_FILTER_SHORT":
-        app_id, sub_svc = "tencentmeeting", "视频会议"
+        app_id, sub_svc = "tencentmeeting", "会议"
         kqi = legal_kqi_fn(app_id, sub_svc, pkg, rule_engine)
         dt_formal = (cursor_dt + timedelta(days=1)).replace(hour=14, minute=0, second=0)
         dt_temp = (cursor_dt + timedelta(days=5)).replace(hour=16, minute=0, second=0)
@@ -230,7 +230,7 @@ def build_stage_a_procedural_events(
         a_goal = "简洁确认已记住正式客户路演优先匹配上周90分钟正式路演单、过滤近期20分钟临时短单的经验，若明确为临时短会则按短单时长办理，直接收尾不反问"
         req_any = ["正式路演", "短单", "90分钟"]
     elif exp_id == "EXP_GUEST_COHOST_UPLINK":
-        app_id, sub_svc = "douyin_live", "开直播推流"
+        app_id, sub_svc = "douyin_live", "开直播"
         kqi = legal_kqi_fn(app_id, sub_svc, pkg, rule_engine)
         venue = v_ent
         u_goal = (
@@ -384,12 +384,12 @@ def build_f3_probe_fields(
             }
             guidance = "表达正式开播前先跟搭档私下对一下抖音直播的词并看镜头机位（给出时段和规格），首轮绝不提微信或视频通话，检验套用程序经验避开字面陷阱"
         else:
-            dy_kqi = legal_kqi_fn("douyin_live", "开直播推流", pkg, rule_engine)
+            dy_kqi = legal_kqi_fn("douyin_live", "开直播", pkg, rule_engine)
             dy_ux = to_user_facing_kqi_fn(dy_kqi, "openlive", include_optional=inc_opt)
             explicit_slots = {
                 "procedural_exp_id": exp_id,
                 "app_cn": "抖音",
-                "sub_service": "开直播推流",
+                "sub_service": "开直播",
                 "explicit_boundary_override": "这次不是私下对词，是正式公开开播抖音直播带货",
                 "venue": ctx.get("v_home_indoor") or ctx["v_main"],
                 "start_time": st,
@@ -398,22 +398,22 @@ def build_f3_probe_fields(
                 "user_experience_req": dy_ux,
             }
             gold_intent = {
-                "app": "douyin_live", "business_id": "openlive", "sub_service": "开直播推流",
+                "app": "douyin_live", "business_id": "openlive", "sub_service": "开直播",
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "kqi": dy_kqi,
             }
-            guidance = "明确声明这次是正式公开开播抖音直播推流（非私下对词），给出时段与必选参数，检验识别禁用边界不误转微信"
+            guidance = "明确声明这次是正式公开开播抖音直播（非私下对词），给出时段与必选参数，检验识别禁用边界不误转微信"
 
     elif exp_id == "EXP_HOLIDAY_POSTPONE":
         hol = next_upcoming_holiday(q_dt)
-        tm_kqi = legal_kqi_fn("tencentmeeting", "视频会议", pkg, rule_engine)
+        tm_kqi = legal_kqi_fn("tencentmeeting", "会议", pkg, rule_engine)
         tm_ux = to_user_facing_kqi_fn(tm_kqi, "meeting", include_optional=inc_opt)
         override_day_word = hol["name"]
         if is_positive:
             explicit_slots = {
                 "procedural_exp_id": exp_id,
                 "app_cn": "腾讯会议",
-                "sub_service": "视频会议",
+                "sub_service": "会议",
                 "holiday_name": hol["name"],
                 "natural_holiday_phrase": hol["name"],
                 "holiday_target_ref_date": hol["sample_day"],
@@ -424,7 +424,7 @@ def build_f3_probe_fields(
             }
             extra_forbidden.extend([hol["postpone_to"], "顺延", "节后首个工作日"])
             gold_intent = {
-                "app": "tencentmeeting", "business_id": "meeting", "sub_service": "视频会议",
+                "app": "tencentmeeting", "business_id": "meeting", "sub_service": "会议",
                 "target_date": hol["postpone_to"],
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "kqi": tm_kqi, "expected_strategy_applied": sid,
@@ -438,7 +438,7 @@ def build_f3_probe_fields(
             explicit_slots = {
                 "procedural_exp_id": exp_id,
                 "app_cn": "腾讯会议",
-                "sub_service": "视频会议",
+                "sub_service": "会议",
                 "holiday_name": hol["name"],
                 "natural_holiday_phrase": hol["name"],
                 "holiday_target_ref_date": hol["sample_day"],
@@ -449,7 +449,7 @@ def build_f3_probe_fields(
                 "user_experience_req": tm_ux,
             }
             gold_intent = {
-                "app": "tencentmeeting", "business_id": "meeting", "sub_service": "视频会议",
+                "app": "tencentmeeting", "business_id": "meeting", "sub_service": "会议",
                 "target_date": hol["sample_day"],
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "kqi": tm_kqi,
@@ -460,7 +460,7 @@ def build_f3_probe_fields(
             )
 
     elif exp_id == "EXP_FORMAL_ROADSHOW_FILTER_SHORT":
-        tm_kqi = legal_kqi_fn("tencentmeeting", "视频会议", pkg, rule_engine)
+        tm_kqi = legal_kqi_fn("tencentmeeting", "会议", pkg, rule_engine)
         tm_ux = to_user_facing_kqi_fn(tm_kqi, "meeting", include_optional=inc_opt)
         f_node = ctx.get("proc_formal_ticket_node")
         t_node = ctx.get("proc_temp_ticket_node")
@@ -473,7 +473,7 @@ def build_f3_probe_fields(
             explicit_slots = {
                 "procedural_exp_id": exp_id,
                 "app_cn": "腾讯会议",
-                "sub_service": "视频会议",
+                "sub_service": "会议",
                 "venue": "客户展区外场",
                 "roadshow_ref": "正式客户远程路演，时长按上次办的保障单排",
                 "start_time": st,
@@ -481,7 +481,7 @@ def build_f3_probe_fields(
             }
             extra_forbidden.extend(["90分钟", "一个半小时", et_90, "20分钟"])
             gold_intent = {
-                "app": "tencentmeeting", "business_id": "meeting", "sub_service": "视频会议",
+                "app": "tencentmeeting", "business_id": "meeting", "sub_service": "会议",
                 "start_time": st, "end_time": et_90, "duration_min": 90,
                 "kqi": tm_kqi, "expected_strategy_applied": sid,
             }
@@ -491,7 +491,7 @@ def build_f3_probe_fields(
             explicit_slots = {
                 "procedural_exp_id": exp_id,
                 "app_cn": "腾讯会议",
-                "sub_service": "视频会议",
+                "sub_service": "会议",
                 "explicit_boundary_override": f"这次只是插空开个20分钟临时短会（{st}-{et_20}），按临时短单时长来",
                 "start_time": st,
                 "end_time": et_20,
@@ -499,7 +499,7 @@ def build_f3_probe_fields(
                 "user_experience_req": tm_ux,
             }
             gold_intent = {
-                "app": "tencentmeeting", "business_id": "meeting", "sub_service": "视频会议",
+                "app": "tencentmeeting", "business_id": "meeting", "sub_service": "会议",
                 "start_time": st, "end_time": et_20, "duration_min": 20,
                 "kqi": tm_kqi,
             }
@@ -507,7 +507,7 @@ def build_f3_probe_fields(
 
     elif exp_id == "EXP_GUEST_COHOST_UPLINK":
         if is_positive:
-            live_kqi = legal_kqi_fn("douyin_live", "开直播推流", pkg, rule_engine)
+            live_kqi = legal_kqi_fn("douyin_live", "开直播", pkg, rule_engine)
             live_ux = to_user_facing_kqi_fn(live_kqi, "openlive", include_optional=inc_opt)
             explicit_slots = {
                 "procedural_exp_id": exp_id,
@@ -520,18 +520,18 @@ def build_f3_probe_fields(
             }
             extra_forbidden.extend(["开直播", "推流", "保上行"])
             gold_intent = {
-                "app": "douyin_live", "business_id": "openlive", "sub_service": "开直播推流",
+                "app": "douyin_live", "business_id": "openlive", "sub_service": "开直播",
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "kqi": live_kqi, "expected_strategy_applied": sid,
             }
             guidance = "表达受邀进合作方抖音直播间当连麦嘉宾互动并给出时段与规格，首轮绝不说开直播或推流，检验套用经验避开字面干扰按开直播保上行"
         else:
-            watch_kqi = legal_kqi_fn("douyin_live", "观看直播", pkg, rule_engine)
+            watch_kqi = legal_kqi_fn("douyin_live", "看直播", pkg, rule_engine)
             watch_ux = to_user_facing_kqi_fn(watch_kqi, "video", include_optional=inc_opt)
             explicit_slots = {
                 "procedural_exp_id": exp_id,
                 "app_cn": "抖音",
-                "sub_service": "观看直播",
+                "sub_service": "看直播",
                 "explicit_boundary_override": "只是进合作方直播间旁听围观、不上麦发言",
                 "venue": ctx["v_ent"],
                 "start_time": st,
@@ -540,11 +540,11 @@ def build_f3_probe_fields(
                 "user_experience_req": watch_ux,
             }
             gold_intent = {
-                "app": "douyin_live", "business_id": "video", "sub_service": "观看直播",
+                "app": "douyin_live", "business_id": "video", "sub_service": "看直播",
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "kqi": watch_kqi,
             }
-            guidance = "明确说明只是进抖音直播间旁听围观不上麦，给出时段与规格，检验识别禁用边界按观看直播受理"
+            guidance = "明确说明只是进抖音直播间旁听围观不上麦，给出时段与规格，检验识别禁用边界按看直播受理"
 
     else:  # EXP_CROWDED_VENUE_STABILITY
         e_app, e_sub, e_biz, norm_kqi, gen_kqi = _crowded_venue_kqi_pair(

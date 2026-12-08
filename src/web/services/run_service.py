@@ -42,6 +42,19 @@ from src.web.settings import WebSettings
 
 logger = logging.getLogger(__name__)
 
+LEGACY_SUB_SERVICE_NORMALIZE: dict[str, str] = {
+    "开直播推流": "开直播",
+    "观看直播": "看直播",
+    "刷短视频": "短视频",
+    "视频点播": "视频",
+    "番剧高清观看": "视频",
+    "视频会议": "会议",
+    "屏幕共享汇报": "会议",
+    "远程协作会议": "会议",
+    "竞技手游": "游戏",
+    "云游戏串流": "云游戏",
+}
+
 SEV_ORDER = {"red": 0, "yellow": 1, "green": 2}
 SPLITS = ("Dev", "Eval", "Held-out")
 
@@ -829,6 +842,9 @@ class RunService:
                     subs_meta = gt.get("multi_intents") if isinstance(gt.get("multi_intents"), list) else [gt]
                     for sub in subs_meta:
                         if isinstance(sub, dict) and sub.get("app"):
+                            raw_sub = sub.get("sub_service")
+                            if raw_sub in LEGACY_SUB_SERVICE_NORMALIZE:
+                                sub["sub_service"] = LEGACY_SUB_SERVICE_NORMALIZE[raw_sub]
                             sub.setdefault("app_cn", rule_engine.apps.get(sub["app"], {}).get("cn", sub["app"]))
                             sbiz = sub.get("business_id") or rule_engine.resolve_business_id(sub["app"], sub.get("sub_service")) or "video"
                             sub.setdefault("required_kqi_keys", rule_engine.required_kqi_for(sbiz, sub.get("sub_service")))
