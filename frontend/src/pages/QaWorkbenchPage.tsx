@@ -657,7 +657,7 @@ export function QaWorkbenchPage({
                   <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--err-fg)' }} />红·硬错</span>
                   <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--warn-fg)' }} />黄·待确认</span>
                   <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--ok-fg)' }} />绿·常规</span>
-                  <span>· ⚠=问题</span>
+                  <span>· ✗=打回</span>
                 </div>
               </div>
 
@@ -695,16 +695,16 @@ export function QaWorkbenchPage({
                       }
                       title={
                         activeTriageCase.audit.severity === 'yellow'
-                          ? '确认无问题并转为绿色放行 (快捷键 1)'
-                          : '标记本题复核通过 (快捷键 1)'
+                          ? '确认无问题并转为绿色放行 [快捷键 1]'
+                          : '标记本题复核通过 [快捷键 1]'
                       }
                     >
                       <Check size={13} />
                       {activeTriageCase.audit.severity === 'yellow'
-                        ? '通过转绿(1)'
+                        ? '通过转绿'
                         : activeTriageCase.audit.manual_cleared
-                        ? '已放行(1)'
-                        : '通过(1)'}
+                        ? '已放行'
+                        : '通过'}
                     </button>
                     <button
                       type="button"
@@ -722,9 +722,9 @@ export function QaWorkbenchPage({
                           status: activeTriageCase.review.status === 'issue' ? '' : 'issue',
                         })
                       }
-                      title="标记本题存在问题并纳入 Issue 问题清单 (快捷键 2)"
+                      title="标记本题打回待修并纳入 Issue 问题清单 [快捷键 2]"
                     >
-                      <AlertTriangle size={13} /> 问题(2)
+                      <AlertTriangle size={13} /> {activeTriageCase.review.status === 'issue' ? '已标打回' : '标为打回'}
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -757,7 +757,7 @@ export function QaWorkbenchPage({
                   </div>
                   {activeTriageCase.edit_count > 0 && activeTriageCase.review.status !== 'ok' && (
                     <div className="text-[10px] leading-snug" style={{ color: 'var(--warn-fg)' }}>
-                      ✎ 样本已修订，确认修复无误后请点击「通过(1)」更新状态
+                      ✎ 样本已修订，确认修复无误后请点击「通过」更新状态
                     </div>
                   )}
                 </div>
@@ -790,7 +790,7 @@ export function QaWorkbenchPage({
                           {c.review.status === 'ok' ? (
                             <span style={{ color: 'var(--ok-fg)' }}>✓ 已过</span>
                           ) : c.review.status === 'issue' ? (
-                            <span style={{ color: 'var(--err-fg)' }}>⚠ 问题</span>
+                            <span style={{ color: 'var(--err-fg)' }}>✗ 打回</span>
                           ) : (
                             <span style={{ color: 'var(--muted)' }}>待审</span>
                           )}

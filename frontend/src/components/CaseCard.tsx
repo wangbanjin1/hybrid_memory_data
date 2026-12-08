@@ -231,17 +231,17 @@ export function CaseCard({
                 className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer flex items-center gap-1 ${review.status === 'ok' ? 'pill-ok' : ''}`}
                 style={review.status === 'ok' ? {} : { background: 'var(--card)', borderColor: 'var(--border)' }}
                 onClick={() => persist({ ...review, status: review.status === 'ok' ? '' : 'ok' })}
-                title={sev === 'yellow' ? '确认无问题并立即转为绿色放行 (快捷键 1)' : '标记为复核通过 (快捷键 1)'}
+                title={sev === 'yellow' ? '确认无问题并立即转为绿色放行 [快捷键 1]' : '标记为复核通过 [快捷键 1]'}
               >
-                <Check size={13} /> {sev === 'yellow' ? '通过转绿(1)' : isManualCleared ? '已放行' : '通过(1)'}
+                <Check size={13} /> {sev === 'yellow' ? '通过转绿' : isManualCleared ? '已放行' : '通过'}
               </button>
               <button
                 className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer flex items-center gap-1 ${review.status === 'issue' ? 'pill-err' : ''}`}
                 style={review.status === 'issue' ? {} : { background: 'var(--card)', borderColor: 'var(--border)' }}
                 onClick={() => persist({ ...review, status: review.status === 'issue' ? '' : 'issue' })}
-                title="标记本题存在问题并纳入 Issue 清单 (快捷键 2)"
+                title="标记本题打回待修并纳入 GitHub Issue 问题清单 [快捷键 2]"
               >
-                <AlertTriangle size={13} /> 问题(2)
+                <AlertTriangle size={13} /> {review.status === 'issue' ? '已标打回' : '标为打回'}
               </button>
               <select
                 className="inp-soft text-xs py-1"
@@ -337,9 +337,12 @@ export function CaseCard({
             <textarea
               rows={hideInlineActions ? 4 : 3}
               className={`inp-soft text-xs py-2 px-3 flex-1 resize-y leading-relaxed ${hideInlineActions ? 'min-h-[96px]' : 'min-h-[72px]'}`}
-              placeholder="填写该题的具体问题描述、根因定位或修改建议（失焦或停顿 300ms 自动保存；标「问题」及修改状态请看左侧题单审核栏）..."
+              placeholder="填写该题的具体问题描述、根因定位或修改建议（填写批注或选归因将自动标为打回；停顿 300ms 自动保存）..."
               value={review.note}
-              onChange={(e) => persist({ ...review, note: e.target.value }, 300)}
+              onChange={(e) => {
+                const note = e.target.value;
+                persist({ ...review, note, status: note.trim() && !review.status ? 'issue' : review.status }, 300);
+              }}
             />
           </div>
 
