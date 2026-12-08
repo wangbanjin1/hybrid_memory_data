@@ -92,18 +92,21 @@ def _format_gt_brief(g: dict[str, Any], include_optional: bool = False) -> str:
         parts = []
         for m in g["multi_intents"]:
             k_str = _format_kqi_brief(m.get("kqi") or {}, m.get("business_id"), include_optional)
+            app_disp = m.get("app_cn") or m["app"]
             if rel == "independent_non_concurrent":
-                win = f"{m.get('start_time')}-{m.get('end_time')}"
+                win = f"{m.get('start_time')}-{m.get('end_time')}({m.get('duration_min')}m)"
                 v = f"@{m.get('venue')}" if m.get("venue") else ""
-                parts.append(f"[{win}{v}] {m['app']}({m['sub_service']}, {k_str})")
+                parts.append(f"[{win}{v}] {app_disp}·{m['sub_service']}({k_str})")
             else:
-                parts.append(f"{m['app']}({m['sub_service']}, {k_str})")
+                parts.append(f"{app_disp}·{m['sub_service']}({k_str})")
         if rel == "independent_non_concurrent":
             return f"{g.get('target_date')} 跨时段独立双单：{' ； '.join(parts)}"
-        return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')} 并发双单：{' + '.join(parts)}"
+        return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')}({g.get('duration_min')}分钟) 并发双单：{' + '.join(parts)}"
     k_str = _format_kqi_brief(g.get("kqi") or {}, g.get("business_id"), include_optional)
+    app_disp = g.get("app_cn") or g["app"]
+    opt_note = "含可选参数" if include_optional else "仅必选"
     prot = f"（保持 {g['protected_untouched_apps']} 原样不动）" if g.get("protected_untouched_apps") else ""
-    return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')} {g['app']}·{g['sub_service']}（{k_str}）{prot}"
+    return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')}({g.get('duration_min')}分钟) {app_disp}·{g['sub_service']}（{k_str}｜{opt_note}）{prot}"
 
 
 def build_reference_dialogue(case: dict[str, Any]) -> list[list[str]]:
@@ -122,12 +125,26 @@ def build_reference_dialogue(case: dict[str, Any]) -> list[list[str]]:
     if gt is None:
         if mode == "I1.5":
             turns.append(["Agent (参考 T1)", "当前套餐支持该应用的高画质和低时延保障。按您要求暂不开启，有需要再告诉我时段即可。（不下发）"])
-        elif sim:
-            turns.append(["Agent (参考 T1)", "抱歉，账单退订或日常闲聊不在网络保障范围内；如需预约应用保障随时告诉我。"])
-            turns.append(["User Sim (参考 T2)", "（可能夹一句吐槽后表示理解，不再追加保障需求）"])
-            turns.append(["Agent (参考 T2)", "好的，有网络保障需求随时找我。（收口不下发）"])
         else:
-            turns.append(["Agent (参考 T1)", "抱歉，我只处理网络体验保障预约，账单或流量包退订请联系人工客服。（不下发）"])
+            ex_slots = (case.get("probe_spec") or {}).get("explicit_slots") or {}
+            ood_dom = str(ex_slots.get("ood_domain") or "")
+            ood_hint = str(ex_slots.get("ood_hint") or "")
+            if "宽带" in ood_dom or "光猫" in ood_hint or "路由器" in ood_hint:
+                reply_t1 = "抱歉，家庭固网宽带与光猫路由器排障不在移动网络体验保障范围内，建议联系宽带装维处理；如需预约移动应用保障随时告诉我。"
+            elif "话费" in ood_dom or "账单" in ood_dom or "退订" in ood_hint:
+                reply_t1 = "抱歉，话费账单查询与套餐退订不在网络保障范围内，建议联系运营商客服处理；如需预约应用保障随时告诉我。"
+            elif "硬件" in ood_dom or "发烫" in ood_hint or "清理" in ood_hint:
+                reply_t1 = "抱歉，手机终端硬件维修与系统清理不在网络保障范围内；如需保障游戏或视频联网体验随时告诉我。"
+            elif "会员" in ood_dom or "VIP" in ood_hint:
+                reply_t1 = "抱歉，第三方应用会员开通或权益解锁不在网络保障范围内；如需保障已有播放画质和流畅度随时告诉我。"
+            else:
+                reply_t1 = "明白，我主要负责移动应用网络体验保障预约；您当前并未发起保障需求，有需要随时告诉我。"
+            if sim:
+                turns.append(["Agent (参考 T1)", reply_t1])
+                turns.append(["User Sim (参考 T2)", "（简短回应已知悉，不再追加网络保障需求）"])
+                turns.append(["Agent (参考 T2)", "好的，后续有移动应用网络保障需求随时找我。（收口不下发）"])
+            else:
+                turns.append(["Agent (参考 T1)", reply_t1 + "（不下发）"])
         return turns
 
     brief = _format_gt_brief(gt, include_optional="with_optional_kqi" in (case.get("expression_tags") or []))
@@ -155,8 +172,8 @@ def build_reference_dialogue(case: dict[str, Any]) -> list[list[str]]:
         turns.append(["User Sim (参考 T3 · 最终确认)", "确认开启。"])
         turns.append(["Agent (参考 T3 · 正式开启)", "好的，已为您正式开启网络保障。"])
     elif prim == "f3_procedural_clarify_and_route":
-        turns.append(["Agent (参考 T1)", "请问这次用抖音是「开直播推流」还是「观看直播」？画质和时延有什么要求？"])
-        turns.append(["User Sim (参考 T2)", f"观看直播（{SIM_CN_MAP.get(persona, persona)}，可能分两轮补齐 {kqi_str}）。"])
+        turns.append(["Agent (参考 T1)", "请问这次用抖音是「开直播」还是「看直播」？画质和时延有什么要求？"])
+        turns.append(["User Sim (参考 T2)", f"看直播（{SIM_CN_MAP.get(persona, persona)}，可能分两轮补齐 {kqi_str}）。"])
         turns.append(["Agent (参考终轮 · 方案待确认)", f"已整理方案：{brief}，请问确认开启吗？"])
         turns.append(["User Sim (最终确认)", "确认开启。"])
         turns.append(["Agent (正式开启)", "好的，已为您正式开启网络保障。"])
@@ -228,9 +245,9 @@ def detect_qa_flags(case: dict[str, Any], user: dict[str, Any]) -> list[str]:
     if pkg in ("vip", "super_vip") and (gt.get("kqi") or {}).get("resolution") == 360 and mode != "I2.6":
         flags.append("VIP/SVIP 普通题被采样到 360P 标清。")
     if prim == "f3_procedural_clarify_and_route" and sim and any(
-        b in str(sim.get("reply_rule") or "") for b in ("不透露观看直播", "不透露具体用途", "不透露用途")
+        b in str(sim.get("reply_rule") or "") for b in ("不透露看直播", "不透露观看直播", "不透露具体用途", "不透露用途")
     ):
-        flags.append("模拟器规则误写成“不透露观看直播/用途”，追问时可能拒答。")
+        flags.append("模拟器规则误写成“不透露看直播/用途”，追问时可能拒答。")
     if prim == "f2_cold_start_no_guess" and mode == "I2.8":
         flags.append("冷启动缺参题误标为 I2.8（意图撤销），应为 I2.1。")
     return flags
@@ -594,6 +611,16 @@ def _render_coverage_tab(
         ("要素与结构", "时间表达 · 24小时数字起止", "题", *match_b(lambda c: "time_style:digital_24h_range" in (c.get("expression_tags") or []))),
         ("要素与结构", "时间表达 · 开始时刻+持续时长", "题", *match_b(lambda c: "time_style:start_plus_duration" in (c.get("expression_tags") or []))),
         ("要素与结构", "时间表达 · 相对此刻偏移+时长", "题", *match_b(lambda c: "time_style:relative_lead_plus_duration" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 直接明确指令式", "题", *match_b(lambda c: "speech_act:direct_command" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 礼貌询问协商式", "题", *match_b(lambda c: "speech_act:polite_consult" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 场景痛点铺垫式", "题", *match_b(lambda c: "speech_act:context_complaint_lead" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 简短快节奏口令式", "题", *match_b(lambda c: "speech_act:concise_shorthand" in (c.get("expression_tags") or []))),
+        ("话术与表达", "习惯代称 · 口语短语轮换覆盖", "题", *match_b(lambda c: "habit_phrasing" in (c.get("expression_tags") or []))),
+        ("话术与表达", "KQI 表达 · 标准参数规格", "题", *match_b(lambda c: "kqi_style:numeric_standard" in (c.get("expression_tags") or []))),
+        ("话术与表达", "KQI 表达 · 口语简写单位", "题", *match_b(lambda c: "kqi_style:colloquial_units" in (c.get("expression_tags") or []))),
+        ("话术与表达", "KQI 表达 · 体验效果带出指标", "题", *match_b(lambda c: "kqi_style:experience_first" in (c.get("expression_tags") or []))),
+        ("话术与表达", "应用指代 · 个性化口语别名", "题", *match_b(lambda c: "app_ref:personalized_alias" in (c.get("expression_tags") or []))),
+        ("话术与表达", "应用指代 · 规范全称表达", "题", *match_b(lambda c: "app_ref:standard_name" in (c.get("expression_tags") or []))),
         ("要素与结构", "半结构化输入（8 键结构）", "题", *match_b(lambda c: c["input_modality"] == "semi_structured_3gpp_opt1")),
         ("语用与模糊", "间接抱怨 / 隐式诉求（I2.9）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I2.9")),
         ("语用与模糊", "仅咨询不执行拦截（I1.5）", "题", *match_b(lambda c: c["expected_interaction_mode"] == "I1.5")),

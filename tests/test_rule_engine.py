@@ -61,7 +61,7 @@ def test_next_lower_resolution_and_3gpp_option2_builder() -> None:
         intent_id="USER_001_T01",
         issuer_id="USER_001",
         app_id="tencentmeeting",
-        sub_service="视频会议",
+        sub_service="会议",
         start_time="19:00",
         end_time="20:00",
         duration_min=60,
@@ -73,3 +73,14 @@ def test_next_lower_resolution_and_3gpp_option2_builder() -> None:
     assert opt2["intent_id_allocation"] == "CN_dynamic"
     assert opt2["metadata"]["issuer_owner"] == "UE:USER_001"
     assert opt2["execution"]["target"]["resolution_p"] == 720
+
+
+def test_app_catalog_sub_services_aligned_with_whitelist() -> None:
+    eng = _engine()
+    canonical = {"开直播", "看直播", "视频", "短视频", "会议", "游戏", "云游戏", "视频通话", "语音通话", "大文件传输"}
+    for app_id, spec in eng.apps.items():
+        for sub in spec.get("sub_services") or []:
+            assert sub in canonical, f"Non-whitelist sub_service on {app_id}: {sub}"
+    assert eng.resolve_business_id("douyin_live", "看直播") == "video"
+    assert eng.resolve_business_id("douyin_live", "短视频") == "short_video"
+    assert eng.resolve_business_id("bilibili_vod", "开直播") == "openlive"

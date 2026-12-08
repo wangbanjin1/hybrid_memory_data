@@ -55,6 +55,18 @@
       "start_plus_duration": 0.2,
       "relative_lead_plus_duration": 0.15
     },
+    "speech_act_style_probs": {
+      "direct_command": 0.35,
+      "polite_consult": 0.25,
+      "context_complaint_lead": 0.2,
+      "concise_shorthand": 0.2
+    },
+    "kqi_expr_style_probs": {
+      "numeric_standard": 0.4,
+      "colloquial_units": 0.35,
+      "experience_first": 0.25
+    },
+    "personalized_alias_reuse_rate": 0.3,
     "noise_band_probs": {
       "low": 0.35,
       "medium": 0.4,
@@ -249,7 +261,7 @@
     },
     "businesses": {
       "openlive": {
-        "cn": "直播推流",
+        "cn": "开直播",
         "is_key_business": true,
         "traffic_dir": "uplink_dominant",
         "required_kqi": ["resolution", "rtt_ms"],
@@ -262,7 +274,7 @@
         "media_profiles": [[480, 500], [540, 1000], [720, 1500], [1080, 4000]]
       },
       "video": {
-        "cn": "视频点播",
+        "cn": "视频",
         "is_key_business": true,
         "traffic_dir": "downlink_dominant",
         "required_kqi": ["resolution", "rtt_ms"],
@@ -303,7 +315,7 @@
         "media_profiles": [[480, 2000], [540, 4000], [720, 6000], [1080, 12000]]
       },
       "meeting": {
-        "cn": "视频会议",
+        "cn": "会议",
         "is_key_business": true,
         "traffic_dir": "balanced",
         "required_kqi": ["resolution", "rtt_ms"],
@@ -316,7 +328,7 @@
         "media_profiles": [[270, 500], [360, 1000], [720, 4000]]
       },
       "game": {
-        "cn": "竞技手游",
+        "cn": "游戏",
         "is_key_business": true,
         "traffic_dir": "balanced",
         "required_kqi": ["rtt_ms", "jitter_ms"],
@@ -379,7 +391,7 @@
         "typo_variants": ["腾迅会议", "腾讯会义"],
         "business_id": "meeting",
         "category": "work",
-        "sub_services": ["视频会议", "屏幕共享汇报"],
+        "sub_services": ["会议"],
         "default_kqi": {"resolution": 720, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "dingtalk_meeting": {
@@ -387,7 +399,7 @@
         "typo_variants": ["丁丁", "钉钉会义"],
         "business_id": "meeting",
         "category": "work",
-        "sub_services": ["视频会议", "远程协作会议"],
+        "sub_services": ["会议"],
         "default_kqi": {"resolution": 720, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "youku_vod": {
@@ -395,7 +407,7 @@
         "typo_variants": ["优库", "油酷"],
         "business_id": "video",
         "category": "entertainment",
-        "sub_services": ["视频点播"],
+        "sub_services": ["视频"],
         "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 60, "loss_ratio": 0.001, "stall_ratio": 0.01, "buffer_ms": 1000}
       },
       "bilibili_vod": {
@@ -403,7 +415,8 @@
         "typo_variants": ["哔哩哔哩", "B占"],
         "business_id": "video",
         "category": "entertainment",
-        "sub_services": ["视频点播", "番剧高清观看"],
+        "sub_services": ["视频", "看直播", "开直播"],
+        "sub_service_business_override": {"开直播": "openlive"},
         "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 60, "loss_ratio": 0.001, "stall_ratio": 0.01, "buffer_ms": 1000}
       },
       "douyin_live": {
@@ -411,8 +424,8 @@
         "typo_variants": ["斗音", "抖因"],
         "business_id": "openlive",
         "category": "live",
-        "sub_services": ["开直播推流", "观看直播", "刷短视频"],
-        "sub_service_business_override": {"观看直播": "video", "刷短视频": "short_video"},
+        "sub_services": ["开直播", "看直播", "短视频"],
+        "sub_service_business_override": {"看直播": "video", "短视频": "short_video"},
         "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "huya_live": {
@@ -420,8 +433,7 @@
         "typo_variants": ["虎呀直播", "护牙直播"],
         "business_id": "openlive",
         "category": "live",
-        "sub_services": ["开直播推流", "观看直播"],
-        "sub_service_business_override": {"观看直播": "video"},
+        "sub_services": ["开直播"],
         "default_kqi": {"resolution": 1080, "bitrate_kbps": 4000, "rtt_ms": 50, "loss_ratio": 0.001, "stall_ratio": 0.01}
       },
       "wangzherongyao_game": {
@@ -429,7 +441,7 @@
         "typo_variants": ["王者容耀", "旺者荣耀"],
         "business_id": "game",
         "category": "entertainment",
-        "sub_services": ["竞技手游"],
+        "sub_services": ["游戏"],
         "default_kqi": {"resolution": null, "bitrate_kbps": 100, "rtt_ms": 30, "loss_ratio": 0.001, "stall_ratio": 0.005, "jitter_ms": 10}
       },
       "sanjiaozhouxingdong_game": {
@@ -437,7 +449,7 @@
         "typo_variants": ["三角州行动", "三脚洲行动"],
         "business_id": "game",
         "category": "entertainment",
-        "sub_services": ["竞技手游"],
+        "sub_services": ["游戏"],
         "default_kqi": {"resolution": null, "bitrate_kbps": 100, "rtt_ms": 30, "loss_ratio": 0.001, "stall_ratio": 0.005, "jitter_ms": 10}
       },
       "tencent_start_cloudgame": {
@@ -445,7 +457,7 @@
         "typo_variants": ["START云游戏"],
         "business_id": "cloudgame",
         "category": "entertainment",
-        "sub_services": ["云游戏串流"],
+        "sub_services": ["云游戏"],
         "default_kqi": {"resolution": 1080, "bitrate_kbps": 12000, "rtt_ms": 40, "loss_ratio": 0.001, "stall_ratio": 0.008}
       },
       "weixin_voip": {

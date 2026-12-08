@@ -185,9 +185,9 @@ def build_user_memory_blueprint(
     if "MOD_IMPLICIT_MIGRATION" in active_mods and ts_mig_old_start and ts_mig_new_start:
         scoped_preferences.append({
             "pref_id": f"PREF_MIG_OLD_{uid}",
-            "key": f"{mig_old_app}|视频点播|晚间固定娱乐",
+            "key": f"{mig_old_app}|视频|晚间固定娱乐",
             "app": mig_old_app,
-            "sub_service": "视频点播",
+            "sub_service": "视频",
             "scope": "晚间固定娱乐",
             "cell_id": None,
             "venue": None,

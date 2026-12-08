@@ -9,7 +9,19 @@ from pathlib import Path
 
 from src.pipeline.capability_plan import build_capability_plan_from_gold, validate_capability_plan
 from src.pipeline.config import load_config
-from src.pipeline.llm_generator import EXACT_CALENDAR_DATE_RE, check_relative_date_consistency
+from src.pipeline.expression_diversity import (
+    DEFAULT_HABIT_PHRASES,
+    HABIT_PHRASE_TAG_PREFIX,
+    KQI_EXPR_STYLES,
+    SPEECH_ACT_STYLES,
+)
+from src.pipeline.llm_generator import (
+    ADJACENT_REL_DATE_CAL_RE,
+    EXACT_CALENDAR_DATE_RE,
+    FULL_YEAR_DATE_RE,
+    _validate_probe_output,
+    check_relative_date_consistency,
+)
 from src.pipeline.procedural_pool import _crowded_venue_kqi_pair
 from src.pipeline.probe_builder import legal_kqi_for_user
 from src.pipeline.qa_auditor import (
@@ -18,6 +30,7 @@ from src.pipeline.qa_auditor import (
     audit_stage_b_case,
     compute_mos_breakdown,
 )
+from src.pipeline.qa_workbench_builder import build_reference_dialogue
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.pipeline.runner import run_pipeline
 from src.pipeline.storyline_engine import TRANSIT_OUTDOOR_VENUE_KEYWORDS
@@ -40,7 +53,7 @@ def test_capability_plan_builders_and_validation() -> None:
     p_single = build_capability_plan_from_gold(
         {
             "app": "腾讯会议",
-            "sub_service": "视频会议",
+            "sub_service": "会议",
             "business_id": "meeting",
             "target_date": "2026-03-20",
             "start_time": "10:00",
@@ -65,7 +78,7 @@ def test_capability_plan_builders_and_validation() -> None:
             "venue": "家里书房",
             "multi_intent_relation": "concurrent_parallel",
             "multi_intents": [
-                {"app": "腾讯会议", "sub_service": "视频会议", "business_id": "meeting", "kqi": {"resolution": 1080, "rtt_ms": 50}},
+                {"app": "腾讯会议", "sub_service": "会议", "business_id": "meeting", "kqi": {"resolution": 1080, "rtt_ms": 50}},
                 {"app": "百度网盘", "sub_service": "大文件下载", "business_id": "download", "kqi": {"bitrate_kbps": 30000}},
             ],
         }
@@ -86,7 +99,7 @@ def test_capability_plan_builders_and_validation() -> None:
             "multi_intents": [
                 {
                     "app": "腾讯会议",
-                    "sub_service": "视频会议",
+                    "sub_service": "会议",
                     "business_id": "meeting",
                     "target_date": "2026-03-20",
                     "start_time": "14:00",
@@ -218,6 +231,10 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
     # Verify 4-turn natural-language alias_dialogue, zero 4G/5G wording, and 6-rule F3 pool coverage
     seen_f3_exps: set[str] = set()
     seen_time_styles: set[str] = set()
+    seen_speech_acts: set[str] = set()
+    seen_kqi_styles: set[str] = set()
+    seen_habit_phrases: set[str] = set()
+    seen_app_refs: set[str] = set()
     for u in all_samples:
         for ev in u["stage_a_events"]:
             if ev["role"] == "alias_dialogue":
@@ -265,6 +282,31 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
                 assert not EXACT_CALENDAR_DATE_RE.search(str(c.get("user_turn1") or "")), (
                     f"F1_POS leaked exact calendar date in {c['case_id']}: {c.get('user_turn1')}"
                 )
+            if c.get("subtype_id") == "F1_NEG_SAME_DAY_AMBIGUOUS":
+                assert not ADJACENT_REL_DATE_CAL_RE.search(str(c.get("user_turn1") or "")), (
+                    f"Glued relative+calendar date in {c['case_id']}: {c.get('user_turn1')}"
+                )
+            if ((c.get("probe_spec") or {}).get("explicit_slots") or {}).get("procedural_exp_id") == "EXP_HOLIDAY_POSTPONE":
+                assert not FULL_YEAR_DATE_RE.search(str(c.get("user_turn1") or "")), (
+                    f"Leaked full year/ISO date in holiday prompt {c['case_id']}: {c.get('user_turn1')}"
+                )
+            gt_tpl = c.get("gold_intent_template")
+            if isinstance(gt_tpl, dict) and gt_tpl.get("app") and c.get("input_modality") == "natural_language":
+                assert "optional_kqi_included" in gt_tpl
+                assert gt_tpl.get("app_cn")
+                if not gt_tpl.get("optional_kqi_included") and gt_tpl.get("business_id") == "video":
+                    g3_obj = c.get("gold_3gpp_intent")
+                    if isinstance(g3_obj, dict):
+                        assert "max_initial_buffer_ms" not in (g3_obj.get("execution") or {}).get("target", {})
+            if c.get("speech_act_style"):
+                seen_speech_acts.add(c["speech_act_style"])
+            if c.get("kqi_expr_style"):
+                seen_kqi_styles.add(c["kqi_expr_style"])
+            for tg in c.get("expression_tags") or []:
+                if str(tg).startswith(HABIT_PHRASE_TAG_PREFIX):
+                    seen_habit_phrases.add(str(tg).removeprefix(HABIT_PHRASE_TAG_PREFIX))
+                if str(tg).startswith("app_ref:"):
+                    seen_app_refs.add(str(tg))
             if c.get("time_expr_style"):
                 seen_time_styles.add(c["time_expr_style"])
                 style_errs = validate_time_expression_style(
@@ -282,6 +324,14 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
             assert e4_pols == {"positive", "negative"}, f"E4 user {u['persona_id']} missing E4 pair: {e4_pols}"
     assert len(seen_f3_exps) == 6, f"Expected all 6 procedural experiences, got {sorted(seen_f3_exps)}"
     assert seen_time_styles == set(TIME_EXPR_STYLES), f"Expected all 4 time styles covered, got {seen_time_styles}"
+    assert seen_speech_acts == set(SPEECH_ACT_STYLES), f"Expected all 4 speech acts covered, got {seen_speech_acts}"
+    assert seen_kqi_styles == set(KQI_EXPR_STYLES), f"Expected all 3 KQI styles covered, got {seen_kqi_styles}"
+    assert all(p in seen_habit_phrases for p in DEFAULT_HABIT_PHRASES), (
+        f"Expected ALL 8 habit phrases covered in minimal_20, got {sorted(seen_habit_phrases)}"
+    )
+    assert "app_ref:personalized_alias" in seen_app_refs and "app_ref:standard_name" in seen_app_refs, (
+        f"Expected both standard and personalized alias app refs, got {seen_app_refs}"
+    )
 
     # Audit Stage A cooperation, memory lineage, and Stage B truth on first sample
     sample0 = all_samples[0]
@@ -302,6 +352,8 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
     assert 'id="mosBiz"' in wb_html and 'id="mosCalcOut"' in wb_html
     assert "capability_registry" in wb_html
     assert "时间表达 · 中文口语钟点起止" in wb_html
+    assert "话术句式 · 礼貌询问协商式" in wb_html
+    assert "KQI 表达 · 口语简写单位" in wb_html
     assert "单句独立非并发多意图" in wb_html or "跨时段/跨场所独立多意图拆分" in wb_html
     m = re.search(r'<script id="wb-data" type="application/json">(.*?)</script>', wb_html, re.S)
     assert m is not None
@@ -329,7 +381,7 @@ def test_bidirectional_date_words_and_crowded_venue_true_downgrade() -> None:
     cfg = load_config()
     eng = BusinessRuleEngine(cfg["business_rules"])
     for pkg in ("normal", "vip", "super_vip"):
-        for app_id, sub in (("tencentmeeting", "视频会议"), ("bilibili_vod", "视频点播"), ("douyin_live", "开直播推流")):
+        for app_id, sub in (("tencentmeeting", "会议"), ("bilibili_vod", "视频"), ("douyin_live", "开直播")):
             base_kqi = legal_kqi_for_user(app_id, sub, pkg, eng)
             _, _, _, norm_kqi, down_kqi = _crowded_venue_kqi_pair(app_id, sub, base_kqi, pkg, eng, legal_kqi_for_user)
             assert int(down_kqi["resolution"]) < int(norm_kqi["resolution"]), (
@@ -343,7 +395,7 @@ def test_time_expression_styles_and_validators() -> None:
 
     s1, ex1 = apply_time_expression_style("colloquial_cn_clock", base_slots, q_dt, "2026-03-20", "19:30", "21:00", "今天")
     assert s1 == "colloquial_cn_clock" and ex1["start_time"] == "19:30" and ex1["end_time"] == "21:00"
-    assert validate_time_expression_style("今晚七点半到九点我要看优酷视频点播", "colloquial_cn_clock", ex1) == []
+    assert validate_time_expression_style("今晚七点半到九点我要看优酷视频", "colloquial_cn_clock", ex1) == []
     assert "TIME_STYLE_DIGITAL_IN_COLLOQUIAL" in validate_time_expression_style("今晚19:30到21:00看优酷", "colloquial_cn_clock", ex1)
 
     s2, ex2 = apply_time_expression_style("digital_24h_range", base_slots, q_dt, "2026-03-20", "19:30", "21:00", "今天")
@@ -364,3 +416,76 @@ def test_time_expression_styles_and_validators() -> None:
     # Cross-day or large lead degrades cleanly from relative_lead_plus_duration -> start_plus_duration
     s5, ex5 = apply_time_expression_style("relative_lead_plus_duration", base_slots, q_dt, "2026-03-21", "19:30", "21:00", "明天")
     assert s5 == "start_plus_duration" and ex5["start_time"] == "19:30" and "end_time" not in ex5
+
+
+def test_issue1_qa_guards_and_kqi_boundaries() -> None:
+    cfg = load_config()
+    eng = BusinessRuleEngine(cfg["business_rules"])
+
+    # 1. Adjacent relative + calendar date rejected; separated form accepted
+    f1_case = {
+        "input_modality": "natural_language",
+        "primitive": "f1_ambiguous_or_unexecuted_ref",
+        "probe_spec": {
+            "explicit_slots": {
+                "reference_date": "01月10日",
+                "required_date_mentions": ["01月10日", "1月10号"],
+                "day_word": "明天",
+            },
+            "forbidden_tokens": [],
+        },
+        "user_simulator_spec": None,
+    }
+    assert any("glued" in x for x in _validate_probe_output("明天01月10日，按那天记录重约一单抖音保障", "", f1_case))
+    assert _validate_probe_output("明天要用抖音，帮我按01月10日那天的记录重新预约一单网络保障", "", f1_case) == []
+
+    # 2. Holiday expression must omit explicit year / ISO date in natural language
+    hol_case = {
+        "input_modality": "natural_language",
+        "primitive": "e4_stage_gain_generalize",
+        "gold_intent_template": {"app": "tencentmeeting", "target_date": "2026-04-07"},
+        "probe_spec": {
+            "explicit_slots": {
+                "procedural_exp_id": "EXP_HOLIDAY_POSTPONE",
+                "holiday_name": "清明节",
+                "day_word": "清明节",
+            },
+            "forbidden_tokens": [],
+        },
+        "user_simulator_spec": None,
+    }
+    assert any("year/ISO" in x for x in _validate_probe_output("2026年4月5号清明节上午9点半开腾讯会议", "", hol_case))
+    assert any("year/ISO" in x for x in _validate_probe_output("2026-04-05清明节当天腾讯会议别顺延", "", hol_case))
+    assert _validate_probe_output("清明节那天上午9点半到11点有腾讯会议例行周会，720P高清、50毫秒内", "", hol_case) == []
+
+    # 3. Corrupted ASCII-letter clock token ('d点') rejected cleanly
+    assert any("corrupted" in x for x in _validate_probe_output("今晚d点到9点帮我保一下抖音看直播", "", f1_case | {"probe_spec": {"explicit_slots": {"day_word": "今天"}, "forbidden_tokens": []}}))
+
+    # 4. Broadband OOD reference dialogue must not say "账单退订或日常闲聊"
+    ood_turns = build_reference_dialogue({
+        "expected_interaction_mode": "I1.4",
+        "primitive": "i3_ood_chitchat_and_midturn_switch",
+        "user_turn1": "家里书房宽带Wi-Fi信号差，能修光猫吗？",
+        "gold_intent_template": None,
+        "user_simulator_spec": {"simulator_persona": "Precise"},
+        "probe_spec": {"explicit_slots": {"ood_domain": "家庭固网宽带与局域网", "ood_hint": "修光猫路由器"}},
+    })
+    assert "宽带" in ood_turns[1][1] and "日常闲聊" not in ood_turns[1][1]
+
+    # 5. QA auditor catches relative day_word vs target_date mismatch
+    bad_audit = audit_stage_b_case(
+        {
+            "case_id": "USER_003_T01_F2_POS",
+            "primary_tag": "F2",
+            "expected_interaction_mode": "I1.3",
+            "query_timestamp": "2026-02-23 08:54:00",
+            "user_turn1": "明天按老样子保一下追剧软件",
+            "probe_spec": {"explicit_slots": {"day_word": "明天"}},
+            "gold_intent_template": {"app": "youku_vod", "business_id": "video", "sub_service": "视频", "target_date": "2026-02-23", "start_time": "10:00", "end_time": "11:00", "duration_min": 60, "kqi": {"resolution": 1080, "rtt_ms": 60, "bitrate_kbps": 4000}},
+        },
+        {"profile": {"package_tier": "super_vip"}, "stage_a_events": []},
+        eng,
+        cfg["capability_registry"],
+        [],
+    )
+    assert bad_audit["severity"] == "red"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import io
 import json
@@ -13,6 +14,12 @@ from pathlib import Path
 from typing import Any
 
 from src.pipeline.config import load_config
+from src.pipeline.expression_diversity import (
+    KQI_EXPR_STYLE_CN,
+    KQI_STYLE_TAG_PREFIX,
+    SPEECH_ACT_STYLE_CN,
+    SPEECH_ACT_TAG_PREFIX,
+)
 from src.pipeline.registry_sync import load_effective_registry
 from src.pipeline.subtype_registry import load_eval_subtypes, subtypes_by_dimension
 from src.pipeline.time_expression import TIME_EXPR_STYLE_CN, TIME_STYLE_TAG_PREFIX
@@ -34,6 +41,19 @@ from src.web.errors import ForbiddenError, NotFoundError, ValidationAppError
 from src.web.settings import WebSettings
 
 logger = logging.getLogger(__name__)
+
+LEGACY_SUB_SERVICE_NORMALIZE: dict[str, str] = {
+    "开直播推流": "开直播",
+    "观看直播": "看直播",
+    "刷短视频": "短视频",
+    "视频点播": "视频",
+    "番剧高清观看": "视频",
+    "视频会议": "会议",
+    "屏幕共享汇报": "会议",
+    "远程协作会议": "会议",
+    "竞技手游": "游戏",
+    "云游戏串流": "云游戏",
+}
 
 SEV_ORDER = {"red": 0, "yellow": 1, "green": 2}
 SPLITS = ("Dev", "Eval", "Held-out")
@@ -123,6 +143,16 @@ def _build_subpoint_matrices(samples: list[dict[str, Any]], all_cases: list[dict
         ("要素与结构", "时间表达 · 24小时数字起止", "题", *match_b(lambda c: "time_style:digital_24h_range" in (c.get("expression_tags") or []))),
         ("要素与结构", "时间表达 · 开始时刻+持续时长", "题", *match_b(lambda c: "time_style:start_plus_duration" in (c.get("expression_tags") or []))),
         ("要素与结构", "时间表达 · 相对此刻偏移+时长", "题", *match_b(lambda c: "time_style:relative_lead_plus_duration" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 直接明确指令式", "题", *match_b(lambda c: "speech_act:direct_command" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 礼貌询问协商式", "题", *match_b(lambda c: "speech_act:polite_consult" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 场景痛点铺垫式", "题", *match_b(lambda c: "speech_act:context_complaint_lead" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 简短快节奏口令式", "题", *match_b(lambda c: "speech_act:concise_shorthand" in (c.get("expression_tags") or []))),
+        ("话术与表达", "习惯代称 · 口语短语轮换覆盖", "题", *match_b(lambda c: "habit_phrasing" in (c.get("expression_tags") or []))),
+        ("话术与表达", "KQI 表达 · 标准参数规格", "题", *match_b(lambda c: "kqi_style:numeric_standard" in (c.get("expression_tags") or []))),
+        ("话术与表达", "KQI 表达 · 口语简写单位", "题", *match_b(lambda c: "kqi_style:colloquial_units" in (c.get("expression_tags") or []))),
+        ("话术与表达", "KQI 表达 · 体验效果带出指标", "题", *match_b(lambda c: "kqi_style:experience_first" in (c.get("expression_tags") or []))),
+        ("话术与表达", "应用指代 · 个性化口语别名", "题", *match_b(lambda c: "app_ref:personalized_alias" in (c.get("expression_tags") or []))),
+        ("话术与表达", "应用指代 · 规范全称表达", "题", *match_b(lambda c: "app_ref:standard_name" in (c.get("expression_tags") or []))),
         ("要素与结构", "半结构化输入（8 键结构）", "题", *match_b(lambda c: c.get("input_modality") == "semi_structured_3gpp_opt1")),
         ("语用与模糊", "间接抱怨 / 隐式诉求（I2.9）", "题", *match_b(lambda c: c.get("subtype_id") == "I2_POS_INDIRECT_COMPLAINT" or (not c.get("subtype_id") and c["expected_interaction_mode"] == "I2.9"))),
         ("语用与模糊", "下位活动词与场景理由暗示", "题", *match_b(lambda c: c.get("subtype_id") == "I2_POS_HYPONYM_OR_JUSTIFICATION")),
@@ -802,11 +832,25 @@ class RunService:
                     yel_c += 1
                 else:
                     grn_c += 1
-                gt = c.get("gold_intent_template")
+                gt_raw = c.get("gold_intent_template")
+                etags = c.get("expression_tags") or []
+                gt: dict[str, Any] | None = None
+                if isinstance(gt_raw, dict):
+                    gt = copy.deepcopy(gt_raw)
+                    inc_opt_gt = bool(gt.get("optional_kqi_included", "with_optional_kqi" in etags))
+                    gt["optional_kqi_included"] = inc_opt_gt
+                    subs_meta = gt.get("multi_intents") if isinstance(gt.get("multi_intents"), list) else [gt]
+                    for sub in subs_meta:
+                        if isinstance(sub, dict) and sub.get("app"):
+                            raw_sub = sub.get("sub_service")
+                            if raw_sub in LEGACY_SUB_SERVICE_NORMALIZE:
+                                sub["sub_service"] = LEGACY_SUB_SERVICE_NORMALIZE[raw_sub]
+                            sub.setdefault("app_cn", rule_engine.apps.get(sub["app"], {}).get("cn", sub["app"]))
+                            sbiz = sub.get("business_id") or rule_engine.resolve_business_id(sub["app"], sub.get("sub_service")) or "video"
+                            sub.setdefault("required_kqi_keys", rule_engine.required_kqi_for(sbiz, sub.get("sub_service")))
                 multi_rel = ""
                 if isinstance(gt, dict) and isinstance(gt.get("multi_intents"), list):
                     multi_rel = gt.get("multi_intent_relation") or "concurrent_parallel"
-                etags = c.get("expression_tags") or []
                 sim_raw = (c.get("user_simulator_spec") or {}).get("simulator_persona")
                 p_code, m_code = c["primary_tag"], c["expected_interaction_mode"]
                 rec = {
@@ -849,6 +893,28 @@ class RunService:
                         str(
                             c.get("time_expr_style")
                             or next((t.removeprefix(TIME_STYLE_TAG_PREFIX) for t in etags if str(t).startswith(TIME_STYLE_TAG_PREFIX)), "")
+                        ),
+                        "",
+                    ),
+                    "speech_act_style": (
+                        c.get("speech_act_style")
+                        or next((t.removeprefix(SPEECH_ACT_TAG_PREFIX) for t in etags if str(t).startswith(SPEECH_ACT_TAG_PREFIX)), None)
+                    ),
+                    "speech_act_style_cn": SPEECH_ACT_STYLE_CN.get(
+                        str(
+                            c.get("speech_act_style")
+                            or next((t.removeprefix(SPEECH_ACT_TAG_PREFIX) for t in etags if str(t).startswith(SPEECH_ACT_TAG_PREFIX)), "")
+                        ),
+                        "",
+                    ),
+                    "kqi_expr_style": (
+                        c.get("kqi_expr_style")
+                        or next((t.removeprefix(KQI_STYLE_TAG_PREFIX) for t in etags if str(t).startswith(KQI_STYLE_TAG_PREFIX)), None)
+                    ),
+                    "kqi_expr_style_cn": KQI_EXPR_STYLE_CN.get(
+                        str(
+                            c.get("kqi_expr_style")
+                            or next((t.removeprefix(KQI_STYLE_TAG_PREFIX) for t in etags if str(t).startswith(KQI_STYLE_TAG_PREFIX)), "")
                         ),
                         "",
                     ),
@@ -1066,6 +1132,14 @@ class RunService:
                 "red_count": sum(1 for c in u_cases if self._effective_audit(c["audit"], reviews.get(c["case_id"]) or {})["severity"] == "red"),
                 "yellow_count": sum(1 for c in u_cases if self._effective_audit(c["audit"], reviews.get(c["case_id"]) or {})["severity"] == "yellow"),
                 "reviewed_count": sum(1 for c in u_cases if (reviews.get(c["case_id"]) or {}).get("status")),
+                "issue_count": sum(1 for c in u_cases if (reviews.get(c["case_id"]) or {}).get("status") == "issue"),
+                "annotated_count": sum(
+                    1
+                    for c in u_cases
+                    if (reviews.get(c["case_id"]) or {}).get("status") == "issue"
+                    or bool((reviews.get(c["case_id"]) or {}).get("note", "").strip())
+                    or bool((reviews.get(c["case_id"]) or {}).get("taxonomy"))
+                ),
             })
 
         subpoints = _build_subpoint_matrices(loaded.samples, all_raw_cases)
@@ -1144,6 +1218,12 @@ class RunService:
             if review_filter == "unreviewed" and rev["status"]:
                 continue
             if review_filter == "issue" and rev["status"] != "issue":
+                continue
+            if review_filter == "annotated" and not (
+                rev.get("status") == "issue"
+                or bool((rev.get("note") or "").strip())
+                or bool(rev.get("taxonomy"))
+            ):
                 continue
             if review_filter == "ok" and rev["status"] != "ok":
                 continue

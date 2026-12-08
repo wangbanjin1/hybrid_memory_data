@@ -15,6 +15,7 @@ interface Props {
   onPrevCase?: () => void;
   onNextCase?: () => void;
   onJumpUser?: (uid: string) => void;
+  onJumpTriage?: (caseId: string) => void;
   onReviewUpdated: (caseId: string, review: QaReview) => void;
   onOpenEditor: (item: StageBCaseRecord) => void;
   onRequestReviewer?: () => void;
@@ -77,6 +78,7 @@ export function CaseCard({
   onPrevCase,
   onNextCase,
   onJumpUser,
+  onJumpTriage,
   onReviewUpdated,
   onOpenEditor,
   onRequestReviewer,
@@ -152,6 +154,16 @@ export function CaseCard({
               {item.persona_id}
             </button>
           )}
+          {onJumpTriage && (
+            <button
+              type="button"
+              className="btn-soft py-0.5 px-2 text-[11px]"
+              onClick={() => onJumpTriage(item.case_id)}
+              title="跳转到问题会话列表定位并审阅此题"
+            >
+              到列表审阅 →
+            </button>
+          )}
           <strong className="font-mono text-xs" style={{ color: 'var(--muted)' }}>{item.case_id}</strong>
           <span className="pill pill-blue">
             {item.primary_cn}
@@ -217,12 +229,6 @@ export function CaseCard({
               <option key={t} value={t}>{t || '归因分类...'}</option>
             ))}
           </select>
-          <input
-            className="inp-soft text-xs py-1 w-36"
-            placeholder="批注（自动保存）..."
-            value={review.note}
-            onChange={(e) => persist({ ...review, note: e.target.value }, 300)}
-          />
           {canEdit && (
             <button className="btn-accent py-1 text-xs" onClick={() => onOpenEditor(item)}>
               <Edit3 size={13} /> 编辑
@@ -230,6 +236,20 @@ export function CaseCard({
           )}
           {saving && <span className="text-[11px]" style={{ color: 'var(--muted)' }}>保存中...</span>}
         </div>
+      </div>
+
+      {/* 1.5 宽幅批注输入条：便于输入多句问题描述并完整回显 */}
+      <div className="px-4 py-2 border-b flex items-start gap-2" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
+        <span className="text-[11px] font-semibold shrink-0 pt-1.5" style={{ color: 'var(--muted)' }}>
+          质检批注
+        </span>
+        <textarea
+          rows={2}
+          className="inp-soft text-xs py-2 px-3 flex-1 min-h-[58px] resize-y leading-relaxed"
+          placeholder="填写该题的具体问题描述、根因定位或修改建议（失焦或停顿 300ms 自动保存）..."
+          value={review.note}
+          onChange={(e) => persist({ ...review, note: e.target.value }, 300)}
+        />
       </div>
 
       {/* 2. 聚焦核对摘要行：时间对照 + 体验分 + 记忆定位（去冗余公式噪音） */}
@@ -278,6 +298,8 @@ export function CaseCard({
         <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
           {item.is_opt1 ? '半结构化' : '自然语言'} · {CKPT_CN[item.checkpoint_anchor] || item.checkpoint_anchor} · {FREQ_CN[item.frequency_band] || item.frequency_band}
           {item.time_expr_style_cn ? ` · 时间：${item.time_expr_style_cn}` : ''}
+          {item.speech_act_style_cn ? ` · 话术：${item.speech_act_style_cn}` : ''}
+          {item.kqi_expr_style_cn ? ` · 指标：${item.kqi_expr_style_cn}` : ''}
         </span>
       </div>
 
@@ -372,14 +394,22 @@ export function CaseCard({
                 ? gt.multi_intents
                 : [gt]
               : [];
-            const fmtKqi = (kqi: Record<string, any> | undefined) => {
+            const incOpt = Boolean(gt?.optional_kqi_included ?? item.has_opt_kqi);
+            const fmtKqi = (sub: Record<string, any>) => {
+              const kqi = sub.kqi;
               if (!kqi) return '-';
+              const reqSet = Array.isArray(sub.required_kqi_keys) ? new Set<string>(sub.required_kqi_keys) : null;
+              const bizId = String(sub.business_id || '');
+              const allow = (key: string, fallbackReq: boolean) =>
+                incOpt || (reqSet ? reqSet.has(key) : fallbackReq);
               const parts: string[] = [];
-              if (kqi.resolution) parts.push(`${kqi.resolution}P`);
-              if (kqi.rtt_ms != null) parts.push(`时延≤${kqi.rtt_ms}ms`);
-              if (kqi.jitter_ms != null) parts.push(`抖动≤${kqi.jitter_ms}ms`);
-              if (kqi.buffer_ms != null) parts.push(`起播≤${Number(kqi.buffer_ms) / 1000}s`);
-              if (kqi.bitrate_kbps != null && !kqi.resolution) parts.push(`速率≥${Math.round(Number(kqi.bitrate_kbps) / 1000)}Mbps`);
+              if (kqi.resolution != null && allow('resolution', true)) parts.push(`${kqi.resolution}P`);
+              if (kqi.rtt_ms != null && allow('rtt_ms', true)) parts.push(`时延≤${kqi.rtt_ms}ms`);
+              if (kqi.jitter_ms != null && allow('jitter_ms', bizId === 'game')) parts.push(`抖动≤${kqi.jitter_ms}ms`);
+              if (kqi.buffer_ms != null && allow('buffer_ms', bizId === 'short_video')) parts.push(`起播≤${Number(kqi.buffer_ms) / 1000}s`);
+              if (kqi.bitrate_kbps != null && allow('bitrate_kbps', bizId === 'download' || bizId === 'browsing')) {
+                parts.push(`${bizId === 'download' || bizId === 'browsing' ? '速率' : '码率'}≥${Math.round(Number(kqi.bitrate_kbps) / 100) / 10}Mbps`);
+              }
               return parts.join(' · ') || '默认规格';
             };
             return (
@@ -391,27 +421,37 @@ export function CaseCard({
                 ) : (
                   <table className="data-table border" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
                     <tbody>
-                      {intents.map((sub, i) => (
-                        <tr key={i}>
-                          <td className="font-bold whitespace-nowrap">
-                            {intents.length > 1 ? `子单${i + 1}：` : ''}{sub.app}
-                            {sub.sub_service ? ` · ${sub.sub_service}` : ''}
-                            {sub.venue ? ` @ ${sub.venue}` : ''}
-                          </td>
-                          <td className="font-mono text-[11px] whitespace-nowrap">
-                            {sub.target_date || gt?.target_date || ''} {sub.start_time || gt?.start_time}~{sub.end_time || gt?.end_time}
-                          </td>
-                          <td>
-                            <span className="pill pill-blue">{fmtKqi(sub.kqi)}</span>
-                          </td>
-                        </tr>
-                      ))}
+                      {intents.map((sub, i) => {
+                        const durVal = sub.duration_min ?? gt?.duration_min;
+                        const appLabel = sub.app_cn || sub.app;
+                        return (
+                          <tr key={i}>
+                            <td className="font-bold whitespace-nowrap" title={sub.app && sub.app !== appLabel ? `白名单ID: ${sub.app}` : undefined}>
+                              {intents.length > 1 ? `子单${i + 1}：` : ''}{appLabel}
+                              {sub.sub_service ? ` · ${sub.sub_service}` : ''}
+                              {sub.venue ? ` @ ${sub.venue}` : ''}
+                            </td>
+                            <td className="font-mono text-[11px] whitespace-nowrap">
+                              {sub.target_date || gt?.target_date || ''} ｜ 开始 {sub.start_time || gt?.start_time} · 结束 {sub.end_time || gt?.end_time}
+                              {durVal != null ? ` · 持续 ${durVal}分钟` : ''}
+                            </td>
+                            <td>
+                              <span className="pill pill-blue">{fmtKqi(sub)}</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 )}
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="pill pill-gray">模拟器：{sim.simulator_persona_cn || item.sim_disp}</span>
+                  {intents.length > 0 && (
+                    <span className={`pill ${incOpt ? 'pill-blue' : 'pill-gray'}`}>
+                      {incOpt ? '含可选 KQI 参数' : '仅必选参数（未指定可选项按默认）'}
+                    </span>
+                  )}
                   {gt?.expected_strategy_applied && (
                     <span className="pill pill-ok">触发程序经验：{gt.expected_strategy_applied}</span>
                   )}

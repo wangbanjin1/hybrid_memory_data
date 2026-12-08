@@ -8,6 +8,7 @@ import random
 from datetime import datetime, timedelta
 from typing import Any
 
+from src.pipeline.expression_diversity import extract_habit_phrases
 from src.pipeline.memory_blueprint import (
     build_user_memory_blueprint,
     slice_blueprint_at_timestamp,
@@ -804,7 +805,7 @@ def build_user_storyline_and_specs(
     # Optional sub-service contrast pair for F1_POS_SUB_APP (same app, two distinct sub-services & KQIs)
     sub_app_pair = None
     if any(t.get("subtype_id") == "F1_POS_SUB_APP" for t in tasks):
-        sa_candidates = [a for a in (primary_app, "douyin_live", "weixin_voip", "tencentmeeting") if len(rule_engine.apps.get(a, {}).get("sub_services") or []) >= 2]
+        sa_candidates = [a for a in (primary_app, "douyin_live", "bilibili_vod", "weixin_voip") if len(rule_engine.apps.get(a, {}).get("sub_services") or []) >= 2]
         sa_app = sa_candidates[0] if sa_candidates else "weixin_voip"
         subs = rule_engine.apps[sa_app]["sub_services"]
         sa_sub_a, sa_sub_b = subs[0], subs[1]
@@ -919,7 +920,7 @@ def build_user_storyline_and_specs(
                         ),
                         "user_experience_req": ux_b,
                         "turn1_required_any": [f"{ttl_days}天", "临时", "到期"],
-                        "turn1_forbidden": ["4G", "5G"] + (["B站直播", "优酷直播"] if primary_app in ("bilibili_vod", "youku_vod") else []),
+                        "turn1_forbidden": ["4G", "5G"] + (["优酷直播"] if primary_app == "youku_vod" else []),
                     },
                     "agent_spec": {
                         "goal": (
@@ -1292,6 +1293,7 @@ def build_user_storyline_and_specs(
         "noise_node_ids": [n["node_id"] for n in noise_nodes],
         "peak_h": peak_h,
         "last_stage_a_dt": last_stage_a_dt,
+        "habit_phrases": extract_habit_phrases(cfg),
     }
 
     stage_b_cases = [

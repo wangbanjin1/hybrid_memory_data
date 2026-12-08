@@ -209,6 +209,10 @@ export interface StageBCaseRecord {
   expression_tags: string[];
   time_expr_style?: string | null;
   time_expr_style_cn?: string;
+  speech_act_style?: string | null;
+  speech_act_style_cn?: string;
+  kqi_expr_style?: string | null;
+  kqi_expr_style_cn?: string;
   is_cross: boolean;
   has_opt_kqi: boolean;
   has_typo: boolean;

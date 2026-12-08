@@ -147,11 +147,21 @@ def task_supports_time_style(task: dict[str, Any]) -> bool:
         return False
     if str(task.get("primitive") or "") in (
         "f2_periodic_schedule_restore",
-        "f3_procedural_clarify_and_route",
         "f1_ambiguous_or_unexecuted_ref",
     ):
         return False
-    if str(task.get("subtype_id") or "") in ("F1_POS_QUALITY_FILTER", "F1_POS_TIME_SHIFT"):
+    if str(task.get("subtype_id") or "") in (
+        "F1_POS_QUALITY_FILTER",
+        "F1_POS_TIME_SHIFT",
+        "F3_POS_EXP_HOLIDAY_POSTPONE",
+        "F3_NEG_EXP_HOLIDAY_POSTPONE",
+        "E4_POS_EXP_HOLIDAY_POSTPONE",
+        "E4_NEG_EXP_HOLIDAY_POSTPONE",
+        "F3_POS_EXP_ROADSHOW_SHORT",
+        "F3_NEG_EXP_ROADSHOW_SHORT",
+        "E4_POS_EXP_ROADSHOW_SHORT",
+        "E4_NEG_EXP_ROADSHOW_SHORT",
+    ):
         return False
     return True
 
@@ -170,7 +180,9 @@ def eligible_for_time_style(
         return False
     if explicit_slots.get("forbid_explicit_clock") or explicit_slots.get("ambiguous_same_day_note"):
         return False
-    if explicit_slots.get("use_periodic_time_phrase") or explicit_slots.get("procedural_exp_id"):
+    if explicit_slots.get("use_periodic_time_phrase"):
+        return False
+    if explicit_slots.get("procedural_exp_id") in ("EXP_HOLIDAY_POSTPONE", "EXP_FORMAL_ROADSHOW_FILTER_SHORT"):
         return False
     if explicit_slots.get("f1_subtype") == "F1_POS_QUALITY_FILTER":
         return False
