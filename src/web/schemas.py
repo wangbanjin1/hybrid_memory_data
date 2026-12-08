@@ -180,4 +180,10 @@ class GitHubIssueSubmitRequest(BaseModel):
     reviewer_id: str = Field(default="", max_length=64)
 
 
+class GitPushEditsRequest(BaseModel):
+    run_id: str = Field(default="", max_length=120)
+    message: str = Field(default="", max_length=300)
+    editor: str = Field(default="", max_length=80)
+
+
 

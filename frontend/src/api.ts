@@ -136,7 +136,22 @@ export interface GitSyncStatus {
   target_branch: string;
   head_commit: string;
   webhook_configured: boolean;
+  dirty_runs: string[];
+  dirty_files_count: number;
+  ahead_count: number;
   last_sync: GitSyncResult | null;
+}
+
+export interface GitPushResult {
+  ok: boolean;
+  committed: boolean;
+  pushed: boolean;
+  branch: string;
+  head_commit: string;
+  dirty_runs: string[];
+  commit_message: string;
+  output: string;
+  pushed_at: string;
 }
 
 export interface AuthUser {
@@ -470,6 +485,11 @@ export const api = {
       `/api/runs/${encodeURIComponent(runId)}/github/issues/${encodeURIComponent(scopeType)}/${encodeURIComponent(scopeKey)}/sync`,
       { method: 'POST' }
     ),
-  getGitSyncStatus: () => req<GitSyncStatus>('/api/github/sync-status'),
+  getGitSyncStatus: (runId?: string) => {
+    const qs = runId ? `?run_id=${encodeURIComponent(runId)}` : '';
+    return req<GitSyncStatus>(`/api/github/sync-status${qs}`);
+  },
   triggerGitSync: () => req<GitSyncResult>('/api/github/sync', { method: 'POST' }),
+  triggerGitPush: (body?: { run_id?: string; message?: string; editor?: string }) =>
+    req<GitPushResult>('/api/github/push', { method: 'POST', body: JSON.stringify(body || {}) }),
 };

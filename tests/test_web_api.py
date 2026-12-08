@@ -475,6 +475,8 @@ def test_git_pull_and_webhook_sync(tmp_path: Path) -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stderr
+    run_git(server_repo, "config", "user.email", "studio@example.com")
+    run_git(server_repo, "config", "user.name", "EvalBench Studio")
 
     wh_secret = "whsec_test_123"
     settings = WebSettings(
@@ -604,6 +606,27 @@ def test_git_pull_and_webhook_sync(tmp_path: Path) -> None:
         )
         assert patch_res.status_code == 200
         assert patch_res.json()["case"]["gold_3gpp_intent"]["execution"]["constraint"]["duration_min"] == 90
+
+        # Test scoped Git push of edited run without staging unrelated files
+        (server_repo / "unrelated_notes.txt").write_text("do not stage me", encoding="utf-8")
+        st_dirty = client.get("/api/github/sync-status?run_id=run_from_git", headers=ah)
+        assert st_dirty.status_code == 200
+        assert "run_from_git" in st_dirty.json()["dirty_runs"]
+        assert st_dirty.json()["dirty_files_count"] >= 1
+
+        push_res = client.post(
+            "/api/github/push",
+            headers=ah,
+            json={"run_id": "run_from_git", "editor": "admin"},
+        )
+        assert push_res.status_code == 200
+        pj = push_res.json()
+        assert pj["ok"] is True and pj["committed"] is True and pj["pushed"] is True
+        st_clean = client.get("/api/github/sync-status?run_id=run_from_git", headers=ah).json()
+        assert st_clean["dirty_files_count"] == 0
+        # Unrelated local file remains untracked (never leaked into dataset push)
+        rem_files = subprocess.run(["git", "-C", str(server_repo), "ls-files"], capture_output=True, text=True).stdout
+        assert "unrelated_notes.txt" not in rem_files
 
 
 

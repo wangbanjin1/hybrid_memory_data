@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDownRight,
+  Check,
   Edit3,
   ExternalLink,
   GitCommitHorizontal,
@@ -8,9 +10,10 @@ import {
   Layers,
   Search,
   Send,
+  Upload,
   X,
 } from 'lucide-react';
-import { api, GitHubIssueRecord, QaReview, StageBCaseRecord, UserDetail } from '../api';
+import { api, GitHubIssueRecord, GitSyncStatus, QaReview, StageBCaseRecord, TAXONOMIES, UserDetail } from '../api';
 import { CaseCard } from '../components/CaseCard';
 import { CaseEditorModal } from '../components/CaseEditorModal';
 import { GitHubIssueModal } from '../components/GitHubIssueModal';
@@ -101,10 +104,12 @@ export function QaWorkbenchPage({
   const [activeSnapLabel, setActiveSnapLabel] = useState('StageA_End');
   const [highlightedNodeId, setHighlightedNodeId] = useState('');
 
-  // GitHub issues & Modals
+  // GitHub issues, remote edit push & Modals
   const [githubIssues, setGithubIssues] = useState<GitHubIssueRecord[]>([]);
+  const [gitSyncStatus, setGitSyncStatus] = useState<GitSyncStatus | null>(null);
+  const [gitPushing, setGitPushing] = useState(false);
   const [showBatchIssueModal, setShowBatchIssueModal] = useState(false);
-  const [issueToast, setIssueToast] = useState<{ msg: string; url: string } | null>(null);
+  const [issueToast, setIssueToast] = useState<{ msg: string; url?: string; isErr?: boolean } | null>(null);
   const [editingCase, setEditingCase] = useState<StageBCaseRecord | null>(null);
   const [editingStageA, setEditingStageA] = useState<Record<string, any> | null>(null);
 
@@ -140,6 +145,16 @@ export function QaWorkbenchPage({
       setGithubIssues([]);
     }
   }, [runId]);
+
+  const loadGitStatus = useCallback(async () => {
+    if (!runId || !canEdit) return;
+    try {
+      const st = await api.getGitSyncStatus(runId);
+      setGitSyncStatus(st);
+    } catch {
+      setGitSyncStatus(null);
+    }
+  }, [runId, canEdit]);
 
   const loadOverview = useCallback(async () => {
     if (!runId) return;
@@ -214,7 +229,8 @@ export function QaWorkbenchPage({
     setActiveUid('');
     void loadOverview();
     void loadGithubIssues();
-  }, [runId]);
+    void loadGitStatus();
+  }, [runId, loadGitStatus]);
 
   useEffect(() => {
     if (viewMode === 'triage') void loadTriage();
@@ -291,9 +307,43 @@ export function QaWorkbenchPage({
 
   function handleEditedRefresh() {
     void loadOverview();
+    void loadGitStatus();
     if (viewMode === 'triage') void loadTriage();
     if (viewMode === 'user') void loadUser();
     onDataMutated();
+  }
+
+  async function persistCaseReview(targetCase: StageBCaseRecord, next: QaReview) {
+    if (!reviewerId && onRequestReviewer) {
+      onRequestReviewer();
+      return;
+    }
+    const res = await api.upsertReview(runId, targetCase.case_id, {
+      ...next,
+      reviewer,
+      reviewer_id: reviewerId,
+    });
+    handleReviewUpdated(targetCase.case_id, res.review);
+  }
+
+  async function handlePushRunEdits() {
+    setGitPushing(true);
+    try {
+      const res = await api.triggerGitPush({
+        run_id: runId,
+        editor: reviewer || reviewerId,
+      });
+      await loadGitStatus();
+      setIssueToast({
+        msg: res.pushed
+          ? `已提交并推送本批修订到 origin/${res.branch}（${res.head_commit}）`
+          : res.output || '当前没有待推送的样本修订',
+      });
+    } catch (e: any) {
+      setIssueToast({ msg: e?.message || '推送修订到远程失败', isErr: true });
+    } finally {
+      setGitPushing(false);
+    }
   }
 
   function jumpToStageANode(nodeId: string) {
@@ -357,13 +407,19 @@ export function QaWorkbenchPage({
       {issueToast && (
         <div
           className="fixed top-14 right-5 z-[60] max-w-md surface-card px-4 py-3 flex items-center justify-between gap-3 text-xs shadow-xl"
-          style={{ borderColor: 'var(--ok-bd)', background: 'var(--ok-bg)', color: 'var(--ok-fg)' }}
+          style={
+            issueToast.isErr
+              ? { borderColor: 'var(--err-bd)', background: 'var(--err-bg)', color: 'var(--err-fg)' }
+              : { borderColor: 'var(--ok-bd)', background: 'var(--ok-bg)', color: 'var(--ok-fg)' }
+          }
         >
-          <span className="font-bold">✓ {issueToast.msg}</span>
+          <span className="font-bold">{issueToast.isErr ? '⚠' : '✓'} {issueToast.msg}</span>
           <div className="flex items-center gap-1.5 shrink-0">
-            <a className="btn-soft py-1 px-2 text-xs no-underline" href={issueToast.url} target="_blank" rel="noreferrer">
-              <ExternalLink size={12} /> 查看 Issue
-            </a>
+            {issueToast.url && (
+              <a className="btn-soft py-1 px-2 text-xs no-underline" href={issueToast.url} target="_blank" rel="noreferrer">
+                <ExternalLink size={12} /> 查看 Issue
+              </a>
+            )}
             <button type="button" className="btn-soft py-1 px-1.5" onClick={() => setIssueToast(null)}>
               <X size={12} />
             </button>
@@ -496,6 +552,28 @@ export function QaWorkbenchPage({
           >
             <Send size={13} /> 批注汇总 / 发 Issue{revCnt.issues > 0 ? ` (${revCnt.issues})` : ''}
           </button>
+          {canEdit && (
+            <button
+              type="button"
+              disabled={gitPushing}
+              onClick={handlePushRunEdits}
+              className={`py-1 px-2.5 text-xs shrink-0 ${
+                (gitSyncStatus?.dirty_files_count || 0) > 0 || (gitSyncStatus?.ahead_count || 0) > 0
+                  ? 'btn-accent'
+                  : 'btn-soft'
+              }`}
+              title={`将 runs/${runId}/ 下在线编辑保存的样本文件提交并推送到 GitHub 远程仓库`}
+            >
+              <Upload size={13} />
+              {gitPushing
+                ? '推送中...'
+                : (gitSyncStatus?.dirty_files_count || 0) > 0
+                ? `推送修订 (${gitSyncStatus?.dirty_files_count}文件)`
+                : (gitSyncStatus?.ahead_count || 0) > 0
+                ? `推送提交 (${gitSyncStatus?.ahead_count})`
+                : '推送修订到远程'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -503,17 +581,25 @@ export function QaWorkbenchPage({
         triageRes.items.length === 0 ? (
           <div className="surface-card p-6 text-sm" style={{ color: 'var(--muted)' }}>当前筛选条件下无匹配样本。</div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-3.5 items-start">
-            {/* 左栏：紧凑题单导航队列，一屏定位 12~15 题 */}
-            <aside className="surface-card overflow-hidden lg:sticky lg:top-[58px] flex flex-col lg:max-h-[calc(100vh-120px)]">
-              <div className="px-3 py-2 border-b flex items-center justify-between text-xs" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
-                <span className="font-bold">题单 {activeTriageIdx + 1} / {triageRes.items.length}（共 {triageRes.total} 题）</span>
-                {triageRes.total_pages > 1 && (
-                  <div className="flex items-center gap-1">
-                    <button className="btn-soft py-0.5 px-1.5 text-[11px]" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>上页</button>
-                    <button className="btn-soft py-0.5 px-1.5 text-[11px]" disabled={page >= triageRes.total_pages} onClick={() => setPage((p) => p + 1)}>下页</button>
-                  </div>
-                )}
+          <div className="grid grid-cols-1 lg:grid-cols-[308px_minmax(0,1fr)] gap-3.5 items-start">
+            {/* 左栏：紧凑题单导航队列 + 左侧固定审核操作台 */}
+            <aside className="surface-card overflow-hidden lg:sticky lg:top-[58px] flex flex-col lg:max-h-[calc(100vh-88px)]">
+              <div className="px-3 py-2 border-b space-y-1 text-xs" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
+                <div className="flex items-center justify-between">
+                  <span className="font-bold">题单 {activeTriageIdx + 1} / {triageRes.items.length}（共 {triageRes.total} 题）</span>
+                  {triageRes.total_pages > 1 && (
+                    <div className="flex items-center gap-1">
+                      <button className="btn-soft py-0.5 px-1.5 text-[11px]" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>上页</button>
+                      <button className="btn-soft py-0.5 px-1.5 text-[11px]" disabled={page >= triageRes.total_pages} onClick={() => setPage((p) => p + 1)}>下页</button>
+                    </div>
+                  )}
+                </div>
+                <div className="text-[10px] flex flex-wrap items-center gap-x-2" style={{ color: 'var(--muted)' }}>
+                  <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--err-fg)' }} />红·硬错</span>
+                  <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--warn-fg)' }} />黄·待确认</span>
+                  <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--ok-fg)' }} />绿·常规</span>
+                  <span>· ⚠=已标问题</span>
+                </div>
               </div>
               <div className="overflow-y-auto p-1.5 space-y-1 flex-1">
                 {triageRes.items.map((c, idx) => {
@@ -558,9 +644,111 @@ export function QaWorkbenchPage({
                   );
                 })}
               </div>
+
+              {activeTriageCase && (
+                <div className="p-2.5 border-t space-y-2 shrink-0" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
+                  <div className="flex items-center justify-between gap-1 text-[11px]">
+                    <span className="font-mono font-bold truncate" title={activeTriageCase.case_id}>
+                      当前：{activeTriageCase.case_id}
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {activeTriageCase.edit_count > 0 && (
+                        <span className="pill pill-warn text-[10px]">修订×{activeTriageCase.edit_count}</span>
+                      )}
+                      {activeTriageCase.review.status === 'ok' && (
+                        <span className="pill pill-ok text-[10px]">✓ 已通过</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      className={`px-2 py-1.5 rounded text-xs font-semibold border cursor-pointer flex items-center justify-center gap-1 ${
+                        activeTriageCase.review.status === 'ok' ? 'pill-ok' : ''
+                      }`}
+                      style={
+                        activeTriageCase.review.status === 'ok'
+                          ? {}
+                          : { background: 'var(--card)', borderColor: 'var(--border)' }
+                      }
+                      onClick={() =>
+                        void persistCaseReview(activeTriageCase, {
+                          ...activeTriageCase.review,
+                          status: activeTriageCase.review.status === 'ok' ? '' : 'ok',
+                        })
+                      }
+                      title={
+                        activeTriageCase.audit.severity === 'yellow'
+                          ? '确认无问题并转为绿色放行 (快捷键 1)'
+                          : '标记本题复核通过 (快捷键 1)'
+                      }
+                    >
+                      <Check size={13} />
+                      {activeTriageCase.audit.severity === 'yellow'
+                        ? '通过转绿(1)'
+                        : activeTriageCase.audit.manual_cleared
+                        ? '已放行(1)'
+                        : '通过(1)'}
+                    </button>
+                    <button
+                      type="button"
+                      className={`px-2 py-1.5 rounded text-xs font-semibold border cursor-pointer flex items-center justify-center gap-1 ${
+                        activeTriageCase.review.status === 'issue' ? 'pill-err' : ''
+                      }`}
+                      style={
+                        activeTriageCase.review.status === 'issue'
+                          ? {}
+                          : { background: 'var(--card)', borderColor: 'var(--border)' }
+                      }
+                      onClick={() =>
+                        void persistCaseReview(activeTriageCase, {
+                          ...activeTriageCase.review,
+                          status: activeTriageCase.review.status === 'issue' ? '' : 'issue',
+                        })
+                      }
+                      title="标记本题存在问题并纳入 Issue 问题清单 (快捷键 2)"
+                    >
+                      <AlertTriangle size={13} /> 问题(2)
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      className="inp-soft text-xs py-1 flex-1 min-w-0"
+                      value={activeTriageCase.review.taxonomy}
+                      onChange={(e) => {
+                        const tax = e.target.value;
+                        void persistCaseReview(activeTriageCase, {
+                          ...activeTriageCase.review,
+                          taxonomy: tax,
+                          status: tax && !activeTriageCase.review.status ? 'issue' : activeTriageCase.review.status,
+                        });
+                      }}
+                    >
+                      {TAXONOMIES.map((t) => (
+                        <option key={t} value={t}>{t || '归因分类...'}</option>
+                      ))}
+                    </select>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        className="btn-accent py-1 px-2.5 text-xs shrink-0"
+                        onClick={() => setEditingCase(activeTriageCase)}
+                        title="打开编辑器直接修改本题首轮文本、标准答案或模拟指引"
+                      >
+                        <Edit3 size={13} /> 编辑
+                      </button>
+                    )}
+                  </div>
+                  {activeTriageCase.edit_count > 0 && activeTriageCase.review.status !== 'ok' && (
+                    <div className="text-[10px] leading-snug" style={{ color: 'var(--warn-fg)' }}>
+                      ✎ 样本已修订，确认修复无误后请点击「通过(1)」更新状态
+                    </div>
+                  )}
+                </div>
+              )}
             </aside>
 
-            {/* 右栏：当前单题聚焦审阅舞台 */}
+            {/* 右栏：当前单题聚焦审阅舞台（释放批注输入空间） */}
             <div className="min-w-0">
               {activeTriageCase && (
                 <CaseCard
@@ -571,6 +759,7 @@ export function QaWorkbenchPage({
                   reviewerId={reviewerId}
                   canEdit={canEdit}
                   focused
+                  hideInlineActions
                   showUserJump
                   hasPrev={activeTriageIdx > 0}
                   hasNext={activeTriageIdx < triageRes.items.length - 1}
@@ -1573,7 +1762,7 @@ export function QaWorkbenchPage({
                             reviewerId={reviewerId}
                             canEdit={canEdit}
                             focused={focusedIdx === idx}
-                            onJumpTriage={(cid) => openUserInTriage(userDetail.persona_id, isAnnotatedCase(c), cid)}
+                            onJumpTriage={(cid) => openUserInTriage(userDetail.persona_id, false, cid)}
                             onReviewUpdated={handleReviewUpdated}
                             onOpenEditor={setEditingCase}
                             onRequestReviewer={onRequestReviewer}

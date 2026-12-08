@@ -13,10 +13,11 @@ import {
   Search,
   Send,
   Tag,
+  Upload,
   Wrench,
   X,
 } from 'lucide-react';
-import { api, DownloadInfo, GitHubIssueRecord, GitSyncResult, GitSyncStatus, RunListItem } from '../api';
+import { api, DownloadInfo, GitHubIssueRecord, GitPushResult, GitSyncResult, GitSyncStatus, RunListItem } from '../api';
 import { GitHubIssueModal } from '../components/GitHubIssueModal';
 
 interface Props {
@@ -71,6 +72,7 @@ export function DatasetHubPage({
   // Git sync state (admin only)
   const [gitStatus, setGitStatus] = useState<GitSyncStatus | null>(null);
   const [gitPulling, setGitPulling] = useState(false);
+  const [gitPushing, setGitPushing] = useState(false);
   const [gitBanner, setGitBanner] = useState<{ ok: boolean; msg: string } | null>(null);
 
   // Batch-level GitHub issue modal
@@ -122,6 +124,27 @@ export function DatasetHubPage({
       setGitBanner({ ok: false, msg: e?.message || 'git pull 失败' });
     } finally {
       setGitPulling(false);
+    }
+  }
+
+  async function handleGitPush() {
+    setGitPushing(true);
+    setGitBanner(null);
+    try {
+      const res: GitPushResult = await api.triggerGitPush({ editor: reviewer || reviewerId });
+      setGitBanner({
+        ok: true,
+        msg: res.pushed
+          ? `已提交并推送 runs 修订至 origin/${res.branch}（${res.head_commit}）`
+          : res.output || '当前没有待推送的数据修订',
+      });
+      const st = await api.getGitSyncStatus();
+      setGitStatus(st);
+      onRefresh();
+    } catch (e: any) {
+      setGitBanner({ ok: false, msg: e?.message || '推送远程失败' });
+    } finally {
+      setGitPushing(false);
     }
   }
 
@@ -454,20 +477,42 @@ export function DatasetHubPage({
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             {isAdmin && (
-              <button
-                type="button"
-                className="btn-soft py-1 px-2.5 text-xs"
-                disabled={gitPulling}
-                onClick={handleGitPull}
-                title={
-                  gitStatus
-                    ? `分支 ${gitStatus.branch || '-'} @ ${gitStatus.head_commit || '-'} · Webhook ${gitStatus.webhook_configured ? '已配置' : '未配置'}`
-                    : '从 GitHub 仓库拉取最新数据与代码 (git pull --ff-only)'
-                }
-              >
-                <RefreshCw size={12} className={gitPulling ? 'animate-spin' : ''} />
-                {gitPulling ? '拉取中...' : `拉取仓库更新${gitStatus?.head_commit ? ` (${gitStatus.head_commit})` : ''}`}
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn-soft py-1 px-2.5 text-xs"
+                  disabled={gitPulling}
+                  onClick={handleGitPull}
+                  title={
+                    gitStatus
+                      ? `分支 ${gitStatus.branch || '-'} @ ${gitStatus.head_commit || '-'} · Webhook ${gitStatus.webhook_configured ? '已配置' : '未配置'}`
+                      : '从 GitHub 仓库拉取最新数据与代码 (git pull --ff-only)'
+                  }
+                >
+                  <RefreshCw size={12} className={gitPulling ? 'animate-spin' : ''} />
+                  {gitPulling ? '拉取中...' : `拉取仓库更新${gitStatus?.head_commit ? ` (${gitStatus.head_commit})` : ''}`}
+                </button>
+                <button
+                  type="button"
+                  disabled={gitPushing}
+                  onClick={handleGitPush}
+                  className={`py-1 px-2.5 text-xs ${
+                    (gitStatus?.dirty_files_count || 0) > 0 || (gitStatus?.ahead_count || 0) > 0
+                      ? 'btn-accent'
+                      : 'btn-soft'
+                  }`}
+                  title="仅提交 runs/ 下通过在线编辑改动的数据集文件并推送至 GitHub 远程仓库"
+                >
+                  <Upload size={12} />
+                  {gitPushing
+                    ? '推送中...'
+                    : (gitStatus?.dirty_runs?.length || 0) > 0
+                    ? `推送数据修订 (${gitStatus?.dirty_runs?.length}批)`
+                    : (gitStatus?.ahead_count || 0) > 0
+                    ? `推送本地提交 (${gitStatus?.ahead_count})`
+                    : '推送数据修订'}
+                </button>
+              </>
             )}
             {([
               ['all', '全部状态'],

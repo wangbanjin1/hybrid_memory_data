@@ -9,6 +9,7 @@ interface Props {
   reviewerId?: string;
   canEdit?: boolean;
   focused?: boolean;
+  hideInlineActions?: boolean;
   showUserJump?: boolean;
   hasPrev?: boolean;
   hasNext?: boolean;
@@ -72,6 +73,7 @@ export function CaseCard({
   reviewerId = '',
   canEdit = true,
   focused,
+  hideInlineActions = false,
   showUserJump,
   hasPrev,
   hasNext,
@@ -126,6 +128,9 @@ export function CaseCard({
   const sevCls = sev === 'red' ? 'pill-err' : sev === 'yellow' ? 'pill-warn' : 'pill-ok';
   const sevLbl = sev === 'red' ? '红 · 硬错' : sev === 'yellow' ? '黄 · 待确认' : isManualCleared ? '绿 · 人工已放行' : '绿 · 常规';
   const borderCol = sev === 'red' ? 'var(--err-bd)' : sev === 'yellow' ? 'var(--warn-bd)' : isManualCleared ? 'var(--ok-bd)' : 'var(--border)';
+  const hasIssueHistory = Array.isArray(review.annotations) && review.annotations.some((ann) => ann.status === 'issue');
+  const isEditedPendingPass = item.edit_count > 0 && review.status !== 'ok';
+  const isPassedWithTrace = review.status === 'ok' && (item.edit_count > 0 || hasIssueHistory);
 
   const crossNames = (item.secondary_cn && item.secondary_cn.length ? item.secondary_cn : item.secondary_tags || []).filter(Boolean);
   const queryTimeShort = (item.query_timestamp || '').slice(0, 16);
@@ -157,11 +162,11 @@ export function CaseCard({
           {onJumpTriage && (
             <button
               type="button"
-              className="btn-soft py-0.5 px-2 text-[11px]"
+              className="btn-accent py-0.5 px-2 text-[11px]"
               onClick={() => onJumpTriage(item.case_id)}
-              title="跳转到问题会话列表定位并审阅此题"
+              title="跳回到「问题会话列表审阅」定位本题，在左侧操作栏快速批注、标通过或修订"
             >
-              到列表审阅 →
+              到问题列表批注 / 审阅 →
             </button>
           )}
           <strong className="font-mono text-xs" style={{ color: 'var(--muted)' }}>{item.case_id}</strong>
@@ -202,54 +207,103 @@ export function CaseCard({
               </button>
             </div>
           )}
-          <button
-            className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer flex items-center gap-1 ${review.status === 'ok' ? 'pill-ok' : ''}`}
-            style={review.status === 'ok' ? {} : { background: 'var(--card)', borderColor: 'var(--border)' }}
-            onClick={() => persist({ ...review, status: review.status === 'ok' ? '' : 'ok' })}
-            title={sev === 'yellow' ? '确认无问题并立即转为绿色放行' : '标记为复核通过'}
-          >
-            <Check size={13} /> {sev === 'yellow' ? '通过转绿(1)' : isManualCleared ? '已放行' : '通过(1)'}
-          </button>
-          <button
-            className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer flex items-center gap-1 ${review.status === 'issue' ? 'pill-err' : ''}`}
-            style={review.status === 'issue' ? {} : { background: 'var(--card)', borderColor: 'var(--border)' }}
-            onClick={() => persist({ ...review, status: review.status === 'issue' ? '' : 'issue' })}
-          >
-            <AlertTriangle size={13} /> 问题(2)
-          </button>
-          <select
-            className="inp-soft text-xs py-1"
-            value={review.taxonomy}
-            onChange={(e) => {
-              const tax = e.target.value;
-              persist({ ...review, taxonomy: tax, status: tax && !review.status ? 'issue' : review.status });
-            }}
-          >
-            {TAXONOMIES.map((t) => (
-              <option key={t} value={t}>{t || '归因分类...'}</option>
-            ))}
-          </select>
-          {canEdit && (
-            <button className="btn-accent py-1 text-xs" onClick={() => onOpenEditor(item)}>
-              <Edit3 size={13} /> 编辑
-            </button>
+          {!hideInlineActions && (
+            <>
+              <button
+                className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer flex items-center gap-1 ${review.status === 'ok' ? 'pill-ok' : ''}`}
+                style={review.status === 'ok' ? {} : { background: 'var(--card)', borderColor: 'var(--border)' }}
+                onClick={() => persist({ ...review, status: review.status === 'ok' ? '' : 'ok' })}
+                title={sev === 'yellow' ? '确认无问题并立即转为绿色放行 (快捷键 1)' : '标记为复核通过 (快捷键 1)'}
+              >
+                <Check size={13} /> {sev === 'yellow' ? '通过转绿(1)' : isManualCleared ? '已放行' : '通过(1)'}
+              </button>
+              <button
+                className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer flex items-center gap-1 ${review.status === 'issue' ? 'pill-err' : ''}`}
+                style={review.status === 'issue' ? {} : { background: 'var(--card)', borderColor: 'var(--border)' }}
+                onClick={() => persist({ ...review, status: review.status === 'issue' ? '' : 'issue' })}
+                title="标记本题存在问题并纳入 Issue 清单 (快捷键 2)"
+              >
+                <AlertTriangle size={13} /> 问题(2)
+              </button>
+              <select
+                className="inp-soft text-xs py-1"
+                value={review.taxonomy}
+                onChange={(e) => {
+                  const tax = e.target.value;
+                  persist({ ...review, taxonomy: tax, status: tax && !review.status ? 'issue' : review.status });
+                }}
+              >
+                {TAXONOMIES.map((t) => (
+                  <option key={t} value={t}>{t || '归因分类...'}</option>
+                ))}
+              </select>
+              {canEdit && (
+                <button className="btn-accent py-1 text-xs" onClick={() => onOpenEditor(item)}>
+                  <Edit3 size={13} /> 编辑
+                </button>
+              )}
+            </>
           )}
           {saving && <span className="text-[11px]" style={{ color: 'var(--muted)' }}>保存中...</span>}
         </div>
       </div>
 
-      {/* 1.5 宽幅批注输入条：便于输入多句问题描述并完整回显 */}
-      <div className="px-4 py-2 border-b flex items-start gap-2" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
-        <span className="text-[11px] font-semibold shrink-0 pt-1.5" style={{ color: 'var(--muted)' }}>
-          质检批注
-        </span>
-        <textarea
-          rows={2}
-          className="inp-soft text-xs py-2 px-3 flex-1 min-h-[58px] resize-y leading-relaxed"
-          placeholder="填写该题的具体问题描述、根因定位或修改建议（失焦或停顿 300ms 自动保存）..."
-          value={review.note}
-          onChange={(e) => persist({ ...review, note: e.target.value }, 300)}
-        />
+      {/* 1.5 宽幅批注输入条：操作移至左侧题单栏后，此处拥有更宽更高的输入空间 */}
+      <div className="px-4 py-2.5 border-b space-y-2" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
+        <div className="flex items-start gap-2.5">
+          <div className="shrink-0 pt-1.5 space-y-1">
+            <div className="text-[11px] font-bold" style={{ color: 'var(--muted)' }}>
+              质检批注
+            </div>
+            {onJumpTriage && (
+              <button
+                type="button"
+                className="text-[11px] underline cursor-pointer bg-transparent border-0 p-0 block"
+                style={{ color: 'var(--accent)' }}
+                onClick={() => onJumpTriage(item.case_id)}
+              >
+                列表批注 →
+              </button>
+            )}
+          </div>
+          <textarea
+            rows={hideInlineActions ? 4 : 3}
+            className={`inp-soft text-xs py-2 px-3 flex-1 resize-y leading-relaxed ${hideInlineActions ? 'min-h-[96px]' : 'min-h-[72px]'}`}
+            placeholder="填写该题的具体问题描述、根因定位或修改建议（失焦或停顿 300ms 自动保存；标「问题」及修改状态请看左侧题单审核栏）..."
+            value={review.note}
+            onChange={(e) => persist({ ...review, note: e.target.value }, 300)}
+          />
+        </div>
+
+        {isEditedPendingPass && (
+          <div
+            className="px-3 py-1.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2"
+            style={{ background: 'var(--warn-bg)', color: 'var(--warn-fg)', borderColor: 'var(--warn-bd)' }}
+          >
+            <span>
+              ✎ 本题已手工修订 ×{item.edit_count}（历史批注仍作留痕保留）。确认内容已修复无误后，请将状态更新为「已通过」。
+            </span>
+            <button
+              type="button"
+              className="pill pill-ok cursor-pointer border font-bold"
+              onClick={() => persist({ ...review, status: 'ok' })}
+            >
+              ✓ 确认已修复并标为通过
+            </button>
+          </div>
+        )}
+
+        {isPassedWithTrace && (
+          <div
+            className="px-3 py-1.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2"
+            style={{ background: 'var(--ok-bg)', color: 'var(--ok-fg)', borderColor: 'var(--ok-bd)' }}
+          >
+            <span>
+              ✓ 本题当前复核状态：<strong>已通过</strong>
+              {item.edit_count > 0 ? `（含 ×${item.edit_count} 次手工修订）` : ''}；下方历史「问题」批注仅作修改留痕。
+            </span>
+          </div>
+        )}
       </div>
 
       {/* 2. 聚焦核对摘要行：时间对照 + 体验分 + 记忆定位（去冗余公式噪音） */}
@@ -500,15 +554,29 @@ export function CaseCard({
 
           {Array.isArray(review.annotations) && review.annotations.length > 0 && (
             <div className="surface-sub px-2.5 py-1.5 text-[11px] space-y-1">
-              <div className="font-bold" style={{ color: 'var(--muted)' }}>批注留痕（{review.annotations.length} 人）</div>
-              {review.annotations.map((ann) => (
-                <div key={ann.employee_id} className="flex flex-wrap items-center gap-1.5">
-                  <code className="font-bold">{ann.label}</code>
-                  {ann.status && <span className={`pill ${ann.status === 'issue' ? 'pill-err' : 'pill-ok'}`}>{ann.status === 'issue' ? '问题' : '通过'}</span>}
-                  {ann.taxonomy && <span className="pill pill-warn">{ann.taxonomy}</span>}
-                  {ann.note && <span>{ann.note}</span>}
-                </div>
-              ))}
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="font-bold" style={{ color: 'var(--muted)' }}>批注留痕（{review.annotations.length} 人）</span>
+                {review.status === 'ok' ? (
+                  <span className="pill pill-ok">✓ 当前最新结论：已通过</span>
+                ) : item.edit_count > 0 ? (
+                  <span className="pill pill-warn">✎ 已修订 ×{item.edit_count} · 待点通过</span>
+                ) : null}
+              </div>
+              {review.annotations.map((ann) => {
+                const resolvedHist = ann.status === 'issue' && review.status === 'ok';
+                return (
+                  <div key={ann.employee_id} className="flex flex-wrap items-center gap-1.5">
+                    <code className="font-bold">{ann.label}</code>
+                    {ann.status && (
+                      <span className={`pill ${ann.status === 'issue' ? (resolvedHist ? 'pill-gray' : 'pill-err') : 'pill-ok'}`}>
+                        {ann.status === 'issue' ? (resolvedHist ? '历史问题(已通过)' : '问题') : '通过'}
+                      </span>
+                    )}
+                    {ann.taxonomy && <span className="pill pill-warn">{ann.taxonomy}</span>}
+                    {ann.note && <span style={resolvedHist ? { color: 'var(--muted)' } : undefined}>{ann.note}</span>}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

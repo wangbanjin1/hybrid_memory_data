@@ -9,7 +9,7 @@ from fastapi import APIRouter, Header, Request
 
 from src.web.deps import AdminGuardDep, DbDep, GitHubSvcDep, GitSyncSvcDep, RunSvcDep
 from src.web.errors import ValidationAppError
-from src.web.schemas import GitHubIssueSubmitRequest
+from src.web.schemas import GitHubIssueSubmitRequest, GitPushEditsRequest
 from src.web.services.github_service import BATCH_SCOPE_KEY
 
 router = APIRouter(tags=["github"])
@@ -21,13 +21,26 @@ def github_status(github_svc: GitHubSvcDep) -> dict[str, Any]:
 
 
 @router.get("/api/github/sync-status")
-def github_sync_status(git_sync: GitSyncSvcDep, _: AdminGuardDep) -> dict[str, Any]:
-    return git_sync.get_status()
+def github_sync_status(
+    git_sync: GitSyncSvcDep,
+    _: AdminGuardDep,
+    run_id: str = "",
+) -> dict[str, Any]:
+    return git_sync.get_status(run_id=run_id)
 
 
 @router.post("/api/github/sync")
 def trigger_git_pull(git_sync: GitSyncSvcDep, _: AdminGuardDep) -> dict[str, Any]:
     return git_sync.pull_latest(trigger="manual")
+
+
+@router.post("/api/github/push")
+def trigger_git_push(
+    body: GitPushEditsRequest,
+    git_sync: GitSyncSvcDep,
+    _: AdminGuardDep,
+) -> dict[str, Any]:
+    return git_sync.push_edits(run_id=body.run_id, message=body.message, editor=body.editor)
 
 
 @router.post("/api/github/webhook")
