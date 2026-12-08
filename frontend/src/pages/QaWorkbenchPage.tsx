@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -26,6 +27,7 @@ interface Props {
   reviewerId?: string;
   canEdit?: boolean;
   githubConfigured?: boolean;
+  headerActionsEl?: HTMLDivElement | null;
   initialQuery?: string;
   initialCaseId?: string;
   onRequestReviewer?: () => void;
@@ -68,6 +70,7 @@ export function QaWorkbenchPage({
   reviewerId = '',
   canEdit = true,
   githubConfigured = false,
+  headerActionsEl = null,
   initialQuery = '',
   initialCaseId = '',
   onRequestReviewer,
@@ -450,216 +453,197 @@ export function QaWorkbenchPage({
           </div>
         </div>
       )}
-      {/* 合并后的单行聚焦工具条：视图下拉 + 提示 + 可点击分级计数 + 精准筛选 + 搜索 + 导出 */}
-      <div className="surface-card px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>审阅方式</span>
-            <select
-              className="inp-soft text-xs py-1 font-semibold"
-              value={viewMode}
-              onChange={(e) => setViewMode(e.target.value as 'triage' | 'user')}
-              title="切换质检视图：聚焦队列审阅适合快速逐题审核，按用户深检适合串行核对单个用户的记忆演进链路"
-            >
-              <option value="triage">问题会话列表审阅</option>
-              <option value="user">用户粒度审阅（画像→演进→载体→考题）</option>
-            </select>
-            <span
-              className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded"
-              style={{ color: 'var(--muted)' }}
-              title={
-                viewMode === 'triage'
-                  ? '按红→黄→绿排序逐题审核；点右侧红/黄/已审标签可直接筛选；快捷键 J/K 切题、1 通过、2 问题'
-                  : '在左侧先选定一个用户，再按 1~5 内部大纲从画像、记忆演进、底层载体流到考题完整核查'
-              }
-            >
-              <HelpCircle size={12} />
-              <span className="hidden xl:inline">
-                {viewMode === 'triage'
-                  ? '红→黄→绿排序 · 点击右侧状态标签快速筛选'
-                  : '先选左侧用户，再按 1~5 大纲核对完整记忆链路'}
-              </span>
-            </span>
-          </div>
-
-          {viewMode === 'triage' && (
-            <>
-              <span className="mx-0.5 h-4 w-px inline-block" style={{ background: 'var(--border)' }} />
-              <button
-                type="button"
-                className={`pill cursor-pointer ${severity === 'all' && reviewFilter === 'all' && !personaFilter ? 'pill-blue' : 'pill-gray'}`}
-                onClick={() => { setSeverity('all'); setReviewFilter('all'); setPersonaFilter(''); setPage(1); }}
+      {/* 全局批次动作：通过 Portal 放到顶部主栏右侧，避免工具条拥挤重叠 */}
+      {(() => {
+        const globalActions = (
+          <>
+            {batchIssue && (
+              <a
+                href={batchIssue.issue_url}
+                target="_blank"
+                rel="noreferrer"
+                className={`pill no-underline shrink-0 ${batchIssue.issue_state === 'closed' ? 'pill-gray' : 'pill-purple'}`}
+                title={`本批主 Issue：${batchIssue.issue_title}`}
               >
-                全 {revCnt.total}
-              </button>
-              <button
-                type="button"
-                className={`pill cursor-pointer ${severity === 'red' ? 'pill-err' : sevCnt.red > 0 ? 'pill-err' : 'pill-gray'}`}
-                onClick={() => { setSeverity(severity === 'red' ? 'all' : 'red'); setPage(1); }}
-              >
-                红 {sevCnt.red}
-              </button>
-              <button
-                type="button"
-                className={`pill cursor-pointer ${severity === 'red_yellow' ? 'pill-warn' : 'pill-gray'}`}
-                onClick={() => { setSeverity(severity === 'red_yellow' ? 'all' : 'red_yellow'); setPage(1); }}
-                title="筛选红+黄待确认"
-              >
-                黄 {sevCnt.yellow}
-              </button>
-              <span className="pill pill-ok">绿 {sevCnt.green}</span>
-              <button
-                type="button"
-                className={`pill cursor-pointer ${reviewFilter === 'mine' ? 'pill-blue' : 'pill-gray'}`}
-                onClick={() => { setReviewFilter(reviewFilter === 'mine' ? 'all' : 'mine'); setPage(1); }}
-                title="只看当前工号已审/批注"
-              >
-                已审 {revCnt.reviewed}/{revCnt.total} · 我 {myReviewedCount}
-              </button>
-              <select className="inp-soft text-xs py-1" value={reviewFilter} onChange={(e) => { setReviewFilter(e.target.value); setPage(1); }}>
-                <option value="all">状态:全部</option>
-                <option value="annotated">有批注/问题</option>
-                <option value="unreviewed">未复核</option>
-                <option value="mine">我的批注</option>
-                <option value="issue">标为问题({revCnt.issues})</option>
-                <option value="ok">已通过</option>
-              </select>
-              <select className="inp-soft text-xs py-1" value={personaFilter} onChange={(e) => { setPersonaFilter(e.target.value); setPage(1); }}>
-                <option value="">用户:全部</option>
-                {(overview?.users || []).map((u: any) => (
-                  <option key={u.persona_id} value={u.persona_id}>
-                    {u.persona_id}{u.issue_count > 0 ? ` (问题${u.issue_count})` : u.annotated_count > 0 ? ` (批注${u.annotated_count})` : ''}
-                  </option>
-                ))}
-              </select>
-              {personaFilter && (
-                <button
-                  type="button"
-                  className="btn-soft py-1 px-2 text-xs"
-                  onClick={() => { setPersonaFilter(''); setReviewFilter('all'); setPage(1); }}
-                  title="清除单用户筛选，查看全部用户题单"
-                >
-                  全部用户
-                </button>
-              )}
-              {(returnUserCtx?.uid || personaFilter || activeTriageCase?.persona_id) && (
-                <button
-                  type="button"
-                  className="btn-soft py-1 px-2.5 text-xs font-semibold"
-                  onClick={() =>
-                    returnToUserView(
-                      returnUserCtx?.uid || personaFilter || activeTriageCase?.persona_id || '',
-                      returnUserCtx?.caseId || activeTriageCase?.case_id || ''
-                    )
-                  }
-                  title="返回到该用户的「用户粒度审阅」视图"
-                >
-                  <ArrowLeft size={12} /> 返回 {returnUserCtx?.uid || personaFilter || activeTriageCase?.persona_id} 用户视图
-                </button>
-              )}
-              <select className="inp-soft text-xs py-1" value={modality} onChange={(e) => { setModality(e.target.value); setPage(1); }}>
-                <option value="all">模态:全部</option>
-                <option value="opt1">半结构化</option>
-                <option value="nl">自然语言</option>
-              </select>
-              <button className={multiOnly ? 'btn-accent py-1 px-2 text-xs' : 'btn-soft py-1 px-2 text-xs'} onClick={() => { setMultiOnly((v) => !v); setPage(1); }}>
-                多意图
-              </button>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 flex-1 min-w-[180px] max-w-md justify-end">
-          {viewMode === 'triage' && (
-            <div className="relative flex-1 max-w-xs">
-              <Search size={13} className="absolute left-2.5 top-2" style={{ color: 'var(--muted)' }} />
-              <input
-                className="inp-soft pl-7 w-full text-xs"
-                placeholder="搜题号 / 子题型 / 用户 / 关键词..."
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-              />
-            </div>
-          )}
-          <span className="hidden 2xl:inline pill pill-gray text-[11px]">J/K 切题 · 1/2 判题</span>
-          {batchIssue && (
-            <a
-              href={batchIssue.issue_url}
-              target="_blank"
-              rel="noreferrer"
-              className={`pill no-underline shrink-0 ${batchIssue.issue_state === 'closed' ? 'pill-gray' : 'pill-purple'}`}
-              title={`本批主 Issue：${batchIssue.issue_title}`}
-            >
-              <ExternalLink size={11} /> #{batchIssue.issue_number} · {batchIssue.issue_state === 'closed' ? '已关闭' : '处理中'}
-            </a>
-          )}
-          <button
-            type="button"
-            className="btn-accent py-1 px-2.5 text-xs shrink-0"
-            onClick={() => setShowBatchIssueModal(true)}
-            title="查看当前已批注题目与导出清单，并统一发送至本批 GitHub Issue"
-          >
-            <Send size={13} /> 批注汇总 / 发 Issue{revCnt.issues > 0 ? ` (${revCnt.issues})` : ''}
-          </button>
-          {canEdit && (
+                <ExternalLink size={11} /> #{batchIssue.issue_number} · {batchIssue.issue_state === 'closed' ? '已关闭' : '处理中'}
+              </a>
+            )}
             <button
               type="button"
-              disabled={gitPushing}
-              onClick={handlePushRunEdits}
-              className={`py-1 px-2.5 text-xs shrink-0 ${
-                (gitSyncStatus?.dirty_files_count || 0) > 0 || (gitSyncStatus?.ahead_count || 0) > 0
-                  ? 'btn-accent'
-                  : 'btn-soft'
-              }`}
-              title={`将 runs/${runId}/ 下在线编辑保存的样本文件提交并推送到 GitHub 远程仓库`}
+              className="btn-accent py-1 px-2.5 text-xs shrink-0"
+              onClick={() => setShowBatchIssueModal(true)}
+              title="查看当前已批注题目与导出清单，并统一发送至本批 GitHub Issue"
             >
-              <Upload size={13} />
-              {gitPushing
-                ? '推送中...'
-                : (gitSyncStatus?.dirty_files_count || 0) > 0
-                ? `推送修订 (${gitSyncStatus?.dirty_files_count}文件)`
-                : (gitSyncStatus?.ahead_count || 0) > 0
-                ? `推送提交 (${gitSyncStatus?.ahead_count})`
-                : '推送修订到远程'}
+              <Send size={13} /> 批注汇总 / 发 Issue{revCnt.issues > 0 ? ` (${revCnt.issues})` : ''}
             </button>
-          )}
-        </div>
-      </div>
+            {canEdit && (
+              <button
+                type="button"
+                disabled={gitPushing}
+                onClick={handlePushRunEdits}
+                className={`py-1 px-2.5 text-xs shrink-0 ${
+                  (gitSyncStatus?.dirty_files_count || 0) > 0 || (gitSyncStatus?.ahead_count || 0) > 0
+                    ? 'btn-accent'
+                    : 'btn-soft'
+                }`}
+                title={`将 runs/${runId}/ 下在线编辑保存的样本文件提交并推送到 GitHub 远程仓库`}
+              >
+                <Upload size={13} />
+                {gitPushing
+                  ? '推送中...'
+                  : (gitSyncStatus?.dirty_files_count || 0) > 0
+                  ? `推送修订 (${gitSyncStatus?.dirty_files_count}文件)`
+                  : (gitSyncStatus?.ahead_count || 0) > 0
+                  ? `推送提交 (${gitSyncStatus?.ahead_count})`
+                  : '推送修订到远程'}
+              </button>
+            )}
+          </>
+        );
+        return (
+          <>
+            {headerActionsEl ? createPortal(globalActions, headerActionsEl) : null}
+            {/* 简约不重叠的工具条：左＝视图与计数筛选，右＝条件筛选与搜索 */}
+            <div className="surface-card px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <select
+                  className="inp-soft text-xs py-1 font-semibold"
+                  value={viewMode}
+                  onChange={(e) => setViewMode(e.target.value as 'triage' | 'user')}
+                  title="切换质检视图：问题会话列表审阅（批注与编辑）/ 用户粒度审阅（只读全链路展示）"
+                >
+                  <option value="triage">问题会话列表审阅</option>
+                  <option value="user">用户粒度审阅（只读展示）</option>
+                </select>
+                <span
+                  className="inline-flex items-center text-[11px] px-1 py-0.5 rounded"
+                  style={{ color: 'var(--muted)' }}
+                  title={
+                    viewMode === 'triage'
+                      ? '红→黄→绿排序；点右侧标签快速筛选；快捷键 J/K 切题、1 通过、2 问题'
+                      : '先选左侧用户，按 1~5 大纲只读核对记忆链路；点卡片按钮可跳回列表审阅编辑'
+                  }
+                >
+                  <HelpCircle size={12} />
+                </span>
+
+                {viewMode === 'triage' && (
+                  <>
+                    {(returnUserCtx?.uid || personaFilter) && (
+                      <button
+                        type="button"
+                        className="btn-soft py-1 px-2 text-xs font-semibold shrink-0"
+                        onClick={() =>
+                          returnToUserView(
+                            returnUserCtx?.uid || personaFilter,
+                            returnUserCtx?.caseId || activeTriageCase?.case_id || ''
+                          )
+                        }
+                        title="返回到该用户的「用户粒度审阅」视图"
+                      >
+                        <ArrowLeft size={12} /> 返回 {returnUserCtx?.uid || personaFilter}
+                      </button>
+                    )}
+                    {personaFilter && (
+                      <button
+                        type="button"
+                        className="btn-soft py-1 px-2 text-xs shrink-0"
+                        onClick={() => { setPersonaFilter(''); setReviewFilter('all'); setPage(1); }}
+                        title="清除单用户筛选，查看全部用户题单"
+                      >
+                        全部用户
+                      </button>
+                    )}
+                    <span className="mx-0.5 h-4 w-px inline-block" style={{ background: 'var(--border)' }} />
+                    <button
+                      type="button"
+                      className={`pill cursor-pointer ${severity === 'all' && reviewFilter === 'all' && !personaFilter ? 'pill-blue' : 'pill-gray'}`}
+                      onClick={() => { setSeverity('all'); setReviewFilter('all'); setPersonaFilter(''); setPage(1); }}
+                    >
+                      全 {revCnt.total}
+                    </button>
+                    <button
+                      type="button"
+                      className={`pill cursor-pointer ${severity === 'red' ? 'pill-err' : sevCnt.red > 0 ? 'pill-err' : 'pill-gray'}`}
+                      onClick={() => { setSeverity(severity === 'red' ? 'all' : 'red'); setPage(1); }}
+                    >
+                      红 {sevCnt.red}
+                    </button>
+                    <button
+                      type="button"
+                      className={`pill cursor-pointer ${severity === 'red_yellow' ? 'pill-warn' : 'pill-gray'}`}
+                      onClick={() => { setSeverity(severity === 'red_yellow' ? 'all' : 'red_yellow'); setPage(1); }}
+                      title="筛选红+黄待确认"
+                    >
+                      黄 {sevCnt.yellow}
+                    </button>
+                    <span className="pill pill-ok">绿 {sevCnt.green}</span>
+                    <button
+                      type="button"
+                      className={`pill cursor-pointer ${reviewFilter === 'mine' ? 'pill-blue' : 'pill-gray'}`}
+                      onClick={() => { setReviewFilter(reviewFilter === 'mine' ? 'all' : 'mine'); setPage(1); }}
+                      title="只看当前工号已审/批注"
+                    >
+                      已审 {revCnt.reviewed}/{revCnt.total} · 我 {myReviewedCount}
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                {viewMode === 'triage' && (
+                  <>
+                    <select className="inp-soft text-xs py-1" value={reviewFilter} onChange={(e) => { setReviewFilter(e.target.value); setPage(1); }}>
+                      <option value="all">状态:全部</option>
+                      <option value="annotated">有批注/问题</option>
+                      <option value="unreviewed">未复核</option>
+                      <option value="mine">我的批注</option>
+                      <option value="issue">标为问题({revCnt.issues})</option>
+                      <option value="ok">已通过</option>
+                    </select>
+                    <select className="inp-soft text-xs py-1" value={personaFilter} onChange={(e) => { setPersonaFilter(e.target.value); setPage(1); }}>
+                      <option value="">用户:全部</option>
+                      {(overview?.users || []).map((u: any) => (
+                        <option key={u.persona_id} value={u.persona_id}>
+                          {u.persona_id}{u.issue_count > 0 ? ` (问题${u.issue_count})` : u.annotated_count > 0 ? ` (批注${u.annotated_count})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <select className="inp-soft text-xs py-1" value={modality} onChange={(e) => { setModality(e.target.value); setPage(1); }}>
+                      <option value="all">模态:全部</option>
+                      <option value="opt1">半结构化</option>
+                      <option value="nl">自然语言</option>
+                    </select>
+                    <button className={multiOnly ? 'btn-accent py-1 px-2 text-xs' : 'btn-soft py-1 px-2 text-xs'} onClick={() => { setMultiOnly((v) => !v); setPage(1); }}>
+                      多意图
+                    </button>
+                    <div className="relative w-44 sm:w-52 shrink-0">
+                      <Search size={13} className="absolute left-2.5 top-2" style={{ color: 'var(--muted)' }} />
+                      <input
+                        className="inp-soft pl-7 w-full text-xs"
+                        placeholder="搜题号 / 子题型 / 关键词..."
+                        value={q}
+                        onChange={(e) => setQ(e.target.value)}
+                      />
+                    </div>
+                  </>
+                )}
+                {!headerActionsEl && <div className="flex flex-wrap items-center gap-1.5">{globalActions}</div>}
+                <div className="flex md:hidden flex-wrap items-center gap-1.5">{globalActions}</div>
+              </div>
+            </div>
+          </>
+        );
+      })()}
 
       {viewMode === 'triage' ? (
         triageRes.items.length === 0 ? (
           <div className="surface-card p-6 text-sm" style={{ color: 'var(--muted)' }}>当前筛选条件下无匹配样本。</div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[308px_minmax(0,1fr)] gap-3.5 items-start">
-            {/* 左栏：紧凑题单导航队列 + 左侧固定审核操作台 */}
+            {/* 左栏：顶部当前题审核操作台 + 下方题单队列，一眼对齐右侧主卡片顶部 */}
             <aside className="surface-card overflow-hidden lg:sticky lg:top-[58px] flex flex-col lg:max-h-[calc(100vh-88px)]">
-              <div className="px-3 py-2 border-b space-y-1 text-xs" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
-                {(returnUserCtx?.uid || personaFilter) && (
-                  <div className="flex items-center justify-between gap-1.5 pb-1 border-b" style={{ borderColor: 'var(--border)' }}>
-                    <button
-                      type="button"
-                      className="btn-soft py-0.5 px-2 text-[11px] font-semibold"
-                      onClick={() =>
-                        returnToUserView(
-                          returnUserCtx?.uid || personaFilter,
-                          returnUserCtx?.caseId || activeTriageCase?.case_id || ''
-                        )
-                      }
-                    >
-                      <ArrowLeft size={11} /> 返回 {returnUserCtx?.uid || personaFilter} 用户视图
-                    </button>
-                    {personaFilter && (
-                      <button
-                        type="button"
-                        className="text-[11px] underline cursor-pointer bg-transparent border-0 p-0"
-                        style={{ color: 'var(--accent)' }}
-                        onClick={() => { setPersonaFilter(''); setReviewFilter('all'); setPage(1); }}
-                      >
-                        看全部用户
-                      </button>
-                    )}
-                  </div>
-                )}
+              <div className="px-3 py-2 border-b space-y-1 text-xs shrink-0" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
                 <div className="flex items-center justify-between">
                   <span className="font-bold">题单 {activeTriageIdx + 1} / {triageRes.items.length}（共 {triageRes.total} 题）</span>
                   {triageRes.total_pages > 1 && (
@@ -673,55 +657,12 @@ export function QaWorkbenchPage({
                   <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--err-fg)' }} />红·硬错</span>
                   <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--warn-fg)' }} />黄·待确认</span>
                   <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--ok-fg)' }} />绿·常规</span>
-                  <span>· ⚠=已标问题</span>
+                  <span>· ⚠=问题</span>
                 </div>
-              </div>
-              <div className="overflow-y-auto p-1.5 space-y-1 flex-1">
-                {triageRes.items.map((c, idx) => {
-                  const isSel = idx === activeTriageIdx;
-                  const s = c.audit.severity;
-                  const dotCol = s === 'red' ? 'var(--err-fg)' : s === 'yellow' ? 'var(--warn-fg)' : 'var(--ok-fg)';
-                  return (
-                    <button
-                      key={c.case_id}
-                      id={`qitem-${c.case_id}`}
-                      type="button"
-                      onClick={() => setFocusedIdx(idx)}
-                      className="w-full text-left px-2.5 py-2 rounded-lg border transition-colors cursor-pointer"
-                      style={
-                        isSel
-                          ? { background: 'var(--accent-soft)', borderColor: 'var(--accent)' }
-                          : { background: 'transparent', borderColor: 'transparent' }
-                      }
-                    >
-                      <div className="flex items-center justify-between gap-1 text-[11px]">
-                        <span className="inline-flex items-center gap-1.5 font-mono font-bold">
-                          <span className="w-2 h-2 rounded-full inline-block shrink-0" style={{ background: dotCol }} />
-                          {c.case_id}
-                        </span>
-                        <span className="font-bold shrink-0">
-                          {c.review.status === 'ok' ? (
-                            <span style={{ color: 'var(--ok-fg)' }}>✓ 已过</span>
-                          ) : c.review.status === 'issue' ? (
-                            <span style={{ color: 'var(--err-fg)' }}>⚠ 问题</span>
-                          ) : (
-                            <span style={{ color: 'var(--muted)' }}>待审</span>
-                          )}
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-semibold truncate mt-0.5" style={{ color: 'var(--accent)' }}>
-                        {c.primary_cn}{c.subtype_cn ? ` · ${c.subtype_cn}` : ''}
-                      </div>
-                      <div className="text-[11px] truncate mt-0.5" style={{ color: 'var(--muted)' }}>
-                        {c.user_turn1}
-                      </div>
-                    </button>
-                  );
-                })}
               </div>
 
               {activeTriageCase && (
-                <div className="p-2.5 border-t space-y-2 shrink-0" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
+                <div className="p-2.5 border-b space-y-2 shrink-0" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
                   <div className="flex items-center justify-between gap-1 text-[11px]">
                     <span className="font-mono font-bold truncate" title={activeTriageCase.case_id}>
                       当前：{activeTriageCase.case_id}
@@ -744,7 +685,7 @@ export function QaWorkbenchPage({
                       style={
                         activeTriageCase.review.status === 'ok'
                           ? {}
-                          : { background: 'var(--card)', borderColor: 'var(--border)' }
+                          : { background: 'var(--sub)', borderColor: 'var(--border)' }
                       }
                       onClick={() =>
                         void persistCaseReview(activeTriageCase, {
@@ -773,7 +714,7 @@ export function QaWorkbenchPage({
                       style={
                         activeTriageCase.review.status === 'issue'
                           ? {}
-                          : { background: 'var(--card)', borderColor: 'var(--border)' }
+                          : { background: 'var(--sub)', borderColor: 'var(--border)' }
                       }
                       onClick={() =>
                         void persistCaseReview(activeTriageCase, {
@@ -821,6 +762,50 @@ export function QaWorkbenchPage({
                   )}
                 </div>
               )}
+
+              <div className="overflow-y-auto p-1.5 space-y-1 flex-1">
+                {triageRes.items.map((c, idx) => {
+                  const isSel = idx === activeTriageIdx;
+                  const s = c.audit.severity;
+                  const dotCol = s === 'red' ? 'var(--err-fg)' : s === 'yellow' ? 'var(--warn-fg)' : 'var(--ok-fg)';
+                  return (
+                    <button
+                      key={c.case_id}
+                      id={`qitem-${c.case_id}`}
+                      type="button"
+                      onClick={() => setFocusedIdx(idx)}
+                      className="w-full text-left px-2.5 py-2 rounded-lg border transition-colors cursor-pointer"
+                      style={
+                        isSel
+                          ? { background: 'var(--accent-soft)', borderColor: 'var(--accent)' }
+                          : { background: 'transparent', borderColor: 'transparent' }
+                      }
+                    >
+                      <div className="flex items-center justify-between gap-1 text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 font-mono font-bold">
+                          <span className="w-2 h-2 rounded-full inline-block shrink-0" style={{ background: dotCol }} />
+                          {c.case_id}
+                        </span>
+                        <span className="font-bold shrink-0">
+                          {c.review.status === 'ok' ? (
+                            <span style={{ color: 'var(--ok-fg)' }}>✓ 已过</span>
+                          ) : c.review.status === 'issue' ? (
+                            <span style={{ color: 'var(--err-fg)' }}>⚠ 问题</span>
+                          ) : (
+                            <span style={{ color: 'var(--muted)' }}>待审</span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-semibold truncate mt-0.5" style={{ color: 'var(--accent)' }}>
+                        {c.primary_cn}{c.subtype_cn ? ` · ${c.subtype_cn}` : ''}
+                      </div>
+                      <div className="text-[11px] truncate mt-0.5" style={{ color: 'var(--muted)' }}>
+                        {c.user_turn1}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </aside>
 
             {/* 右栏：当前单题聚焦审阅舞台（释放批注输入空间） */}

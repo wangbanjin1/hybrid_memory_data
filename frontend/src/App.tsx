@@ -63,6 +63,7 @@ export function App() {
   const [qaJumpQuery, setQaJumpQuery] = useState('');
   const [pendingDeepLinkCase, setPendingDeepLinkCase] = useState(initialParams.caseId);
   const [urlCaseId, setUrlCaseId] = useState(initialParams.caseId);
+  const [headerActionsEl, setHeaderActionsEl] = useState<HTMLDivElement | null>(null);
 
   const loadSession = useCallback(async () => {
     try {
@@ -288,20 +289,23 @@ export function App() {
             )}
           </div>
 
-          <div className="flex md:hidden items-center gap-1.5">
-            <span className={`pill text-[11px] font-mono ${isAdmin ? 'pill-ok' : 'pill-blue'}`}>
-              {isAdmin ? '管理员' : reviewerLabel}
-            </span>
-            <button type="button" className="btn-soft py-1 px-2 text-xs" onClick={handleLogout}>
-              切换
-            </button>
-            <button
-              type="button"
-              className="btn-soft py-1 px-2 text-xs"
-              onClick={() => setTheme((t) => (t === 'parchment' ? 'github' : 'parchment'))}
-            >
-              <SunMoon size={13} />
-            </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <div ref={setHeaderActionsEl} className="hidden md:flex items-center gap-2 shrink-0" />
+            <div className="flex md:hidden items-center gap-1.5">
+              <span className={`pill text-[11px] font-mono ${isAdmin ? 'pill-ok' : 'pill-blue'}`}>
+                {isAdmin ? '管理员' : reviewerLabel}
+              </span>
+              <button type="button" className="btn-soft py-1 px-2 text-xs" onClick={handleLogout}>
+                切换
+              </button>
+              <button
+                type="button"
+                className="btn-soft py-1 px-2 text-xs"
+                onClick={() => setTheme((t) => (t === 'parchment' ? 'github' : 'parchment'))}
+              >
+                <SunMoon size={13} />
+              </button>
+            </div>
           </div>
         </header>
 
@@ -313,6 +317,7 @@ export function App() {
               reviewerId={reviewerId}
               canEdit={isAdmin}
               githubConfigured={session.github.configured}
+              headerActionsEl={headerActionsEl}
               initialQuery={qaJumpQuery}
               initialCaseId={pendingDeepLinkCase}
               onRequestReviewer={handleLogout}
