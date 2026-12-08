@@ -7,7 +7,13 @@ import logging
 import random
 from typing import Any
 
-from src.pipeline.expression_diversity import SPEECH_ACT_STYLES, task_supports_speech_act
+from src.pipeline.expression_diversity import (
+    KQI_EXPR_STYLES,
+    SPEECH_ACT_STYLES,
+    extract_habit_phrases,
+    task_supports_kqi_style,
+    task_supports_speech_act,
+)
 from src.pipeline.procedural_pool import select_procedural_experience
 from src.pipeline.subtype_registry import load_eval_subtypes, subtypes_for_primitive
 from src.pipeline.time_expression import TIME_EXPR_STYLES, task_supports_time_style
@@ -743,7 +749,37 @@ def allocate_tasks_for_dataset(
     for t in nl_typo_pool[: min(target_typo, len(nl_typo_pool))]:
         t["typo_variant_enabled"] = True
 
-    # Controlled time-window & speech-act expression style assignment across eligible NL probes.
+    # Controlled optional KQI inclusion across tasks whose Turn 1 explicitly states KQI specs.
+    opt_rate = float(ratios.get("optional_user_input_rate", 0.22))
+    opt_pool = [
+        t for t in all_built
+        if (
+            t["expected_interaction_mode"] in ("I1.1", "I1.2")
+            and t["primitive"] in (
+                "i1_exact_and_concurrent_parse",
+                "m3_irrelevant_frr_nir_guard",
+                "i1_negation_protect_and_tradeoff",
+                "f3_forbidden_boundary_no_overapply",
+                "e4_stage_gain_counterexample",
+            )
+        )
+        or (
+            t["primitive"] in (
+                "f3_procedural_clarify_and_route",
+                "e4_stage_gain_generalize",
+                "f3_forbidden_boundary_no_overapply",
+                "e4_stage_gain_counterexample",
+            )
+        )
+    ]
+    for t in all_built:
+        t["include_optional_kqi"] = False
+    rng.shuffle(opt_pool)
+    target_opt = max(1 if (opt_rate > 0 and opt_pool) else 0, int(round(len(opt_pool) * opt_rate)))
+    for t in opt_pool[: min(target_opt, len(opt_pool))]:
+        t["include_optional_kqi"] = True
+
+    # Controlled time-window, speech-act, and KQI phrasing style assignment across eligible NL probes.
     style_probs = ratios.get("time_expr_style_probs") or {
         "colloquial_cn_clock": 0.35,
         "digital_24h_range": 0.30,
@@ -762,9 +798,35 @@ def allocate_tasks_for_dataset(
     _assign_proportional_styles(
         all_built, task_supports_speech_act, SPEECH_ACT_STYLES, act_probs, rng, "speech_act_style"
     )
+    kqi_probs = ratios.get("kqi_expr_style_probs") or {
+        "numeric_standard": 0.40,
+        "colloquial_units": 0.35,
+        "experience_first": 0.25,
+    }
+    _assign_proportional_styles(
+        all_built, task_supports_kqi_style, KQI_EXPR_STYLES, kqi_probs, rng, "kqi_expr_style"
+    )
+
+    # Global round-robin assignment across ALL configured habit phrases so every batch hits max phrase coverage.
+    habit_pool_cfg = extract_habit_phrases(cfg)
+    habit_tasks = [
+        t for t in all_built
+        if t["input_modality"] == "natural_language"
+        and t.get("primitive") in (
+            "m1_preference_promotion",
+            "f2_alias_and_scoped_pref",
+            "f2_periodic_schedule_restore",
+            "m2_ttl_and_explicit_update",
+            "m3_targeted_memory_retrieval",
+        )
+    ]
+    for t in all_built:
+        t["assigned_habit_phrase"] = None
+    for idx_h, t in enumerate(habit_tasks):
+        t["assigned_habit_phrase"] = habit_pool_cfg[idx_h % len(habit_pool_cfg)]
 
     # Controlled personalized-alias reuse on eligible non-cold-start NL memory tasks.
-    alias_rate = float(ratios.get("personalized_alias_reuse_rate", 0.25))
+    alias_rate = float(ratios.get("personalized_alias_reuse_rate", 0.30))
     alias_pool = [
         t for t in all_built
         if t["input_modality"] == "natural_language"
@@ -776,6 +838,8 @@ def allocate_tasks_for_dataset(
             "m3_targeted_memory_retrieval",
             "f1_episodic_time_quality_ref",
             "i1_exact_and_concurrent_parse",
+            "i1_negation_protect_and_tradeoff",
+            "f3_procedural_clarify_and_route",
         )
     ]
     for t in all_built:

@@ -299,6 +299,7 @@ export function CaseCard({
           {item.is_opt1 ? '半结构化' : '自然语言'} · {CKPT_CN[item.checkpoint_anchor] || item.checkpoint_anchor} · {FREQ_CN[item.frequency_band] || item.frequency_band}
           {item.time_expr_style_cn ? ` · 时间：${item.time_expr_style_cn}` : ''}
           {item.speech_act_style_cn ? ` · 话术：${item.speech_act_style_cn}` : ''}
+          {item.kqi_expr_style_cn ? ` · 指标：${item.kqi_expr_style_cn}` : ''}
         </span>
       </div>
 

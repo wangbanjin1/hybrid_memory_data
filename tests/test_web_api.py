@@ -594,5 +594,16 @@ def test_git_pull_and_webhook_sync(tmp_path: Path) -> None:
             if isinstance(gt_i, dict) and gt_i.get("app"):
                 assert gt_i.get("app_cn") and "optional_kqi_included" in gt_i
 
+        # Test surgical single-case PATCH editing gold_intent_template rebuilds 3GPP Option 2 cleanly
+        editable = next(it for it in tri_g if isinstance(it.get("gold_intent_template"), dict) and it["gold_intent_template"].get("app"))
+        patched_gt = {**editable["gold_intent_template"], "start_time": "19:30", "end_time": "21:00", "duration_min": 90}
+        patch_res = client.patch(
+            f"/api/runs/run_from_git/cases/{editable['case_id']}",
+            headers=ah,
+            json={"gold_intent_template": patched_gt, "editor": "admin", "reason": "单题局部时间修订"},
+        )
+        assert patch_res.status_code == 200
+        assert patch_res.json()["case"]["gold_3gpp_intent"]["execution"]["constraint"]["duration_min"] == 90
+
 
 

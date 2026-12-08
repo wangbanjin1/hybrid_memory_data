@@ -26,6 +26,19 @@ SPEECH_ACT_STYLE_CN: dict[str, str] = {
 SPEECH_ACT_TAG_PREFIX = "speech_act:"
 APP_REF_TAG_PREFIX = "app_ref:"
 HABIT_PHRASE_TAG_PREFIX = "habit_phrase:"
+KQI_STYLE_TAG_PREFIX = "kqi_style:"
+
+KQI_EXPR_STYLES: tuple[str, ...] = (
+    "numeric_standard",
+    "colloquial_units",
+    "experience_first",
+)
+ALLOWED_KQI_EXPR_STYLES: set[str] = set(KQI_EXPR_STYLES)
+KQI_EXPR_STYLE_CN: dict[str, str] = {
+    "numeric_standard": "标准参数规格",
+    "colloquial_units": "口语简写单位",
+    "experience_first": "体验效果带出指标",
+}
 
 DEFAULT_HABIT_PHRASES: tuple[str, ...] = (
     "老样子就行",
@@ -100,8 +113,73 @@ def pick_rotated_habit_phrase(
     pool = phrases or DEFAULT_HABIT_PHRASES
     phrase = pool[index_hint % len(pool)]
     if is_recent_evening and not any(k in phrase for k in ("晚上", "之前", "最近")):
-        return f"按之前晚上{phrase}" if not phrase.startswith("按") else f"{phrase}（之前晚上那套）"
+        return f"按之前晚上的{phrase}"
     return phrase
+
+
+def task_supports_kqi_style(task: dict[str, Any]) -> bool:
+    """Return True when a task explicitly states concrete KQI thresholds in Turn 1."""
+    if task.get("input_modality") != "natural_language":
+        return False
+    if str(task.get("expected_interaction_mode") or "") in ("I1.3", "I1.4", "I1.5", "I2.1", "I2.2", "I2.9"):
+        return False
+    return str(task.get("primitive") or "") in (
+        "i1_exact_and_concurrent_parse",
+        "i1_negation_protect_and_tradeoff",
+        "m3_irrelevant_frr_nir_guard",
+        "i3_mos_negotiate_and_multiturn_revise",
+        "f3_procedural_clarify_and_route",
+        "f3_forbidden_boundary_no_overapply",
+        "e4_stage_gain_generalize",
+        "e4_stage_gain_counterexample",
+    )
+
+
+def apply_kqi_expr_style(
+    requested_style: str | None,
+    explicit_slots: dict[str, Any],
+) -> tuple[str | None, dict[str, Any]]:
+    """Attach KQI phrasing instruction when Turn 1 explicitly provides user_experience_req."""
+    has_kqi = bool(
+        explicit_slots.get("user_experience_req")
+        or explicit_slots.get("initial_experience_req")
+        or explicit_slots.get("over_requested_experience")
+        or explicit_slots.get("intent_1")
+    )
+    if not has_kqi:
+        return None, explicit_slots
+    resolved = requested_style if requested_style in ALLOWED_KQI_EXPR_STYLES else "numeric_standard"
+    updated = dict(explicit_slots)
+    updated["kqi_expr_style"] = resolved
+    updated["kqi_expr_style_cn"] = KQI_EXPR_STYLE_CN[resolved]
+    if resolved == "colloquial_units":
+        updated["kqi_expr_instruction"] = "KQI 规格采用口语简写单位表达（如「720p」「1080p蓝光」「50ms内」「1s内起播」）。"
+    elif resolved == "experience_first":
+        updated["kqi_expr_instruction"] = "先强调画面清晰流畅不卡顿的体感，再顺带点出对应量化底线（如「清晰不糊起码720P，延迟别超50毫秒」）。"
+    else:
+        updated["kqi_expr_instruction"] = "KQI 规格采用清晰标准的完整中文参数表述（如「720P高清，时延不超过50毫秒」）。"
+    return resolved, updated
+
+
+def format_dry_run_kqi_note(ux: dict[str, Any] | Any, kqi_style: str | None) -> str:
+    """Format user_facing_kqi deterministically for --dry-run according to kqi_expr_style."""
+    if not isinstance(ux, dict) or not ux:
+        return ""
+    raw = "、".join(str(v) for v in ux.values())
+    if kqi_style == "colloquial_units":
+        short = (
+            raw.replace("高清", "")
+            .replace("超清", "")
+            .replace("4K超", "4K")
+            .replace("时延不超过", "")
+            .replace("抖动不超过", "抖动<=")
+            .replace("毫秒", "ms")
+            .replace("起播缓冲不超过", "起播<=")
+        )
+        return f"，{short}"
+    if kqi_style == "experience_first":
+        return f"，画面稳住别糊别卡，起码按{raw}"
+    return f"，要求{raw}"
 
 
 def format_dry_run_by_speech_act(core_clause: str, speech_act: str | None, *, allow_question: bool = True) -> str:

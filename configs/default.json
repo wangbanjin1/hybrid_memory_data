@@ -61,7 +61,12 @@
       "context_complaint_lead": 0.2,
       "concise_shorthand": 0.2
     },
-    "personalized_alias_reuse_rate": 0.25,
+    "kqi_expr_style_probs": {
+      "numeric_standard": 0.4,
+      "colloquial_units": 0.35,
+      "experience_first": 0.25
+    },
+    "personalized_alias_reuse_rate": 0.3,
     "noise_band_probs": {
       "low": 0.35,
       "medium": 0.4,

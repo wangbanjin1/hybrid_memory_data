@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 from typing import Any
 
-from .expression_diversity import ALLOWED_SPEECH_ACT_STYLES
+from .expression_diversity import ALLOWED_KQI_EXPR_STYLES, ALLOWED_SPEECH_ACT_STYLES
 from .time_expression import ALLOWED_TIME_EXPR_STYLES
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +19,7 @@ REPLACE_DICT_KEYS = {
     "input_modality_probs",
     "time_expr_style_probs",
     "speech_act_style_probs",
+    "kqi_expr_style_probs",
     "noise_band_probs",
     "complexity_targets",
     "time_span_days_probs",
@@ -127,6 +128,11 @@ def validate_config(cfg: dict[str, Any]) -> dict[str, Any]:
         unknown_acts = set(ratios["speech_act_style_probs"].keys()) - ALLOWED_SPEECH_ACT_STYLES
         if unknown_acts:
             raise ValueError(f"UNSUPPORTED_SPEECH_ACT_STYLES: {sorted(unknown_acts)}")
+    if "kqi_expr_style_probs" in ratios:
+        _check_probs(ratios["kqi_expr_style_probs"], "ratios.kqi_expr_style_probs")
+        unknown_kqi = set(ratios["kqi_expr_style_probs"].keys()) - ALLOWED_KQI_EXPR_STYLES
+        if unknown_kqi:
+            raise ValueError(f"UNSUPPORTED_KQI_EXPR_STYLES: {sorted(unknown_kqi)}")
     _check_probs(ratios["noise_band_probs"], "ratios.noise_band_probs")
     for split_name, tiers in ratios["complexity_targets"].items():
         _check_probs(tiers, f"ratios.complexity_targets.{split_name}")

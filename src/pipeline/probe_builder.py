@@ -18,9 +18,12 @@ from src.pipeline.procedural_pool import (
 from src.pipeline.expression_diversity import (
     DEFAULT_HABIT_PHRASES,
     HABIT_PHRASE_TAG_PREFIX,
+    KQI_STYLE_TAG_PREFIX,
     SPEECH_ACT_TAG_PREFIX,
+    apply_kqi_expr_style,
     apply_speech_act_style,
     format_dry_run_by_speech_act,
+    format_dry_run_kqi_note,
     pick_rotated_habit_phrase,
     resolve_app_ref_tag,
 )
@@ -381,6 +384,7 @@ def build_probe_spec(
     habit_phrases = tuple(ctx.get("habit_phrases") or DEFAULT_HABIT_PHRASES)
     user_idx = int("".join(ch for ch in str(persona.get("persona_id") or "") if ch.isdigit()) or "0")
     habit_seed = user_idx * 5 + t_idx
+    assigned_habit = str(task.get("assigned_habit_phrase") or "").strip()
 
     dur = rng.choice([60, 90, 120])
     st_h = max(9, min(20, ctx["peak_h"] + (t_idx % 3) - 1))
@@ -638,7 +642,7 @@ def build_probe_spec(
             explicit_slots = {
                 "app_mention": "最近晚上常玩的那个娱乐应用" if rule_engine.apps[app_id]["business_id"] == "game" else "最近晚上常看的那个视频软件",
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed, is_recent_evening=True),
+                "use_habit_phrase": assigned_habit or pick_rotated_habit_phrase(habit_phrases, habit_seed, is_recent_evening=True),
             }
             if mode != "I1.3":
                 hidden_slots = {
@@ -660,7 +664,7 @@ def build_probe_spec(
             explicit_slots = {
                 "app_mention": ctx["primary_alias"],
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed),
+                "use_habit_phrase": assigned_habit or pick_rotated_habit_phrase(habit_phrases, habit_seed),
             }
             if mode != "I1.3":
                 hidden_slots = {
@@ -783,7 +787,7 @@ def build_probe_spec(
                 "sub_service": sub_svc,
                 "venue": ctx["v_ent"],
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed + 1, is_recent_evening=True),
+                "use_habit_phrase": assigned_habit or pick_rotated_habit_phrase(habit_phrases, habit_seed + 1, is_recent_evening=True),
             }
             gold_ev_ids = [cc_node["node_id"]] + list(ctx.get("mig_old_node_ids") or [])
             prior_count = len(gold_ev_ids)
@@ -798,7 +802,7 @@ def build_probe_spec(
                 "sub_service": sub_svc,
                 "venue": ctx["v_main"],
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed + 2),
+                "use_habit_phrase": assigned_habit or pick_rotated_habit_phrase(habit_phrases, habit_seed + 2),
             }
             s1_nodes = list(ctx.get("primary_node_ids_stage1") or ctx["primary_node_ids"])
             prior_count = len(s1_nodes) + 1
@@ -812,7 +816,7 @@ def build_probe_spec(
                 "app_mention": ctx["primary_alias"],
                 "venue": ctx["v_main"],
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed + 3),
+                "use_habit_phrase": assigned_habit or pick_rotated_habit_phrase(habit_phrases, habit_seed + 3),
             }
             prior_count = ctx["primary_occurrence_count"]
             gold_ev_ids = list(ctx["primary_node_ids"]) + [ctx["alias_node_id"]]
@@ -1205,7 +1209,7 @@ def build_probe_spec(
             prefix_w = "明晚" if p_h_int >= 18 else "明天"
         else:
             prefix_w = "今晚" if p_h_int >= 18 else "今天"
-        per_habit = pick_rotated_habit_phrase(habit_phrases, habit_seed + 4)
+        per_habit = assigned_habit or pick_rotated_habit_phrase(habit_phrases, habit_seed + 4)
         explicit_slots["use_habit_phrase"] = per_habit
         explicit_slots["use_periodic_time_phrase"] = f"{prefix_w}按平时工作日老时间，{per_habit}"
 
@@ -1271,11 +1275,20 @@ def build_probe_spec(
             mode,
         )
 
+    kqi_style: str | None = None
+    if modality == "natural_language":
+        kqi_style, explicit_slots = apply_kqi_expr_style(
+            task.get("kqi_expr_style"),
+            explicit_slots,
+        )
+
     expression_tags: list[str] = [modality, freq_band]
     if time_style:
         expression_tags.append(f"{TIME_STYLE_TAG_PREFIX}{time_style}")
     if speech_act:
         expression_tags.append(f"{SPEECH_ACT_TAG_PREFIX}{speech_act}")
+    if kqi_style:
+        expression_tags.append(f"{KQI_STYLE_TAG_PREFIX}{kqi_style}")
     if day_word == "明天":
         expression_tags.append("cross_day_plus1")
     if inc_opt:
@@ -1386,6 +1399,7 @@ def build_probe_spec(
         "frequency_band": freq_band,
         "time_expr_style": time_style,
         "speech_act_style": speech_act,
+        "kqi_expr_style": kqi_style,
         "expression_tags": expression_tags,
         "gold_evidence_node_ids": sorted(set(gold_ev_ids)),
         "forbidden_evidence_node_ids": sorted(set(forbid_ev_ids)),
@@ -1504,7 +1518,10 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
             else:
                 case["user_turn1"] = f"先打听一下、现在不用开，我在{ex.get('venue', '家里')}用{ex.get('app_cn', '软件')}能支持保障吗？"
         elif ex.get("procedural_exp_id"):
-            raw_f3 = fill_f3_stage_b_dry_run(ex, dw, st, et) or f"{dw}{st}到{et}帮我开启保障。"
+            ux_note_f3 = format_dry_run_kqi_note(ex.get("user_experience_req"), ex.get("kqi_expr_style"))
+            raw_f3 = fill_f3_stage_b_dry_run(
+                ex, dw, st, et, time_window_str=tw if ex.get("time_expr_style") else None, ux_note_override=ux_note_f3
+            ) or f"{dw}{st}到{et}帮我开启保障。"
             case["user_turn1"] = format_dry_run_by_speech_act(raw_f3, sa) if sa else raw_f3
         elif ex.get("ambiguous_same_day_note"):
             case["user_turn1"] = format_dry_run_by_speech_act(
@@ -1562,7 +1579,11 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
         else:
             ux = ex.get("user_experience_req") or ex.get("initial_experience_req")
             habit_txt = str(ex.get("use_habit_phrase") or "").strip()
-            ux_note = "，要求" + "、".join(str(v) for v in ux.values()) if isinstance(ux, dict) else (f"，{habit_txt}" if habit_txt else "")
+            ux_note = (
+                format_dry_run_kqi_note(ux, ex.get("kqi_expr_style"))
+                if isinstance(ux, dict)
+                else (f"，{habit_txt}" if habit_txt else "")
+            )
             venue_txt = f"在{ex['venue']}" if ex.get("venue") else ""
             case["user_turn1"] = format_dry_run_by_speech_act(
                 f"{tw}{venue_txt}帮我保一下{app_disp}{ux_note}（样本{p['persona_id']}-{idx}）", sa

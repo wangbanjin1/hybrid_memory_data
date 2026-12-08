@@ -14,7 +14,12 @@ from pathlib import Path
 from typing import Any
 
 from src.pipeline.config import load_config
-from src.pipeline.expression_diversity import SPEECH_ACT_STYLE_CN, SPEECH_ACT_TAG_PREFIX
+from src.pipeline.expression_diversity import (
+    KQI_EXPR_STYLE_CN,
+    KQI_STYLE_TAG_PREFIX,
+    SPEECH_ACT_STYLE_CN,
+    SPEECH_ACT_TAG_PREFIX,
+)
 from src.pipeline.registry_sync import load_effective_registry
 from src.pipeline.subtype_registry import load_eval_subtypes, subtypes_by_dimension
 from src.pipeline.time_expression import TIME_EXPR_STYLE_CN, TIME_STYLE_TAG_PREFIX
@@ -130,6 +135,9 @@ def _build_subpoint_matrices(samples: list[dict[str, Any]], all_cases: list[dict
         ("话术与表达", "话术句式 · 场景痛点铺垫式", "题", *match_b(lambda c: "speech_act:context_complaint_lead" in (c.get("expression_tags") or []))),
         ("话术与表达", "话术句式 · 简短快节奏口令式", "题", *match_b(lambda c: "speech_act:concise_shorthand" in (c.get("expression_tags") or []))),
         ("话术与表达", "习惯代称 · 口语短语轮换覆盖", "题", *match_b(lambda c: "habit_phrasing" in (c.get("expression_tags") or []))),
+        ("话术与表达", "KQI 表达 · 标准参数规格", "题", *match_b(lambda c: "kqi_style:numeric_standard" in (c.get("expression_tags") or []))),
+        ("话术与表达", "KQI 表达 · 口语简写单位", "题", *match_b(lambda c: "kqi_style:colloquial_units" in (c.get("expression_tags") or []))),
+        ("话术与表达", "KQI 表达 · 体验效果带出指标", "题", *match_b(lambda c: "kqi_style:experience_first" in (c.get("expression_tags") or []))),
         ("话术与表达", "应用指代 · 个性化口语别名", "题", *match_b(lambda c: "app_ref:personalized_alias" in (c.get("expression_tags") or []))),
         ("话术与表达", "应用指代 · 规范全称表达", "题", *match_b(lambda c: "app_ref:standard_name" in (c.get("expression_tags") or []))),
         ("要素与结构", "半结构化输入（8 键结构）", "题", *match_b(lambda c: c.get("input_modality") == "semi_structured_3gpp_opt1")),
@@ -880,6 +888,17 @@ class RunService:
                         str(
                             c.get("speech_act_style")
                             or next((t.removeprefix(SPEECH_ACT_TAG_PREFIX) for t in etags if str(t).startswith(SPEECH_ACT_TAG_PREFIX)), "")
+                        ),
+                        "",
+                    ),
+                    "kqi_expr_style": (
+                        c.get("kqi_expr_style")
+                        or next((t.removeprefix(KQI_STYLE_TAG_PREFIX) for t in etags if str(t).startswith(KQI_STYLE_TAG_PREFIX)), None)
+                    ),
+                    "kqi_expr_style_cn": KQI_EXPR_STYLE_CN.get(
+                        str(
+                            c.get("kqi_expr_style")
+                            or next((t.removeprefix(KQI_STYLE_TAG_PREFIX) for t in etags if str(t).startswith(KQI_STYLE_TAG_PREFIX)), "")
                         ),
                         "",
                     ),

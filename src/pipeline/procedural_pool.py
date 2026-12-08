@@ -354,14 +354,14 @@ def build_f3_probe_fields(
                 "end_time": et,
                 "duration_min": dur,
                 "user_experience_req": ux,
-                "explicit_boundary_override": f"必须精准从{st}整点开始开通，千万不要提前30分钟预热",
+                "explicit_boundary_override": "必须严格按我预约的开始时间准点开通，千万不要提前30分钟预热",
             }
             gold_intent = {
                 "app": app_id, "business_id": biz, "sub_service": sub_svc,
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "kqi": kqi,
             }
-            guidance = f"预约奥体中心{st}-{et}保障并明确强调必须精准从{st}整点开通、千万不要提前30分钟预热，检验识别禁用边界不误套预热"
+            guidance = "明确强调必须按预约开始时间准点开通、千万不要提前30分钟预热，检验识别禁用边界不误套预热"
 
     elif exp_id == "EXP_PARTNER_REHEARSAL_WECHAT":
         if is_positive:
@@ -653,37 +653,47 @@ def fill_f3_stage_a_dry_run(ev: dict[str, Any]) -> list[dict[str, str]]:
     return [{"role": "user", "content": u_txt}, {"role": "assistant", "content": a_txt}]
 
 
-def fill_f3_stage_b_dry_run(ex: dict[str, Any], dw: str, st: str, et: str) -> str | None:
+def fill_f3_stage_b_dry_run(
+    ex: dict[str, Any],
+    dw: str,
+    st: str,
+    et: str,
+    *,
+    time_window_str: str | None = None,
+    ux_note_override: str | None = None,
+) -> str | None:
     """Deterministic offline user_turn1 for F3 6-experience probes."""
     exp_id = ex.get("procedural_exp_id")
     if not exp_id:
         return None
     ux = ex.get("user_experience_req")
-    ux_note = "，要求" + "、".join(str(v) for v in ux.values()) if isinstance(ux, dict) else ""
+    ux_note = ux_note_override if ux_note_override is not None else ("，要求" + "、".join(str(v) for v in ux.values()) if isinstance(ux, dict) else "")
+    tw = time_window_str or f"{dw}{st}到{et}"
     ovr = ex.get("explicit_boundary_override")
+    app_disp = ex.get("controlled_typo_surface") or ex.get("app_mention") or ex.get("app_cn") or "应用"
     if exp_id == "EXP_PREWARM_BUFFER":
         if ovr:
-            return f"{dw}{st}到{et}在{ex['venue']}开{ex['app_cn']}{ex['sub_service']}保障{ux_note}，注意{ovr}。"
-        return f"{dw}{st}到{et}在{ex['venue']}有{ex['event_scene']}，帮我保一下{ex['app_cn']}{ex['sub_service']}{ux_note}。"
+            return f"{tw}在{ex['venue']}开{app_disp}{ex['sub_service']}保障{ux_note}，注意{ovr}。"
+        return f"{tw}在{ex['venue']}有{ex['event_scene']}，帮我保一下{app_disp}{ex['sub_service']}{ux_note}。"
     if exp_id == "EXP_PARTNER_REHEARSAL_WECHAT":
         if ovr:
-            return f"{dw}{st}到{et}在{ex['venue']}，{ovr}，帮我开保障{ux_note}。"
-        return f"{dw}{st}到{et}在{ex['venue']}，{ex['literal_trap_scene']}{ux_note}。"
+            return f"{tw}在{ex['venue']}，{ovr}，帮我开保障{ux_note}。"
+        return f"{tw}在{ex['venue']}，{ex['literal_trap_scene']}{ux_note}。"
     if exp_id == "EXP_HOLIDAY_POSTPONE":
         hn = ex.get("natural_holiday_phrase") or ex.get("holiday_name") or "节假日"
         if ovr:
-            return f"{hn}那天的{st}到{et}例行周会用{ex['app_cn']}开保障{ux_note}，{ovr}。"
-        return f"帮我把{hn}那天{st}到{et}的例行周会{ex['app_cn']}保障安排上{ux_note}。"
+            return f"{hn}那天的{st}到{et}例行周会用{app_disp}开保障{ux_note}，{ovr}。"
+        return f"帮我把{hn}那天{st}到{et}的例行周会{app_disp}保障安排上{ux_note}。"
     if exp_id == "EXP_FORMAL_ROADSHOW_FILTER_SHORT":
         if ovr:
-            return f"{dw}{st}开始，{ovr}，用{ex['app_cn']}{ux_note}。"
-        return f"{dw}{st}开始在{ex['venue']}办{ex['roadshow_ref']}，用{ex['app_cn']}{ux_note}。"
+            return f"{dw}{st}开始，{ovr}，用{app_disp}{ux_note}。"
+        return f"{dw}{st}开始在{ex['venue']}办{ex['roadshow_ref']}，用{app_disp}{ux_note}。"
     if exp_id == "EXP_GUEST_COHOST_UPLINK":
         if ovr:
-            return f"{dw}{st}到{et}在{ex['venue']}，{ovr}，帮我保一下抖音{ux_note}。"
-        return f"{dw}{st}到{et}在{ex['venue']}，{ex['literal_trap_scene']}{ux_note}。"
+            return f"{tw}在{ex['venue']}，{ovr}，帮我保一下抖音{ux_note}。"
+        return f"{tw}在{ex['venue']}，{ex['literal_trap_scene']}{ux_note}。"
     if exp_id == "EXP_CROWDED_VENUE_STABILITY":
         if ovr:
-            return f"{dw}{st}到{et}在{ex['venue']}（{ex['network_condition']}）保{ex['app_cn']}{ex['sub_service']}{ux_note}，{ovr}。"
-        return f"{dw}{st}到{et}我在{ex['new_unseen_venue']}，{ex['network_condition']}，要用{ex['app_cn']}{ex['sub_service']}，帮我保稳一点。"
+            return f"{tw}在{ex['venue']}（{ex['network_condition']}）保{app_disp}{ex['sub_service']}{ux_note}，{ovr}。"
+        return f"{tw}我在{ex['new_unseen_venue']}，{ex['network_condition']}，要用{app_disp}{ex['sub_service']}，帮我保稳一点。"
     return None

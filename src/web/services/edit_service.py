@@ -26,19 +26,52 @@ from src.web.services.run_service import SPLITS, RunService
 logger = logging.getLogger(__name__)
 
 
-def _rebuild_gold_3gpp(gold_intent: dict[str, Any] | None, eng: BusinessRuleEngine) -> Any:
+def _rebuild_gold_3gpp(
+    gold_intent: dict[str, Any] | None,
+    eng: BusinessRuleEngine,
+    *,
+    case_id: str = "MANUAL_EDIT",
+    persona_id: str = "USER_000",
+    input_modality: str = "natural_language",
+) -> Any:
     if not isinstance(gold_intent, dict):
         return None
+    alloc = "CN_dynamic" if input_modality == "natural_language" else "UE_local"
+    inc_opt = bool(gold_intent.get("optional_kqi_included", True))
     if isinstance(gold_intent.get("multi_intents"), list) and gold_intent["multi_intents"]:
         out = []
-        for sub in gold_intent["multi_intents"]:
-            merged = dict(sub)
-            for k in ("start_time", "end_time", "duration_min", "target_date", "venue"):
-                if merged.get(k) is None and gold_intent.get(k) is not None:
-                    merged[k] = gold_intent[k]
-            out.append(eng.build_3gpp_option2(merged))
+        for idx, sub in enumerate(gold_intent["multi_intents"]):
+            app_id = sub.get("app") or ""
+            sub_svc = sub.get("sub_service") or ""
+            out.append(
+                eng.build_3gpp_intent_option2(
+                    intent_id=f"{case_id}_M{idx + 1}",
+                    issuer_id=persona_id,
+                    app_id=app_id,
+                    sub_service=sub_svc,
+                    start_time=str(sub.get("start_time") or gold_intent.get("start_time") or "19:00"),
+                    end_time=str(sub.get("end_time") or gold_intent.get("end_time") or "20:00"),
+                    duration_min=int(sub.get("duration_min") if sub.get("duration_min") is not None else gold_intent.get("duration_min") or 60),
+                    kqi=sub.get("kqi") or {},
+                    allocation_mode=alloc,
+                    target_date=sub.get("target_date") or gold_intent.get("target_date"),
+                    include_optional=inc_opt,
+                )
+            )
         return out
-    return eng.build_3gpp_option2(gold_intent)
+    return eng.build_3gpp_intent_option2(
+        intent_id=case_id,
+        issuer_id=persona_id,
+        app_id=str(gold_intent.get("app") or ""),
+        sub_service=str(gold_intent.get("sub_service") or ""),
+        start_time=str(gold_intent.get("start_time") or "19:00"),
+        end_time=str(gold_intent.get("end_time") or "20:00"),
+        duration_min=int(gold_intent.get("duration_min") or 60),
+        kqi=gold_intent.get("kqi") or {},
+        allocation_mode=alloc,
+        target_date=gold_intent.get("target_date"),
+        include_optional=inc_opt,
+    )
 
 
 class EditService:
@@ -97,7 +130,13 @@ class EditService:
             updated_case["capability_plan"] = None
         elif req.gold_intent_template is not None:
             updated_case["gold_intent_template"] = req.gold_intent_template
-            updated_case["gold_3gpp_intent"] = _rebuild_gold_3gpp(req.gold_intent_template, eng)
+            updated_case["gold_3gpp_intent"] = _rebuild_gold_3gpp(
+                req.gold_intent_template,
+                eng,
+                case_id=case_id,
+                persona_id=sample["persona_id"],
+                input_modality=str(updated_case.get("input_modality") or "natural_language"),
+            )
             updated_case["capability_plan"] = build_capability_plan_from_gold(req.gold_intent_template)
         if req.clear_user_simulator:
             updated_case["user_simulator_spec"] = None
