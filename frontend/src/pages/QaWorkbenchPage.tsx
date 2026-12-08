@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownRight,
+  ArrowLeft,
   Check,
   Edit3,
   ExternalLink,
@@ -94,6 +95,8 @@ export function QaWorkbenchPage({
   const [focusedIdx, setFocusedIdx] = useState(-1);
   const handledDeepLinkRef = useRef('');
   const pendingFocusCaseRef = useRef('');
+  const pendingUserScrollCaseRef = useRef('');
+  const [returnUserCtx, setReturnUserCtx] = useState<{ uid: string; caseId?: string } | null>(null);
 
   // User deep-inspect state
   const [activeUid, setActiveUid] = useState('');
@@ -223,6 +226,13 @@ export function QaWorkbenchPage({
       const hasEnd = u.multi_point_snapshots.some((s) => s.checkpoint_label === 'StageA_End');
       setActiveSnapLabel(hasEnd ? 'StageA_End' : u.multi_point_snapshots[u.multi_point_snapshots.length - 1].checkpoint_label);
     }
+    if (pendingUserScrollCaseRef.current) {
+      const cid = pendingUserScrollCaseRef.current;
+      pendingUserScrollCaseRef.current = '';
+      window.setTimeout(() => {
+        document.getElementById(`case-${cid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
   }, [runId, activeUid]);
 
   useEffect(() => {
@@ -262,7 +272,7 @@ export function QaWorkbenchPage({
           }
           return nxt;
         });
-      } else if ((k === '1' || k === '2') && focusedIdx >= 0 && items[focusedIdx]) {
+      } else if (viewMode === 'triage' && (k === '1' || k === '2') && focusedIdx >= 0 && items[focusedIdx]) {
         if (!reviewerId && onRequestReviewer) {
           onRequestReviewer();
           return;
@@ -364,6 +374,9 @@ export function QaWorkbenchPage({
 
   function openUserInTriage(uid: string, annotatedOnly = true, targetCaseId = '') {
     pendingFocusCaseRef.current = targetCaseId;
+    if (uid) {
+      setReturnUserCtx({ uid, caseId: targetCaseId || undefined });
+    }
     setPersonaFilter(uid);
     setReviewFilter(annotatedOnly ? 'annotated' : 'all');
     setSeverity('all');
@@ -373,6 +386,17 @@ export function QaWorkbenchPage({
     setDebouncedQ('');
     setPage(1);
     setViewMode('triage');
+  }
+
+  function returnToUserView(uid: string, targetCaseId = '') {
+    if (!uid) {
+      setViewMode('user');
+      return;
+    }
+    pendingUserScrollCaseRef.current = targetCaseId;
+    setActiveUid(uid);
+    setReturnUserCtx(null);
+    setViewMode('user');
   }
 
   const activeTriageIdx = focusedIdx >= 0 && focusedIdx < triageRes.items.length ? focusedIdx : 0;
@@ -504,10 +528,35 @@ export function QaWorkbenchPage({
                 <option value="">用户:全部</option>
                 {(overview?.users || []).map((u: any) => (
                   <option key={u.persona_id} value={u.persona_id}>
-                    {u.persona_id}{u.annotated_count > 0 ? ` (批注${u.annotated_count})` : ''}
+                    {u.persona_id}{u.issue_count > 0 ? ` (问题${u.issue_count})` : u.annotated_count > 0 ? ` (批注${u.annotated_count})` : ''}
                   </option>
                 ))}
               </select>
+              {personaFilter && (
+                <button
+                  type="button"
+                  className="btn-soft py-1 px-2 text-xs"
+                  onClick={() => { setPersonaFilter(''); setReviewFilter('all'); setPage(1); }}
+                  title="清除单用户筛选，查看全部用户题单"
+                >
+                  全部用户
+                </button>
+              )}
+              {(returnUserCtx?.uid || personaFilter || activeTriageCase?.persona_id) && (
+                <button
+                  type="button"
+                  className="btn-soft py-1 px-2.5 text-xs font-semibold"
+                  onClick={() =>
+                    returnToUserView(
+                      returnUserCtx?.uid || personaFilter || activeTriageCase?.persona_id || '',
+                      returnUserCtx?.caseId || activeTriageCase?.case_id || ''
+                    )
+                  }
+                  title="返回到该用户的「用户粒度审阅」视图"
+                >
+                  <ArrowLeft size={12} /> 返回 {returnUserCtx?.uid || personaFilter || activeTriageCase?.persona_id} 用户视图
+                </button>
+              )}
               <select className="inp-soft text-xs py-1" value={modality} onChange={(e) => { setModality(e.target.value); setPage(1); }}>
                 <option value="all">模态:全部</option>
                 <option value="opt1">半结构化</option>
@@ -585,6 +634,32 @@ export function QaWorkbenchPage({
             {/* 左栏：紧凑题单导航队列 + 左侧固定审核操作台 */}
             <aside className="surface-card overflow-hidden lg:sticky lg:top-[58px] flex flex-col lg:max-h-[calc(100vh-88px)]">
               <div className="px-3 py-2 border-b space-y-1 text-xs" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
+                {(returnUserCtx?.uid || personaFilter) && (
+                  <div className="flex items-center justify-between gap-1.5 pb-1 border-b" style={{ borderColor: 'var(--border)' }}>
+                    <button
+                      type="button"
+                      className="btn-soft py-0.5 px-2 text-[11px] font-semibold"
+                      onClick={() =>
+                        returnToUserView(
+                          returnUserCtx?.uid || personaFilter,
+                          returnUserCtx?.caseId || activeTriageCase?.case_id || ''
+                        )
+                      }
+                    >
+                      <ArrowLeft size={11} /> 返回 {returnUserCtx?.uid || personaFilter} 用户视图
+                    </button>
+                    {personaFilter && (
+                      <button
+                        type="button"
+                        className="text-[11px] underline cursor-pointer bg-transparent border-0 p-0"
+                        style={{ color: 'var(--accent)' }}
+                        onClick={() => { setPersonaFilter(''); setReviewFilter('all'); setPage(1); }}
+                      >
+                        看全部用户
+                      </button>
+                    )}
+                  </div>
+                )}
                 <div className="flex items-center justify-between">
                   <span className="font-bold">题单 {activeTriageIdx + 1} / {triageRes.items.length}（共 {triageRes.total} 题）</span>
                   {triageRes.total_pages > 1 && (
@@ -765,7 +840,7 @@ export function QaWorkbenchPage({
                   hasNext={activeTriageIdx < triageRes.items.length - 1}
                   onPrevCase={() => setFocusedIdx(Math.max(0, activeTriageIdx - 1))}
                   onNextCase={() => setFocusedIdx(Math.min(triageRes.items.length - 1, activeTriageIdx + 1))}
-                  onJumpUser={(uid) => { setActiveUid(uid); setViewMode('user'); }}
+                  onJumpUser={(uid) => returnToUserView(uid, activeTriageCase.case_id)}
                   onReviewUpdated={handleReviewUpdated}
                   onOpenEditor={setEditingCase}
                   onRequestReviewer={onRequestReviewer}
@@ -796,14 +871,21 @@ export function QaWorkbenchPage({
                   <div className="flex items-center justify-between font-bold gap-1">
                     <span>{u.persona_id}</span>
                     <span className="flex items-center gap-1">
-                      {u.annotated_count > 0 && (
+                      {u.issue_count > 0 ? (
                         <span
                           className="px-1 rounded text-[10px]"
                           style={active ? { background: 'rgba(255,255,255,0.25)', color: '#fff' } : { background: 'var(--err-bg)', color: 'var(--err-fg)' }}
                         >
+                          问题{u.issue_count}
+                        </span>
+                      ) : u.annotated_count > 0 ? (
+                        <span
+                          className="px-1 rounded text-[10px]"
+                          style={active ? { background: 'rgba(255,255,255,0.25)', color: '#fff' } : { background: 'var(--sub)', color: 'var(--muted)' }}
+                        >
                           批注{u.annotated_count}
                         </span>
-                      )}
+                      ) : null}
                       <span>{u.reviewed_count}/{u.case_count}</span>
                     </span>
                   </div>
@@ -846,20 +928,26 @@ export function QaWorkbenchPage({
                   ))}
                 </div>
                 <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    className="btn-soft py-1 px-2 text-[11px]"
+                    onClick={() => { setPersonaFilter(''); setReviewFilter('all'); setViewMode('triage'); }}
+                    title="返回全部用户的「问题会话列表审阅」"
+                  >
+                    <ArrowLeft size={11} /> 返回问题列表
+                  </button>
                   {(() => {
-                    const annCnt = userDetail.cases.filter(
-                      (c) => c.review?.status === 'issue' || Boolean((c.review?.note || '').trim()) || Boolean(c.review?.taxonomy)
-                    ).length;
+                    const issueCnt = userDetail.cases.filter((c) => c.review?.status === 'issue').length;
                     return (
                       <>
-                        {annCnt > 0 && (
+                        {issueCnt > 0 && (
                           <button
                             type="button"
                             className="btn-accent py-1 px-2.5 text-[11px]"
                             onClick={() => openUserInTriage(userDetail.persona_id, true)}
-                            title="直接切换到问题会话列表，只看该用户被批注/标为问题的题目"
+                            title="直接切换到问题会话列表，处理该用户标为问题的题目"
                           >
-                            跳问题列表审阅批注 ({annCnt})
+                            去列表处理问题 ({issueCnt})
                           </button>
                         )}
                         <button
@@ -1081,17 +1169,39 @@ export function QaWorkbenchPage({
                               <td>{c.mode_cn || c.mode}</td>
                               <td>{c.is_opt1 ? '半结构化' : '自然语言'}</td>
                               <td><span className="pill pill-gray">{ckptCnMap[c.checkpoint_anchor] || c.checkpoint_anchor}</span></td>
-                              <td><span className={`pill ${sevCls}`}>{sev === 'red' ? '红·硬错' : sev === 'yellow' ? '黄·待确认' : '绿·常规'}</span></td>
+                              <td>
+                                <span className={`pill ${sevCls}`}>
+                                  {sev === 'red' ? '红·硬错' : sev === 'yellow' ? '黄·待确认' : c.audit.manual_cleared ? '绿·已放行' : '绿·常规'}
+                                </span>
+                              </td>
                               <td className="whitespace-nowrap">
                                 <div className="flex items-center gap-1.5">
-                                  {(c.review?.status === 'issue' || Boolean((c.review?.note || '').trim()) || Boolean(c.review?.taxonomy)) ? (
+                                  {c.review?.status === 'ok' ? (
+                                    <button
+                                      type="button"
+                                      className="pill pill-ok cursor-pointer border-0"
+                                      title={c.review?.note ? `已通过复核（历史批注：${c.review.note}）` : '已通过复核'}
+                                      onClick={() => openUserInTriage(userDetail.persona_id, false, c.case_id)}
+                                    >
+                                      ✓ 已通过 · 列表查看 →
+                                    </button>
+                                  ) : c.review?.status === 'issue' ? (
                                     <button
                                       type="button"
                                       className="pill pill-err cursor-pointer border-0"
                                       title={c.review?.note || c.review?.taxonomy || '标为问题'}
-                                      onClick={() => openUserInTriage(userDetail.persona_id, true, c.case_id)}
+                                      onClick={() => openUserInTriage(userDetail.persona_id, false, c.case_id)}
                                     >
-                                      ⚠ {c.review?.taxonomy || '有批注'} · 列表审阅
+                                      ⚠ {c.review?.taxonomy || '问题'} · 去列表修改 →
+                                    </button>
+                                  ) : (Boolean((c.review?.note || '').trim()) || Boolean(c.review?.taxonomy)) ? (
+                                    <button
+                                      type="button"
+                                      className="pill pill-warn cursor-pointer border-0"
+                                      title={c.review?.note || c.review?.taxonomy || '有批注'}
+                                      onClick={() => openUserInTriage(userDetail.persona_id, false, c.case_id)}
+                                    >
+                                      💬 {c.review?.taxonomy || '有批注'} · 去列表审阅 →
                                     </button>
                                   ) : (
                                     <button
@@ -1099,7 +1209,7 @@ export function QaWorkbenchPage({
                                       className="pill pill-gray cursor-pointer border-0"
                                       onClick={() => openUserInTriage(userDetail.persona_id, false, c.case_id)}
                                     >
-                                      {c.review?.status === 'ok' ? '✓ 已过 · ' : ''}列表查看
+                                      待审 · 去列表审阅 →
                                     </button>
                                   )}
                                 </div>
@@ -1724,27 +1834,30 @@ export function QaWorkbenchPage({
                   return (
                     <>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
-                          5. 评测题与在线编辑（共 {userDetail.cases.length} 题{annCases.length > 0 ? ` · 含批注 ${annCases.length} 题` : ''}）
-                        </h3>
+                        <div>
+                          <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
+                            5. 评测题状态与答案展示（共 {userDetail.cases.length} 题{annCases.length > 0 ? ` · 含批注/问题 ${annCases.length} 题` : ''}）
+                          </h3>
+                          <div className="text-[11px] mt-0.5 pl-3" style={{ color: 'var(--muted)' }}>
+                            此处仅作只读展示（状态与「问题会话列表审阅」实时一致）；如需批注、改状态或编辑题目，请点击每题卡片的「去列表质检批注 / 修改 →」。
+                          </div>
+                        </div>
                         <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            className="btn-accent py-1 px-2.5 text-xs"
+                            onClick={() => openUserInTriage(userDetail.persona_id, false)}
+                          >
+                            去列表审阅该用户全题 →
+                          </button>
                           {annCases.length > 0 && (
-                            <>
-                              <button
-                                type="button"
-                                className={userCasesAnnOnly ? 'btn-accent py-1 px-2.5 text-xs' : 'btn-soft py-1 px-2.5 text-xs'}
-                                onClick={() => setUserCasesAnnOnly((v) => !v)}
-                              >
-                                {userCasesAnnOnly ? `显示全部 (${userDetail.cases.length})` : `只看有批注 (${annCases.length})`}
-                              </button>
-                              <button
-                                type="button"
-                                className="btn-soft py-1 px-2.5 text-xs"
-                                onClick={() => openUserInTriage(userDetail.persona_id, true)}
-                              >
-                                到问题列表审阅批注 →
-                              </button>
-                            </>
+                            <button
+                              type="button"
+                              className={userCasesAnnOnly ? 'btn-accent py-1 px-2.5 text-xs' : 'btn-soft py-1 px-2.5 text-xs'}
+                              onClick={() => setUserCasesAnnOnly((v) => !v)}
+                            >
+                              {userCasesAnnOnly ? `显示全部 (${userDetail.cases.length})` : `只看有批注/问题 (${annCases.length})`}
+                            </button>
                           )}
                         </div>
                       </div>
@@ -1761,6 +1874,7 @@ export function QaWorkbenchPage({
                             reviewer={reviewer}
                             reviewerId={reviewerId}
                             canEdit={canEdit}
+                            readOnlyReview
                             focused={focusedIdx === idx}
                             onJumpTriage={(cid) => openUserInTriage(userDetail.persona_id, false, cid)}
                             onReviewUpdated={handleReviewUpdated}

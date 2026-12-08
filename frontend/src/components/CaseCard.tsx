@@ -10,6 +10,7 @@ interface Props {
   canEdit?: boolean;
   focused?: boolean;
   hideInlineActions?: boolean;
+  readOnlyReview?: boolean;
   showUserJump?: boolean;
   hasPrev?: boolean;
   hasNext?: boolean;
@@ -74,6 +75,7 @@ export function CaseCard({
   canEdit = true,
   focused,
   hideInlineActions = false,
+  readOnlyReview = false,
   showUserJump,
   hasPrev,
   hasNext,
@@ -131,6 +133,15 @@ export function CaseCard({
   const hasIssueHistory = Array.isArray(review.annotations) && review.annotations.some((ann) => ann.status === 'issue');
   const isEditedPendingPass = item.edit_count > 0 && review.status !== 'ok';
   const isPassedWithTrace = review.status === 'ok' && (item.edit_count > 0 || hasIssueHistory);
+  const hasNoteOrTax = Boolean((review.note || '').trim()) || Boolean(review.taxonomy);
+  const reviewBadge =
+    review.status === 'ok'
+      ? { cls: 'pill-ok', label: '✓ 已通过' }
+      : review.status === 'issue'
+      ? { cls: 'pill-err', label: '⚠ 已标问题' }
+      : hasNoteOrTax
+      ? { cls: 'pill-warn', label: '💬 有批注(待定)' }
+      : { cls: 'pill-gray', label: '待审' };
 
   const crossNames = (item.secondary_cn && item.secondary_cn.length ? item.secondary_cn : item.secondary_tags || []).filter(Boolean);
   const queryTimeShort = (item.query_timestamp || '').slice(0, 16);
@@ -150,11 +161,18 @@ export function CaseCard({
       <div className="px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
         <div className="flex flex-wrap items-center gap-2">
           <span className={`pill ${sevCls}`}>{sevLbl}</span>
+          {readOnlyReview && (
+            <>
+              <span className={`pill ${reviewBadge.cls}`}>{reviewBadge.label}</span>
+              {review.taxonomy && <span className="pill pill-warn">{review.taxonomy}</span>}
+            </>
+          )}
           {showUserJump && (
             <button
               className="text-xs font-mono font-bold underline cursor-pointer bg-transparent border-0"
               style={{ color: 'var(--accent)' }}
               onClick={() => onJumpUser?.(item.persona_id)}
+              title={`切换到 ${item.persona_id} 的用户粒度视图`}
             >
               {item.persona_id}
             </button>
@@ -162,11 +180,11 @@ export function CaseCard({
           {onJumpTriage && (
             <button
               type="button"
-              className="btn-accent py-0.5 px-2 text-[11px]"
+              className="btn-accent py-0.5 px-2.5 text-[11px]"
               onClick={() => onJumpTriage(item.case_id)}
-              title="跳回到「问题会话列表审阅」定位本题，在左侧操作栏快速批注、标通过或修订"
+              title="跳回到「问题会话列表审阅」定位本题，在左侧审核台批注、标通过或编辑"
             >
-              到问题列表批注 / 审阅 →
+              去列表质检批注 / 修改 →
             </button>
           )}
           <strong className="font-mono text-xs" style={{ color: 'var(--muted)' }}>{item.case_id}</strong>
@@ -207,7 +225,7 @@ export function CaseCard({
               </button>
             </div>
           )}
-          {!hideInlineActions && (
+          {!hideInlineActions && !readOnlyReview && (
             <>
               <button
                 className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer flex items-center gap-1 ${review.status === 'ok' ? 'pill-ok' : ''}`}
@@ -248,63 +266,114 @@ export function CaseCard({
         </div>
       </div>
 
-      {/* 1.5 宽幅批注输入条：操作移至左侧题单栏后，此处拥有更宽更高的输入空间 */}
-      <div className="px-4 py-2.5 border-b space-y-2" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
-        <div className="flex items-start gap-2.5">
-          <div className="shrink-0 pt-1.5 space-y-1">
-            <div className="text-[11px] font-bold" style={{ color: 'var(--muted)' }}>
-              质检批注
-            </div>
-            {onJumpTriage && (
-              <button
-                type="button"
-                className="text-[11px] underline cursor-pointer bg-transparent border-0 p-0 block"
-                style={{ color: 'var(--accent)' }}
-                onClick={() => onJumpTriage(item.case_id)}
+      {/* 1.5 批注区：列表模式提供放大输入框；用户粒度视图纯展示状态与批注，引导跳到列表审阅修改 */}
+      {readOnlyReview ? (
+        ((review.note || '').trim() || isEditedPendingPass || isPassedWithTrace) && (
+          <div className="px-4 py-2 border-b space-y-1.5 text-xs" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
+            {(review.note || '').trim() && (
+              <div className="flex flex-wrap items-start justify-between gap-2 px-3 py-2 rounded-lg border" style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}>
+                <div className="space-x-2">
+                  <span className="text-[11px] font-bold" style={{ color: 'var(--muted)' }}>当前质检批注：</span>
+                  <span>{review.note}</span>
+                </div>
+                {onJumpTriage && (
+                  <button
+                    type="button"
+                    className="text-[11px] font-semibold underline cursor-pointer bg-transparent border-0 p-0 shrink-0"
+                    style={{ color: 'var(--accent)' }}
+                    onClick={() => onJumpTriage(item.case_id)}
+                  >
+                    去列表修改 →
+                  </button>
+                )}
+              </div>
+            )}
+            {isEditedPendingPass && (
+              <div
+                className="px-3 py-1.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2"
+                style={{ background: 'var(--warn-bg)', color: 'var(--warn-fg)', borderColor: 'var(--warn-bd)' }}
               >
-                列表批注 →
-              </button>
+                <span>✎ 本题已手工修订 ×{item.edit_count}（状态尚未标为通过）。</span>
+                {onJumpTriage && (
+                  <button
+                    type="button"
+                    className="pill pill-blue cursor-pointer border font-bold"
+                    onClick={() => onJumpTriage(item.case_id)}
+                  >
+                    去列表核对并标通过 →
+                  </button>
+                )}
+              </div>
+            )}
+            {isPassedWithTrace && (
+              <div
+                className="px-3 py-1.5 rounded-lg border text-xs"
+                style={{ background: 'var(--ok-bg)', color: 'var(--ok-fg)', borderColor: 'var(--ok-bd)' }}
+              >
+                ✓ 本题当前复核状态：<strong>已通过</strong>
+                {item.edit_count > 0 ? `（含 ×${item.edit_count} 次手工修订）` : ''}；下方历史「问题」批注仅作修改留痕。
+              </div>
             )}
           </div>
-          <textarea
-            rows={hideInlineActions ? 4 : 3}
-            className={`inp-soft text-xs py-2 px-3 flex-1 resize-y leading-relaxed ${hideInlineActions ? 'min-h-[96px]' : 'min-h-[72px]'}`}
-            placeholder="填写该题的具体问题描述、根因定位或修改建议（失焦或停顿 300ms 自动保存；标「问题」及修改状态请看左侧题单审核栏）..."
-            value={review.note}
-            onChange={(e) => persist({ ...review, note: e.target.value }, 300)}
-          />
-        </div>
+        )
+      ) : (
+        <div className="px-4 py-2.5 border-b space-y-2" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
+          <div className="flex items-start gap-2.5">
+            <div className="shrink-0 pt-1.5 space-y-1">
+              <div className="text-[11px] font-bold" style={{ color: 'var(--muted)' }}>
+                质检批注
+              </div>
+              {onJumpTriage && (
+                <button
+                  type="button"
+                  className="text-[11px] underline cursor-pointer bg-transparent border-0 p-0 block"
+                  style={{ color: 'var(--accent)' }}
+                  onClick={() => onJumpTriage(item.case_id)}
+                >
+                  列表批注 →
+                </button>
+              )}
+            </div>
+            <textarea
+              rows={hideInlineActions ? 4 : 3}
+              className={`inp-soft text-xs py-2 px-3 flex-1 resize-y leading-relaxed ${hideInlineActions ? 'min-h-[96px]' : 'min-h-[72px]'}`}
+              placeholder="填写该题的具体问题描述、根因定位或修改建议（失焦或停顿 300ms 自动保存；标「问题」及修改状态请看左侧题单审核栏）..."
+              value={review.note}
+              onChange={(e) => persist({ ...review, note: e.target.value }, 300)}
+            />
+          </div>
 
-        {isEditedPendingPass && (
-          <div
-            className="px-3 py-1.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2"
-            style={{ background: 'var(--warn-bg)', color: 'var(--warn-fg)', borderColor: 'var(--warn-bd)' }}
-          >
-            <span>
-              ✎ 本题已手工修订 ×{item.edit_count}（历史批注仍作留痕保留）。确认内容已修复无误后，请将状态更新为「已通过」。
-            </span>
-            <button
-              type="button"
-              className="pill pill-ok cursor-pointer border font-bold"
-              onClick={() => persist({ ...review, status: 'ok' })}
+          {isEditedPendingPass && (
+            <div
+              className="px-3 py-1.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2"
+              style={{ background: 'var(--warn-bg)', color: 'var(--warn-fg)', borderColor: 'var(--warn-bd)' }}
             >
-              ✓ 确认已修复并标为通过
-            </button>
-          </div>
-        )}
+              <span>
+                ✎ 本题已手工修订 ×{item.edit_count}（历史批注仍作留痕保留）。确认内容已修复无误后，请将状态更新为「已通过」。
+              </span>
+              <button
+                type="button"
+                className="pill pill-ok cursor-pointer border font-bold"
+                onClick={() => persist({ ...review, status: 'ok' })}
+              >
+                ✓ 确认已修复并标为通过
+              </button>
+            </div>
+          )}
 
-        {isPassedWithTrace && (
-          <div
-            className="px-3 py-1.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2"
-            style={{ background: 'var(--ok-bg)', color: 'var(--ok-fg)', borderColor: 'var(--ok-bd)' }}
-          >
-            <span>
-              ✓ 本题当前复核状态：<strong>已通过</strong>
-              {item.edit_count > 0 ? `（含 ×${item.edit_count} 次手工修订）` : ''}；下方历史「问题」批注仅作修改留痕。
-            </span>
-          </div>
-        )}
-      </div>
+          {isPassedWithTrace && (
+            <div
+              className="px-3 py-1.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2"
+              style={{ background: 'var(--ok-bg)', color: 'var(--ok-fg)', borderColor: 'var(--ok-bd)' }}
+            >
+              <span>
+                ✓ 本题当前复核状态：<strong>已通过</strong>
+                {item.edit_count > 0 ? `（含 ×${item.edit_count} 次手工修订）` : ''}；下方历史「问题」批注仅作修改留痕。
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 2. 聚焦核对摘要行：时间对照 + 体验分 + 记忆定位（去冗余公式噪音） */}
       <div className="px-4 py-2 border-b text-xs flex flex-wrap items-center justify-between gap-2" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
