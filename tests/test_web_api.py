@@ -574,5 +574,25 @@ def test_git_pull_and_webhook_sync(tmp_path: Path) -> None:
         assert c_admin["cleared_count"] == 1
         assert client.get("/api/runs/run_from_git/reviews/export").json()["issue_count"] == 0
 
+        # Test persona_id + review_filter=annotated jump-filter contract and enriched gold metadata
+        first_uid = tri_g[0]["persona_id"]
+        client.put(
+            f"/api/runs/run_from_git/reviews/{gcid1}",
+            json={"status": "issue", "taxonomy": "真值计算有误", "note": "可选KQI与白名单检查", "reviewer": "U1 (u001)", "reviewer_id": "u001"},
+        )
+        ov_u = client.get("/api/runs/run_from_git").json()["users"]
+        u_entry = next(u for u in ov_u if u["persona_id"] == first_uid)
+        assert u_entry["annotated_count"] >= 1
+        ann_triage = client.get(
+            f"/api/runs/run_from_git/triage?persona_id={first_uid}&review_filter=annotated"
+        ).json()
+        assert ann_triage["total"] >= 1
+        assert all(it["persona_id"] == first_uid for it in ann_triage["items"])
+        assert gcid1 in [it["case_id"] for it in ann_triage["items"]]
+        for it in ann_triage["items"]:
+            gt_i = it.get("gold_intent_template")
+            if isinstance(gt_i, dict) and gt_i.get("app"):
+                assert gt_i.get("app_cn") and "optional_kqi_included" in gt_i
+
 
 

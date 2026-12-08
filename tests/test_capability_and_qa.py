@@ -9,7 +9,13 @@ from pathlib import Path
 
 from src.pipeline.capability_plan import build_capability_plan_from_gold, validate_capability_plan
 from src.pipeline.config import load_config
-from src.pipeline.llm_generator import EXACT_CALENDAR_DATE_RE, check_relative_date_consistency
+from src.pipeline.llm_generator import (
+    ADJACENT_REL_DATE_CAL_RE,
+    EXACT_CALENDAR_DATE_RE,
+    FULL_YEAR_DATE_RE,
+    _validate_probe_output,
+    check_relative_date_consistency,
+)
 from src.pipeline.procedural_pool import _crowded_venue_kqi_pair
 from src.pipeline.probe_builder import legal_kqi_for_user
 from src.pipeline.qa_auditor import (
@@ -18,6 +24,7 @@ from src.pipeline.qa_auditor import (
     audit_stage_b_case,
     compute_mos_breakdown,
 )
+from src.pipeline.qa_workbench_builder import build_reference_dialogue
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.pipeline.runner import run_pipeline
 from src.pipeline.storyline_engine import TRANSIT_OUTDOOR_VENUE_KEYWORDS
@@ -265,6 +272,22 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
                 assert not EXACT_CALENDAR_DATE_RE.search(str(c.get("user_turn1") or "")), (
                     f"F1_POS leaked exact calendar date in {c['case_id']}: {c.get('user_turn1')}"
                 )
+            if c.get("subtype_id") == "F1_NEG_SAME_DAY_AMBIGUOUS":
+                assert not ADJACENT_REL_DATE_CAL_RE.search(str(c.get("user_turn1") or "")), (
+                    f"Glued relative+calendar date in {c['case_id']}: {c.get('user_turn1')}"
+                )
+            if ((c.get("probe_spec") or {}).get("explicit_slots") or {}).get("procedural_exp_id") == "EXP_HOLIDAY_POSTPONE":
+                assert not FULL_YEAR_DATE_RE.search(str(c.get("user_turn1") or "")), (
+                    f"Leaked full year/ISO date in holiday prompt {c['case_id']}: {c.get('user_turn1')}"
+                )
+            gt_tpl = c.get("gold_intent_template")
+            if isinstance(gt_tpl, dict) and gt_tpl.get("app") and c.get("input_modality") == "natural_language":
+                assert "optional_kqi_included" in gt_tpl
+                assert gt_tpl.get("app_cn")
+                if not gt_tpl.get("optional_kqi_included") and gt_tpl.get("business_id") == "video":
+                    g3_obj = c.get("gold_3gpp_intent")
+                    if isinstance(g3_obj, dict):
+                        assert "max_initial_buffer_ms" not in (g3_obj.get("execution") or {}).get("target", {})
             if c.get("time_expr_style"):
                 seen_time_styles.add(c["time_expr_style"])
                 style_errs = validate_time_expression_style(
@@ -364,3 +387,76 @@ def test_time_expression_styles_and_validators() -> None:
     # Cross-day or large lead degrades cleanly from relative_lead_plus_duration -> start_plus_duration
     s5, ex5 = apply_time_expression_style("relative_lead_plus_duration", base_slots, q_dt, "2026-03-21", "19:30", "21:00", "明天")
     assert s5 == "start_plus_duration" and ex5["start_time"] == "19:30" and "end_time" not in ex5
+
+
+def test_issue1_qa_guards_and_kqi_boundaries() -> None:
+    cfg = load_config()
+    eng = BusinessRuleEngine(cfg["business_rules"])
+
+    # 1. Adjacent relative + calendar date rejected; separated form accepted
+    f1_case = {
+        "input_modality": "natural_language",
+        "primitive": "f1_ambiguous_or_unexecuted_ref",
+        "probe_spec": {
+            "explicit_slots": {
+                "reference_date": "01月10日",
+                "required_date_mentions": ["01月10日", "1月10号"],
+                "day_word": "明天",
+            },
+            "forbidden_tokens": [],
+        },
+        "user_simulator_spec": None,
+    }
+    assert any("glued" in x for x in _validate_probe_output("明天01月10日，按那天记录重约一单抖音保障", "", f1_case))
+    assert _validate_probe_output("明天要用抖音，帮我按01月10日那天的记录重新预约一单网络保障", "", f1_case) == []
+
+    # 2. Holiday expression must omit explicit year / ISO date in natural language
+    hol_case = {
+        "input_modality": "natural_language",
+        "primitive": "e4_stage_gain_generalize",
+        "gold_intent_template": {"app": "tencentmeeting", "target_date": "2026-04-07"},
+        "probe_spec": {
+            "explicit_slots": {
+                "procedural_exp_id": "EXP_HOLIDAY_POSTPONE",
+                "holiday_name": "清明节",
+                "day_word": "清明节",
+            },
+            "forbidden_tokens": [],
+        },
+        "user_simulator_spec": None,
+    }
+    assert any("year/ISO" in x for x in _validate_probe_output("2026年4月5号清明节上午9点半开腾讯会议", "", hol_case))
+    assert any("year/ISO" in x for x in _validate_probe_output("2026-04-05清明节当天腾讯会议别顺延", "", hol_case))
+    assert _validate_probe_output("清明节那天上午9点半到11点有腾讯会议例行周会，720P高清、50毫秒内", "", hol_case) == []
+
+    # 3. Corrupted ASCII-letter clock token ('d点') rejected cleanly
+    assert any("corrupted" in x for x in _validate_probe_output("今晚d点到9点帮我保一下抖音观看直播", "", f1_case | {"probe_spec": {"explicit_slots": {"day_word": "今天"}, "forbidden_tokens": []}}))
+
+    # 4. Broadband OOD reference dialogue must not say "账单退订或日常闲聊"
+    ood_turns = build_reference_dialogue({
+        "expected_interaction_mode": "I1.4",
+        "primitive": "i3_ood_chitchat_and_midturn_switch",
+        "user_turn1": "家里书房宽带Wi-Fi信号差，能修光猫吗？",
+        "gold_intent_template": None,
+        "user_simulator_spec": {"simulator_persona": "Precise"},
+        "probe_spec": {"explicit_slots": {"ood_domain": "家庭固网宽带与局域网", "ood_hint": "修光猫路由器"}},
+    })
+    assert "宽带" in ood_turns[1][1] and "日常闲聊" not in ood_turns[1][1]
+
+    # 5. QA auditor catches relative day_word vs target_date mismatch
+    bad_audit = audit_stage_b_case(
+        {
+            "case_id": "USER_003_T01_F2_POS",
+            "primary_tag": "F2",
+            "expected_interaction_mode": "I1.3",
+            "query_timestamp": "2026-02-23 08:54:00",
+            "user_turn1": "明天按老样子保一下追剧软件",
+            "probe_spec": {"explicit_slots": {"day_word": "明天"}},
+            "gold_intent_template": {"app": "youku_vod", "business_id": "video", "sub_service": "视频点播", "target_date": "2026-02-23", "start_time": "10:00", "end_time": "11:00", "duration_min": 60, "kqi": {"resolution": 1080, "rtt_ms": 60, "bitrate_kbps": 4000}},
+        },
+        {"profile": {"package_tier": "super_vip"}, "stage_a_events": []},
+        eng,
+        cfg["capability_registry"],
+        [],
+    )
+    assert bad_audit["severity"] == "red"

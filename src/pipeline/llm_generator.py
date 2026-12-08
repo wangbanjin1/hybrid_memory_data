@@ -32,6 +32,9 @@ NON_LIVE_BANNED_RE = re.compile(r"(?:开播|开直播|推流|带货)")
 TRAILING_Q_RE = re.compile(r"[？?]\s*$")
 EXPLICIT_CLOCK_RE = re.compile(r"(?:[01]?\d|2[0-3])\s*(?:[:：]\s*[0-5]\d|点(?:半|[0-5]?\d分?)?)")
 EXACT_CALENDAR_DATE_RE = re.compile(r"(?:\d{1,2}\s*月\s*\d{1,2}\s*[日号])|(?:\d{4}-\d{1,2}-\d{1,2})")
+FULL_YEAR_DATE_RE = re.compile(r"(?:20\d{2}\s*[年\-/]\s*\d{1,2})|(?:\d{4}-\d{1,2}-\d{1,2})")
+ADJACENT_REL_DATE_CAL_RE = re.compile(r"(?:今天|今晚|今早|明天|明晚|明早|明日|今日)[，,\s]*0?\d{1,2}\s*月\s*0?\d{1,2}\s*[日号]")
+CORRUPTED_ALPHA_CLOCK_RE = re.compile(r"(?<![a-zA-Z0-9])[a-z]\s*点(?![击赞评])")
 RES_MENTION_RE = re.compile(r"(2160|1080|720|540|480|360|270)\s*[pP]")
 TODAY_DATE_WORDS: tuple[str, ...] = ("今天", "今晚", "今早", "今日", "当天")
 TOMORROW_DATE_WORDS: tuple[str, ...] = ("明天", "明早", "明晚", "明儿", "明日", "次日")
@@ -77,6 +80,8 @@ def check_clean_text(text: str, *, allow_live_words: bool = True, is_final_agent
         issues.append(f"leaked eval meta-term: {EVAL_META_RE.search(txt).group(0)}")
     if AUDIENCE_SLANG_RE.search(txt):
         issues.append(f"leaked livestream audience slang: {AUDIENCE_SLANG_RE.search(txt).group(0)}")
+    if CORRUPTED_ALPHA_CLOCK_RE.search(txt):
+        issues.append(f"corrupted letter clock token: {CORRUPTED_ALPHA_CLOCK_RE.search(txt).group(0)}")
     if not allow_live_words and NON_LIVE_BANNED_RE.search(txt):
         issues.append(f"live wording on non-live app: {NON_LIVE_BANNED_RE.search(txt).group(0)}")
     if is_final_agent and (TRAILING_Q_RE.search(txt) or any(w in txt for w in ("请问您", "是否需要", "还需要吗"))):
@@ -178,6 +183,21 @@ def _validate_probe_output(
     req_dates = explicit.get("required_date_mentions") or []
     if req_dates and not any(d in txt for d in req_dates):
         issues.append(f"missing explicit reference date mention (need one of {req_dates})")
+    if explicit.get("reference_date") and ADJACENT_REL_DATE_CAL_RE.search(txt):
+        issues.append(
+            f"relative day_word must not be glued directly before reference_date: {ADJACENT_REL_DATE_CAL_RE.search(txt).group(0)}"
+        )
+
+    # Holiday postpone experience guard: express natural holiday name without explicit full year YYYY-MM-DD
+    if explicit.get("procedural_exp_id") == "EXP_HOLIDAY_POSTPONE" and modality == "natural_language":
+        h_name = str(explicit.get("holiday_name") or "").strip()
+        if h_name and h_name not in txt:
+            issues.append(f"EXP_HOLIDAY_POSTPONE must name holiday: {h_name}")
+        if FULL_YEAR_DATE_RE.search(txt):
+            issues.append(f"EXP_HOLIDAY_POSTPONE must not output explicit year/ISO date: {FULL_YEAR_DATE_RE.search(txt).group(0)}")
+        bad_rel = [w for w in ("今天", "今晚", "今早", "明天", "明早", "明晚") if w in txt]
+        if bad_rel:
+            issues.append(f"holiday case must not mention relative {bad_rel}")
 
     if case.get("user_simulator_spec"):
         if not sim_rule:

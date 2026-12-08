@@ -490,6 +490,25 @@ def audit_stage_b_case(
     time_diff_issues: list[str] = []
     start_before_issues: list[str] = []
     dag_errs: list[str] = []
+    ex_slots = (case.get("probe_spec") or {}).get("explicit_slots") or {}
+    q_txt = str(case.get("user_turn1") or "")
+    q_dt_root = _parse_ts(q_ts)
+
+    if re.search(r"(?<![a-zA-Z0-9])[a-z]\s*点(?![击赞评])", q_txt):
+        hard_errs.append("首轮输入疑似包含字母钟点错字（如 d点）")
+
+    dw_val = str(ex_slots.get("day_word") or "").strip()
+    if dw_val in ("今天", "明天") and isinstance(tpl, dict) and q_dt_root is not None:
+        td_root = str(tpl.get("target_date") or "").strip()
+        q_day = q_dt_root.strftime("%Y-%m-%d")
+        if dw_val == "今天" and td_root and td_root != q_day and not ex_slots.get("holiday_target_ref_date"):
+            start_before_issues.append(f"day_word=今天 但 target_date={td_root} != 会话日 {q_day}")
+        elif dw_val == "明天" and td_root and td_root <= q_day and not ex_slots.get("holiday_target_ref_date"):
+            start_before_issues.append(f"day_word=明天 但 target_date={td_root} <= 会话日 {q_day}")
+        if dw_val == "明天" and any(w in q_txt for w in ("今天", "今晚", "今早", "今日")):
+            hard_errs.append("day_word=明天 但首轮文本出现今天/今晚等冲突词")
+        elif dw_val == "今天" and any(w in q_txt for w in ("明天", "明早", "明晚", "明日")):
+            hard_errs.append("day_word=今天 但首轮文本出现明天/明晚等冲突词")
 
     if isinstance(tpl, dict):
         subs = tpl.get("multi_intents") if isinstance(tpl.get("multi_intents"), list) else [tpl]

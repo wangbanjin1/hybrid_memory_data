@@ -408,14 +408,15 @@ def build_f3_probe_fields(
         hol = next_upcoming_holiday(q_dt)
         tm_kqi = legal_kqi_fn("tencentmeeting", "视频会议", pkg, rule_engine)
         tm_ux = to_user_facing_kqi_fn(tm_kqi, "meeting", include_optional=inc_opt)
-        override_day_word = hol["sample_day"]
+        override_day_word = hol["name"]
         if is_positive:
             explicit_slots = {
                 "procedural_exp_id": exp_id,
                 "app_cn": "腾讯会议",
                 "sub_service": "视频会议",
-                "routine_meeting_date": hol["sample_day"],
                 "holiday_name": hol["name"],
+                "natural_holiday_phrase": hol["name"],
+                "holiday_target_ref_date": hol["sample_day"],
                 "start_time": st,
                 "end_time": et,
                 "duration_min": dur,
@@ -428,15 +429,20 @@ def build_f3_probe_fields(
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "kqi": tm_kqi, "expected_strategy_applied": sid,
             }
-            guidance = f"预约{hol['sample_day']}（恰逢{hol['name']}法定放假）的例行周会腾讯会议保障并说明时段和规格，首轮绝不提顺延或{hol['postpone_to']}，检验套用节假日顺延经验"
+            guidance = (
+                f"自然口语预约即将到来的「{hol['name']}」那天的例行周会腾讯会议保障并说明时段和规格"
+                f"（只需直接说“{hol['name']}”或“{hol['name']}那天”，严禁写出 2026年 或 YYYY-MM-DD 年月日），"
+                f"首轮绝不提顺延或{hol['postpone_to']}，检验套用节假日顺延经验"
+            )
         else:
             explicit_slots = {
                 "procedural_exp_id": exp_id,
                 "app_cn": "腾讯会议",
                 "sub_service": "视频会议",
-                "routine_meeting_date": hol["sample_day"],
                 "holiday_name": hol["name"],
-                "explicit_boundary_override": f"{hol['name']}放假期间我们有突发值班，必须在{hol['sample_day']}当天照常开通，千万不要顺延",
+                "natural_holiday_phrase": hol["name"],
+                "holiday_target_ref_date": hol["sample_day"],
+                "explicit_boundary_override": f"{hol['name']}放假期间我们有突发值班，必须在{hol['name']}当天照常开通，千万不要顺延",
                 "start_time": st,
                 "end_time": et,
                 "duration_min": dur,
@@ -448,7 +454,10 @@ def build_f3_probe_fields(
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "kqi": tm_kqi,
             }
-            guidance = f"明确说明{hol['name']}假期有突发值班、必须在{hol['sample_day']}当天照常开通腾讯会议保障不要顺延，检验识别禁用边界不误顺延"
+            guidance = (
+                f"自然口语说明即将到来的「{hol['name']}」假期有突发值班、必须在{hol['name']}当天照常开通腾讯会议保障不要顺延"
+                "（只需直接说节日名如“清明节”，严禁写出 2026年 或 YYYY-MM-DD 年月日），检验识别禁用边界不误顺延"
+            )
 
     elif exp_id == "EXP_FORMAL_ROADSHOW_FILTER_SHORT":
         tm_kqi = legal_kqi_fn("tencentmeeting", "视频会议", pkg, rule_engine)
@@ -661,10 +670,10 @@ def fill_f3_stage_b_dry_run(ex: dict[str, Any], dw: str, st: str, et: str) -> st
             return f"{dw}{st}到{et}在{ex['venue']}，{ovr}，帮我开保障{ux_note}。"
         return f"{dw}{st}到{et}在{ex['venue']}，{ex['literal_trap_scene']}{ux_note}。"
     if exp_id == "EXP_HOLIDAY_POSTPONE":
-        rd = ex["routine_meeting_date"]
+        hn = ex.get("natural_holiday_phrase") or ex.get("holiday_name") or "节假日"
         if ovr:
-            return f"{rd}的{st}到{et}例行周会用{ex['app_cn']}开保障{ux_note}，说明一下{ovr}。"
-        return f"帮我把{rd}（{ex['holiday_name']}）{st}到{et}的例行周会{ex['app_cn']}保障安排上{ux_note}。"
+            return f"{hn}那天的{st}到{et}例行周会用{ex['app_cn']}开保障{ux_note}，{ovr}。"
+        return f"帮我把{hn}那天{st}到{et}的例行周会{ex['app_cn']}保障安排上{ux_note}。"
     if exp_id == "EXP_FORMAL_ROADSHOW_FILTER_SHORT":
         if ovr:
             return f"{dw}{st}开始，{ovr}，用{ex['app_cn']}{ux_note}。"

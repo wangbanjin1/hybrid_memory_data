@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import io
 import json
@@ -802,11 +803,22 @@ class RunService:
                     yel_c += 1
                 else:
                     grn_c += 1
-                gt = c.get("gold_intent_template")
+                gt_raw = c.get("gold_intent_template")
+                etags = c.get("expression_tags") or []
+                gt: dict[str, Any] | None = None
+                if isinstance(gt_raw, dict):
+                    gt = copy.deepcopy(gt_raw)
+                    inc_opt_gt = bool(gt.get("optional_kqi_included", "with_optional_kqi" in etags))
+                    gt["optional_kqi_included"] = inc_opt_gt
+                    subs_meta = gt.get("multi_intents") if isinstance(gt.get("multi_intents"), list) else [gt]
+                    for sub in subs_meta:
+                        if isinstance(sub, dict) and sub.get("app"):
+                            sub.setdefault("app_cn", rule_engine.apps.get(sub["app"], {}).get("cn", sub["app"]))
+                            sbiz = sub.get("business_id") or rule_engine.resolve_business_id(sub["app"], sub.get("sub_service")) or "video"
+                            sub.setdefault("required_kqi_keys", rule_engine.required_kqi_for(sbiz, sub.get("sub_service")))
                 multi_rel = ""
                 if isinstance(gt, dict) and isinstance(gt.get("multi_intents"), list):
                     multi_rel = gt.get("multi_intent_relation") or "concurrent_parallel"
-                etags = c.get("expression_tags") or []
                 sim_raw = (c.get("user_simulator_spec") or {}).get("simulator_persona")
                 p_code, m_code = c["primary_tag"], c["expected_interaction_mode"]
                 rec = {
@@ -1066,6 +1078,14 @@ class RunService:
                 "red_count": sum(1 for c in u_cases if self._effective_audit(c["audit"], reviews.get(c["case_id"]) or {})["severity"] == "red"),
                 "yellow_count": sum(1 for c in u_cases if self._effective_audit(c["audit"], reviews.get(c["case_id"]) or {})["severity"] == "yellow"),
                 "reviewed_count": sum(1 for c in u_cases if (reviews.get(c["case_id"]) or {}).get("status")),
+                "issue_count": sum(1 for c in u_cases if (reviews.get(c["case_id"]) or {}).get("status") == "issue"),
+                "annotated_count": sum(
+                    1
+                    for c in u_cases
+                    if (reviews.get(c["case_id"]) or {}).get("status") == "issue"
+                    or bool((reviews.get(c["case_id"]) or {}).get("note", "").strip())
+                    or bool((reviews.get(c["case_id"]) or {}).get("taxonomy"))
+                ),
             })
 
         subpoints = _build_subpoint_matrices(loaded.samples, all_raw_cases)
@@ -1144,6 +1164,12 @@ class RunService:
             if review_filter == "unreviewed" and rev["status"]:
                 continue
             if review_filter == "issue" and rev["status"] != "issue":
+                continue
+            if review_filter == "annotated" and not (
+                rev.get("status") == "issue"
+                or bool((rev.get("note") or "").strip())
+                or bool(rev.get("taxonomy"))
+            ):
                 continue
             if review_filter == "ok" and rev["status"] != "ok":
                 continue

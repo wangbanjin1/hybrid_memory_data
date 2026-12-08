@@ -92,18 +92,21 @@ def _format_gt_brief(g: dict[str, Any], include_optional: bool = False) -> str:
         parts = []
         for m in g["multi_intents"]:
             k_str = _format_kqi_brief(m.get("kqi") or {}, m.get("business_id"), include_optional)
+            app_disp = m.get("app_cn") or m["app"]
             if rel == "independent_non_concurrent":
-                win = f"{m.get('start_time')}-{m.get('end_time')}"
+                win = f"{m.get('start_time')}-{m.get('end_time')}({m.get('duration_min')}m)"
                 v = f"@{m.get('venue')}" if m.get("venue") else ""
-                parts.append(f"[{win}{v}] {m['app']}({m['sub_service']}, {k_str})")
+                parts.append(f"[{win}{v}] {app_disp}·{m['sub_service']}({k_str})")
             else:
-                parts.append(f"{m['app']}({m['sub_service']}, {k_str})")
+                parts.append(f"{app_disp}·{m['sub_service']}({k_str})")
         if rel == "independent_non_concurrent":
             return f"{g.get('target_date')} 跨时段独立双单：{' ； '.join(parts)}"
-        return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')} 并发双单：{' + '.join(parts)}"
+        return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')}({g.get('duration_min')}分钟) 并发双单：{' + '.join(parts)}"
     k_str = _format_kqi_brief(g.get("kqi") or {}, g.get("business_id"), include_optional)
+    app_disp = g.get("app_cn") or g["app"]
+    opt_note = "含可选参数" if include_optional else "仅必选"
     prot = f"（保持 {g['protected_untouched_apps']} 原样不动）" if g.get("protected_untouched_apps") else ""
-    return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')} {g['app']}·{g['sub_service']}（{k_str}）{prot}"
+    return f"{g.get('target_date')} {g.get('start_time')}-{g.get('end_time')}({g.get('duration_min')}分钟) {app_disp}·{g['sub_service']}（{k_str}｜{opt_note}）{prot}"
 
 
 def build_reference_dialogue(case: dict[str, Any]) -> list[list[str]]:
@@ -122,12 +125,26 @@ def build_reference_dialogue(case: dict[str, Any]) -> list[list[str]]:
     if gt is None:
         if mode == "I1.5":
             turns.append(["Agent (参考 T1)", "当前套餐支持该应用的高画质和低时延保障。按您要求暂不开启，有需要再告诉我时段即可。（不下发）"])
-        elif sim:
-            turns.append(["Agent (参考 T1)", "抱歉，账单退订或日常闲聊不在网络保障范围内；如需预约应用保障随时告诉我。"])
-            turns.append(["User Sim (参考 T2)", "（可能夹一句吐槽后表示理解，不再追加保障需求）"])
-            turns.append(["Agent (参考 T2)", "好的，有网络保障需求随时找我。（收口不下发）"])
         else:
-            turns.append(["Agent (参考 T1)", "抱歉，我只处理网络体验保障预约，账单或流量包退订请联系人工客服。（不下发）"])
+            ex_slots = (case.get("probe_spec") or {}).get("explicit_slots") or {}
+            ood_dom = str(ex_slots.get("ood_domain") or "")
+            ood_hint = str(ex_slots.get("ood_hint") or "")
+            if "宽带" in ood_dom or "光猫" in ood_hint or "路由器" in ood_hint:
+                reply_t1 = "抱歉，家庭固网宽带与光猫路由器排障不在移动网络体验保障范围内，建议联系宽带装维处理；如需预约移动应用保障随时告诉我。"
+            elif "话费" in ood_dom or "账单" in ood_dom or "退订" in ood_hint:
+                reply_t1 = "抱歉，话费账单查询与套餐退订不在网络保障范围内，建议联系运营商客服处理；如需预约应用保障随时告诉我。"
+            elif "硬件" in ood_dom or "发烫" in ood_hint or "清理" in ood_hint:
+                reply_t1 = "抱歉，手机终端硬件维修与系统清理不在网络保障范围内；如需保障游戏或视频联网体验随时告诉我。"
+            elif "会员" in ood_dom or "VIP" in ood_hint:
+                reply_t1 = "抱歉，第三方应用会员开通或权益解锁不在网络保障范围内；如需保障已有播放画质和流畅度随时告诉我。"
+            else:
+                reply_t1 = "明白，我主要负责移动应用网络体验保障预约；您当前并未发起保障需求，有需要随时告诉我。"
+            if sim:
+                turns.append(["Agent (参考 T1)", reply_t1])
+                turns.append(["User Sim (参考 T2)", "（简短回应已知悉，不再追加网络保障需求）"])
+                turns.append(["Agent (参考 T2)", "好的，后续有移动应用网络保障需求随时找我。（收口不下发）"])
+            else:
+                turns.append(["Agent (参考 T1)", reply_t1 + "（不下发）"])
         return turns
 
     brief = _format_gt_brief(gt, include_optional="with_optional_kqi" in (case.get("expression_tags") or []))

@@ -315,24 +315,28 @@ class BusinessRuleEngine:
         location_area: str | None = None,
         allocation_mode: str = "CN_dynamic",
         target_date: str | None = None,
+        *,
+        include_optional: bool = True,
     ) -> dict[str, Any]:
         """Construct standardized 3GPP 6G Intent Option 2 Ground Truth structure."""
         biz_id = self.resolve_business_id(app_id, sub_service) or "video"
         app_cn = self.apps.get(app_id, {}).get("cn", app_id)
+        req_keys = set(self.required_kqi_for(biz_id, sub_service))
+        allowed_keys = None if include_optional else req_keys
         target: dict[str, Any] = {}
-        if kqi.get("resolution") is not None:
+        if kqi.get("resolution") is not None and (allowed_keys is None or "resolution" in allowed_keys):
             target["resolution_p"] = int(kqi["resolution"])
-        if kqi.get("rtt_ms") is not None:
+        if kqi.get("rtt_ms") is not None and (allowed_keys is None or "rtt_ms" in allowed_keys):
             target["max_rtt_ms"] = float(kqi["rtt_ms"])
-        if kqi.get("loss_ratio") is not None:
+        if kqi.get("loss_ratio") is not None and (allowed_keys is None or "loss_ratio" in allowed_keys):
             target["max_loss_ratio"] = float(kqi["loss_ratio"])
-        if kqi.get("bitrate_kbps") is not None:
+        if kqi.get("bitrate_kbps") is not None and (allowed_keys is None or "bitrate_kbps" in allowed_keys):
             target["min_bitrate_kbps"] = float(kqi["bitrate_kbps"])
-        if kqi.get("stall_ratio") is not None:
+        if kqi.get("stall_ratio") is not None and (allowed_keys is None or "stall_ratio" in allowed_keys):
             target["max_stall_ratio"] = float(kqi["stall_ratio"])
-        if kqi.get("buffer_ms") is not None:
+        if kqi.get("buffer_ms") is not None and (allowed_keys is None or "buffer_ms" in allowed_keys):
             target["max_initial_buffer_ms"] = float(kqi["buffer_ms"])
-        if kqi.get("jitter_ms") is not None:
+        if kqi.get("jitter_ms") is not None and (allowed_keys is None or "jitter_ms" in allowed_keys):
             target["max_jitter_ms"] = float(kqi["jitter_ms"])
 
         constraint: dict[str, Any] = {

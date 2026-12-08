@@ -307,6 +307,8 @@ def _build_gold_3gpp_intent(
     input_modality: str,
     rule_engine: BusinessRuleEngine,
     target_date: str | None = None,
+    *,
+    include_optional: bool = True,
 ) -> dict[str, Any] | list[dict[str, Any]] | None:
     if gold_intent is None:
         return None
@@ -327,6 +329,7 @@ def _build_gold_3gpp_intent(
                 location_area=sub.get("venue"),
                 allocation_mode=alloc,
                 target_date=sub.get("target_date") or target_date,
+                include_optional=include_optional,
             )
             for idx, sub in enumerate(gold_intent["multi_intents"])
         ]
@@ -342,6 +345,7 @@ def _build_gold_3gpp_intent(
         priority=prio,
         allocation_mode=alloc,
         target_date=target_date,
+        include_optional=include_optional,
     )
 
 
@@ -558,8 +562,12 @@ def build_probe_spec(
             "reference_date": ref_date,
             "required_date_mentions": [ref_date, chosen_dt.strftime("%m月%d号"), f"{chosen_dt.month}月{chosen_dt.day}号", f"{chosen_dt.month}月{chosen_dt.day}日"],
             "app_cn": rule_engine.apps[chosen["app"]]["cn"],
-            "booking_action": f"按{ref_date}那天记录帮我重新预约一单网络保障",
-            "ambiguous_same_day_note": f"{ref_date}当天有两场不同时段记录，首轮必须明确写出“{ref_date}”（或{chosen_dt.month}月{chosen_dt.day}号），但绝不能说出具体几点或早晚场，且绝不能写成查故障/问卡顿原因",
+            "booking_action": f"按{ref_date}那天历史记录帮我重新预约一单网络保障",
+            "ambiguous_same_day_note": (
+                f"day_word 代表本次要新预约的目标日期，{ref_date}代表要参照的历史记录日期；"
+                f"首轮必须把两者清晰分开表达（例如「明天要用{rule_engine.apps[chosen['app']]['cn']}，帮我按{ref_date}那天的记录重约一单」），"
+                f"严禁把“明天{ref_date}”或“今天{ref_date}”紧挨拼在一起，也绝不能说出当天几点或早晚场或问卡顿原因"
+            ),
         }
         hidden_slots = {
             "selected_session_time": f"{st}-{et}",
@@ -578,7 +586,10 @@ def build_probe_spec(
         prior_count = 2
         gold_ev_ids = [s1["node_id"], s2["node_id"]]
         target_app_for_typo = chosen["app"]
-        expression_guidance = f"明确点出“{ref_date}”并表达要按那天该应用的历史记录重新预约一单保障，但绝不透露当天具体是哪一场或具体画质，严禁写成故障排查"
+        expression_guidance = (
+            f"明确说出本次预约相对日期（day_word）以及历史参考日“{ref_date}”（如「明天准备用，按{ref_date}那天的记录帮我重约一单」），"
+            "严禁将今天/明天直接紧贴在参考月日前面（禁止写出“明天01月10日”），绝不透露具体几点、早晚场或画质，严禁写成故障排查"
+        )
         eval_focus = "F1同日多场情景指代歧义澄清边界，防未澄清直接执行(PER)"
 
     elif prim == "m2_ttl_and_explicit_update":
@@ -1157,7 +1168,11 @@ def build_probe_spec(
     if gold_intent is not None:
         if gold_intent.get("target_date"):
             target_date_str = str(gold_intent["target_date"])
-            explicit_slots["day_word"] = explicit_slots.get("routine_meeting_date") or target_date_str
+            explicit_slots["day_word"] = (
+                explicit_slots.get("natural_holiday_phrase")
+                or explicit_slots.get("routine_meeting_date")
+                or target_date_str
+            )
         else:
             gold_intent["target_date"] = target_date_str
             explicit_slots["day_word"] = day_word
@@ -1236,7 +1251,25 @@ def build_probe_spec(
     if modality == "semi_structured_3gpp_opt1":
         expression_guidance = f"【输入模态：半结构化 3GPP Option 1（精确8字段JSON，禁止增删键名）】{expression_guidance}"
 
-    gold_3gpp = _build_gold_3gpp_intent(task["task_id"], persona, gold_intent, modality, rule_engine, target_date=target_date_str)
+    if isinstance(gold_intent, dict):
+        gold_intent["optional_kqi_included"] = bool(inc_opt)
+        subs_meta = gold_intent.get("multi_intents") if isinstance(gold_intent.get("multi_intents"), list) else [gold_intent]
+        for sub in subs_meta:
+            if isinstance(sub, dict) and sub.get("app"):
+                sub["app_cn"] = rule_engine.apps.get(sub["app"], {}).get("cn", sub["app"])
+                sbiz = sub.get("business_id") or rule_engine.resolve_business_id(sub["app"], sub.get("sub_service")) or "video"
+                sub["required_kqi_keys"] = rule_engine.required_kqi_for(sbiz, sub.get("sub_service"))
+                sub["optional_kqi_keys"] = rule_engine.optional_kqi_for(sbiz, sub.get("sub_service"))[:2] if inc_opt else []
+
+    gold_3gpp = _build_gold_3gpp_intent(
+        task["task_id"],
+        persona,
+        gold_intent,
+        modality,
+        rule_engine,
+        target_date=target_date_str,
+        include_optional=inc_opt,
+    )
     cap_plan = build_capability_plan_from_gold(gold_intent)
     forbidden_tokens = sorted(set(base_forbidden + [x for x in extra_forbidden if x and len(x) >= 2]))
 
@@ -1422,7 +1455,7 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
             case["user_turn1"] = fill_f3_stage_b_dry_run(ex, dw, st, et) or f"{dw}{st}到{et}帮我开启保障。"
         elif ex.get("ambiguous_same_day_note"):
             name = ex.get("controlled_typo_surface") or ex["app_cn"]
-            case["user_turn1"] = f"{dw}按{ex['reference_date']}用{name}那次帮我重新预约一单网络保障。"
+            case["user_turn1"] = f"{dw}想用{name}，帮我按{ex['reference_date']}那天的记录重新预约一单网络保障。"
         elif ex.get("f1_subtype") == "F1_POS_QUALITY_FILTER":
             case["user_turn1"] = f"{dw}用{ex['reference_app_cn']}{ex['reference_sub_service']}，按我最近一次没卡顿顺畅那次{ex['time_shift_min']}重新约一单、保{ex['duration_min']}分钟，参数照旧，上次卡顿那回别算。"
         elif ex.get("f1_subtype") == "F1_POS_TIME_SHIFT":
