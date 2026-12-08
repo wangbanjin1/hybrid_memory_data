@@ -1,0 +1,1085 @@
+{
+  "schema_version": "4.0",
+  "all_passed": true,
+  "total_deterministic_errors": 0,
+  "refill_log": [
+    {
+      "round": 1,
+      "dropped_failed_cases": 1,
+      "refilled_gaps": 0
+    }
+  ],
+  "allocation_summary": {
+    "total_users": 20,
+    "total_tasks": 214,
+    "split_user_counts": {
+      "Eval": 10,
+      "Dev": 4,
+      "Held-out": 6
+    },
+    "e4_user_count": 7,
+    "actual_ratios": {
+      "requires_memory_ratio": 0.4766,
+      "positive_ratio": 0.5935,
+      "composite_ratio": 0.5514,
+      "semi_structured_3gpp_opt1_ratio": 0.1542,
+      "natural_language_ratio": 0.8458
+    },
+    "input_modality_counts": {
+      "semi_structured_3gpp_opt1": 33,
+      "natural_language": 181
+    },
+    "time_expr_style_counts": {
+      "colloquial_cn_clock": 50,
+      "digital_24h_range": 43,
+      "start_plus_duration": 29,
+      "relative_lead_plus_duration": 21
+    },
+    "speech_act_style_counts": {
+      "concise_shorthand": 32,
+      "polite_consult": 39,
+      "direct_command": 55,
+      "context_complaint_lead": 32
+    },
+    "frequency_band_counts": {
+      "high_freq_fastpath": 99,
+      "weak_confirm": 20,
+      "cold_start": 95
+    },
+    "dimension_primary_counts": {
+      "M2": {
+        "positive": 15,
+        "negative": 10,
+        "total": 25
+      },
+      "M1": {
+        "positive": 15,
+        "negative": 10,
+        "total": 25
+      },
+      "I3": {
+        "positive": 15,
+        "negative": 10,
+        "total": 25
+      },
+      "F3": {
+        "positive": 15,
+        "negative": 10,
+        "total": 25
+      },
+      "F1": {
+        "positive": 15,
+        "negative": 10,
+        "total": 25
+      },
+      "I1": {
+        "positive": 15,
+        "negative": 10,
+        "total": 25
+      },
+      "F2": {
+        "positive": 15,
+        "negative": 10,
+        "total": 25
+      },
+      "I2": {
+        "positive": 15,
+        "negative": 10,
+        "total": 25
+      },
+      "E4": {
+        "positive": 7,
+        "negative": 7,
+        "total": 14
+      }
+    },
+    "dimension_expanded_counts": {
+      "M2": 25,
+      "I3": 52,
+      "M1": 32,
+      "I2": 56,
+      "F3": 39,
+      "F1": 25,
+      "F2": 48,
+      "I1": 41,
+      "E4": 14
+    },
+    "interaction_mode_counts": {
+      "I1.3": 46,
+      "I2.1": 16,
+      "I2.6": 17,
+      "I2.10": 10,
+      "I1.2": 12,
+      "I2.9": 10,
+      "I1.1": 27,
+      "I3.1": 5,
+      "I2.11": 3,
+      "I3.2": 5,
+      "I1.5": 10,
+      "I2.2": 5,
+      "I2.8": 4,
+      "I2.5": 9,
+      "I2.3": 5,
+      "I3.5": 5,
+      "I3.3": 9,
+      "I3.4": 5,
+      "I2.7": 5,
+      "I2.4": 3,
+      "I1.4": 3
+    },
+    "complexity_by_split": {
+      "Eval": {
+        "rule": 6,
+        "small_model": 24,
+        "large_model": 68
+      },
+      "Dev": {
+        "rule": 4,
+        "small_model": 7,
+        "large_model": 21
+      },
+      "Held-out": {
+        "rule": 5,
+        "small_model": 17,
+        "large_model": 62
+      }
+    }
+  },
+  "three_granularity": {
+    "granularity_1_dimensions": {
+      "enabled_count": 9,
+      "matrix": [
+        {
+          "code": "M1",
+          "name": "记忆形成（提取）",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "cross_cutting": false,
+          "primary_pos": 15,
+          "primary_neg": 10,
+          "primary_total": 25,
+          "expanded_total": 32
+        },
+        {
+          "code": "M2",
+          "name": "记忆演进（更新）",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "cross_cutting": false,
+          "primary_pos": 15,
+          "primary_neg": 10,
+          "primary_total": 25,
+          "expanded_total": 25
+        },
+        {
+          "code": "F1",
+          "name": "情景记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "cross_cutting": false,
+          "primary_pos": 15,
+          "primary_neg": 10,
+          "primary_total": 25,
+          "expanded_total": 25
+        },
+        {
+          "code": "F2",
+          "name": "语义记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "cross_cutting": false,
+          "primary_pos": 15,
+          "primary_neg": 10,
+          "primary_total": 25,
+          "expanded_total": 48
+        },
+        {
+          "code": "F3",
+          "name": "程序记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "cross_cutting": false,
+          "primary_pos": 15,
+          "primary_neg": 10,
+          "primary_total": 25,
+          "expanded_total": 39
+        },
+        {
+          "code": "I1",
+          "name": "要素抽取与复杂句法",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "cross_cutting": false,
+          "primary_pos": 14,
+          "primary_neg": 10,
+          "primary_total": 24,
+          "expanded_total": 40
+        },
+        {
+          "code": "I2",
+          "name": "语用边界与快慢路由",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "cross_cutting": false,
+          "primary_pos": 15,
+          "primary_neg": 10,
+          "primary_total": 25,
+          "expanded_total": 56
+        },
+        {
+          "code": "I3",
+          "name": "违规驳回、域外与多轮收敛",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "cross_cutting": false,
+          "primary_pos": 15,
+          "primary_neg": 10,
+          "primary_total": 25,
+          "expanded_total": 51
+        },
+        {
+          "code": "E4",
+          "name": "记忆积累后的留出新任务增益（新增）",
+          "module": "四、端到端整体效能 （对齐原表 3 7.1–7.4）",
+          "cross_cutting": false,
+          "primary_pos": 7,
+          "primary_neg": 7,
+          "primary_total": 14,
+          "expanded_total": 14
+        },
+        {
+          "code": "M3",
+          "name": "记忆检索",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "cross_cutting": true,
+          "primary_pos": 0,
+          "primary_neg": 0,
+          "primary_total": 0,
+          "retrieval_pos_count": 102,
+          "retrieval_neg_count": 111,
+          "expanded_total": 213
+        }
+      ],
+      "gaps": []
+    },
+    "granularity_2_sessions": {
+      "total_unique_sessions": 213,
+      "actual_ratios": {
+        "requires_memory_ratio": 0.4789,
+        "positive_ratio": 0.5915,
+        "composite_ratio": 0.5493,
+        "semi_structured_3gpp_opt1_ratio": 0.1502,
+        "natural_language_ratio": 0.8498
+      },
+      "target_ratios": {
+        "requires_memory_ratio": 0.5,
+        "positive_ratio": 0.6,
+        "composite_ratio": 0.55,
+        "semi_structured_3gpp_opt1_ratio": 0.3,
+        "natural_language_ratio": 0.7
+      },
+      "input_modality_counts": {
+        "semi_structured_3gpp_opt1": 32,
+        "natural_language": 181
+      },
+      "frequency_band_counts": {
+        "high_freq_fastpath": 99,
+        "weak_confirm": 20,
+        "cold_start": 94
+      },
+      "complexity_by_split": {
+        "Eval": {
+          "rule": 6,
+          "small_model": 24,
+          "large_model": 68
+        },
+        "Dev": {
+          "rule": 4,
+          "small_model": 7,
+          "large_model": 21
+        },
+        "Held-out": {
+          "rule": 5,
+          "small_model": 16,
+          "large_model": 62
+        }
+      },
+      "target_complexity_by_split": {
+        "Dev": {
+          "rule": 0.2,
+          "small_model": 0.4,
+          "large_model": 0.4
+        },
+        "Eval": {
+          "rule": 0.2,
+          "small_model": 0.4,
+          "large_model": 0.4
+        },
+        "Held-out": {
+          "rule": 0.1,
+          "small_model": 0.35,
+          "large_model": 0.55
+        }
+      },
+      "interaction_mode_counts": {
+        "I1.3": 57,
+        "I2.1": 16,
+        "I2.6": 8,
+        "I2.10": 8,
+        "I1.2": 11,
+        "I2.9": 10,
+        "I1.1": 27,
+        "I3.1": 5,
+        "I2.11": 3,
+        "I3.2": 5,
+        "I1.5": 10,
+        "I2.2": 5,
+        "I2.8": 4,
+        "I2.5": 9,
+        "I2.3": 5,
+        "I3.5": 5,
+        "I3.3": 9,
+        "I3.4": 5,
+        "I2.7": 5,
+        "I2.4": 3,
+        "I1.4": 3
+      },
+      "covered_modes_count": 21,
+      "total_registry_modes": 21
+    },
+    "granularity_3_storylines": {
+      "total_unique_personas": 20,
+      "unique_seed_ids": 20,
+      "split_user_counts": {
+        "Eval": 10,
+        "Dev": 4,
+        "Held-out": 6
+      },
+      "e4_user_count": 7,
+      "avg_ticket_ratio": 0.832,
+      "min_ticket_ratio": 0.7857,
+      "stage_a_semi_structured_ratio": 0.1856,
+      "split_zero_overlap": true,
+      "overlap_errors": []
+    }
+  },
+  "llm_semantic_audit": {
+    "enabled": true,
+    "judge_model": "qwen3.8-flash",
+    "sampled_count": 43,
+    "passed_count": 41,
+    "pass_rate": 0.9535,
+    "avg_score": 4.93,
+    "details": [
+      {
+        "case_id": "USER_004_T06_M2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_014_T06_M1_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_010_T04_F1_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_003_T01_F2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_011_T06_M1_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_017_E4_01_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_010_T10_M1_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_012_T08_I2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_007_T02_I1_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_002_T05_F1_POS",
+        "overall_score": 4.75,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 4,
+        "passed": true,
+        "issues": [
+          "gold_intent_template 中的 start_time (21:14) 与 stage_a_memory_context 中最近一次腾讯会议记录 (USER_002_n05, 20:00) 的相对时间逻辑存在轻微不一致。若以 n05 (1月11日 20:00) 为基准，'往后推60分钟' 应为 21:00；若以 last_seen (1月31日 20:34) 为基准则日期不符。虽然 '参数照旧' 明确指向 KQI 配置，但具体钟点的推导依赖对 '那次' 指代的具体历史单据（可能是未列出的更早记录或隐含的默认模板时间）的理解，略微增加了还原难度，但在业务语境下可接受。"
+        ]
+      },
+      {
+        "case_id": "USER_017_T09_I3_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_012_T03_F1_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_007_T05_F2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_008_T09_F2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_001_T04_I3_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_012_T04_F3_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_017_T04_F1_POS",
+        "overall_score": 3.25,
+        "clarity": 2,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 1,
+        "passed": false,
+        "issues": [
+          "严重逻辑冲突（Alignment）：gold_intent_template 指定应用为 'dingtalk_meeting'，但 stage_a_memory_context 中仅存在 'tencentmeeting'（腾讯会议）的历史记录，完全缺失钉钉的偏好数据。用户指令要求“按上次在出差酒店用它那次的记录”，导致 Agent 无法从记忆中检索到对应参数，违背了 requires_memory=true 的前提。",
+          "记忆上下文不匹配（Clarity）：requires_memory=true 时，题目依赖的记忆锚点（钉钉+出差酒店）在提供的上下文中不存在，导致题意无法通过上下文唯一还原答案，属于无效的记忆测试用例。"
+        ]
+      },
+      {
+        "case_id": "USER_019_T09_I3_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_020_T06_I2_NEG",
+        "overall_score": 4.75,
+        "clarity": 5,
+        "naturalness": 4,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": [
+          "自然度轻微扣分：用户口语中直接使用“2160P”这一技术分辨率标识略显生硬，通常普通用户更倾向于说“4K”或“超清”，虽符合业务参数规范但不够生活化。"
+        ]
+      },
+      {
+        "case_id": "USER_014_T08_I3_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_017_T11_I2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_018_E4_02_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_003_T06_M2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_010_T07_F3_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_011_T04_M2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_006_T05_F1_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_004_T04_F2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_010_T03_M2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_002_T08_M1_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_020_T04_M2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_010_T06_I2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_019_T02_I2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_005_T01_M2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_005_T06_F3_NEG",
+        "overall_score": 4.8,
+        "clarity": 5,
+        "naturalness": 4,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": [
+          "user_turn1中使用了'时延50ms内'，虽然业务上可理解，但严格对齐规范建议统一使用中文单位'毫秒'以符合naturalness维度中对非底层机器字段的偏好（尽管此处未直接违规，但'码率不低于4Mbps'中的Mbps属于标准单位，混用中英文单位略显不严谨，不过考虑到口语化场景，扣分较少）。"
+        ]
+      },
+      {
+        "case_id": "USER_009_T04_F1_POS",
+        "overall_score": 4.25,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 2,
+        "passed": false,
+        "issues": [
+          "记忆上下文缺失关键依据：用户明确引用“上次在通勤地铁用它（虎牙直播）那回的记录”，但 stage_a_memory_context 中仅包含 douyin_live 和 youku_vod 的偏好，以及一条 huya_live 的 episodic record (USER_009_n18)，但该记录未标注场所为“通勤地铁”，且无对应的 huya_live|开直播|场所_通勤地铁 的 active_preference。这导致无法通过提供的记忆上下文唯一还原答案，违反了 requires_memory=true 时的清晰性前提（尽管题目设计意图是考察回溯，但数据构造上缺少必要的记忆锚点）。",
+          "时间逻辑潜在冲突/模糊：user_turn1 说“今天大概45分钟后开始...撑一小时左右”，gold_intent_template 设定 start_time 为 18:30。若当前时间为 17:45，则符合；但若结合 memory 中的 notable_episodic_records，最后一条记录 USER_009_n24 发生在 2026-02-05 17:40，与 target_date 2026-02-05 吻合。然而，memory 中缺乏对“通勤地铁”这一特定场景下虎牙直播参数的直接映射，使得 simulator_reply_rule 中要求的“直接按「通勤地铁」历史记录出完整方案”在执行层面缺乏数据支撑，可能导致 Agent 行为不可预测或必须追问，从而偏离 I1.3（理想情况首轮不追问）的预期交互模式。"
+        ]
+      },
+      {
+        "case_id": "USER_019_T01_M2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_003_T05_I3_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_012_T07_F2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_002_T04_F2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_001_T08_F2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_016_T10_I1_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_019_T07_M2_POS",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "case_id": "USER_011_T10_M2_NEG",
+        "overall_score": 5.0,
+        "clarity": 5,
+        "naturalness": 5,
+        "anti_leakage": 5,
+        "alignment": 5,
+        "passed": true,
+        "issues": []
+      }
+    ],
+    "stage_a_faithfulness_audit": [
+      {
+        "persona_id": "USER_004",
+        "overall_score": 5.0,
+        "derivable_score": 5,
+        "completeness_score": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "persona_id": "USER_014",
+        "overall_score": 5.0,
+        "derivable_score": 5,
+        "completeness_score": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "persona_id": "USER_005",
+        "overall_score": 5.0,
+        "derivable_score": 5,
+        "completeness_score": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "persona_id": "USER_012",
+        "overall_score": 5.0,
+        "derivable_score": 5,
+        "completeness_score": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "persona_id": "USER_019",
+        "overall_score": 5.0,
+        "derivable_score": 5,
+        "completeness_score": 5,
+        "passed": true,
+        "issues": []
+      },
+      {
+        "persona_id": "USER_009",
+        "overall_score": 4.5,
+        "derivable_score": 5,
+        "completeness_score": 4,
+        "passed": true,
+        "issues": [
+          "遗漏：原始对话 USER_009_n11 中用户明确询问并确认了“腾讯会议”在书房直播角的保障能力（虽未开启但确认可用），标准记忆状态中完全缺失关于“腾讯会议”的任何记录（如作为潜在应用或已验证支持的应用列表）。"
+        ]
+      }
+    ]
+  },
+  "per_sample": [
+    {
+      "persona_id": "USER_001",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8485,
+      "stage_a_count": 33,
+      "stage_b_count": 8,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_002",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8333,
+      "stage_a_count": 24,
+      "stage_b_count": 8,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_003",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8,
+      "stage_a_count": 20,
+      "stage_b_count": 8,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_004",
+      "partition": "Dev",
+      "passed": true,
+      "ticket_ratio": 0.84,
+      "stage_a_count": 25,
+      "stage_b_count": 8,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_005",
+      "partition": "Dev",
+      "passed": true,
+      "ticket_ratio": 0.8095,
+      "stage_a_count": 21,
+      "stage_b_count": 8,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_006",
+      "partition": "Dev",
+      "passed": true,
+      "ticket_ratio": 0.7857,
+      "stage_a_count": 28,
+      "stage_b_count": 8,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_007",
+      "partition": "Dev",
+      "passed": true,
+      "ticket_ratio": 0.7857,
+      "stage_a_count": 14,
+      "stage_b_count": 8,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_008",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8,
+      "stage_a_count": 25,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_009",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8065,
+      "stage_a_count": 31,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_010",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.875,
+      "stage_a_count": 32,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_011",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8235,
+      "stage_a_count": 34,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_012",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8519,
+      "stage_a_count": 27,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_013",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.84,
+      "stage_a_count": 25,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_014",
+      "partition": "Held-out",
+      "passed": true,
+      "ticket_ratio": 0.8462,
+      "stage_a_count": 39,
+      "stage_b_count": 14,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_015",
+      "partition": "Held-out",
+      "passed": true,
+      "ticket_ratio": 0.878,
+      "stage_a_count": 41,
+      "stage_b_count": 14,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_016",
+      "partition": "Held-out",
+      "passed": true,
+      "ticket_ratio": 0.8438,
+      "stage_a_count": 32,
+      "stage_b_count": 14,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_017",
+      "partition": "Held-out",
+      "passed": true,
+      "ticket_ratio": 0.8462,
+      "stage_a_count": 39,
+      "stage_b_count": 14,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_018",
+      "partition": "Held-out",
+      "passed": true,
+      "ticket_ratio": 0.8,
+      "stage_a_count": 25,
+      "stage_b_count": 14,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_019",
+      "partition": "Held-out",
+      "passed": true,
+      "ticket_ratio": 0.8718,
+      "stage_a_count": 39,
+      "stage_b_count": 13,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "USER_020",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8537,
+      "stage_a_count": 41,
+      "stage_b_count": 14,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    }
+  ],
+  "reload_isolation_errors": []
+}
