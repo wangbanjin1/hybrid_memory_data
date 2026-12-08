@@ -15,6 +15,15 @@ from src.pipeline.procedural_pool import (
     fill_f3_stage_b_dry_run,
     select_procedural_experience,
 )
+from src.pipeline.expression_diversity import (
+    DEFAULT_HABIT_PHRASES,
+    HABIT_PHRASE_TAG_PREFIX,
+    SPEECH_ACT_TAG_PREFIX,
+    apply_speech_act_style,
+    format_dry_run_by_speech_act,
+    pick_rotated_habit_phrase,
+    resolve_app_ref_tag,
+)
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.pipeline.task_allocator import SINGLE_TURN_SIMULATOR
 from src.pipeline.time_expression import (
@@ -369,6 +378,9 @@ def build_probe_spec(
     freq_band = task.get("frequency_band", "cold_start")
     inc_opt = bool(task.get("include_optional_kqi", False))
     is_refusal = (sim_p["id"] == "Refusal")
+    habit_phrases = tuple(ctx.get("habit_phrases") or DEFAULT_HABIT_PHRASES)
+    user_idx = int("".join(ch for ch in str(persona.get("persona_id") or "") if ch.isdigit()) or "0")
+    habit_seed = user_idx * 5 + t_idx
 
     dur = rng.choice([60, 90, 120])
     st_h = max(9, min(20, ctx["peak_h"] + (t_idx % 3) - 1))
@@ -626,7 +638,7 @@ def build_probe_spec(
             explicit_slots = {
                 "app_mention": "最近晚上常玩的那个娱乐应用" if rule_engine.apps[app_id]["business_id"] == "game" else "最近晚上常看的那个视频软件",
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": "按最近晚上老样子来",
+                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed, is_recent_evening=True),
             }
             if mode != "I1.3":
                 hidden_slots = {
@@ -648,7 +660,7 @@ def build_probe_spec(
             explicit_slots = {
                 "app_mention": ctx["primary_alias"],
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": "按平时老样子来",
+                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed),
             }
             if mode != "I1.3":
                 hidden_slots = {
@@ -771,7 +783,7 @@ def build_probe_spec(
                 "sub_service": sub_svc,
                 "venue": ctx["v_ent"],
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": "按之前晚上提过的那套规格保就行",
+                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed + 1, is_recent_evening=True),
             }
             gold_ev_ids = [cc_node["node_id"]] + list(ctx.get("mig_old_node_ids") or [])
             prior_count = len(gold_ev_ids)
@@ -786,7 +798,7 @@ def build_probe_spec(
                 "sub_service": sub_svc,
                 "venue": ctx["v_main"],
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": "按平时老样子规格来就行",
+                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed + 2),
             }
             s1_nodes = list(ctx.get("primary_node_ids_stage1") or ctx["primary_node_ids"])
             prior_count = len(s1_nodes) + 1
@@ -800,7 +812,7 @@ def build_probe_spec(
                 "app_mention": ctx["primary_alias"],
                 "venue": ctx["v_main"],
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "use_habit_phrase": "老样子就行",
+                "use_habit_phrase": pick_rotated_habit_phrase(habit_phrases, habit_seed + 3),
             }
             prior_count = ctx["primary_occurrence_count"]
             gold_ev_ids = list(ctx["primary_node_ids"]) + [ctx["alias_node_id"]]
@@ -1193,7 +1205,9 @@ def build_probe_spec(
             prefix_w = "明晚" if p_h_int >= 18 else "明天"
         else:
             prefix_w = "今晚" if p_h_int >= 18 else "今天"
-        explicit_slots["use_periodic_time_phrase"] = f"{prefix_w}按平时工作日老时间、老样子就行"
+        per_habit = pick_rotated_habit_phrase(habit_phrases, habit_seed + 4)
+        explicit_slots["use_habit_phrase"] = per_habit
+        explicit_slots["use_periodic_time_phrase"] = f"{prefix_w}按平时工作日老时间，{per_habit}"
 
     # Guarantee Contradictory simulator persona on ANY multi-turn task has an explicit initial -> final==gold revision path!
     if (
@@ -1217,6 +1231,25 @@ def build_probe_spec(
         )
         hidden_slots["final_confirmed_kqi"] = final_ux
 
+    # Optional personalized-alias substitution when task is eligible and Stage A alias was established.
+    if (
+        task.get("prefer_personalized_alias")
+        and modality == "natural_language"
+        and not task.get("typo_variant_enabled")
+        and ckpt_anchor != "Stage1_Freeze"
+        and ctx.get("primary_alias")
+        and ctx.get("alias_node_id")
+        and not explicit_slots.get("app_mention")
+        and explicit_slots.get("app_cn") == rule_engine.apps.get(ctx["primary_app"], {}).get("cn")
+        and ctx["primary_alias"] != explicit_slots.get("app_cn")
+    ):
+        explicit_slots.pop("app_cn", None)
+        explicit_slots["app_mention"] = ctx["primary_alias"]
+        if ctx["alias_node_id"] not in gold_ev_ids:
+            gold_ev_ids.append(ctx["alias_node_id"])
+        if "semantic_memory" not in read_only_needed:
+            read_only_needed.append("semantic_memory")
+
     time_style: str | None = None
     if eligible_for_time_style(modality, gold_intent, explicit_slots):
         sched_et = str((gold_intent or {}).get("end_time") or explicit_slots.get("end_time") or et)
@@ -1230,9 +1263,19 @@ def build_probe_spec(
             day_word,
         )
 
+    speech_act: str | None = None
+    if modality == "natural_language":
+        speech_act, explicit_slots = apply_speech_act_style(
+            task.get("speech_act_style"),
+            explicit_slots,
+            mode,
+        )
+
     expression_tags: list[str] = [modality, freq_band]
     if time_style:
         expression_tags.append(f"{TIME_STYLE_TAG_PREFIX}{time_style}")
+    if speech_act:
+        expression_tags.append(f"{SPEECH_ACT_TAG_PREFIX}{speech_act}")
     if day_word == "明天":
         expression_tags.append("cross_day_plus1")
     if inc_opt:
@@ -1242,6 +1285,12 @@ def build_probe_spec(
         if typos:
             explicit_slots["controlled_typo_surface"] = rng.choice(typos)
             expression_tags.append("typo_variant")
+    if explicit_slots.get("use_habit_phrase"):
+        expression_tags.append("habit_phrasing")
+        expression_tags.append(f"{HABIT_PHRASE_TAG_PREFIX}{explicit_slots['use_habit_phrase']}")
+    app_ref_tag = resolve_app_ref_tag(explicit_slots, modality)
+    if app_ref_tag:
+        expression_tags.append(app_ref_tag)
 
     structured_opt1 = (
         _build_3gpp_opt1_input(task["task_id"], explicit_slots, hidden_slots, persona, mode, day_word)
@@ -1336,6 +1385,7 @@ def build_probe_spec(
         "prior_occurrence_count": prior_count,
         "frequency_band": freq_band,
         "time_expr_style": time_style,
+        "speech_act_style": speech_act,
         "expression_tags": expression_tags,
         "gold_evidence_node_ids": sorted(set(gold_ev_ids)),
         "forbidden_evidence_node_ids": sorted(set(forbid_ev_ids)),
@@ -1444,6 +1494,8 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
         et = ex.get("end_time") or gi.get("end_time") or "20:00"
         dw = ex.get("day_word", "今天")
         tw = format_dry_run_time_window(ex, dw, st, et)
+        sa = ex.get("speech_act_style")
+        app_disp = ex.get("controlled_typo_surface") or ex.get("app_mention") or ex.get("app_cn") or "应用"
         if case.get("input_modality") == "semi_structured_3gpp_opt1" and case.get("user_turn1_structured_opt1"):
             case["user_turn1"] = json.dumps(case["user_turn1_structured_opt1"], ensure_ascii=False)
         elif case["gold_intent_template"] is None:
@@ -1452,47 +1504,69 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
             else:
                 case["user_turn1"] = f"先打听一下、现在不用开，我在{ex.get('venue', '家里')}用{ex.get('app_cn', '软件')}能支持保障吗？"
         elif ex.get("procedural_exp_id"):
-            case["user_turn1"] = fill_f3_stage_b_dry_run(ex, dw, st, et) or f"{dw}{st}到{et}帮我开启保障。"
+            raw_f3 = fill_f3_stage_b_dry_run(ex, dw, st, et) or f"{dw}{st}到{et}帮我开启保障。"
+            case["user_turn1"] = format_dry_run_by_speech_act(raw_f3, sa) if sa else raw_f3
         elif ex.get("ambiguous_same_day_note"):
-            name = ex.get("controlled_typo_surface") or ex["app_cn"]
-            case["user_turn1"] = f"{dw}想用{name}，帮我按{ex['reference_date']}那天的记录重新预约一单网络保障。"
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{dw}想用{app_disp}，帮我按{ex['reference_date']}那天的记录重新预约一单网络保障", sa
+            )
         elif ex.get("f1_subtype") == "F1_POS_QUALITY_FILTER":
-            case["user_turn1"] = f"{dw}用{ex['reference_app_cn']}{ex['reference_sub_service']}，按我最近一次没卡顿顺畅那次{ex['time_shift_min']}重新约一单、保{ex['duration_min']}分钟，参数照旧，上次卡顿那回别算。"
+            ref_app = ex.get("reference_app_cn") or app_disp
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{dw}用{ref_app}{ex['reference_sub_service']}，按我最近一次没卡顿顺畅那次{ex['time_shift_min']}重新约一单、保{ex['duration_min']}分钟，参数照旧，上次卡顿那回别算", sa
+            )
         elif ex.get("f1_subtype") == "F1_POS_TIME_SHIFT":
-            case["user_turn1"] = f"{dw}按{ex['required_relative_day']}用{ex['app_cn']}{ex['sub_service']}那次{ex['time_shift_min']}重新约一单、保{ex['duration_min']}分钟，参数照旧。"
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{dw}按{ex['required_relative_day']}用{app_disp}{ex['sub_service']}那次{ex['time_shift_min']}重新约一单、保{ex['duration_min']}分钟，参数照旧", sa
+            )
         elif ex.get("f1_subtype") == "F1_POS_SUB_APP":
-            case["user_turn1"] = f"{tw}我要用{ex['app_cn']}的{ex['required_sub_service']}，规格按我上次{ex['required_sub_service']}那次来（别按{ex['distractor_sub_service']}那套）。"
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{tw}我要用{app_disp}的{ex['required_sub_service']}，规格按我上次{ex['required_sub_service']}那次来（别按{ex['distractor_sub_service']}那套）", sa
+            )
         elif ex.get("f1_subtype") == "F1_POS_VENUE_REF":
-            case["user_turn1"] = f"{tw}用{ex['app_cn']}，规格按我上次在{ex['required_venue_ref']}用那次来。"
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{tw}用{app_disp}，规格按我上次在{ex['required_venue_ref']}用那次来", sa
+            )
         elif ex.get("reference_date"):
-            case["user_turn1"] = f"{dw}按{ex['reference_date']}{ex['reference_app_cn']}{ex['reference_quality']}那次{ex['time_shift_min']}、参数照旧，别用{ex['exclude_bad_date']}卡顿那次，保{ex['duration_min']}分钟。"
+            ref_app = ex.get("reference_app_cn") or app_disp
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{dw}按{ex['reference_date']}{ref_app}{ex['reference_quality']}那次{ex['time_shift_min']}、参数照旧，别用{ex['exclude_bad_date']}卡顿那次，保{ex['duration_min']}分钟", sa
+            )
         elif ex.get("intent_1") and ex.get("intent_2"):
             i1, i2 = ex["intent_1"], ex["intent_2"]
             t1 = "、".join(str(v) for v in (i1.get("user_experience_req") or {}).values())
             t2 = "、".join(str(v) for v in (i2.get("user_experience_req") or {}).values())
             if ex.get("multi_intent_relation") == "independent_non_concurrent":
-                case["user_turn1"] = (
+                core = (
                     f"{dw}{i1['start_time']}到{i1['end_time']}在{i1['venue']}保{i1['app_cn']}{i1['sub_service']}（{t1}），"
-                    f"另外{i2['start_time']}到{i2['end_time']}在{i2['venue']}保{i2['app_cn']}{i2['sub_service']}（{t2}）。"
+                    f"另外{i2['start_time']}到{i2['end_time']}在{i2['venue']}保{i2['app_cn']}{i2['sub_service']}（{t2}）"
                 )
             else:
-                case["user_turn1"] = f"{tw}同时保{i1['app_cn']}{i1['sub_service']}（{t1}）和后台{i2['app_cn']}{i2['sub_service']}（{t2}）。"
+                core = f"{tw}同时保{i1['app_cn']}{i1['sub_service']}（{t1}）和后台{i2['app_cn']}{i2['sub_service']}（{t2}）"
+            case["user_turn1"] = format_dry_run_by_speech_act(core, sa)
         elif ex.get("explicit_exclude_app_cn"):
             ux_s = "、".join(str(v) for v in (ex.get("user_experience_req") or {}).values())
-            case["user_turn1"] = f"{tw}新增{ex['add_app_cn']}{ex['add_sub_service']}保障（{ux_s}），别改动我原来的{ex['explicit_exclude_app_cn']}单子。"
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{tw}新增{ex['add_app_cn']}{ex['add_sub_service']}保障（{ux_s}），别改动我原来的{ex['explicit_exclude_app_cn']}单子", sa
+            )
         elif ex.get("new_unseen_venue"):
-            case["user_turn1"] = f"{tw}我在{ex['new_unseen_venue']}，{ex['network_condition']}，要用{ex['app_cn']}{ex['sub_service']}，帮我保稳一点。"
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{tw}我在{ex['new_unseen_venue']}，{ex['network_condition']}，要用{app_disp}{ex['sub_service']}，帮我保稳一点", sa
+            )
         elif ex.get("indirect_pragmatic_hint"):
-            name = ex.get("controlled_typo_surface") or ex["app_cn"]
-            case["user_turn1"] = f"最近用{name}老卡顿转圈真头疼，{tw}还得用呢。"
+            case["user_turn1"] = f"最近用{app_disp}老卡顿转圈真头疼，{tw}还得用呢。"
         elif ex.get("use_periodic_time_phrase"):
-            name = ex.get("controlled_typo_surface") or ex.get("app_mention") or ex.get("app_cn") or "应用"
-            case["user_turn1"] = f"{ex['use_periodic_time_phrase']}，在{ex.get('venue', '平时地方')}帮我保一下{name}。"
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{ex['use_periodic_time_phrase']}，在{ex.get('venue', '平时地方')}帮我保一下{app_disp}", sa
+            )
         else:
-            name = ex.get("controlled_typo_surface") or ex.get("app_mention") or ex.get("app_cn") or "应用"
             ux = ex.get("user_experience_req") or ex.get("initial_experience_req")
-            ux_note = "，要求" + "、".join(str(v) for v in ux.values()) if isinstance(ux, dict) else ""
-            case["user_turn1"] = f"{tw}帮我保一下{name}{ux_note}（样本{p['persona_id']}-{idx}）。"
+            habit_txt = str(ex.get("use_habit_phrase") or "").strip()
+            ux_note = "，要求" + "、".join(str(v) for v in ux.values()) if isinstance(ux, dict) else (f"，{habit_txt}" if habit_txt else "")
+            venue_txt = f"在{ex['venue']}" if ex.get("venue") else ""
+            case["user_turn1"] = format_dry_run_by_speech_act(
+                f"{tw}{venue_txt}帮我保一下{app_disp}{ux_note}（样本{p['persona_id']}-{idx}）", sa
+            )
 
         if case.get("user_simulator_spec"):
             sim = case["user_simulator_spec"]

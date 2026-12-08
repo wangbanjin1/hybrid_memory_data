@@ -7,6 +7,7 @@ import logging
 import re
 from typing import Any
 
+from src.pipeline.expression_diversity import validate_speech_act_style
 from src.pipeline.llm_client import DashScopeClient, cosine_similarity
 from src.pipeline.prompts.dialogue_prompts import (
     STAGE_A_AGENT_TURN_SYSTEM,
@@ -161,7 +162,7 @@ def _validate_probe_output(
         if clk_m:
             issues.append(f"episodic time-shift case must not fabricate explicit clock time: {clk_m.group(0)}")
 
-    # Controlled time-window expression style check (only for NL probes with assigned style)
+    # Controlled time-window & speech-act expression style checks (for NL probes with assigned styles)
     if modality == "natural_language" and explicit.get("time_expr_style"):
         issues.extend(
             validate_time_expression_style(
@@ -170,6 +171,10 @@ def _validate_probe_output(
                 explicit,
                 gold_intent=case.get("gold_intent_template"),
             )
+        )
+    if modality == "natural_language" and explicit.get("speech_act_style"):
+        issues.extend(
+            validate_speech_act_style(txt, explicit.get("speech_act_style"), modality=modality)
         )
 
     # Controlled typo guard & unintended typo guard

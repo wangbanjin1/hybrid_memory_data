@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from src.pipeline.config import load_config
+from src.pipeline.expression_diversity import SPEECH_ACT_STYLE_CN, SPEECH_ACT_TAG_PREFIX
 from src.pipeline.registry_sync import load_effective_registry
 from src.pipeline.subtype_registry import load_eval_subtypes, subtypes_by_dimension
 from src.pipeline.time_expression import TIME_EXPR_STYLE_CN, TIME_STYLE_TAG_PREFIX
@@ -124,6 +125,13 @@ def _build_subpoint_matrices(samples: list[dict[str, Any]], all_cases: list[dict
         ("要素与结构", "时间表达 · 24小时数字起止", "题", *match_b(lambda c: "time_style:digital_24h_range" in (c.get("expression_tags") or []))),
         ("要素与结构", "时间表达 · 开始时刻+持续时长", "题", *match_b(lambda c: "time_style:start_plus_duration" in (c.get("expression_tags") or []))),
         ("要素与结构", "时间表达 · 相对此刻偏移+时长", "题", *match_b(lambda c: "time_style:relative_lead_plus_duration" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 直接明确指令式", "题", *match_b(lambda c: "speech_act:direct_command" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 礼貌询问协商式", "题", *match_b(lambda c: "speech_act:polite_consult" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 场景痛点铺垫式", "题", *match_b(lambda c: "speech_act:context_complaint_lead" in (c.get("expression_tags") or []))),
+        ("话术与表达", "话术句式 · 简短快节奏口令式", "题", *match_b(lambda c: "speech_act:concise_shorthand" in (c.get("expression_tags") or []))),
+        ("话术与表达", "习惯代称 · 口语短语轮换覆盖", "题", *match_b(lambda c: "habit_phrasing" in (c.get("expression_tags") or []))),
+        ("话术与表达", "应用指代 · 个性化口语别名", "题", *match_b(lambda c: "app_ref:personalized_alias" in (c.get("expression_tags") or []))),
+        ("话术与表达", "应用指代 · 规范全称表达", "题", *match_b(lambda c: "app_ref:standard_name" in (c.get("expression_tags") or []))),
         ("要素与结构", "半结构化输入（8 键结构）", "题", *match_b(lambda c: c.get("input_modality") == "semi_structured_3gpp_opt1")),
         ("语用与模糊", "间接抱怨 / 隐式诉求（I2.9）", "题", *match_b(lambda c: c.get("subtype_id") == "I2_POS_INDIRECT_COMPLAINT" or (not c.get("subtype_id") and c["expected_interaction_mode"] == "I2.9"))),
         ("语用与模糊", "下位活动词与场景理由暗示", "题", *match_b(lambda c: c.get("subtype_id") == "I2_POS_HYPONYM_OR_JUSTIFICATION")),
@@ -861,6 +869,17 @@ class RunService:
                         str(
                             c.get("time_expr_style")
                             or next((t.removeprefix(TIME_STYLE_TAG_PREFIX) for t in etags if str(t).startswith(TIME_STYLE_TAG_PREFIX)), "")
+                        ),
+                        "",
+                    ),
+                    "speech_act_style": (
+                        c.get("speech_act_style")
+                        or next((t.removeprefix(SPEECH_ACT_TAG_PREFIX) for t in etags if str(t).startswith(SPEECH_ACT_TAG_PREFIX)), None)
+                    ),
+                    "speech_act_style_cn": SPEECH_ACT_STYLE_CN.get(
+                        str(
+                            c.get("speech_act_style")
+                            or next((t.removeprefix(SPEECH_ACT_TAG_PREFIX) for t in etags if str(t).startswith(SPEECH_ACT_TAG_PREFIX)), "")
                         ),
                         "",
                     ),

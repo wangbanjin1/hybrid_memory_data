@@ -7,6 +7,7 @@ import logging
 import random
 from typing import Any
 
+from src.pipeline.expression_diversity import SPEECH_ACT_STYLES, task_supports_speech_act
 from src.pipeline.procedural_pool import select_procedural_experience
 from src.pipeline.subtype_registry import load_eval_subtypes, subtypes_for_primitive
 from src.pipeline.time_expression import TIME_EXPR_STYLES, task_supports_time_style
@@ -452,6 +453,34 @@ def _sample_user_factor_card(persona: dict[str, Any], cfg: dict[str, Any], rng: 
     }
 
 
+def _assign_proportional_styles(
+    all_built: list[dict[str, Any]],
+    eligible_fn,
+    labels: tuple[str, ...],
+    probs: dict[str, Any],
+    rng: random.Random,
+    field: str,
+) -> None:
+    """Assign discrete expression style labels proportionally via largest-remainder quotas."""
+    for t in all_built:
+        t[field] = None
+    pool = [t for t in all_built if eligible_fn(t)]
+    rng.shuffle(pool)
+    if not pool:
+        return
+    raw_targets = [(lbl, float(probs.get(lbl, 0.0)) * len(pool)) for lbl in labels]
+    counts = {lbl: int(val) for lbl, val in raw_targets}
+    rem = len(pool) - sum(counts.values())
+    for lbl, _ in sorted(raw_targets, key=lambda kv: kv[1] - int(kv[1]), reverse=True)[:rem]:
+        counts[lbl] += 1
+    cursor = 0
+    for lbl in labels:
+        n_lbl = counts.get(lbl, 0)
+        for t in pool[cursor : cursor + n_lbl]:
+            t[field] = lbl
+        cursor += n_lbl
+
+
 def allocate_tasks_for_dataset(
     personas: list[dict[str, Any]],
     cfg: dict[str, Any],
@@ -714,29 +743,47 @@ def allocate_tasks_for_dataset(
     for t in nl_typo_pool[: min(target_typo, len(nl_typo_pool))]:
         t["typo_variant_enabled"] = True
 
-    # Controlled time-window expression style assignment across eligible NL clock probes.
+    # Controlled time-window & speech-act expression style assignment across eligible NL probes.
     style_probs = ratios.get("time_expr_style_probs") or {
         "colloquial_cn_clock": 0.35,
         "digital_24h_range": 0.30,
         "start_plus_duration": 0.20,
         "relative_lead_plus_duration": 0.15,
     }
-    style_pool = [t for t in all_built if task_supports_time_style(t)]
-    rng.shuffle(style_pool)
+    _assign_proportional_styles(
+        all_built, task_supports_time_style, TIME_EXPR_STYLES, style_probs, rng, "time_expr_style"
+    )
+    act_probs = ratios.get("speech_act_style_probs") or {
+        "direct_command": 0.35,
+        "polite_consult": 0.25,
+        "context_complaint_lead": 0.20,
+        "concise_shorthand": 0.20,
+    }
+    _assign_proportional_styles(
+        all_built, task_supports_speech_act, SPEECH_ACT_STYLES, act_probs, rng, "speech_act_style"
+    )
+
+    # Controlled personalized-alias reuse on eligible non-cold-start NL memory tasks.
+    alias_rate = float(ratios.get("personalized_alias_reuse_rate", 0.25))
+    alias_pool = [
+        t for t in all_built
+        if t["input_modality"] == "natural_language"
+        and not t.get("typo_variant_enabled")
+        and t.get("checkpoint_anchor") != "Stage1_Freeze"
+        and t.get("frequency_band") != "cold_start"
+        and t.get("primitive") in (
+            "m1_preference_promotion",
+            "m3_targeted_memory_retrieval",
+            "f1_episodic_time_quality_ref",
+            "i1_exact_and_concurrent_parse",
+        )
+    ]
     for t in all_built:
-        t["time_expr_style"] = None
-    if style_pool:
-        raw_targets = [(s, float(style_probs.get(s, 0.0)) * len(style_pool)) for s in TIME_EXPR_STYLES]
-        counts = {s: int(v) for s, v in raw_targets}
-        rem = len(style_pool) - sum(counts.values())
-        for s, _ in sorted(raw_targets, key=lambda kv: kv[1] - int(kv[1]), reverse=True)[:rem]:
-            counts[s] += 1
-        cursor = 0
-        for s in TIME_EXPR_STYLES:
-            n_s = counts.get(s, 0)
-            for t in style_pool[cursor : cursor + n_s]:
-                t["time_expr_style"] = s
-            cursor += n_s
+        t["prefer_personalized_alias"] = False
+    rng.shuffle(alias_pool)
+    target_alias = int(round(len(alias_pool) * alias_rate))
+    for t in alias_pool[: min(target_alias, len(alias_pool))]:
+        t["prefer_personalized_alias"] = True
 
     # Compute final complexity tier & update per-user sample_factor_card summary.
     for t in all_built:
@@ -756,6 +803,11 @@ def allocate_tasks_for_dataset(
             s: sum(1 for t in u_tasks if t.get("time_expr_style") == s)
             for s in TIME_EXPR_STYLES
             if any(t.get("time_expr_style") == s for t in u_tasks)
+        }
+        fc["speech_act_style_counts"] = {
+            s: sum(1 for t in u_tasks if t.get("speech_act_style") == s)
+            for s in SPEECH_ACT_STYLES
+            if any(t.get("speech_act_style") == s for t in u_tasks)
         }
         fc["typo_variant_cases"] = [t["task_id"] for t in u_tasks if t["typo_variant_enabled"]]
         fc["stage_b_count"] = len(u_tasks)
@@ -791,6 +843,7 @@ def summarize_allocation(
     freq_counts: dict[str, int] = {}
     mod_counts: dict[str, int] = {}
     style_counts: dict[str, int] = {}
+    act_counts: dict[str, int] = {}
 
     for t in all_tasks:
         pt = t["primary_tag"]
@@ -811,6 +864,9 @@ def summarize_allocation(
         ts = t.get("time_expr_style")
         if ts:
             style_counts[ts] = style_counts.get(ts, 0) + 1
+        sa = t.get("speech_act_style")
+        if sa:
+            act_counts[sa] = act_counts.get(sa, 0) + 1
 
     return {
         "total_users": len(personas),
@@ -826,6 +882,7 @@ def summarize_allocation(
         },
         "input_modality_counts": mod_counts,
         "time_expr_style_counts": style_counts,
+        "speech_act_style_counts": act_counts,
         "frequency_band_counts": freq_counts,
         "dimension_primary_counts": dim_primary,
         "dimension_expanded_counts": dim_all,

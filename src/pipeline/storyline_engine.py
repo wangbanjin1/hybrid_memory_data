@@ -8,6 +8,7 @@ import random
 from datetime import datetime, timedelta
 from typing import Any
 
+from src.pipeline.expression_diversity import extract_habit_phrases
 from src.pipeline.memory_blueprint import (
     build_user_memory_blueprint,
     slice_blueprint_at_timestamp,
@@ -1292,6 +1293,7 @@ def build_user_storyline_and_specs(
         "noise_node_ids": [n["node_id"] for n in noise_nodes],
         "peak_h": peak_h,
         "last_stage_a_dt": last_stage_a_dt,
+        "habit_phrases": extract_habit_phrases(cfg),
     }
 
     stage_b_cases = [

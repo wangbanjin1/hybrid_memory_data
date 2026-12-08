@@ -9,6 +9,11 @@ from pathlib import Path
 
 from src.pipeline.capability_plan import build_capability_plan_from_gold, validate_capability_plan
 from src.pipeline.config import load_config
+from src.pipeline.expression_diversity import (
+    DEFAULT_HABIT_PHRASES,
+    HABIT_PHRASE_TAG_PREFIX,
+    SPEECH_ACT_STYLES,
+)
 from src.pipeline.llm_generator import (
     ADJACENT_REL_DATE_CAL_RE,
     EXACT_CALENDAR_DATE_RE,
@@ -225,6 +230,9 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
     # Verify 4-turn natural-language alias_dialogue, zero 4G/5G wording, and 6-rule F3 pool coverage
     seen_f3_exps: set[str] = set()
     seen_time_styles: set[str] = set()
+    seen_speech_acts: set[str] = set()
+    seen_habit_phrases: set[str] = set()
+    seen_app_refs: set[str] = set()
     for u in all_samples:
         for ev in u["stage_a_events"]:
             if ev["role"] == "alias_dialogue":
@@ -288,6 +296,13 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
                     g3_obj = c.get("gold_3gpp_intent")
                     if isinstance(g3_obj, dict):
                         assert "max_initial_buffer_ms" not in (g3_obj.get("execution") or {}).get("target", {})
+            if c.get("speech_act_style"):
+                seen_speech_acts.add(c["speech_act_style"])
+            for tg in c.get("expression_tags") or []:
+                if str(tg).startswith(HABIT_PHRASE_TAG_PREFIX):
+                    seen_habit_phrases.add(str(tg).removeprefix(HABIT_PHRASE_TAG_PREFIX))
+                if str(tg).startswith("app_ref:"):
+                    seen_app_refs.add(str(tg))
             if c.get("time_expr_style"):
                 seen_time_styles.add(c["time_expr_style"])
                 style_errs = validate_time_expression_style(
@@ -305,6 +320,11 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
             assert e4_pols == {"positive", "negative"}, f"E4 user {u['persona_id']} missing E4 pair: {e4_pols}"
     assert len(seen_f3_exps) == 6, f"Expected all 6 procedural experiences, got {sorted(seen_f3_exps)}"
     assert seen_time_styles == set(TIME_EXPR_STYLES), f"Expected all 4 time styles covered, got {seen_time_styles}"
+    assert seen_speech_acts == set(SPEECH_ACT_STYLES), f"Expected all 4 speech acts covered, got {seen_speech_acts}"
+    assert len(seen_habit_phrases) >= 5, f"Expected broad rotation of habit phrases, got {sorted(seen_habit_phrases)}"
+    assert "app_ref:personalized_alias" in seen_app_refs and "app_ref:standard_name" in seen_app_refs, (
+        f"Expected both standard and personalized alias app refs, got {seen_app_refs}"
+    )
 
     # Audit Stage A cooperation, memory lineage, and Stage B truth on first sample
     sample0 = all_samples[0]
@@ -325,6 +345,7 @@ def test_multi_intent_and_lazy_qa_workbench_e2e(tmp_path: Path) -> None:
     assert 'id="mosBiz"' in wb_html and 'id="mosCalcOut"' in wb_html
     assert "capability_registry" in wb_html
     assert "时间表达 · 中文口语钟点起止" in wb_html
+    assert "话术句式 · 礼貌询问协商式" in wb_html
     assert "单句独立非并发多意图" in wb_html or "跨时段/跨场所独立多意图拆分" in wb_html
     m = re.search(r'<script id="wb-data" type="application/json">(.*?)</script>', wb_html, re.S)
     assert m is not None

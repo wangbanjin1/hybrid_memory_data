@@ -55,6 +55,13 @@
       "start_plus_duration": 0.2,
       "relative_lead_plus_duration": 0.15
     },
+    "speech_act_style_probs": {
+      "direct_command": 0.35,
+      "polite_consult": 0.25,
+      "context_complaint_lead": 0.2,
+      "concise_shorthand": 0.2
+    },
+    "personalized_alias_reuse_rate": 0.25,
     "noise_band_probs": {
       "low": 0.35,
       "medium": 0.4,

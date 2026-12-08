@@ -15,6 +15,7 @@ interface Props {
   onPrevCase?: () => void;
   onNextCase?: () => void;
   onJumpUser?: (uid: string) => void;
+  onJumpTriage?: (caseId: string) => void;
   onReviewUpdated: (caseId: string, review: QaReview) => void;
   onOpenEditor: (item: StageBCaseRecord) => void;
   onRequestReviewer?: () => void;
@@ -77,6 +78,7 @@ export function CaseCard({
   onPrevCase,
   onNextCase,
   onJumpUser,
+  onJumpTriage,
   onReviewUpdated,
   onOpenEditor,
   onRequestReviewer,
@@ -150,6 +152,16 @@ export function CaseCard({
               onClick={() => onJumpUser?.(item.persona_id)}
             >
               {item.persona_id}
+            </button>
+          )}
+          {onJumpTriage && (
+            <button
+              type="button"
+              className="btn-soft py-0.5 px-2 text-[11px]"
+              onClick={() => onJumpTriage(item.case_id)}
+              title="跳转到问题会话列表定位并审阅此题"
+            >
+              到列表审阅 →
             </button>
           )}
           <strong className="font-mono text-xs" style={{ color: 'var(--muted)' }}>{item.case_id}</strong>
@@ -232,8 +244,8 @@ export function CaseCard({
           质检批注
         </span>
         <textarea
-          rows={focused ? 2 : 1}
-          className="inp-soft text-xs py-1.5 px-2.5 flex-1 min-h-[38px] resize-y leading-relaxed"
+          rows={2}
+          className="inp-soft text-xs py-2 px-3 flex-1 min-h-[58px] resize-y leading-relaxed"
           placeholder="填写该题的具体问题描述、根因定位或修改建议（失焦或停顿 300ms 自动保存）..."
           value={review.note}
           onChange={(e) => persist({ ...review, note: e.target.value }, 300)}
@@ -286,6 +298,7 @@ export function CaseCard({
         <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
           {item.is_opt1 ? '半结构化' : '自然语言'} · {CKPT_CN[item.checkpoint_anchor] || item.checkpoint_anchor} · {FREQ_CN[item.frequency_band] || item.frequency_band}
           {item.time_expr_style_cn ? ` · 时间：${item.time_expr_style_cn}` : ''}
+          {item.speech_act_style_cn ? ` · 话术：${item.speech_act_style_cn}` : ''}
         </span>
       </div>
 

@@ -207,6 +207,8 @@ def run_pipeline(
                     "checkpoint_anchor": t["checkpoint_anchor"],
                     "frequency_band": t["frequency_band"],
                     "time_expr_style": t.get("time_expr_style"),
+                    "speech_act_style": t.get("speech_act_style"),
+                    "prefer_personalized_alias": bool(t.get("prefer_personalized_alias")),
                     "typo_variant_enabled": bool(t.get("typo_variant_enabled")),
                     "include_optional_kqi": bool(t.get("include_optional_kqi")),
                 }

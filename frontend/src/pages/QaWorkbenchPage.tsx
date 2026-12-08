@@ -97,6 +97,7 @@ export function QaWorkbenchPage({
   const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
   const [stageASubtab, setStageASubtab] = useState<'stream' | 'coop' | 'lineage'>('stream');
   const [streamCarrierFilter, setStreamCarrierFilter] = useState<'all' | 'dialogue' | 'ticket'>('all');
+  const [userCasesAnnOnly, setUserCasesAnnOnly] = useState(false);
   const [activeSnapLabel, setActiveSnapLabel] = useState('StageA_End');
   const [highlightedNodeId, setHighlightedNodeId] = useState('');
 
@@ -1526,23 +1527,62 @@ export function QaWorkbenchPage({
 
               {/* 第 5 层：Stage B 评测题 */}
               <div id="user-sec-5" className="space-y-3 scroll-mt-32">
-                <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
-                  5. 评测题与在线编辑（共 {userDetail.cases.length} 题）
-                </h3>
-                {userDetail.cases.map((c, idx) => (
-                  <CaseCard
-                    key={c.case_id}
-                    runId={runId}
-                    item={c}
-                    reviewer={reviewer}
-                    reviewerId={reviewerId}
-                    canEdit={canEdit}
-                    focused={focusedIdx === idx}
-                    onReviewUpdated={handleReviewUpdated}
-                    onOpenEditor={setEditingCase}
-                    onRequestReviewer={onRequestReviewer}
-                  />
-                ))}
+                {(() => {
+                  const isAnnotatedCase = (c: StageBCaseRecord) =>
+                    c.review?.status === 'issue' || Boolean((c.review?.note || '').trim()) || Boolean(c.review?.taxonomy);
+                  const annCases = userDetail.cases.filter(isAnnotatedCase);
+                  const shownCases = userCasesAnnOnly ? annCases : userDetail.cases;
+                  return (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
+                          5. 评测题与在线编辑（共 {userDetail.cases.length} 题{annCases.length > 0 ? ` · 含批注 ${annCases.length} 题` : ''}）
+                        </h3>
+                        <div className="flex items-center gap-1.5">
+                          {annCases.length > 0 && (
+                            <>
+                              <button
+                                type="button"
+                                className={userCasesAnnOnly ? 'btn-accent py-1 px-2.5 text-xs' : 'btn-soft py-1 px-2.5 text-xs'}
+                                onClick={() => setUserCasesAnnOnly((v) => !v)}
+                              >
+                                {userCasesAnnOnly ? `显示全部 (${userDetail.cases.length})` : `只看有批注 (${annCases.length})`}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-soft py-1 px-2.5 text-xs"
+                                onClick={() => openUserInTriage(userDetail.persona_id, true)}
+                              >
+                                到问题列表审阅批注 →
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      {shownCases.length === 0 ? (
+                        <div className="surface-card p-4 text-xs" style={{ color: 'var(--muted)' }}>
+                          当前用户暂无问题标记或批注题目。
+                        </div>
+                      ) : (
+                        shownCases.map((c, idx) => (
+                          <CaseCard
+                            key={c.case_id}
+                            runId={runId}
+                            item={c}
+                            reviewer={reviewer}
+                            reviewerId={reviewerId}
+                            canEdit={canEdit}
+                            focused={focusedIdx === idx}
+                            onJumpTriage={(cid) => openUserInTriage(userDetail.persona_id, isAnnotatedCase(c), cid)}
+                            onReviewUpdated={handleReviewUpdated}
+                            onOpenEditor={setEditingCase}
+                            onRequestReviewer={onRequestReviewer}
+                          />
+                        ))
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           )}
@@ -1561,15 +1601,7 @@ export function QaWorkbenchPage({
           onAnnotationsChanged={handleEditedRefresh}
           onJumpToCase={(cid) => {
             setShowBatchIssueModal(false);
-            setViewMode('triage');
-            const idx = triageRes.items.findIndex((c) => c.case_id === cid);
-            if (idx >= 0) {
-              setFocusedIdx(idx);
-            } else {
-              setQ(cid);
-              setDebouncedQ(cid);
-              setPage(1);
-            }
+            openUserInTriage('', false, cid);
           }}
           onSubmitted={(issue, meta) => {
             void loadGithubIssues();
