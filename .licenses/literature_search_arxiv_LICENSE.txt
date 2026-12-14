@@ -1,0 +1,4 @@
+arXiv API Terms of Use Notification
+Checked terms: https://info.arxiv.org/help/api/index.html
+Please always check the individual license of any papers retrieved via the literature-search-arxiv skill for usage/redistribution restrictions.
+Recorded at: 2026-12-10T14:38:30+08:00
