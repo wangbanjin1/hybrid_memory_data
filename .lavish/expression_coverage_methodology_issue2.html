@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="enterprise-red">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>意图表达维度完整覆盖的方法论与表征方案（Issue #2）</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+  <style>
+    @layer tokens, base, layout, components, print;
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --font-sans: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --radius-sm: 4px;
+        --radius-md: 6px;
+        --radius-lg: 8px;
+        --focus-ring: 2px solid var(--accent);
+      }
+
+      /* 主题 1（默认）：研发红灰 · 内部工作汇报风 */
+      :root[data-theme="enterprise-red"] {
+        --bg: #F5F6F8;
+        --surface: #FFFFFF;
+        --surface-alt: #F0F2F5;
+        --code-bg: #F3F5F8;
+        --border: #D9DFE7;
+        --border-strong: #B8C2CF;
+        --text: #1D2129;
+        --muted: #4E5969;
+        --accent: #C7000B;
+        --accent-ink: #9E0009;
+        --accent-soft: #FDF0F1;
+        --secondary: #2F5597;
+        --secondary-soft: #EEF3FA;
+        --ok: #146C43;
+        --ok-soft: #E9F6EF;
+        --warn: #8A5300;
+        --warn-soft: #FEF5E6;
+        --forbid-bg: #ECEFF3;
+        --forbid-text: #556070;
+        --header-bar: #1D2129;
+      }
+
+      /* 主题 2（备选）：纯白文档 · 极简打印风 */
+      :root[data-theme="clean-paper"] {
+        --bg: #FFFFFF;
+        --surface: #FFFFFF;
+        --surface-alt: #F6F7F9;
+        --code-bg: #F6F7F9;
+        --border: #D5DBE3;
+        --border-strong: #9BA5B4;
+        --text: #18181B;
+        --muted: #4B5563;
+        --accent: #1D4ED8;
+        --accent-ink: #1E40AF;
+        --accent-soft: #EFF6FF;
+        --secondary: #334155;
+        --secondary-soft: #F1F5F9;
+        --ok: #15803D;
+        --ok-soft: #F0FDF4;
+        --warn: #92400E;
+        --warn-soft: #FFFBEB;
+        --forbid-bg: #F1F3F5;
+        --forbid-text: #525D6B;
+        --header-bar: #18181B;
+      }
+    }
+
+    @layer base {
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html {
+        scrollbar-gutter: stable;
+        text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.68;
+        font-size: 14.5px;
+      }
+
+      :focus-visible {
+        outline: var(--focus-ring);
+        outline-offset: 2px;
+      }
+
+      a {
+        color: var(--secondary);
+        text-underline-offset: 3px;
+      }
+      a:hover { color: var(--accent); }
+
+      h1, h2, h3 {
+        color: var(--text);
+        line-height: 1.35;
+      }
+
+      p { margin-block: 0 10px; }
+      ul { margin-block: 6px 12px; padding-inline-start: 20px; }
+      li { margin-block-end: 6px; }
+
+      code {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        padding-block: 1px;
+        padding-inline: 5px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: var(--text);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    }
+
+    @layer layout {
+      .report-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 30;
+        background: var(--surface);
+        border-block-start: 3px solid var(--accent);
+        border-block-end: 1px solid var(--border);
+      }
+
+      .header-inner {
+        max-inline-size: 1200px;
+        margin-inline: auto;
+        padding-block: 12px 0;
+        padding-inline: 24px;
+      }
+
+      .header-top {
+        display: flex;
+        align-items: safe center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding-block-end: 10px;
+      }
+
+      .title-group {
+        min-inline-size: 0;
+      }
+
+      .doc-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--accent-ink);
+        margin-block-end: 2px;
+      }
+
+      .doc-kicker::before {
+        content: "";
+        inline-size: 8px;
+        block-size: 8px;
+        background: var(--accent);
+        border-radius: 1px;
+        flex: none;
+      }
+
+      .report-header h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .header-meta {
+        font-size: 12px;
+        color: var(--muted);
+        margin-block-start: 3px;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+      }
+
+      .theme-toggle {
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+        padding-block: 6px;
+        padding-inline: 12px;
+        border-radius: var(--radius-sm);
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .theme-toggle:hover {
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      /* Single-row accessible scrollable tablist (Modern Web Guidance: tabs) */
+      .tablist {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: inline proximity;
+        border-block-start: 1px solid var(--surface-alt);
+        scrollbar-width: none;
+      }
+      .tablist::-webkit-scrollbar { display: none; }
+
+      .tablist [role="tab"] {
+        position: relative;
+        flex: none;
+        scroll-snap-align: start;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding-block: 10px 11px;
+        padding-inline: 14px;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .tablist [role="tab"]:hover {
+        color: var(--text);
+        background: var(--surface-alt);
+      }
+
+      /* Style from aria-selected; never change layout-affecting props */
+      .tablist [role="tab"][aria-selected="true"] {
+        color: var(--accent-ink);
+      }
+      .tablist [role="tab"][aria-selected="true"]::after {
+        content: "";
+        position: absolute;
+        inset-inline: 8px;
+        inset-block-end: 0;
+        border-block-end: 3px solid var(--accent);
+      }
+
+      .page-main {
+        max-inline-size: 1200px;
+        margin-inline: auto;
+        padding-block: 20px 56px;
+        padding-inline: 24px;
+      }
+
+      /* Panel itself has zero padding/border/bg to avoid hidden=until-found strip */
+      [role="tabpanel"] {
+        display: block;
+      }
+      [role="tabpanel"][hidden="until-found"],
+      [role="tabpanel"][hidden] {
+        content-visibility: hidden;
+      }
+
+      .panel-inner {
+        display: grid;
+        gap: 16px;
+      }
+    }
+
+    @layer components {
+      .card {
+        container: card / inline-size;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding-block: 20px;
+        padding-inline: 24px;
+      }
+
+      .card > h2 {
+        margin: 0 0 12px;
+        font-size: 16.5px;
+        font-weight: 700;
+        padding-inline-start: 10px;
+        border-inline-start: 3px solid var(--accent);
+      }
+
+      .card > h3 {
+        margin-block: 16px 8px;
+        font-size: 14.5px;
+        font-weight: 700;
+      }
+
+      /* Executive summary KPI grid with subgrid alignment */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 12px;
+        margin-block: 14px 4px;
+      }
+
+      .kpi-item {
+        grid-row: span 2;
+        display: grid;
+        grid-template-rows: auto auto;
+        grid-template-rows: subgrid;
+        row-gap: 4px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-block-start: 2px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding-block: 12px;
+        padding-inline: 14px;
+      }
+
+      .kpi-item.kpi-primary {
+        border-block-start-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .kpi-num {
+        font-size: 20px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+      }
+      .kpi-item.kpi-primary .kpi-num { color: var(--accent-ink); }
+
+      .kpi-lbl {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .callout {
+        border-inline-start: 3px solid var(--secondary);
+        background: var(--secondary-soft);
+        padding-block: 11px;
+        padding-inline: 15px;
+        margin-block: 12px 4px;
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        font-size: 13.5px;
+      }
+
+      .callout.callout-alert {
+        border-inline-start-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        flex-wrap: balance;
+        gap: 5px;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        padding-block: 2px;
+        padding-inline: 8px;
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .tag-hot {
+        background: var(--accent-soft);
+        color: var(--accent-ink);
+        border-color: color-mix(in oklab, var(--accent) 35%, var(--border));
+      }
+
+      .tag-rare {
+        background: var(--warn-soft);
+        color: var(--warn);
+        border-color: color-mix(in oklab, var(--warn) 35%, var(--border));
+      }
+
+      .tag-sec {
+        background: var(--secondary-soft);
+        color: var(--secondary);
+        border-color: color-mix(in oklab, var(--secondary) 35%, var(--border));
+      }
+
+      /* Responsive table wrapper (Modern Web Guidance: responsive-table) */
+      .table-wrapper {
+        overflow: auto;
+        max-inline-size: 100%;
+        container-type: inline-size;
+        overscroll-behavior: contain;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        margin-block: 10px;
+      }
+
+      table {
+        inline-size: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      caption {
+        caption-side: top;
+        text-align: start;
+        padding-block: 8px;
+        padding-inline: 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+        background: var(--surface-alt);
+        border-block-end: 1px solid var(--border);
+      }
+
+      thead {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+      }
+
+      th, td {
+        padding-block: 9px;
+        padding-inline: 11px;
+        text-align: start;
+        vertical-align: top;
+        border-block-end: 1px solid var(--border);
+      }
+
+      thead th {
+        background: var(--surface-alt);
+        color: var(--text);
+        font-weight: 700;
+        border-block-end: 1.5px solid var(--border-strong);
+        white-space: nowrap;
+      }
+
+      tbody tr:last-child th,
+      tbody tr:last-child td {
+        border-block-end: 0;
+      }
+
+      tbody th[scope="row"] {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 1;
+        background: var(--surface);
+        font-weight: 600;
+        border-inline-end: 1px solid var(--border);
+      }
+
+      /* Interactive 2D matrix */
+      .controls {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: safe center;
+        margin-block-end: 12px;
+      }
+
+      .control-field {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      select {
+        padding-block: 6px;
+        padding-inline: 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+      }
+
+      .matrix-table td {
+        padding: 0;
+        border-inline-start: 1px solid var(--border);
+        min-inline-size: 122px;
+        vertical-align: middle;
+      }
+
+      .matrix-cell-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        inline-size: 100%;
+        min-block-size: 62px;
+        padding-block: 8px;
+        padding-inline: 6px;
+        border: 2px solid transparent;
+        background: var(--cell-bg, var(--surface));
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        text-align: center;
+      }
+      .matrix-cell-btn:hover {
+        border-color: var(--accent);
+      }
+      .matrix-cell-btn[aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+
+      .cell-sub {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .matrix-forbid {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 62px;
+        padding: 6px;
+        background: repeating-linear-gradient(
+          -45deg,
+          var(--forbid-bg),
+          var(--forbid-bg) 5px,
+          var(--surface) 5px,
+          var(--surface) 10px
+        );
+        color: var(--forbid-text);
+        font-size: 11.5px;
+        font-weight: 500;
+        text-align: center;
+      }
+
+      .detail-box {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-inline-start: 3px solid var(--accent);
+        border-radius: var(--radius-sm);
+        padding-block: 12px;
+        padding-inline: 16px;
+        margin-block-start: 12px;
+        font-size: 13.5px;
+      }
+      .detail-box p:last-child { margin-block-end: 0; }
+
+      /* Filter bar & multi-dimension path rows */
+      .filter-btn {
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+        padding-block: 5px;
+        padding-inline: 12px;
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .filter-btn[aria-pressed="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #FFFFFF;
+      }
+
+      .path-list {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        overflow: clip;
+      }
+
+      .path-row {
+        display: grid;
+        grid-template-columns: 116px 1fr 84px 78px;
+        gap: 10px;
+        align-items: center;
+        inline-size: 100%;
+        padding-block: 9px;
+        padding-inline: 12px;
+        border: 0;
+        border-block-end: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        text-align: start;
+        cursor: pointer;
+      }
+      .path-row:last-child { border-block-end: 0; }
+      .path-row:hover { background: var(--surface-alt); }
+      .path-row[aria-pressed="true"] {
+        background: var(--accent-soft);
+      }
+
+      .bar-track {
+        block-size: 8px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        overflow: clip;
+      }
+      .bar-fill {
+        block-size: 100%;
+        background: var(--accent);
+      }
+
+      @container card (inline-size < 680px) {
+        .path-row {
+          grid-template-columns: 1fr auto;
+        }
+        .bar-track { display: none; }
+      }
+
+      @media (forced-colors: active) {
+        .tablist [role="tab"][aria-selected="true"]::after {
+          border-block-end-color: Highlight;
+        }
+        .matrix-cell-btn[aria-pressed="true"] {
+          outline: 2px solid Highlight;
+        }
+        .bar-fill {
+          background: Highlight;
+        }
+      }
+    }
+
+    @layer print {
+      @media print {
+        html, body {
+          background: #FFFFFF !important;
+          font-size: 12pt;
+        }
+        .report-header { position: static; }
+        .theme-toggle, .tablist { display: none !important; }
+        [role="tabpanel"] {
+          display: block !important;
+          content-visibility: visible !important;
+        }
+        .card {
+          border-color: #CCCCCC;
+          padding-block: 14px;
+          padding-inline: 16px;
+        }
+        .table-wrapper { overflow: visible; border: 0; }
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="report-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="title-group">
+          <div class="doc-kicker">技术方案评审 · ISSUE #2</div>
+          <h1>意图表达维度完整覆盖的方法论与表征方案</h1>
+          <div class="header-meta">分支 <code>feat/issue-2-expression-coverage</code> · 方案确认版（评审通过后进入管线与 Studio 落地）</div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="theme-toggle" id="theme-btn" data-lavish-ui="true">切换：纯白打印风</button>
+        </div>
+      </div>
+
+      <div class="tablist" role="tablist" aria-label="方案章节切换" id="main-tablist">
+        <button type="button" role="tab" id="tab-btn-1" aria-selected="true" tabindex="0" data-panel="panel-1" data-lavish-ui="true">1. 方法论与五个表达维度</button>
+        <button type="button" role="tab" id="tab-btn-2" aria-selected="false" tabindex="-1" data-panel="panel-2" data-lavish-ui="true">2. 二维热力矩阵与多维组合路径</button>
+        <button type="button" role="tab" id="tab-btn-3" aria-selected="false" tabindex="-1" data-panel="panel-3" data-lavish-ui="true">3. 学术与社交语料实证调研</button>
+        <button type="button" role="tab" id="tab-btn-4" aria-selected="false" tabindex="-1" data-panel="panel-4" data-lavish-ui="true">4. 工程落地蓝图</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <!-- PANEL 1 -->
+    <section id="panel-1" role="tabpanel" aria-labelledby="tab-btn-1" tabindex="0">
+      <div class="panel-inner">
+        <article class="card">
+          <h2>核心结论与方案概览</h2>
+          <p>现有意图表达设计主要依赖开源评测集归纳，存在“只看单维表层句式、缺上游来源视角、常见热点与少见场景未分层”的局限。本方案建立一套自上而下的四步构建路线：<strong>五个互相独立的表达维度 → 过滤不合理组合（有效组合空间） → 双目标组合采样（所有有效两两组合 100% 覆盖保底 + 70% 高频热点主攻 / 30% 少见场景保底） → 社交软件真实口语语料校准</strong>。</p>
+          <div class="kpi-grid">
+            <div class="kpi-item kpi-primary">
+              <div class="kpi-num">5 个维度 · 18 种情况</div>
+              <div class="kpi-lbl">互相独立的表达影响维度</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-num" id="kpi-total">576</div>
+              <div class="kpi-lbl">理论组合总数</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-num" id="kpi-valid">-</div>
+              <div class="kpi-lbl">过滤不合理组合后的有效路径</div>
+            </div>
+            <div class="kpi-item kpi-primary">
+              <div class="kpi-num">100%</div>
+              <div class="kpi-lbl">有效两两组合（2-way）保底覆盖</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-num">70% / 30%</div>
+              <div class="kpi-lbl">高频热点主攻 / 少见场景保底</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>一、两层解耦的五个表达维度</h2>
+          <p>为避免把“导致说法不同的原因”与“具体的语言表现”混在同一层导致组合爆炸，将意图表达拆为<strong>上层原因维度（决定用户为什么这样说，做交叉组合）</strong>与<strong>下层具体说法（受上层组合约束，如省略程度、口语单位、分句习惯）</strong>。五个上层维度对应一次沟通过程的五个要素（入口渠道 × 历史熟悉度 × 沟通态度 × 场景紧迫度 × 表达完整度），互不重叠且覆盖全部使用视角：</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-axes">
+            <table>
+              <caption id="cap-axes">表 1：五个互相独立的表达维度与细分情况定义</caption>
+              <thead>
+                <tr>
+                  <th scope="col">表达维度</th>
+                  <th scope="col">沟通要素</th>
+                  <th scope="col">细分情况（取值）</th>
+                  <th scope="col">常见程度与权重说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">A. 上游入口来源<br/><code>upstream_source</code></th>
+                  <td>渠道与发送方</td>
+                  <td>
+                    <div class="tag-list">
+                      <span class="tag tag-hot">A1 人类直发（IM/语音）</span>
+                      <span class="tag tag-hot">A2 3GPP半结构化表单</span>
+                      <span class="tag">A3 上游Agent转述摘要</span>
+                      <span class="tag">A4 社交/群聊转发片段</span>
+                    </div>
+                  </td>
+                  <td>人类直发（0.48）与 3GPP 表单（0.24）为最高频主力；上游 Agent 转述（0.18）体现偏 AI 化压缩与二次转译偏差；群聊转发（0.10）覆盖截断与引用上下文。</td>
+                </tr>
+                <tr>
+                  <th scope="row">B. 历史熟悉度<br/><code>familiarity</code></th>
+                  <td>双方共同背景</td>
+                  <td>
+                    <div class="tag-list">
+                      <span class="tag tag-hot">B1 首次使用（无历史）</span>
+                      <span class="tag">B2 刚用过几次（1–2次）</span>
+                      <span class="tag tag-hot">B3 长期常用（≥3次）</span>
+                    </div>
+                  </td>
+                  <td>决定省略程度与对历史记忆的依赖：首次使用时必须把条件说清楚或由系统追问；长期常用后习惯用个人简称与“老样子”；刚用过几次时触发带候选的轻量确认。</td>
+                </tr>
+                <tr>
+                  <th scope="row">C. 沟通方式与态度<br/><code>pragmatic_stance</code></th>
+                  <td>言语意图与语气</td>
+                  <td>
+                    <div class="tag-list">
+                      <span class="tag tag-hot">C1 直接提需求</span>
+                      <span class="tag">C2 礼貌询问/商量</span>
+                      <span class="tag">C3 抱怨卡顿/间接暗示</span>
+                      <span class="tag">C4 带着误解提问/纠正</span>
+                    </div>
+                  </td>
+                  <td>参考 <em>Indirect User Requests (arXiv:2406.07794)</em> 与 <em>XYBench (arXiv:2609.06842)</em>，补齐普通用户的间接暗示与错误前提纠偏。</td>
+                </tr>
+                <tr>
+                  <th scope="row">D. 场景紧迫度<br/><code>urgency</code></th>
+                  <td>当下情境</td>
+                  <td>
+                    <div class="tag-list">
+                      <span class="tag tag-hot">D1 常规提前预约</span>
+                      <span class="tag tag-hot">D2 正在发生/着急催促</span>
+                      <span class="tag">D3 顺带闲聊/不着急</span>
+                    </div>
+                  </td>
+                  <td>常规预约（0.50）与着急催促（0.35）占高频核心；紧急场景下用户倾向发极简短句、需要快路径响应；顺带闲聊（0.15）用于测试话题拉回与防止无关闲聊污染记忆。</td>
+                </tr>
+                <tr>
+                  <th scope="row">E. 表达完整度与口语噪声<br/><code>completeness_noise</code></th>
+                  <td>表层信息完整度</td>
+                  <td>
+                    <div class="tag-list">
+                      <span class="tag tag-hot">E1 信息完整规范</span>
+                      <span class="tag tag-hot">E2 信息不全/省略习惯项</span>
+                      <span class="tag">E3 分多条发/中途改口</span>
+                      <span class="tag">E4 个性化简称/语音错字</span>
+                    </div>
+                  </td>
+                  <td>直接对应社交软件中的真实输入习惯（一句话拆成多条发、语音转文字同音错字、老用户极简省略参数）。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>二、不合理组合过滤与双目标组合采样模型</h2>
+          <p>参考 <em>Pragmatically Appropriate Diversity (arXiv:2304.02812)</em>，并非所有交叉组合在现实对话中都成立。采样前先用 <strong>7 条互斥规则（Forbidden Pairs）</strong> 过滤掉不合理的组合：</p>
+          <ul>
+            <li><code>上游Agent转述 (A3) × 抱怨卡顿/间接暗示 (C3)</code>：上游个人 Agent 已做结构化压缩，不会带情绪吐槽；</li>
+            <li><code>上游Agent转述 (A3) × 顺带闲聊/不着急 (D3)</code> 与 <code>A3 × 个性化简称/语音错字 (E4)</code>：AI 转述语料无伴随闲聊与语音转写错字；</li>
+            <li><code>3GPP表单卡片 (A2) × 抱怨卡顿 (C3)</code>、<code>A2 × 顺带闲聊 (D3)</code>、<code>A2 × 分多条发 (E3)</code>、<code>A2 × 语音错字 (E4)</code>：标准八字段 JSON 卡片不承载情绪闲聊或分多条发送；</li>
+            <li><code>首次使用 (B1) × 信息不全/省略习惯项 (E2)</code> 在<strong>单轮直通正例</strong>中禁止（仅允许在首次使用需要追问或拒猜的边界题中合法出现，此处作为条件约束而非全局剔除）。</li>
+          </ul>
+
+          <h3>双目标组合权重与覆盖算式</h3>
+          <p>对任意有效五维组合 \(\mathbf{x} = (x_A, x_B, x_C, x_D, x_E) \in \mathcal{V}\)，定义其综合热点得分与覆盖目标：</p>
+          $$
+          W(\mathbf{x}) = \prod_{k \in \{A,B,C,D,E\}} p_k(x_k) \cdot \psi_{\text{synergy}}(\mathbf{x}), \qquad
+          \text{Cov}_{2}(\mathcal{S}) = \frac{|\mathcal{P}_{\text{hit}}(\mathcal{S})|}{|\mathcal{P}_{\text{valid}}|} = 100\%
+          $$
+          <p>符号解释如下：</p>
+          <ul>
+            <li>\(\mathcal{V}\)：过滤不合理组合后的有效五维路径集合；</li>
+            <li>\(p_k(x_k)\)：第 \(k\) 个维度上取值 \(x_k\) 的先验边缘权重；</li>
+            <li>\(\psi_{\text{synergy}}(\mathbf{x})\)：高频协同加成因子（如 <code>人类直发 + 长期常用 + 省略习惯项</code>、<code>着急催促 + 分多条发</code> 赋予 \(>1\) 的真实协同权重）；</li>
+            <li>\(\mathcal{P}_{\text{valid}}\) 与 \(\mathcal{P}_{\text{hit}}(\mathcal{S})\)：有效两两组合（2-way）全集与当前评测集 \(\mathcal{S}\) 命中的组合集合。</li>
+          </ul>
+
+          <div class="callout">
+            <strong>两阶段预算分配（以 20 人集 \(N = 200\) 题为例）</strong>：第一阶段用贪心覆盖算法选出约 \(45\text{–}60\) 道题（占 ~30%），保证所有有效两两组合 \(\text{Cov}_2 = 100\%\)，用最少题量把少见场景的盲区全部兜住；第二阶段将剩余约 \(140\text{–}155\) 道题（占 ~70%）按 \(W(\mathbf{x})\) 集中投放到高频热点路径，确保主力高频场景测深测透。
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL 2 -->
+    <section id="panel-2" role="tabpanel" aria-labelledby="tab-btn-2" hidden="until-found">
+      <div class="panel-inner">
+        <article class="card">
+          <h2>交互式二维表达覆盖与热点矩阵（模拟 200 题预算）</h2>
+          <p>在下方任意选择横纵两个表达维度，实时查看所有两两组合的<strong>不合理组合（斜纹灰）</strong>、<strong>200 题预算下的预期题量</strong>与<strong>高频热点 / 常规 / 少见保底</strong>分层；点击任意有效格子可预览该组合在联接 Agent 场景下的典型话术。</p>
+          <div class="controls">
+            <label class="control-field" for="axis-y">行维度（Y 轴）：
+              <select id="axis-y" data-lavish-ui="true"></select>
+            </label>
+            <label class="control-field" for="axis-x">列维度（X 轴）：
+              <select id="axis-x" data-lavish-ui="true"></select>
+            </label>
+            <span class="header-meta" id="matrix-stats" aria-live="polite"></span>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-matrix">
+            <table class="matrix-table" id="matrix-table">
+              <caption id="cap-matrix">表 2：任意两维交叉覆盖与预期题量热力矩阵</caption>
+            </table>
+          </div>
+          <div class="detail-box" id="cell-detail" aria-live="polite">
+            <p><strong>点击上方矩阵中任意有效单元格</strong>，查看该二维组合的有效路径数、热点占比及联接 Agent 样例话术。</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>多维组合热点路径（高频热点与少见场景保底对照）</h2>
+          <div class="controls" role="group" aria-label="路径分层筛选">
+            <button type="button" class="filter-btn" aria-pressed="true" data-filter="all" data-lavish-ui="true">全部 Top 20</button>
+            <button type="button" class="filter-btn" aria-pressed="false" data-filter="hotspot" data-lavish-ui="true">高频热点（主攻 ~70%）</button>
+            <button type="button" class="filter-btn" aria-pressed="false" data-filter="rare" data-lavish-ui="true">少见场景（保底覆盖 ~30%）</button>
+          </div>
+          <div class="path-list" id="path-list"></div>
+          <div class="detail-box" id="path-detail" aria-live="polite">
+            <p><strong>点击上方任意五维组合路径</strong>，查看对应的联接 Agent 具体话术示例与预期占比。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL 3 -->
+    <section id="panel-3" role="tabpanel" aria-labelledby="tab-btn-3" hidden="until-found">
+      <div class="panel-inner">
+        <article class="card">
+          <h2>一、实证学术文献调研（来源：arXiv 实时检索）</h2>
+          <p>以下文献均通过 <code>literature-search-arxiv</code> 检索核实，为本方法论的分类归纳、不合理组合过滤与间接表达设计提供实证依据：</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-papers">
+            <table>
+              <caption id="cap-papers">表 3：意图表达建模参考论文与落地启发</caption>
+              <thead>
+                <tr>
+                  <th scope="col">论文与真实链接</th>
+                  <th scope="col">核心工作</th>
+                  <th scope="col">对联接 Agent 表达表征的落地启发</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Using LLMs to Generate, Validate, and Apply User Intent Taxonomies<br/><a href="https://arxiv.org/abs/2309.13063" target="_blank" rel="noopener">arXiv:2309.13063</a> (2023)</th>
+                  <td>提出用 LLM 从大规模真实交互日志中自底向上生成、验证并迭代用户意图分类体系，替代纯人工拍脑袋定类目。</td>
+                  <td>支持“先立理论独立维度，再用真实社交/客服语料反向校验补漏”的双闭环路线。</td>
+                </tr>
+                <tr>
+                  <th scope="row">Pragmatically Appropriate Diversity for Dialogue Evaluation<br/><a href="https://arxiv.org/abs/2304.02812" target="_blank" rel="noopener">arXiv:2304.02812</a> (2023)</th>
+                  <td>指出对话多样性必须受底层言语行为（Speech Act）语用约束，盲目追求全组合会产生大量语用失真样本。</td>
+                  <td>直接支撑五个维度中的<strong>不合理组合过滤规则（Forbidden Pairs）</strong>，只对有效组合空间计算覆盖率。</td>
+                </tr>
+                <tr>
+                  <th scope="row">Making Task-Oriented Dialogue Datasets More Natural by Synthetically Generating Indirect User Requests<br/><a href="https://arxiv.org/abs/2406.07794" target="_blank" rel="noopener">arXiv:2406.07794</a> (2024)</th>
+                  <td>系统研究任务型对话中的间接用户请求（IUR，如“屋里好冷”替代“调高温度”），弥补传统评测集直白命令腔。</td>
+                  <td>纳入“沟通方式与态度”维度的 <code>抱怨卡顿/间接暗示</code> 情况，重点测试用户只说卡顿烦恼不直说“开保障”的理解能力。</td>
+                </tr>
+                <tr>
+                  <th scope="row">XYBench: Can LLMs Respond Pragmatically to Queries with Misconceptions?<br/><a href="https://arxiv.org/abs/2609.06842" target="_blank" rel="noopener">arXiv:2609.06842</a> (2026)</th>
+                  <td>评测非专家用户带着错误前提提问（XY-Problem）时，模型能否识别误解并给出语用恰当的纠偏回应。</td>
+                  <td>纳入“沟通方式与态度”维度的 <code>带着误解提问/纠正</code> 情况（如误以为切 4G 更稳、误把非 VIP 限速当基站问题）。</td>
+                </tr>
+                <tr>
+                  <th scope="row">WildChat: 1M ChatGPT Interaction Logs in the Wild<br/><a href="https://arxiv.org/abs/2405.01470" target="_blank" rel="noopener">arXiv:2405.01470</a> (2024)</th>
+                  <td>公开 100 万条真实世界用户与大模型的自由对话日志，呈现真实意图表达“少数高频集中 + 大量少见分散”的分布特征。</td>
+                  <td>验证“70% 高频热点主攻 + 30% 少见场景保底”的现实合理性，同时为上游 Agent 转述与人类自由提问提供风格参照。</td>
+                </tr>
+                <tr>
+                  <th scope="row">Single- vs. Dual-Prompt Dialogue Generation with LLMs<br/><a href="https://arxiv.org/abs/2502.18650" target="_blank" rel="noopener">arXiv:2502.18650</a> (ACL 2025 GEM²)</th>
+                  <td>实证表明双 Agent 隔离对话生成的拟真度胜率较单 Prompt 高 2–10 倍。</td>
+                  <td>巩固当前 Stage A 双 Agent 隔离生成架构，并延展到社交分多条发送与群聊转发语境的拟真渲染。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>二、社交软件与真实口语开源语料调研（跳出单一评测集）</h2>
+          <p>除学术任务型 Benchmark 外，盘点了 6 个源自真实社交软件、论坛与客服平台的开源对话语料，提炼出可直接反哺联接 Agent 表达丰富度的真实语言特征：</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-corpora">
+            <table>
+              <caption id="cap-corpora">表 4：社交软件与真实客服开源语料风格提炼</caption>
+              <thead>
+                <tr>
+                  <th scope="col">开源数据集</th>
+                  <th scope="col">采集来源</th>
+                  <th scope="col">真实口语表达特征</th>
+                  <th scope="col">如何反哺本评测集</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">JDDC / JDDC 2.0<br/><a href="https://arxiv.org/abs/1911.09969" target="_blank" rel="noopener">arXiv:1911.09969</a> · <a href="https://arxiv.org/abs/2109.12913" target="_blank" rel="noopener">2109.12913</a></th>
+                  <td>京东真实电商客服（百万级中文多轮）</td>
+                  <td><strong>分多条连续发送</strong>（一句话拆成 3 条发）、<strong>先抱怨后提诉求</strong>、口语催促、查询改写与上下文指代。</td>
+                  <td>直接提炼为高频表达模板：分多条碎片输入（<code>E3</code>）、先吐槽卡顿再提时段（<code>C3+D2</code>）。</td>
+                </tr>
+                <tr>
+                  <th scope="row">LCCC（清华 CoAI）<br/><code>thu-coai/lccc</code></th>
+                  <td>新浪微博大规模清洗中文口语对话</td>
+                  <td>极短句、省主语/省宾语、网络简称与非正式时间说法（“等会儿”“晚点”“老地方”）。</td>
+                  <td>校准长期常用用户（<code>B3</code>）的极简口令风格，避免大模型生成过度完整的“书面客服句”。</td>
+                </tr>
+                <tr>
+                  <th scope="row">NaturalConv（腾讯 AI Lab）<br/><a href="https://arxiv.org/abs/2103.02548" target="_blank" rel="noopener">arXiv:2103.02548</a></th>
+                  <td>中文主题驱动自然多轮对话（40 万句）</td>
+                  <td>自然寒暄、话题顺滑切换、半闲聊中顺嘴带出真实需求（与 C4/C5 闲聊拉回高度吻合）。</td>
+                  <td>丰富 <code>D3 顺带闲聊/不着急</code> 与中途跑题拉回的自然过渡语料，去除生硬转折词。</td>
+                </tr>
+                <tr>
+                  <th scope="row">Douban Conversation Corpus</th>
+                  <td>豆瓣小组多轮论坛讨论</td>
+                  <td>带背景铺垫的长句、引用他人说法/转发片段、带条件权衡的复合讨论。</td>
+                  <td>支撑 <code>A4 社交/群聊转发片段</code>（如“群里刚说今晚 8 点改钉钉了，帮我保一下”）。</td>
+                </tr>
+                <tr>
+                  <th scope="row">Weibo STC</th>
+                  <td>新浪微博短文本交互</td>
+                  <td>强情绪化短句、反问试探、高频同音错别字与语音输入误差。</td>
+                  <td>校准 <code>E4 个性化简称/语音错字</code>（将错别字从仅限应用名扩展到常见同音语音误识）。</td>
+                </tr>
+                <tr>
+                  <th scope="row">WildChat / LMSYS-Chat-1M</th>
+                  <td>真实用户野外 AI 交互日志</td>
+                  <td>人机协作中的指令式压缩、复制粘贴上下文、偏 AI 化结构摘要输入。</td>
+                  <td>校准 <code>A3 上游Agent转述摘要</code> 的语言风格（条目化、客观第三人称、可能带信息压缩损失）。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-alert">
+            <strong>使用红线</strong>：社交开源语料仅用于<strong>提炼语言学特征与高频表达风格范例（Few-shot Style Bank）</strong>，不直接拷贝原始外部文本，确保 100% 契合移动网络体验保障业务且无隐私或版权风险。
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL 4 -->
+    <section id="panel-4" role="tabpanel" aria-labelledby="tab-btn-4" hidden="until-found">
+      <div class="panel-inner">
+        <article class="card">
+          <h2>待确认后的工程落地蓝图（第二阶段实施清单）</h2>
+          <p>待确认上述五个表达维度、不合理组合过滤规则、70%/30% 热点策略与社交语料风格库后，在当前分支 <code>feat/issue-2-expression-coverage</code> 按以下 4 个模块落地：</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-roadmap">
+            <table>
+              <caption id="cap-roadmap">表 5：管线改造与 EvalBench Studio 可视化落地清单</caption>
+              <thead>
+                <tr>
+                  <th scope="col">阶段</th>
+                  <th scope="col">目标文件</th>
+                  <th scope="col">具体改造内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">1. 配置化表征</th>
+                  <td><code>configs/expression_space.json</code>（新增）</td>
+                  <td>沉淀 5 个表达维度、18 种细分情况、7 条互斥过滤规则、先验热点权重、协同加成及从社交语料提炼的高频风格范例库（含上游 Agent 转述、群聊转发、分多条输入）。</td>
+                </tr>
+                <tr>
+                  <th scope="row">2. 组合采样引擎</th>
+                  <td><code>src/pipeline/expression_space.py</code>（新增）<br/><code>src/pipeline/task_allocator.py</code></td>
+                  <td>实现有效组合空间生成、贪心两两组合（2-way）100% 保底覆盖算法 + 剩余预算按热点权重加权分配；给每道 Stage B 考题写入 <code>expression_vector</code>（五维坐标）与 <code>hotspot_tier</code>（<code>hotspot</code> / <code>regular</code> / <code>rare_coverage</code>）。</td>
+                </tr>
+                <tr>
+                  <th scope="row">3. 渲染与质检门禁</th>
+                  <td><code>src/pipeline/probe_builder.py</code><br/><code>src/pipeline/prompts/dialogue_prompts.py</code><br/><code>src/pipeline/qc_gate.py</code></td>
+                  <td>接入上游 Agent 转述（第三人称压缩摘要）与社交转发片段的渲染规范；在 <code>qc_gate.py</code> 增加两两组合覆盖率统计（<code>pairwise_coverage_rate</code>）、热点占比统计与不合理组合零违规校验。</td>
+                </tr>
+                <tr>
+                  <th scope="row">4. Studio 多维可视化</th>
+                  <td><code>src/web/services/run_service.py</code><br/><code>frontend/src/pages/CoverageAndDimensionsPage.tsx</code></td>
+                  <td>在 Studio 覆盖分析页新增「意图表达多维覆盖」区块：支持任意两维切换的二维热力矩阵（斜纹灰标不合理组合、红框标盲区、点击格子一键跳转筛选对应样本）+ 多维热点路径排行 + 两两覆盖率 KPI。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const AXES = {
+      A: {
+        name: "A. 上游入口来源",
+        vals: [
+          { id: "A1", label: "人类直发(IM/口语)", w: 0.48 },
+          { id: "A2", label: "3GPP半结构化表单", w: 0.24 },
+          { id: "A3", label: "上游Agent转述摘要", w: 0.18 },
+          { id: "A4", label: "社交/群聊转发片段", w: 0.10 }
+        ]
+      },
+      B: {
+        name: "B. 历史熟悉度",
+        vals: [
+          { id: "B1", label: "首次使用(无历史)", w: 0.30 },
+          { id: "B2", label: "刚用过几次(1-2次)", w: 0.25 },
+          { id: "B3", label: "长期常用(≥3次)", w: 0.45 }
+        ]
+      },
+      C: {
+        name: "C. 沟通方式与态度",
+        vals: [
+          { id: "C1", label: "直接提需求", w: 0.46 },
+          { id: "C2", label: "礼貌询问/商量", w: 0.22 },
+          { id: "C3", label: "抱怨卡顿/间接暗示", w: 0.20 },
+          { id: "C4", label: "带着误解提问/纠正", w: 0.12 }
+        ]
+      },
+      D: {
+        name: "D. 场景紧迫度",
+        vals: [
+          { id: "D1", label: "常规提前预约", w: 0.50 },
+          { id: "D2", label: "正在发生/着急催促", w: 0.35 },
+          { id: "D3", label: "顺带闲聊/不着急", w: 0.15 }
+        ]
+      },
+      E: {
+        name: "E. 表达完整度与口语噪声",
+        vals: [
+          { id: "E1", label: "信息完整规范", w: 0.34 },
+          { id: "E2", label: "信息不全/省略习惯项", w: 0.36 },
+          { id: "E3", label: "分多条发/中途改口", w: 0.16 },
+          { id: "E4", label: "个性化简称/语音错字", w: 0.14 }
+        ]
+      }
+    };
+
+    const FORBIDDEN_PAIRS = [
+      ["A3", "C3"], ["A3", "D3"], ["A3", "E4"],
+      ["A2", "C3"], ["A2", "D3"], ["A2", "E3"], ["A2", "E4"]
+    ];
+
+    function isForbiddenPair(v1, v2) {
+      return FORBIDDEN_PAIRS.some(([x, y]) => (x === v1 && y === v2) || (x === v2 && y === v1));
+    }
+
+    function isComboValid(c) {
+      const ids = [c.A.id, c.B.id, c.C.id, c.D.id, c.E.id];
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+          if (isForbiddenPair(ids[i], ids[j])) return false;
+        }
+      }
+      return true;
+    }
+
+    function synergyFactor(c) {
+      let s = 1.0;
+      if (c.A.id === "A1" && c.B.id === "B3" && c.E.id === "E2") s *= 1.8;
+      if (c.A.id === "A1" && c.D.id === "D2" && c.E.id === "E3") s *= 1.4;
+      if (c.A.id === "A3" && c.C.id === "C1" && c.E.id === "E1") s *= 1.6;
+      if (c.A.id === "A2" && c.C.id === "C1") s *= 1.5;
+      if (c.B.id === "B1" && c.E.id === "E2") s *= 0.65;
+      return s;
+    }
+
+    function buildExample(c) {
+      if (c.A.id === "A3") {
+        return `【上游个人Agent转述】用户将于今晚 20:00-21:30 在常驻会议室开展视频会议，需开启网络体验保障（${c.B.id === "B3" ? "沿用其历史高频配置" : "要求720P高清、时延不超过50ms"}）。`;
+      }
+      if (c.A.id === "A2") {
+        return `{"Intent ID":"UE_EXP_01","Object":"${c.B.id === "B3" ? "腾会·视频会议" : "腾讯会议·视频会议"}","Constraint":"今天 20:00-21:00；会议室","target":"${c.E.id === "E2" ? "按常用规格保障" : "720P高清；时延不超过50毫秒"}"}`;
+      }
+      if (c.A.id === "A4") {
+        return `【群聊转发】“@所有人 今晚8点复盘改到钉钉了，大家提前测试下网络”——刚群里通知的，帮我把这个会保一下${c.B.id === "B3" ? "，照老规矩" : ""}。`;
+      }
+      if (c.C.id === "C3") {
+        return "唉，待会8点还要在书房开直播，最近晚高峰老转圈掉帧，观众都在刷卡，真头疼。";
+      }
+      if (c.C.id === "C4") {
+        return "我不是直接关5G切4G就稳了吗？算了还是帮我保下今晚8点抖音推流，别卡顿。";
+      }
+      if (c.E.id === "E3") {
+        return "[消息1] 救命马上要开会了 [消息2] 腾讯会议 19点半到21点 [消息3] 就在三楼会议室，别卡就行！";
+      }
+      if (c.E.id === "E4") {
+        return `晚八点帮我保下腾迅会义${c.B.id === "B3" ? "，老样子" : "，720p 50ms内"}，抓紧安排上。`;
+      }
+      if (c.B.id === "B3" && c.E.id === "E2") {
+        return "今晚8点到9点半，会议室，腾会按老样子保一下。";
+      }
+      return "请问今晚8点到9点半我要用腾讯会议开视频会，画质720P高清、时延不超过50毫秒，麻烦帮我开启保障。";
+    }
+
+    // Generate valid 5D space and compute 200-sample budget weights
+    const ALL_VALID = [];
+    for (const a of AXES.A.vals)
+      for (const b of AXES.B.vals)
+        for (const c of AXES.C.vals)
+          for (const d of AXES.D.vals)
+            for (const e of AXES.E.vals) {
+              const combo = { A: a, B: b, C: c, D: d, E: e };
+              if (isComboValid(combo)) {
+                combo.rawW = a.w * b.w * c.w * d.w * e.w * synergyFactor(combo);
+                ALL_VALID.push(combo);
+              }
+            }
+    const sumW = ALL_VALID.reduce((acc, x) => acc + x.rawW, 0);
+    ALL_VALID.forEach((x) => {
+      x.prob = x.rawW / sumW;
+      x.expected200 = x.prob * 200;
+    });
+    ALL_VALID.sort((a, b) => b.prob - a.prob);
+    let cum = 0;
+    ALL_VALID.forEach((x) => {
+      cum += x.prob;
+      x.tier = cum <= 0.70 ? "hotspot" : "rare";
+    });
+    document.getElementById("kpi-valid").textContent = String(ALL_VALID.length);
+
+    // Safe DOM helper
+    function el(tag, props = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (k === "className") node.className = v;
+        else if (k === "textContent") node.textContent = v;
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+        else node.setAttribute(k, v);
+      }
+      for (const ch of children) {
+        if (ch != null) node.append(typeof ch === "string" ? document.createTextNode(ch) : ch);
+      }
+      return node;
+    }
+
+    // Accessible Tabs with arrow-key navigation & hidden="until-found" beforematch sync
+    const tablist = document.getElementById("main-tablist");
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    const panels = tabs.map((t) => document.getElementById(t.dataset.panel));
+
+    function selectTab(targetTab, focusTab = false) {
+      tabs.forEach((t, idx) => {
+        const selected = t === targetTab;
+        t.setAttribute("aria-selected", String(selected));
+        t.tabIndex = selected ? 0 : -1;
+        const p = panels[idx];
+        if (selected) {
+          p.removeAttribute("hidden");
+          p.tabIndex = 0;
+        } else {
+          p.setAttribute("hidden", "until-found");
+          p.removeAttribute("tabindex");
+        }
+      });
+      targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (focusTab) targetTab.focus();
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", (ev) => {
+        let next = null;
+        if (ev.key === "ArrowRight") next = tabs[(idx + 1) % tabs.length];
+        else if (ev.key === "ArrowLeft") next = tabs[(idx - 1 + tabs.length) % tabs.length];
+        else if (ev.key === "Home") next = tabs[0];
+        else if (ev.key === "End") next = tabs[tabs.length - 1];
+        if (next) {
+          ev.preventDefault();
+          selectTab(next, true);
+        }
+      });
+    });
+
+    panels.forEach((panel, idx) => {
+      panel.addEventListener("beforematch", () => selectTab(tabs[idx]));
+    });
+
+    // Theme toggle (Enterprise Red <-> Clean Paper)
+    const themeBtn = document.getElementById("theme-btn");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const isRed = root.getAttribute("data-theme") === "enterprise-red";
+      root.setAttribute("data-theme", isRed ? "clean-paper" : "enterprise-red");
+      themeBtn.textContent = isRed ? "切换：研发红灰风" : "切换：纯白打印风";
+    });
+
+    // 2D Matrix Controls & Safe DOM Rendering
+    const sy = document.getElementById("axis-y");
+    const sx = document.getElementById("axis-x");
+    Object.entries(AXES).forEach(([k, ax]) => {
+      sy.add(new Option(ax.name, k));
+      sx.add(new Option(ax.name, k));
+    });
+    sy.value = "A";
+    sx.value = "C";
+    sy.addEventListener("change", renderMatrix);
+    sx.addEventListener("change", renderMatrix);
+
+    let activeCellKey = null;
+
+    function renderMatrix() {
+      const ky = sy.value;
+      const kx = sx.value;
+      const tbl = document.getElementById("matrix-table");
+      tbl.replaceChildren(el("caption", { id: "cap-matrix", textContent: "表 2：任意两维交叉覆盖与预期题量热力矩阵" }));
+
+      if (ky === kx) {
+        const tbody = el("tbody", {}, el("tr", {}, el("td", { style: "padding:14px;", textContent: "请选择两个不同的表达维度进行二维交叉查看。" })));
+        tbl.append(tbody);
+        document.getElementById("matrix-stats").textContent = "";
+        return;
+      }
+
+      const ay = AXES[ky], ax = AXES[kx];
+      let validCells = 0, forbidCells = 0, maxExp = 0;
+      const grid = {};
+      for (const vy of ay.vals) {
+        for (const vx of ax.vals) {
+          const key = `${vy.id}|${vx.id}`;
+          const matched = ALL_VALID.filter((c) => c[ky].id === vy.id && c[kx].id === vx.id);
+          const exp = matched.reduce((s, x) => s + x.expected200, 0);
+          grid[key] = { matched, exp, forbid: isForbiddenPair(vy.id, vx.id) };
+          if (grid[key].forbid) forbidCells++;
+          else { validCells++; if (exp > maxExp) maxExp = exp; }
+        }
+      }
+
+      document.getElementById("matrix-stats").textContent =
+        `当前视图：${validCells} 个有效交叉格（两两覆盖目标 100%） · ${forbidCells} 个不合理组合格`;
+
+      const headRow = el("tr", {}, el("th", { scope: "col", textContent: `${ay.name} \\ ${ax.name}` }));
+      ax.vals.forEach((v) => headRow.append(el("th", { scope: "col", textContent: v.label })));
+      tbl.append(el("thead", {}, headRow));
+
+      const tbody = el("tbody");
+      for (const vy of ay.vals) {
+        const tr = el("tr", {}, el("th", { scope: "row", textContent: vy.label }));
+        for (const vx of ax.vals) {
+          const key = `${vy.id}|${vx.id}`;
+          const cell = grid[key];
+          const td = el("td");
+          if (cell.forbid) {
+            td.append(el("div", { className: "matrix-forbid", textContent: "× 不合理组合" }));
+          } else {
+            const intensity = maxExp > 0 ? cell.exp / maxExp : 0;
+            const tintPct = Math.round(5 + intensity * 26);
+            const tierLabel = intensity >= 0.45 ? "高频热点" : (intensity >= 0.18 ? "常规" : "少见保底");
+            const btn = el(
+              "button",
+              {
+                type: "button",
+                className: "matrix-cell-btn",
+                "aria-pressed": String(activeCellKey === key),
+                "data-lavish-ui": "true",
+                style: `--cell-bg: color-mix(in oklab, var(--accent) ${tintPct}%, var(--surface));`,
+                onClick: () => {
+                  activeCellKey = key;
+                  tbl.querySelectorAll(".matrix-cell-btn").forEach((b) => b.setAttribute("aria-pressed", "false"));
+                  btn.setAttribute("aria-pressed", "true");
+                  showCellDetail(ky, vy.id, kx, vx.id);
+                }
+              },
+              el("strong", { textContent: `~${cell.exp.toFixed(1)} 题` }),
+              el("span", { className: "cell-sub", textContent: `${tierLabel} · ${cell.matched.length}条路径` })
+            );
+            td.append(btn);
+          }
+          tr.append(td);
+        }
+        tbody.append(tr);
+      }
+      tbl.append(tbody);
+    }
+
+    function showCellDetail(ky, vyId, kx, vxId) {
+      const matched = ALL_VALID.filter((c) => c[ky].id === vyId && c[kx].id === vxId);
+      const top = matched[0];
+      const exp = matched.reduce((s, x) => s + x.expected200, 0);
+      const box = document.getElementById("cell-detail");
+      if (!top) return;
+      box.replaceChildren(
+        el("p", {},
+          el("strong", { textContent: "选中组合：" }),
+          el("code", { textContent: top[ky].label }), " × ", el("code", { textContent: top[kx].label }),
+          " ｜ 有效五维路径 ", el("strong", { textContent: String(matched.length) }),
+          " 条 ｜ 200 题预期分配 ", el("strong", { textContent: `~${exp.toFixed(1)} 题` }),
+          `（占比 ${(exp / 2).toFixed(1)}%）`
+        ),
+        el("p", {},
+          el("strong", { textContent: "该格内最高频典型路径：" }),
+          `${top.A.label} → ${top.B.label} → ${top.C.label} → ${top.D.label} → ${top.E.label}`
+        ),
+        el("p", {},
+          el("strong", { textContent: "联接 Agent 样例话术：" }),
+          el("code", { textContent: buildExample(top) })
+        )
+      );
+    }
+
+    // Multi-dimension path list
+    let currentPathFilter = "all";
+    let activePathIdx = null;
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentPathFilter = btn.dataset.filter;
+        filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        renderPaths();
+      });
+    });
+
+    function renderPaths() {
+      const list = document.getElementById("path-list");
+      let pool = ALL_VALID;
+      if (currentPathFilter === "hotspot") pool = ALL_VALID.filter((x) => x.tier === "hotspot").slice(0, 20);
+      else if (currentPathFilter === "rare") pool = ALL_VALID.filter((x) => x.tier === "rare").slice(0, 20);
+      else pool = ALL_VALID.slice(0, 20);
+
+      const maxP = ALL_VALID[0].prob;
+      const rows = pool.map((x, idx) => {
+        const pct = Math.round((x.prob / maxP) * 100);
+        const globalIdx = ALL_VALID.indexOf(x);
+        const isHot = x.tier === "hotspot";
+        const rowBtn = el(
+          "button",
+          {
+            type: "button",
+            className: "path-row",
+            "aria-pressed": String(activePathIdx === globalIdx),
+            "data-lavish-ui": "true",
+            onClick: () => {
+              activePathIdx = globalIdx;
+              list.querySelectorAll(".path-row").forEach((r) => r.setAttribute("aria-pressed", "false"));
+              rowBtn.setAttribute("aria-pressed", "true");
+              showPathDetail(globalIdx);
+            }
+          },
+          el("span", {}, `#${idx + 1} `, el("span", { className: `tag ${isHot ? "tag-hot" : "tag-rare"}`, textContent: isHot ? "高频热点" : "少见保底" })),
+          el("span", { textContent: `${x.A.label} → ${x.B.label} → ${x.C.label} → ${x.D.label} → ${x.E.label}` }),
+          el("div", { className: "bar-track", "aria-hidden": "true" }, el("div", { className: "bar-fill", style: `inline-size:${pct}%` })),
+          el("strong", { style: "text-align:end;", textContent: `~${x.expected200.toFixed(1)} 题` })
+        );
+        return rowBtn;
+      });
+      list.replaceChildren(...rows);
+    }
+
+    function showPathDetail(idx) {
+      const x = ALL_VALID[idx];
+      const box = document.getElementById("path-detail");
+      box.replaceChildren(
+        el("p", {},
+          el("strong", { textContent: "五维组合路径：" }),
+          `${x.A.label} → ${x.B.label} → ${x.C.label} → ${x.D.label} → ${x.E.label}（${x.tier === "hotspot" ? "高频热点主攻" : "少见场景两两覆盖保底"}）`
+        ),
+        el("p", {},
+          el("strong", { textContent: "200 题预期占比：" }),
+          `${(x.prob * 100).toFixed(2)}%（约 ${x.expected200.toFixed(1)} 题）`
+        ),
+        el("p", {},
+          el("strong", { textContent: "典型话术示例：" }),
+          el("code", { textContent: buildExample(x) })
+        )
+      );
+    }
+
+    renderMatrix();
+    renderPaths();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+Notified user to review arXiv API terms at https://info.arxiv.org/help/api/index.html and verify individual paper licenses.
+Timestamp: 2026-12-13T11:08:00+08:00
