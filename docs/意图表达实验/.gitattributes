@@ -1,0 +1,5 @@
+# Keep archived evidence byte-identical across platforms for SHA-256 verification.
+*.json -text
+*.csv -text
+*.html -text
+*.cjs -text

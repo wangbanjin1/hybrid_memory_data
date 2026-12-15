@@ -1,0 +1,48 @@
+{
+  "mode": "closed",
+  "sample": [
+    "MobileCS-0007",
+    "MobileCS-0013",
+    "CSDS-0026",
+    "BQ-0011",
+    "CSDS-0085",
+    "BQ-0010"
+  ],
+  "requested_model": "qwen3.8-flash",
+  "status": 200,
+  "id": "chatcmpl-6c6555e3-9fda-97b6-8e73-9ff0a71ed59f",
+  "request_id": "6c6555e3-9fda-97b6-8e73-9ff0a71ed59f",
+  "model": "qwen3.8-flash",
+  "usage": {
+    "prompt_tokens": 388,
+    "completion_tokens": 37,
+    "total_tokens": 425,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 388
+    },
+    "completion_tokens_details": {
+      "text_tokens": 37
+    }
+  },
+  "date": "Tue, 15 Dec 2026 12:03:47 GMT",
+  "local": {
+    "calls_by_model": {
+      "qwen3.8-flash": 1
+    },
+    "prompt_tokens": 388,
+    "completion_tokens": 37,
+    "cache_hits": 0,
+    "retries": 0,
+    "errors": 0,
+    "estimated_cost_rmb": 0.000249
+  },
+  "output": {
+    "1": "PQ",
+    "2": "AP",
+    "3": "C",
+    "4": "C",
+    "5": "C",
+    "6": "Q"
+  }
+}

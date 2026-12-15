@@ -1,0 +1,623 @@
+﻿请求编号,语料,父类,待核特征,原文证据,原文
+MobileCS-0058,MobileCS,私有叫法,指代模糊,大西瓜那个流量那个,唉我看一下咱们那个那个大西瓜那个流量那个｜它是怎么_是常年的还是就几个月呀
+MobileCS-0515,MobileCS,局部模糊,模糊指代,这个资费,喂你好｜嗯你麻烦麻烦你这唉这个资费改一下
+MobileCS-0325,MobileCS,句法组织,口语填充与停顿,喂，你好｜我的那个流量开，的，通了没,喂，你好｜我的那个流量开，的，通了没
+BQ-0164,BQ,时间构成,时间精确陈述,22日下午6点18分已存入,22日下午6点18分已存入，为什么不扣呢？
+CSDS-0472,CSDS,局部模糊,模糊指代,我的东西,我的东西｜今天能送到吗
+CSDS-0890,CSDS,标准用词与句法,具体说明对象和操作,我有一桶油是匿名评论的改成实名评论谢谢,我想改下匿名评论｜我有一桶油是匿名评论的改成实名评论谢谢
+MobileCS-0307,MobileCS,边界表达,电话开场问候,喂你好,喂你好我是嗯嗯我是咱们洛南呃陕西的嗯人现在在北京我我我我想我问一下我这个00000这个号这个手机给我说我我我就是那个那个什么就是说我给你说呢就说它那个积分兑换呃是现在兑换多少你给我
+MobileCS-0307,MobileCS,句法组织,填充词与犹豫标记,我是嗯嗯我是,喂你好我是嗯嗯我是咱们洛南呃陕西的嗯人现在在北京我我我我想我问一下我这个00000这个号这个手机给我说我我我就是那个那个什么就是说我给你说呢就说它那个积分兑换呃是现在兑换多少你给我
+MobileCS-0307,MobileCS,私有叫法,地域身份说明,咱们洛南呃陕西的嗯人现在在北京,喂你好我是嗯嗯我是咱们洛南呃陕西的嗯人现在在北京我我我我想我问一下我这个00000这个号这个手机给我说我我我就是那个那个什么就是说我给你说呢就说它那个积分兑换呃是现在兑换多少你给我
+MobileCS-0307,MobileCS,句法组织,重复与自我修正,我我我我想我问一下,喂你好我是嗯嗯我是咱们洛南呃陕西的嗯人现在在北京我我我我想我问一下我这个00000这个号这个手机给我说我我我就是那个那个什么就是说我给你说呢就说它那个积分兑换呃是现在兑换多少你给我
+MobileCS-0307,MobileCS,局部模糊,数字占位与指代不清,我这个00000这个号这个手机,喂你好我是嗯嗯我是咱们洛南呃陕西的嗯人现在在北京我我我我想我问一下我这个00000这个号这个手机给我说我我我就是那个那个什么就是说我给你说呢就说它那个积分兑换呃是现在兑换多少你给我
+MobileCS-0307,MobileCS,句法组织,冗余重复表达,我我我就是那个那个什么就是说我给你说呢就说它那个积分兑换,喂你好我是嗯嗯我是咱们洛南呃陕西的嗯人现在在北京我我我我想我问一下我这个00000这个号这个手机给我说我我我就是那个那个什么就是说我给你说呢就说它那个积分兑换呃是现在兑换多少你给我
+IndirectRequests-0088,IndirectRequests,语言变体,英文表达需求,I need to stay connected to my social media accounts,I need to stay connected to my social media accounts and don't want to use up all my mobile data.
+IndirectRequests-0088,IndirectRequests,语言变体,否定意愿表达,don't want to use up all my mobile data,I need to stay connected to my social media accounts and don't want to use up all my mobile data.
+MobileCS-0258,MobileCS,边界表达,电话开场与请求,喂你好那个帮我改一下套改一下套餐,喂你好那个帮我改一下套改一下套餐
+MobileCS-0258,MobileCS,句法组织,口误重复修正,改一下套改一下套餐,喂你好那个帮我改一下套改一下套餐
+ClarifyBench-0033,ClarifyBench,语言变体,英文描述观察,I've noticed that some of my car doors are slightly ajar,I've noticed that some of my car doors are slightly ajar while others seem to be securely locked. Would you be able to verify and make sure all doors are properly locked for safety?
+ClarifyBench-0033,ClarifyBench,语用方式,礼貌请求验证,Would you be able to verify and make sure all doors are properly locked for safety?,I've noticed that some of my car doors are slightly ajar while others seem to be securely locked. Would you be able to verify and make sure all doors are properly locked for safety?
+MobileCS-0584,MobileCS,边界表达,电话开场与填充,诶，喂，你好｜呃，就是那个_我这_全球通的卡,诶，喂，你好｜呃，就是那个_我这_全球通的卡能不能换成日租卡，因为我那个流量不够用，但是那个通话时长太多了
+MobileCS-0584,MobileCS,目的与逻辑,询问可行性,能不能换成日租卡,诶，喂，你好｜呃，就是那个_我这_全球通的卡能不能换成日租卡，因为我那个流量不够用，但是那个通话时长太多了
+MobileCS-0584,MobileCS,资源取舍,说明原因对比,因为我那个流量不够用，但是那个通话时长太多了,诶，喂，你好｜呃，就是那个_我这_全球通的卡能不能换成日租卡，因为我那个流量不够用，但是那个通话时长太多了
+ClarifyBench-0064,ClarifyBench,语言变体,英文表达计划,I've been thinking about a road trip and I want to use my own car for the journey.,"Alright, I've been thinking about a road trip and I want to use my own car for the journey. That's quite a stretch—450 miles in one go today. Is this something I could realistically pull off? I just want to know a answer; you don't need to refill if it's not reachable. If it is reachable, set navigation to '1914 7th St, Apt B, Berkeley, CA 94710'."
+ClarifyBench-0064,ClarifyBench,体验目标,强调距离挑战,That's quite a stretch—450 miles in one go today.,"Alright, I've been thinking about a road trip and I want to use my own car for the journey. That's quite a stretch—450 miles in one go today. Is this something I could realistically pull off? I just want to know a answer; you don't need to refill if it's not reachable. If it is reachable, set navigation to '1914 7th St, Apt B, Berkeley, CA 94710'."
+ClarifyBench-0064,ClarifyBench,请求目标,询问可行性并限定回答,Is this something I could realistically pull off? I just want to know a answer; you don't need to refill if it's not reachable.,"Alright, I've been thinking about a road trip and I want to use my own car for the journey. That's quite a stretch—450 miles in one go today. Is this something I could realistically pull off? I just want to know a answer; you don't need to refill if it's not reachable. If it is reachable, set navigation to '1914 7th St, Apt B, Berkeley, CA 94710'."
+ClarifyBench-0064,ClarifyBench,请求目标,条件指令,"If it is reachable, set navigation to '1914 7th St, Apt B, Berkeley, CA 94710'.","Alright, I've been thinking about a road trip and I want to use my own car for the journey. That's quite a stretch—450 miles in one go today. Is this something I could realistically pull off? I just want to know a answer; you don't need to refill if it's not reachable. If it is reachable, set navigation to '1914 7th St, Apt B, Berkeley, CA 94710'."
+MobileCS-0056,MobileCS,边界表达,电话开场与请求,喂你好我想请我想请问一下你帮我查一下我这个月的账单信息,喂你好我想请我想请问一下你帮我查一下我这个月的账单信息
+MobileCS-0056,MobileCS,句法组织,重复修正,我想请我想请问一下,喂你好我想请我想请问一下你帮我查一下我这个月的账单信息
+CSDS-0550,CSDS,隐式诉求,问题陈述,查不到物流单号,查不到物流单号｜快递员已经取走货了，但是还是现实等待商家收货
+CSDS-0550,CSDS,时间构成,状态矛盾描述,快递员已经取走货了，但是还是现实等待商家收货,查不到物流单号｜快递员已经取走货了，但是还是现实等待商家收货
+CSDS-0815,CSDS,目的与逻辑,询问操作方式,我想把余额转到卡里怎么弄,我想把余额转到卡里怎么弄｜全部
+CSDS-0815,CSDS,局部模糊,补充全部范围,全部,我想把余额转到卡里怎么弄｜全部
+CSDS-0040,CSDS,历史对比,时间与降价陈述,你好我刚买的刮胡刀今天就降价了,你好我刚买的刮胡刀今天就降价了｜能补差价么
+CrossWOZ-0129,CrossWOZ,局部模糊,类型指定,一家舒适型的酒店,你好，可以帮我推荐一家舒适型的酒店住吗？
+BQ-0483,BQ,时间构成,借款期限说明,借款五个月,你好，借款五个月，可以一次性还款吗
+CSDS-0434,CSDS,体验目标,性能要求,绘画用色域广一点的可以,有没有适合绘画的[数字]寸[数字]+的显示器｜绘画用色域广一点的可以｜板面没要求
+BQ-0170,BQ,局部模糊,模糊时间指代,前几天活动,我想问下前几天活动
+BQ-0170,BQ,语用方式,询问意图,我想问下,我想问下前几天活动
+MobileCS-0035,MobileCS,句法组织,口语填充词,嗯，喂,嗯，喂，你帮我查一下那移动大网卡一个月最低消费多少消费
+MobileCS-0035,MobileCS,语用方式,请求协助查询,你帮我查一下,嗯，喂，你帮我查一下那移动大网卡一个月最低消费多少消费
+MobileCS-0017,MobileCS,句法组织,口语填充词,哦喂你好,哦喂你好麻烦问一下就是那个中国移动有没有那个流量无限的那个套餐
+MobileCS-0017,MobileCS,标准用词与句法,礼貌请求,麻烦问一下,哦喂你好麻烦问一下就是那个中国移动有没有那个流量无限的那个套餐
+MobileCS-0017,MobileCS,句法组织,重复指代,那个流量无限的那个套餐,哦喂你好麻烦问一下就是那个中国移动有没有那个流量无限的那个套餐
+MobileCS-0200,MobileCS,句法组织,简短请求,麻烦你给我个,黄的｜麻烦你给我个一兆的流量吧
+CSDS-0295,CSDS,语用方式,礼貌开场,你好,你好我想查我的发票
+RiSAWOZ-0023,RiSAWOZ,语用方式,场景背景说明,来苏州度假，明天想去白马涧生态园,你好，来苏州度假，明天想去白马涧生态园，有景区的电话吗？帮我查一下。
+RiSAWOZ-0023,RiSAWOZ,语用方式,请求查询,有景区的电话吗？帮我查一下,你好，来苏州度假，明天想去白马涧生态园，有景区的电话吗？帮我查一下。
+RiSAWOZ-0232,RiSAWOZ,标准用词与句法,礼貌请求,可不可以帮我找个,您好，可不可以帮我找个神经外科比较好的医院？｜我现在相城区，如果这儿也有就最好，对我来说方便很多。
+MobileCS-0209,MobileCS,语用方式,礼貌开场,你好,你好｜你麻烦你给我查一下就是我之前我包了一个_嗯流量至尊包你看一下还在吗
+MobileCS-0209,MobileCS,语用方式,请求查询,你麻烦你给我查一下,你好｜你麻烦你给我查一下就是我之前我包了一个_嗯流量至尊包你看一下还在吗
+MobileCS-0209,MobileCS,句法组织,口语填充词,就是我之前我包了一个_嗯,你好｜你麻烦你给我查一下就是我之前我包了一个_嗯流量至尊包你看一下还在吗
+MobileCS-0328,MobileCS,语言变体,方言表达,你查一哈,你查一哈本机产生是话费快的很看是咋唻
+MobileCS-0328,MobileCS,语言变体,口语化描述,话费快的很看是咋唻,你查一哈本机产生是话费快的很看是咋唻
+RiSAWOZ-0294,RiSAWOZ,语用方式,口语开场,哈喽，在不？,哈喽，在不？我今年要采购一批台式机，要联想品牌的，预算是5000到10000，你帮我推荐一款好吗？
+MobileCS-0012,MobileCS,标准用词与句法,礼貌请求,麻烦问一下,麻烦问一下我这个手机呃刚才发了一个短信让我发送幺零零八六发送这个呃yx井号000000意思就是送三个周期三百m流量是真的还是假的
+MobileCS-0012,MobileCS,句法组织,口语填充词,我这个手机呃,麻烦问一下我这个手机呃刚才发了一个短信让我发送幺零零八六发送这个呃yx井号000000意思就是送三个周期三百m流量是真的还是假的
+MobileCS-0364,MobileCS,轻度模糊,模糊程度副词,好像,唉你好我看一下我这个月流量好像超了好多唉
+MobileCS-0159,MobileCS,时间构成,时间副词,刚刚,诶你好刚刚我那个宽带连连不起我刚刚打过一次电话嘞她喊我等五分钟但是啊现在还是连不起
+MobileCS-0159,MobileCS,句法组织,重复动作描述,我刚刚打过一次电话嘞,诶你好刚刚我那个宽带连连不起我刚刚打过一次电话嘞她喊我等五分钟但是啊现在还是连不起
+MobileCS-0159,MobileCS,句法组织,转折连词,但是,诶你好刚刚我那个宽带连连不起我刚刚打过一次电话嘞她喊我等五分钟但是啊现在还是连不起
+BQ-0297,BQ,非核心省略,金额与时间分列,3000元。十个月。,3000元。十个月。付多少利息
+BQ-0297,BQ,目的与逻辑,直接疑问,付多少利息,3000元。十个月。付多少利息
+ClarifyBench-0146,ClarifyBench,语言变体,英文请求句式,Could you locate,Could you locate the missing_file_1.txt for me and move it to the 'archive' directory to ensure it's safely stored?
+ClarifyBench-0146,ClarifyBench,局部模糊,文件名占位符,missing_file_1.txt,Could you locate the missing_file_1.txt for me and move it to the 'archive' directory to ensure it's safely stored?
+ClarifyBench-0146,ClarifyBench,语用方式,目的状语,to ensure it's safely stored,Could you locate the missing_file_1.txt for me and move it to the 'archive' directory to ensure it's safely stored?
+BQ-0152,BQ,目的与逻辑,询问时长,要等多久,请问等待银行电话确认要等多久？
+IndirectRequests-0037,IndirectRequests,标准用词与句法,专业领域限定,specializes in eye-related health issues,I need to find a doctor who specializes in eye-related health issues.
+CSDS-0415,CSDS,目的与逻辑,直接疑问,为什么不能用e卡,你好，我支付尾款为什么不能用e卡
+CSDS-0157,CSDS,句法组织,简洁疑问,保价时限多少,保价时限多少｜按签收的日子还是下单的日子
+CSDS-0157,CSDS,目的与逻辑,选择疑问,按签收的日子还是下单的日子,保价时限多少｜按签收的日子还是下单的日子
+BQ-0536,BQ,对象错误,疑似拼写错误,Kaitlmn,Kaitlmn开通微粒
+BQ-0536,BQ,局部模糊,不完整表述,开通微粒,Kaitlmn开通微粒
+MobileCS-0302,MobileCS,历史对比,价格对比,月租是二十八现在咋三十八了,喂我这个月租是二十八现在咋三十八了咋回事儿啊您给我看一下我也没使别的
+MobileCS-0302,MobileCS,请求目标,请求查看,您给我看一下,喂我这个月租是二十八现在咋三十八了咋回事儿啊您给我看一下我也没使别的
+MobileCS-0302,MobileCS,句法组织,否定陈述,我也没使别的,喂我这个月租是二十八现在咋三十八了咋回事儿啊您给我看一下我也没使别的
+MobileCS-0087,MobileCS,句法组织,重复词语,我想我想问一下,喂你好｜哦你好我想我想问一下我朋友他这个手机号码他是实名认证的为什么他进那个官网是移动的官网里面就说非实名认证的呢
+CSDS-0662,CSDS,时间错误,时间占位符,[数字]点[数字]分的时候,[数字]点[数字]分的时候好像京东客服给我打了个电话｜因为在上班没能及时接听
+CSDS-0662,CSDS,轻度模糊,模糊推测,好像,[数字]点[数字]分的时候好像京东客服给我打了个电话｜因为在上班没能及时接听
+MobileCS-0311,MobileCS,句法组织,重复否定,哦不收哦它不,嗯甘肃省｜哦不收哦它不｜嗯啊那还有我问一下我好像这上面剩着八百多兆的流量吗这个到甘肃省的话能用不
+MobileCS-0311,MobileCS,句法组织,插入语,嗯啊那还有我问一下,嗯甘肃省｜哦不收哦它不｜嗯啊那还有我问一下我好像这上面剩着八百多兆的流量吗这个到甘肃省的话能用不
+MobileCS-0311,MobileCS,目的与逻辑,剩余量询问,剩着八百多兆的流量吗,嗯甘肃省｜哦不收哦它不｜嗯啊那还有我问一下我好像这上面剩着八百多兆的流量吗这个到甘肃省的话能用不
+RiSAWOZ-0026,RiSAWOZ,体验目标,等级限定,五星级酒店,你好，我是从外地来苏州度假的，我想让你帮我找一家酒店，想在苏州的高新区找一家五星级酒店。
+CSDS-0497,CSDS,目的与逻辑,位置询问,流量管理在哪啊?,你好，请问流量管理在哪啊?
+BQ-0331,BQ,目的与逻辑,选择疑问,会取消或者降幅额度吗？,请问微粒贷短时间不借钱会取消或者降幅额度吗？
+CSDS-0443,CSDS,时间构成,时间强调,[数字]天了,售后换货太慢了吧｜[数字]天了
+CSDS-0478,CSDS,请求目标,礼貌请求,请帮我看下,请帮我看下这个订单现在处理到哪了
+CSDS-0478,CSDS,目的与逻辑,进度询问,这个订单现在处理到哪了,请帮我看下这个订单现在处理到哪了
+CrossWOZ-0124,CrossWOZ,独立意图,附加请求,地址和周边酒店一并告诉我,您好，求推荐一家人均消费是50-100元的餐馆，地址和周边酒店一并告诉我。
+RiSAWOZ-0027,RiSAWOZ,体验目标,舱位限定,准备坐经济舱,你好，我下周四要从南京到上海出差，准备坐经济舱，请问当天有哪个航班？
+RiSAWOZ-0027,RiSAWOZ,目的与逻辑,航班询问,当天有哪个航班？,你好，我下周四要从南京到上海出差，准备坐经济舱，请问当天有哪个航班？
+BQ-0226,BQ,非核心省略,口语化省略主语,一次性能还完吗？,一次性能还完吗？
+BQ-0220,BQ,非核心省略,省略主语直接问时间,何时给我名额,何时给我名额
+CSDS-0034,CSDS,表达组织,多问题连续追问,云储存需要购买吗?需要多少钱?｜有异动会推送手机吗?｜是推视频还是照片?,云储存需要购买吗?需要多少钱?｜有异动会推送手机吗?｜是推视频还是照片?
+CSDS-0034,CSDS,目的与逻辑,选择疑问句,是推视频还是照片?,云储存需要购买吗?需要多少钱?｜有异动会推送手机吗?｜是推视频还是照片?
+CSDS-0621,CSDS,句法组织,分项列举咨询内容,商品信息咨询｜咨询订单号:[订单编号]商品ID:251752｜我如果要退货，能退多少钱呢｜有返现活动，｜想退眼线和粉扑,商品信息咨询｜咨询订单号:[订单编号]商品ID:251752｜我如果要退货，能退多少钱呢｜有返现活动，｜想退眼线和粉扑
+CSDS-0621,CSDS,请求目标,条件假设问句,我如果要退货，能退多少钱呢,商品信息咨询｜咨询订单号:[订单编号]商品ID:251752｜我如果要退货，能退多少钱呢｜有返现活动，｜想退眼线和粉扑
+CSDS-0621,CSDS,句法组织,并列列举具体物品,想退眼线和粉扑,商品信息咨询｜咨询订单号:[订单编号]商品ID:251752｜我如果要退货，能退多少钱呢｜有返现活动，｜想退眼线和粉扑
+CrossWOZ-0142,CrossWOZ,标准用词与句法,礼貌问候语开头,你好！,你好！爱人想吃酱骨头，有没有人均消费在50-100元的餐馆？
+CrossWOZ-0142,CrossWOZ,对象错误,转述他人需求,爱人想吃酱骨头,你好！爱人想吃酱骨头，有没有人均消费在50-100元的餐馆？
+CrossWOZ-0142,CrossWOZ,体验目标,价格区间限定,人均消费在50-100元,你好！爱人想吃酱骨头，有没有人均消费在50-100元的餐馆？
+CSDS-0527,CSDS,句法组织,连续追问,请问我的快递什么时候能送到呢｜能早点吗｜是因为有一款没货所以晚吗?,请问我的快递什么时候能送到呢｜能早点吗｜是因为有一款没货所以晚吗?
+CSDS-0527,CSDS,目的与逻辑,推测原因求证,是因为有一款没货所以晚吗?,请问我的快递什么时候能送到呢｜能早点吗｜是因为有一款没货所以晚吗?
+CrossWOZ-0191,CrossWOZ,标准用词与句法,完整复述店名,名叫豪尚豪牛排馆(华联天通苑太平兴园店)的餐馆,你好，我要去名叫豪尚豪牛排馆(华联天通苑太平兴园店)的餐馆吃饭，能帮我查一下这个餐馆周边还有哪些餐馆吗？
+CrossWOZ-0191,CrossWOZ,请求目标,请求周边查询,能帮我查一下这个餐馆周边还有哪些餐馆吗？,你好，我要去名叫豪尚豪牛排馆(华联天通苑太平兴园店)的餐馆吃饭，能帮我查一下这个餐馆周边还有哪些餐馆吗？
+CSDS-0314,CSDS,隐式诉求,反问原因,为什么不显示胎压,为什么不显示胎压｜外置｜四个轮胎都是[金额]
+CSDS-0314,CSDS,句法组织,补充条件信息,外置｜四个轮胎都是[金额],为什么不显示胎压｜外置｜四个轮胎都是[金额]
+MobileCS-0396,MobileCS,句法组织,口语填充与重复,那这个｜啊，喂您好那查看一下帮我查看一下这个手机开通了什么业务,那这个｜啊，喂您好那查看一下帮我查看一下这个手机开通了什么业务
+MobileCS-0396,MobileCS,请求目标,请求查询业务,帮我查看一下这个手机开通了什么业务,那这个｜啊，喂您好那查看一下帮我查看一下这个手机开通了什么业务
+BQ-0539,BQ,请求目标,条件前提问句,我这结清贷款，可以开具结清证明吗？,你好，我这结清贷款，可以开具结清证明吗？
+CSDS-0312,CSDS,语用方式,说明原因后请求,我们这边财务出了一点问题，能否帮我们延长一下可付款的时间?,您好我们这边财务出了一点问题，能否帮我们延长一下可付款的时间?
+CSDS-0653,CSDS,历史对比,对比价格变化,买的时候[数字]现在[数字],买的时候[数字]现在[数字]｜麻烦帮我补下差价
+CSDS-0653,CSDS,请求目标,请求补差价,麻烦帮我补下差价,买的时候[数字]现在[数字]｜麻烦帮我补下差价
+CSDS-0330,CSDS,业务对象,限定发票类型,我选的是个人发票,关于发票的问题｜我选的是个人发票｜可不可以把我的名字也写上
+CSDS-0330,CSDS,请求目标,请求添加姓名,可不可以把我的名字也写上,关于发票的问题｜我选的是个人发票｜可不可以把我的名字也写上
+CSDS-0156,CSDS,既有任务保护,表达偏好,我还想用以前那个账号,我还想用以前那个账号｜多久能弄好
+CSDS-0156,CSDS,时间构成,询问处理时长,多久能弄好,我还想用以前那个账号｜多久能弄好
+CrossWOZ-0064,CrossWOZ,体验目标,多重服务条件限定,有早餐服务和健身房服务的经济型酒店住宿,你好，我想找一家有早餐服务和健身房服务的经济型酒店住宿，给我推荐一家吧。
+CSDS-0016,CSDS,反语与错误前提,反问确认问题,我的订单取消不了?,我的订单取消不了?
+CrossWOZ-0098,CrossWOZ,体验目标,酒店档次限定,高档型的酒店住宿,您好，我要找个高档型的酒店住宿，看一下您有什么好推荐，最好查询时把酒店的地址与电话也查一下。
+CrossWOZ-0098,CrossWOZ,句法组织,附加查询要求,最好查询时把酒店的地址与电话也查一下,您好，我要找个高档型的酒店住宿，看一下您有什么好推荐，最好查询时把酒店的地址与电话也查一下。
+RiSAWOZ-0044,RiSAWOZ,语用方式,说明行程背景,我下周想去南京，有点事情要在那边做,你好，我下周想去南京，有点事情要在那边做。先问一下下周二那边的风是怎么样的呢？
+RiSAWOZ-0044,RiSAWOZ,时间构成,询问天气,下周二那边的风是怎么样的呢？,你好，我下周想去南京，有点事情要在那边做。先问一下下周二那边的风是怎么样的呢？
+BQ-0415,BQ,语言变体,口语化表达,我得微粒贷图标怎么消失了,我得微粒贷图标怎么消失了
+BQ-0551,BQ,隐式诉求,询问提示原因,为什么提示需要电话审核,为什么提示需要电话审核
+CSDS-0566,CSDS,时间错误,时间条件,取的时候说耳机没到,我买了个pad｜但是送了个耳机｜取的时候说耳机没到｜那我pad也不能取吗｜我想查询订单的配送信息
+IndirectRequests-0125,IndirectRequests,语言变体,英文表达,I'm really into live performances.,I'm really into live performances. Could you find me something with bands and guitars?
+CSDS-0545,CSDS,非核心省略,省略主语的简短陈述,还是没有物流更新,还是没有物流更新
+CrossWOZ-0287,CrossWOZ,局部模糊,多条件并列筛选,评分是4.5分以上有哈根达斯的餐馆,您好，请推荐一个评分是4.5分以上有哈根达斯的餐馆，告诉我电话、地址、谢谢！
+CSDS-0248,CSDS,历史对比,状态对比陈述,还没有发货啊我看已经有货了,我这个订单还没有发货啊我看已经有货了｜因为S号的没货吗｜嗯您看看大概什么时候可以发货
+BQ-0330,BQ,时间构成,时间疑问,多久才能正常使用,再次申请微粒贷未通过评审，多久才能正常使用
+MobileCS-0540,MobileCS,私有叫法,套餐条件说明,二十八的那个套餐_就是月费加十元的这个,诶你好我想咨询一下呃有一个二十八的那个套餐_就是月费加十元的这个是从必须要从营业厅办理吗
+RiSAWOZ-0278,RiSAWOZ,时间构成,时间与出发地,下周一从上海出发的航班,你好，我想去北京旅游，想让你帮我查一下下周一从上海出发的航班。｜我比较想要经济舱。
+RiSAWOZ-0278,RiSAWOZ,体验目标,偏好表达,我比较想要经济舱,你好，我想去北京旅游，想让你帮我查一下下周一从上海出发的航班。｜我比较想要经济舱。
+MobileCS-0086,MobileCS,语言变体,方言语气词,换一哈嘞,喂你好我想把把手机套餐换一哈嘞
+CSDS-0541,CSDS,目的与逻辑,反问确认可行性,一个人能拿上去?,我这个是楼梯房，一个人能拿上去?｜最起码两个人配送吧
+CSDS-0541,CSDS,体验目标,最低要求表达,最起码两个人配送吧,我这个是楼梯房，一个人能拿上去?｜最起码两个人配送吧
+CSDS-0480,CSDS,目的与逻辑,条件询问,买两份免运费吗?,买两份免运费吗?
+BQ-0189,BQ,目的与逻辑,定义询问,怎么算是逾期,怎么算是逾期
+CrossWOZ-0007,CrossWOZ,标准用词与句法,礼貌开场,你好，,你好，我想去吃饭。请帮我找一家人均消费是50-100元的，评分是4分以上的餐馆。
+CrossWOZ-0007,CrossWOZ,语用方式,目的陈述,我想去吃饭。,你好，我想去吃饭。请帮我找一家人均消费是50-100元的，评分是4分以上的餐馆。
+CrossWOZ-0007,CrossWOZ,请求目标,请求帮助,请帮我找一家人均消费是50-100元的，评分是4分以上的餐馆。,你好，我想去吃饭。请帮我找一家人均消费是50-100元的，评分是4分以上的餐馆。
+MobileCS-0001,MobileCS,标准用词与句法,口语填充词,啊你好，,啊你好，我麻烦问你个事儿然后我这个套餐是现在是一百块钱的前前几天我去咱们营业厅办了一个那个我是集团集团客户，它有一个那个呃，风火轮的那个一百二的那个明天就是一号，我想问下这个有没有什么冲突
+MobileCS-0001,MobileCS,标准用词与句法,礼貌请求,我麻烦问你个事儿,啊你好，我麻烦问你个事儿然后我这个套餐是现在是一百块钱的前前几天我去咱们营业厅办了一个那个我是集团集团客户，它有一个那个呃，风火轮的那个一百二的那个明天就是一号，我想问下这个有没有什么冲突
+MobileCS-0001,MobileCS,时间构成,时间指示,现在是一百块钱的,啊你好，我麻烦问你个事儿然后我这个套餐是现在是一百块钱的前前几天我去咱们营业厅办了一个那个我是集团集团客户，它有一个那个呃，风火轮的那个一百二的那个明天就是一号，我想问下这个有没有什么冲突
+MobileCS-0001,MobileCS,局部模糊,时间指示,前前几天,啊你好，我麻烦问你个事儿然后我这个套餐是现在是一百块钱的前前几天我去咱们营业厅办了一个那个我是集团集团客户，它有一个那个呃，风火轮的那个一百二的那个明天就是一号，我想问下这个有没有什么冲突
+MobileCS-0001,MobileCS,句法组织,业务背景说明,我去咱们营业厅办了一个那个我是集团集团客户，它有一个那个呃，风火轮的那个一百二的那个,啊你好，我麻烦问你个事儿然后我这个套餐是现在是一百块钱的前前几天我去咱们营业厅办了一个那个我是集团集团客户，它有一个那个呃，风火轮的那个一百二的那个明天就是一号，我想问下这个有没有什么冲突
+MobileCS-0001,MobileCS,时间构成,时间紧迫性,明天就是一号，,啊你好，我麻烦问你个事儿然后我这个套餐是现在是一百块钱的前前几天我去咱们营业厅办了一个那个我是集团集团客户，它有一个那个呃，风火轮的那个一百二的那个明天就是一号，我想问下这个有没有什么冲突
+MobileCS-0001,MobileCS,目的与逻辑,冲突询问,我想问下这个有没有什么冲突,啊你好，我麻烦问你个事儿然后我这个套餐是现在是一百块钱的前前几天我去咱们营业厅办了一个那个我是集团集团客户，它有一个那个呃，风火轮的那个一百二的那个明天就是一号，我想问下这个有没有什么冲突
+BQ-0597,BQ,目的与逻辑,原因询问,为什么我没显示微粒贷,为什么我没显示微粒贷
+CSDS-0090,CSDS,目的与逻辑,原因询问,为什么要取消我的订单,为什么要取消我的订单
+BQ-0041,BQ,目的与逻辑,方法询问,如何获得开通资格,如何获得开通资格
+RiSAWOZ-0020,RiSAWOZ,标准用词与句法,礼貌开场,你好，,你好，我在家休息没事干，想看看美国的名演员内芙坎贝尔主演的优质电影，你有什么好推荐吗？
+RiSAWOZ-0020,RiSAWOZ,语用方式,个人状态说明,我在家休息没事干，,你好，我在家休息没事干，想看看美国的名演员内芙坎贝尔主演的优质电影，你有什么好推荐吗？
+RiSAWOZ-0020,RiSAWOZ,局部模糊,需求描述,想看看美国的名演员内芙坎贝尔主演的优质电影，,你好，我在家休息没事干，想看看美国的名演员内芙坎贝尔主演的优质电影，你有什么好推荐吗？
+RiSAWOZ-0020,RiSAWOZ,语用方式,请求推荐,你有什么好推荐吗？,你好，我在家休息没事干，想看看美国的名演员内芙坎贝尔主演的优质电影，你有什么好推荐吗？
+BQ-0104,BQ,目的与逻辑,分期计算询问,13000分成12期还，每个月要还多少？,13000分成12期还，每个月要还多少？利息是多
+BQ-0104,BQ,目的与逻辑,利息询问,利息是多,13000分成12期还，每个月要还多少？利息是多
+IndirectRequests-0127,IndirectRequests,目的与逻辑,活动询问,Are there any events where we could see some athletes in action?,Are there any events where we could see some athletes in action?
+IndirectRequests-0098,IndirectRequests,语用方式,习惯说明,"I usually drive a Sedan or an SUV,","I usually drive a Sedan or an SUV, so I'm looking for a rental of similar size."
+IndirectRequests-0098,IndirectRequests,请求目标,需求描述,so I'm looking for a rental of similar size.,"I usually drive a Sedan or an SUV, so I'm looking for a rental of similar size."
+BQ-0116,BQ,目的与逻辑,时间询问,什么时候扣费啊？,什么时候扣费啊？不能自己还款吗
+BQ-0116,BQ,目的与逻辑,能力质疑,不能自己还款吗,什么时候扣费啊？不能自己还款吗
+CSDS-0822,CSDS,隐式诉求,问题描述,我的手机取卡针不能取出我的手机卡了，,我的手机取卡针不能取出我的手机卡了，能否返修!｜发票是电子发票不用邮寄过来吧｜你好!我填申请时要上传图片，这个好像没有必要吧?｜问题描述就填取卡针不能取出手机卡行吗?
+CSDS-0822,CSDS,请求目标,请求维修,能否返修!,我的手机取卡针不能取出我的手机卡了，能否返修!｜发票是电子发票不用邮寄过来吧｜你好!我填申请时要上传图片，这个好像没有必要吧?｜问题描述就填取卡针不能取出手机卡行吗?
+CSDS-0822,CSDS,目的与逻辑,确认询问,发票是电子发票不用邮寄过来吧,我的手机取卡针不能取出我的手机卡了，能否返修!｜发票是电子发票不用邮寄过来吧｜你好!我填申请时要上传图片，这个好像没有必要吧?｜问题描述就填取卡针不能取出手机卡行吗?
+CSDS-0822,CSDS,标准用词与句法,礼貌开场,你好!,我的手机取卡针不能取出我的手机卡了，能否返修!｜发票是电子发票不用邮寄过来吧｜你好!我填申请时要上传图片，这个好像没有必要吧?｜问题描述就填取卡针不能取出手机卡行吗?
+CSDS-0822,CSDS,目的与逻辑,必要性质疑,我填申请时要上传图片，这个好像没有必要吧?,我的手机取卡针不能取出我的手机卡了，能否返修!｜发票是电子发票不用邮寄过来吧｜你好!我填申请时要上传图片，这个好像没有必要吧?｜问题描述就填取卡针不能取出手机卡行吗?
+CSDS-0822,CSDS,目的与逻辑,填写确认,问题描述就填取卡针不能取出手机卡行吗?,我的手机取卡针不能取出我的手机卡了，能否返修!｜发票是电子发票不用邮寄过来吧｜你好!我填申请时要上传图片，这个好像没有必要吧?｜问题描述就填取卡针不能取出手机卡行吗?
+CSDS-0171,CSDS,上下文依赖,状态说明,我已经重新申请了，,我已经重新申请了，可我现在没有架子给京东了，因为上一次我直接就寄回去两个，现在怎么办｜我当时把两个架子都退回了｜嗯嗯，因为就退了一个的钱，所以我问的客服｜然后，客服让我再提交一遍，就成了现在这个状态
+CSDS-0171,CSDS,资源取舍,困难陈述,可我现在没有架子给京东了，,我已经重新申请了，可我现在没有架子给京东了，因为上一次我直接就寄回去两个，现在怎么办｜我当时把两个架子都退回了｜嗯嗯，因为就退了一个的钱，所以我问的客服｜然后，客服让我再提交一遍，就成了现在这个状态
+CSDS-0171,CSDS,语用方式,原因解释,因为上一次我直接就寄回去两个，,我已经重新申请了，可我现在没有架子给京东了，因为上一次我直接就寄回去两个，现在怎么办｜我当时把两个架子都退回了｜嗯嗯，因为就退了一个的钱，所以我问的客服｜然后，客服让我再提交一遍，就成了现在这个状态
+CSDS-0171,CSDS,语用方式,求助询问,现在怎么办,我已经重新申请了，可我现在没有架子给京东了，因为上一次我直接就寄回去两个，现在怎么办｜我当时把两个架子都退回了｜嗯嗯，因为就退了一个的钱，所以我问的客服｜然后，客服让我再提交一遍，就成了现在这个状态
+CSDS-0171,CSDS,上下文依赖,补充说明,我当时把两个架子都退回了,我已经重新申请了，可我现在没有架子给京东了，因为上一次我直接就寄回去两个，现在怎么办｜我当时把两个架子都退回了｜嗯嗯，因为就退了一个的钱，所以我问的客服｜然后，客服让我再提交一遍，就成了现在这个状态
+CSDS-0171,CSDS,语用方式,原因说明,因为就退了一个的钱，所以我问的客服,我已经重新申请了，可我现在没有架子给京东了，因为上一次我直接就寄回去两个，现在怎么办｜我当时把两个架子都退回了｜嗯嗯，因为就退了一个的钱，所以我问的客服｜然后，客服让我再提交一遍，就成了现在这个状态
+CSDS-0171,CSDS,句法组织,过程陈述,然后，客服让我再提交一遍，就成了现在这个状态,我已经重新申请了，可我现在没有架子给京东了，因为上一次我直接就寄回去两个，现在怎么办｜我当时把两个架子都退回了｜嗯嗯，因为就退了一个的钱，所以我问的客服｜然后，客服让我再提交一遍，就成了现在这个状态
+MobileCS-0571,MobileCS,标准用词与句法,礼貌开场,你好，,你好，麻烦你帮我查一下，我的那个_套餐的那个，是多少钱的套餐看一下
+MobileCS-0571,MobileCS,标准用词与句法,请求查询,麻烦你帮我查一下，,你好，麻烦你帮我查一下，我的那个_套餐的那个，是多少钱的套餐看一下
+MobileCS-0571,MobileCS,轻度模糊,套餐确认,我的那个_套餐的那个，是多少钱的套餐看一下,你好，麻烦你帮我查一下，我的那个_套餐的那个，是多少钱的套餐看一下
+CSDS-0702,CSDS,目的与逻辑,原因询问,我这个订单为什么又发往杭州分拣中心,我这个订单为什么又发往杭州分拣中心｜显示今天到，看来是到不了了，｜我这边可以申请退款么
+CSDS-0702,CSDS,目的与逻辑,时效判断,显示今天到，看来是到不了了，,我这个订单为什么又发往杭州分拣中心｜显示今天到，看来是到不了了，｜我这边可以申请退款么
+CSDS-0702,CSDS,请求目标,退款询问,我这边可以申请退款么,我这个订单为什么又发往杭州分拣中心｜显示今天到，看来是到不了了，｜我这边可以申请退款么
+MobileCS-0176,MobileCS,标准用词与句法,口语开场,喂你好那个,喂你好那个刚才我打那个问那个办那个临时那个流量五元000g那个流量给我办理了没有
+MobileCS-0176,MobileCS,上下文依赖,办理确认,刚才我打那个问那个办那个临时那个流量五元000g那个流量给我办理了没有,喂你好那个刚才我打那个问那个办那个临时那个流量五元000g那个流量给我办理了没有
+IndirectRequests-0117,IndirectRequests,体验目标,需求描述,"I'm looking for a vehicle with extra legroom,","I'm looking for a vehicle with extra legroom, a kind of sedan or SUV maybe?"
+IndirectRequests-0117,IndirectRequests,轻度模糊,车型偏好,a kind of sedan or SUV maybe?,"I'm looking for a vehicle with extra legroom, a kind of sedan or SUV maybe?"
+MobileCS-0355,MobileCS,局部模糊,时间指代模糊,这个月的那个啥就是那个不是我现在使用那个,你好麻烦你帮我这个月的那个啥就是那个不是我现在使用那个我现在是个五十八块钱套餐嘛帮我取消一下
+RiSAWOZ-0085,RiSAWOZ,局部模糊,地点限定,苏州姑苏区,你好，我们毕业旅行第一站是苏州，想了解一下苏州的衣食住行，我想问一下。苏州姑苏区有没有便宜的酒店推荐一下。
+RiSAWOZ-0085,RiSAWOZ,体验目标,价格偏好,便宜的酒店,你好，我们毕业旅行第一站是苏州，想了解一下苏州的衣食住行，我想问一下。苏州姑苏区有没有便宜的酒店推荐一下。
+MobileCS-0417,MobileCS,时间构成,时间说明,昨天晚上,诶你好你帮我查一下我昨天晚上交给了三十块钱的话费哎[甲-qinghai-local]下午就变成四欠了四块钱呗这个咋回事儿着收费咋这么厉害我的套餐直接没用呗感觉
+MobileCS-0417,MobileCS,参数错误,金额表述,三十块钱的话费,诶你好你帮我查一下我昨天晚上交给了三十块钱的话费哎[甲-qinghai-local]下午就变成四欠了四块钱呗这个咋回事儿着收费咋这么厉害我的套餐直接没用呗感觉
+MobileCS-0417,MobileCS,历史对比,时间对比,下午就变成,诶你好你帮我查一下我昨天晚上交给了三十块钱的话费哎[甲-qinghai-local]下午就变成四欠了四块钱呗这个咋回事儿着收费咋这么厉害我的套餐直接没用呗感觉
+MobileCS-0362,MobileCS,非核心省略,遗忘表达,我忘记了,啊，您好，我忘记了我这个，就是我这个套餐是什么套餐了
+IndirectRequests-0087,IndirectRequests,体验目标,比较级需求,smaller size cars,"Do you have any smaller size cars available, perhaps a hatchback?"
+IndirectRequests-0087,IndirectRequests,轻度模糊,不确定性表达,perhaps,"Do you have any smaller size cars available, perhaps a hatchback?"
+RiSAWOZ-0152,RiSAWOZ,时间构成,时间说明,最近,您好，我最近想去苏州度假，麻烦帮我看看那里的酒店，高新区附近的。｜我想找个四星级的酒店，能帮我推荐一下吗？
+MobileCS-0143,MobileCS,局部模糊,指示代词模糊指代,我这个_号的座机_,喂你好你帮我先查一下我这个_号的座机_嗯月租吧一个月多少
+MobileCS-0440,MobileCS,局部模糊,模糊指代,我那个,喂，你好，我那个想办个全国的流量包
+MobileCS-0440,MobileCS,业务对象,业务范围限定,全国的流量包,喂，你好，我那个想办个全国的流量包
+MobileCS-0106,MobileCS,局部模糊,模糊指代,那种,喂你好，我想问一下，现在有没有那种便宜点的套餐啊
+MobileCS-0106,MobileCS,体验目标,价格偏好,便宜点的,喂你好，我想问一下，现在有没有那种便宜点的套餐啊
+MobileCS-0495,MobileCS,局部模糊,模糊指代,我那个电话,您好，我那个电话怎么停机了呢，我交完费还是停机
+CSDS-0050,CSDS,业务对象,业务主题,索尼电视补偿的。,索尼电视补偿的。｜之前说只能补[数字]全品类卷了｜不限金额使用的吧
+MobileCS-0384,MobileCS,局部模糊,模糊指代,我那个办有那个流量,喂你好帮我查一下我那个办有那个流量是是三十块钱的五百兆的
+RiSAWOZ-0176,RiSAWOZ,体验目标,舱位偏好,有的呢，我想坐经济舱，,你好，最近工作压力实在是很大，感觉都快喘不过来气了，我计划出去旅游一下，但是还没想好去哪，请先帮我看看从广州到上海的航班，有吗？｜哦，我忙的都忘告诉你了，我准备下周一出发的。｜有的呢，我想坐经济舱，现在飞机票涨的这么快，还是能省就省点。
+CSDS-0216,CSDS,局部模糊,补充关键词,健康保险,京东哪里可以买保险啊，怎么看不到了｜健康保险
+MobileCS-0458,MobileCS,重度模糊,口语填充词,呃_你们，你们现在天津这边有什么那啥,你好｜呃_你们，你们现在天津这边有什么那啥，有流量比较多，选流量比较多的卡
+IndirectRequests-0059,IndirectRequests,语言变体,英文表达,I am looking for something with a little more comfort and space than the standard fare.,I am looking for something with a little more comfort and space than the standard fare.
+CSDS-0556,CSDS,非核心省略,省略主语,学生可以分期吗,学生可以分期吗
+CSDS-0556,CSDS,目的与逻辑,是非问句,可以分期吗,学生可以分期吗
+CrossWOZ-0189,CrossWOZ,体验目标,评分偏好表达,评分是5分最好。,你好，我想吃八宝粥，有没有人均消费150元-500元的餐馆？评分是5分最好。
+RiSAWOZ-0149,RiSAWOZ,时间构成,时间条件,下周二,你好，我想了解一下下周二上海的天气，我想去见女朋友，看看多少度，我看穿什么衣服好，哈哈。
+RiSAWOZ-0149,RiSAWOZ,局部模糊,地点限定,上海,你好，我想了解一下下周二上海的天气，我想去见女朋友，看看多少度，我看穿什么衣服好，哈哈。
+RiSAWOZ-0149,RiSAWOZ,语用方式,目的说明,我想去见女朋友,你好，我想了解一下下周二上海的天气，我想去见女朋友，看看多少度，我看穿什么衣服好，哈哈。
+RiSAWOZ-0149,RiSAWOZ,标准用词与句法,语气词,哈哈。,你好，我想了解一下下周二上海的天气，我想去见女朋友，看看多少度，我看穿什么衣服好，哈哈。
+BQ-0457,BQ,目的与逻辑,是非问句,绑定信用卡吗,一定要绑定信用卡吗
+ClarifyBench-0076,ClarifyBench,语言变体,英文表达,A company comes to my mind.,A company comes to my mind.I'm eager to delve into its financial performance. Would you mind providing a comprehensive analysis of its latest stock status?
+BQ-0168,BQ,历史对比,时间约定引用,说好5点扣款,你好！说好5点扣款，到现在没扣，会不会算我逾期
+IndirectRequests-0039,IndirectRequests,语言变体,英文表达,We're planning to have a relaxed evening with some drinks and dinner.,We're planning to have a relaxed evening with some drinks and dinner. Do you know of any restaurants in the city that offer that kind of experience?
+IndirectRequests-0039,IndirectRequests,局部模糊,地点限定,in the city,We're planning to have a relaxed evening with some drinks and dinner. Do you know of any restaurants in the city that offer that kind of experience?
+CSDS-0202,CSDS,标准用词与句法,语气词,额，,你好，请问我显示器什么时候能修好?｜额，已经快一个月了，会超过一个月吗?
+CSDS-0054,CSDS,业务对象,业务场景限定,全球购买的奶粉,您好全球购买的奶粉付款人与收货人姓名不一致怎么处理呢?
+CrossWOZ-0114,CrossWOZ,体验目标,明确偏好,我希望酒店提供公共区域和部分房间提供wifi,你好，请帮我找个评分是5分的酒店，我希望酒店提供公共区域和部分房间提供wifi，这样我上网也方便，现在要是离开了手机还真不知道做点啥。
+CSDS-0201,CSDS,私有叫法,订单信息指代,[订单编号]的订单,[订单编号]的订单发票需要开成公司抬头的
+MobileCS-0501,MobileCS,局部模糊,模糊指代,那个啊免费领那个流量,唉你好｜来问一下那星期五到星期星期五星期六周末那个啊免费领那个流量那是发送什么信息来啊
+MobileCS-0501,MobileCS,目的与逻辑,询问信息发送方式,那是发送什么信息来啊,唉你好｜来问一下那星期五到星期星期五星期六周末那个啊免费领那个流量那是发送什么信息来啊
+MobileCS-0412,MobileCS,局部模糊,模糊指代业务,就是我那个宽带业务,呃就是我那什么我给你就是为呃跟你咨询事儿，就是我那个宽带业务
+RiSAWOZ-0022,RiSAWOZ,独立意图,多意图并列,想和我的小伙伴一起出去玩，想查查别的地方的天气预报,你好，马上放假了，我想和我的小伙伴一起出去玩，想查查别的地方的天气预报。｜我们想去深圳，还有点想去厦门，你先帮我查查深圳的吧，然后我们对比一下。｜帮我查查下周六的吧。
+CrossWOZ-0058,CrossWOZ,独立意图,并列询问,有哪些酒店，景点电话是多少？,北京外国语大学周边有哪些酒店，景点电话是多少？
+ClarifyBench-0123,ClarifyBench,语言变体,英文表达,I'm looking into investing in technology stocks,I'm looking into investing in technology stocks and I'm drawn to the company with the ticker AAPL. Could you get its present stock performance for me and proceed with purchasing 100 shares at the prevailing market rate?
+ClarifyBench-0123,ClarifyBench,独立意图,复合请求,get its present stock performance for me and proceed with purchasing 100 shares,I'm looking into investing in technology stocks and I'm drawn to the company with the ticker AAPL. Could you get its present stock performance for me and proceed with purchasing 100 shares at the prevailing market rate?
+IndirectRequests-0060,IndirectRequests,语言变体,英文表达,I'm looking for a comfortable and spacious car for my journey.,I'm looking for a comfortable and spacious car for my journey.
+CrossWOZ-0224,CrossWOZ,局部模糊,品类偏好表达,我想吃小笼汤包,您好，请帮我找一家评分是4.5分以上的餐馆，我想吃小笼汤包，最好人均消费是在50-100元之间的。
+BQ-0069,BQ,私有叫法,昵称称呼,“小粒”。,“小粒”。等待电话确认大约得多
+MobileCS-0182,MobileCS,时间构成,时间范围限定,上个月的那个资费情况,你好麻烦查一下就是本手机号码上个月的那个资费情况
+CrossWOZ-0219,CrossWOZ,业务对象,用途说明,餐馆用餐。,你好，请给我推荐一家评分5分人均消费50-100元的餐馆用餐。
+IndirectRequests-0056,IndirectRequests,体验目标,舒适性要求,that is comfortable for long drives,I need a car that is comfortable for long drives and has a roomy interior.
+IndirectRequests-0056,IndirectRequests,体验目标,空间要求,and has a roomy interior.,I need a car that is comfortable for long drives and has a roomy interior.
+CSDS-0305,CSDS,非核心省略,口语化省略主语,收到那个手机膜是破裂的,收到那个手机膜是破裂的
+CSDS-0305,CSDS,局部模糊,指代性表达,那个手机膜,收到那个手机膜是破裂的
+CrossWOZ-0162,CrossWOZ,体验目标,时长条件限定,游玩时长是2小时,你好，你能为我找一个票价是100-150元，游玩时长是2小时的景点吗？
+CrossWOZ-0162,CrossWOZ,目的与逻辑,疑问请求语气,景点吗？,你好，你能为我找一个票价是100-150元，游玩时长是2小时的景点吗？
+BQ-0300,BQ,目的与逻辑,是非疑问句式,可以继续借贷吗,一次性还清可以继续借贷吗
+BQ-0243,BQ,句法组织,口语化疑问语气,为什么微信上没有呢,QQ上有微粒贷额度，为什么微信上没有呢
+CrossWOZ-0187,CrossWOZ,目的与逻辑,疑问请求语气,餐馆吗？,你好，可以帮我推荐一个能吃到干煸四季豆，评分是4.5分以上，人均消费是1000元以上的餐馆吗？
+IndirectRequests-0075,IndirectRequests,局部模糊,场景限定,suitable for city driving,Can you find me a car suitable for city driving?
+CSDS-0647,CSDS,表达组织,多句补充说明,都试过的｜换过系统｜硬盘，显卡，主板还有其他的东西都是京东买的,我想问一下，京东买的电脑配件，现在电脑经常死机｜都试过的｜换过系统｜硬盘，显卡，主板还有其他的东西都是京东买的
+CSDS-0647,CSDS,私有叫法,购买渠道强调,京东买的电脑配件,我想问一下，京东买的电脑配件，现在电脑经常死机｜都试过的｜换过系统｜硬盘，显卡，主板还有其他的东西都是京东买的
+BQ-0556,BQ,标准用词与句法,口语化表达,俺想贷款呢,老板~俺想贷款呢
+CSDS-0115,CSDS,时间构成,时间限定,上午买了两个东西，下午一定能到吗?,上午买了两个东西，下午一定能到吗?｜今天一定要用的
+CSDS-0115,CSDS,体验目标,紧迫性强调,今天一定要用的,上午买了两个东西，下午一定能到吗?｜今天一定要用的
+RiSAWOZ-0019,RiSAWOZ,局部模糊,偏好补充,最好是爱情片吧，比较浪漫点的,你好，我平时最喜欢追剧和看电影，最近想找些来看，可以推荐一部80年代在中国大陆地区热播的电视剧吗？｜最好是爱情片吧，比较浪漫点的。
+MobileCS-0531,MobileCS,句法组织,重复口吃,手机不是不是昨天停机了停机了,喂｜手机不是不是昨天停机了停机了现在想手机直接充值充不进来我么问一下看有其他啥方办法么
+BQ-0050,BQ,轻度模糊,时间询问,等几天还可以不,等几天还可以不
+CSDS-0251,CSDS,独立意图,订单操作请求,帮我把换的裤子订单取消下，｜把我退换的裤子改成退货吧,帮我把换的裤子订单取消下，｜把我退换的裤子改成退货吧
+BQ-0237,BQ,时间构成,日期条件,10号借款,10号借款，还款日是哪天
+MobileCS-0211,MobileCS,轻度模糊,时间模糊表达,大概九点多钟,诶你服务员，我想问一个问题哦，就是我今天早上_就大概九点多钟充充值是已充了三十块钱_后来它扣了二十块钱我不知道扣什么费用，你你帮我查看一下好不好
+MobileCS-0211,MobileCS,句法组织,重复与自我修正,充充值是已充了三十块钱_后来它扣了二十块钱,诶你服务员，我想问一个问题哦，就是我今天早上_就大概九点多钟充充值是已充了三十块钱_后来它扣了二十块钱我不知道扣什么费用，你你帮我查看一下好不好
+MobileCS-0211,MobileCS,隐式诉求,不确定表述,我不知道扣什么费用,诶你服务员，我想问一个问题哦，就是我今天早上_就大概九点多钟充充值是已充了三十块钱_后来它扣了二十块钱我不知道扣什么费用，你你帮我查看一下好不好
+MobileCS-0211,MobileCS,语用方式,请求协助语气,你你帮我查看一下好不好,诶你服务员，我想问一个问题哦，就是我今天早上_就大概九点多钟充充值是已充了三十块钱_后来它扣了二十块钱我不知道扣什么费用，你你帮我查看一下好不好
+CSDS-0189,CSDS,时间构成,时间疑问,什么时候收到增值税发票,什么时候收到增值税发票｜急着这个月抵扣
+CSDS-0189,CSDS,体验目标,紧迫性表达,急着这个月抵扣,什么时候收到增值税发票｜急着这个月抵扣
+IndirectRequests-0116,IndirectRequests,重度模糊,持续症状描述,I've been feeling a constant discomfort in my throat,"I've been feeling a constant discomfort in my throat, could you find me a specialist for that?"
+IndirectRequests-0116,IndirectRequests,请求目标,请求寻找专家,could you find me a specialist for that?,"I've been feeling a constant discomfort in my throat, could you find me a specialist for that?"
+MobileCS-0030,MobileCS,历史对比,时间疑问与不满,怎么到现在好像全国漫游还没通啊,诶你好，哎我的那个_我的那个手机怎么到现在好像全国漫游还没通啊
+CSDS-0692,CSDS,时间构成,时长疑问,调货要多久,调货要多久｜一般像这个时间要多久补足货
+IndirectRequests-0108,IndirectRequests,重度模糊,场所寻找,I'm looking for a place,I'm looking for a place where I can unwind with some jazz or rock.
+IndirectRequests-0108,IndirectRequests,局部模糊,休闲方式偏好,unwind with some jazz or rock,I'm looking for a place where I can unwind with some jazz or rock.
+BQ-0263,BQ,时间构成,时间询问,审核人员多久联系我,审核人员多久联系我错过审核电话
+BQ-0204,BQ,轻度模糊,省略疑问,换卡等多久哦？,换卡等多久哦？
+CSDS-0554,CSDS,表达组织,竖线分隔信息,物流｜我的那个移动电源｜一直停留在广东什么情况｜怎么查看,物流｜我的那个移动电源｜一直停留在广东什么情况｜怎么查看
+RiSAWOZ-0269,RiSAWOZ,语用方式,背景铺垫,我朋友来苏州玩，在考虑住哪家酒店,我朋友来苏州玩，在考虑住哪家酒店，听说苏州黎里水岸寒舍精品酒店不错，不知道他家有没有标准间，有的话房费是多少？
+CSDS-0507,CSDS,表达组织,竖线分隔信息,这个订单并没有发货｜发了个赠品过来就自动确认收货了,这个订单并没有发货｜发了个赠品过来就自动确认收货了
+CSDS-0096,CSDS,表达组织,竖线分隔信息,帮我看一下这个订单[数字]｜最近的配送站点呗｜有个亲戚想去干快递员,帮我看一下这个订单[数字]｜最近的配送站点呗｜有个亲戚想去干快递员
+ClarifyBench-0138,ClarifyBench,语言变体,英文表达,I'm embarking on a new data analysis project,I'm embarking on a new data analysis project that's as thrilling as scripting the next great story. Let's start by producing a file named 'DataSet1.csv' to hold all our initial bursts of raw data.
+CSDS-0763,CSDS,表达组织,竖线分隔信息,你好，怎样申请价格保护｜买了方太的热水器,你好，怎样申请价格保护｜买了方太的热水器
+CSDS-0718,CSDS,表达组织,竖线分隔信息,重新下单｜退货,重新下单｜退货
+BQ-0335,BQ,非核心省略,省略主语,一笔最高借40000,一笔最高借40000
+BQ-0182,BQ,非核心省略,省略主语,为什么无法开通,为什么无法开通
+CSDS-0240,CSDS,请求目标,条件假设,要是取消的话,刚才站点给我打电话说那个红酒破损了让我取消订单要是取消的话我这上面我不会呀｜页面上没有取消订单那几个字找不到
+CSDS-0240,CSDS,局部模糊,界面元素缺失描述,页面上没有取消订单那几个字找不到,刚才站点给我打电话说那个红酒破损了让我取消订单要是取消的话我这上面我不会呀｜页面上没有取消订单那几个字找不到
+MobileCS-0101,MobileCS,轻度模糊,口语化指代,我这个手机上的那个业务是什么吧,哎你好你帮我嗯帮我查一下就是我这个手机上的那个业务是什么吧
+CSDS-0212,CSDS,时间构成,时间条件询问,请问能今天安排派送吗?,请问能今天安排派送吗?
+BQ-0114,BQ,非核心省略,省略主语,电话审核为什么不通过,电话审核为什么不通过
+MobileCS-0533,MobileCS,非核心省略,省略主语,那我这是多多多多少流量一个月的,喂｜诶诶｜哦_那我这是多多多多少流量一个月的
+CSDS-0125,CSDS,非核心省略,省略主语,自已安装吗,自已安装吗｜免费安装还是
+CrossWOZ-0203,CrossWOZ,体验目标,偏好条件,最好评分在4分月以上的,你好，帮我推荐一个能玩3-6小时的景点，最好评分在4分月以上的，谢谢。
+MobileCS-0415,MobileCS,私有叫法,业务指代,我这个是三十九元套餐的业务_费,唉你好我想问一下，我这个是三十九元套餐的业务_费是按天儿扣按月的啊
+RiSAWOZ-0065,RiSAWOZ,体验目标,偏好条件,我喜欢评分高点的爱情片,您好，我想找一部美国的电影。｜我喜欢评分高点的爱情片，推荐一下。
+RiSAWOZ-0070,RiSAWOZ,业务对象,出发到达限定,深圳到杭州的动车，,你好，我准备下周去杭州旅游，请你帮我查一下下周日上午深圳到杭州的动车，最好是二等座的。
+ClarifyBench-0132,ClarifyBench,目的与逻辑,二选一疑问,whether the market stands open or has closed,Would you be able to update the market status with the current time? I'm quite interested in finding out whether the market stands open or has closed at this juncture.
+RiSAWOZ-0298,RiSAWOZ,业务对象,地点限定,武汉,武汉下周日天气好吗？
+BQ-0480,BQ,业务对象,对象限定,微众银行APP,微众银行APP能贷款吗
+MobileCS-0346,MobileCS,私有叫法,对象限定,我这个卡,喂你好你帮我查一下我这个卡今天下午是不是啊开了一个什么开了好开了那些收费的你帮我看一下有什么业务
+CSDS-0714,CSDS,业务对象,对象限定,我这两个单子,我这两个单子如何取消掉
+CSDS-0062,CSDS,业务对象,对象限定,那个冲锋衣,那个冲锋衣｜可以申请保价么｜[订单编号]｜[订单编号]
+IndirectRequests-0027,IndirectRequests,体验目标,尺寸偏好表达,I'm looking for something of a smaller size.,Do you have any hatchback options available for rental? I'm looking for something of a smaller size.
+CSDS-0333,CSDS,历史对比,订单信息对比,我这个订单选的是[数字]号配送[数字]号安装,我这个订单选的是[数字]号配送[数字]号安装｜怎么今天发短信是[数字]号配送呢
+MobileCS-0123,MobileCS,语言变体,方言自称,我本身是[嘛-tianjin-local]呢,诶喂你好｜嗯我本身是[嘛-tianjin-local]呢现在咱这还有什么最_优惠套餐最便宜的套餐吗_分钟数使用多一点的
+MobileCS-0123,MobileCS,体验目标,套餐偏好询问,现在咱这还有什么最_优惠套餐最便宜的套餐吗_分钟数使用多一点的,诶喂你好｜嗯我本身是[嘛-tianjin-local]呢现在咱这还有什么最_优惠套餐最便宜的套餐吗_分钟数使用多一点的
+CSDS-0804,CSDS,隐式诉求,担忧与未行动,我还没拆怕拆开是坏的,你们这运输也太暴力了｜我还没拆怕拆开是坏的
+RiSAWOZ-0005,RiSAWOZ,局部模糊,模糊需求描述,找一个好吃点的面包甜点尝一尝,你好，我是外地人过来苏州，想在吴江找一个好吃点的面包甜点尝一尝。
+CSDS-0823,CSDS,时间构成,时间紧迫性,现在付款,我要修改付款方式｜现在付款｜明后天不是本人在家，无法付款
+CSDS-0258,CSDS,表达组织,分步补充信息,开企业的发票｜是的，我买的这些东西,我想问一下这边开票怎么开｜开企业的发票｜是的，我买的这些东西，有些是京东自营，有些不是
+CSDS-0417,CSDS,纠正来源,反问确认,我不是退货了吗,我不是退货了吗｜钱已经发给我了
+BQ-0503,BQ,私有叫法,指定平台,qq上的,qq上的微粒贷怎么提升额度
+IndirectRequests-0028,IndirectRequests,语言变体,英文表达,I don't want to use up all my mobile data during my stay.,I don't want to use up all my mobile data during my stay.
+MobileCS-0139,MobileCS,局部模糊,模糊指代,不是有我上次收到一个短信,喂你好问一哈那个啥不是有我上次收到一个短信送送二十个g的流量你帮我看到了没
+MobileCS-0139,MobileCS,句法组织,重复强调,送送二十个g的流量,喂你好问一哈那个啥不是有我上次收到一个短信送送二十个g的流量你帮我看到了没
+ClarifyBench-0134,ClarifyBench,语言变体,英文表达,I just graduated and plan on traveling for alumni meetups.,"I just graduated and plan on traveling for alumni meetups. I'm really curious which airports are around cities like Rivermist and Stonebrook, can you find some for me?"
+BQ-0016,BQ,历史对比,陈述已还款,我还完款,您好，我还完款，再次借款时为什么说我不能满足借款要求？
+MobileCS-0008,MobileCS,局部模糊,模糊指代业务,我手机的然后办的那个流量包,嗯你好我想问一下那个啥嗯帮我查一下我手机的然后办的那个流量包
+RiSAWOZ-0290,RiSAWOZ,时间构成,时间偏好,上课时间最好是周三或周六，,你好，我孩子五年级，我想给他报个语文辅导班，上课时间最好是周三或周六，上课地点最好在园区或姑苏区，方便我接送，帮忙推荐一个合适的班。
+RiSAWOZ-0290,RiSAWOZ,局部模糊,地点偏好,上课地点最好在园区或姑苏区，,你好，我孩子五年级，我想给他报个语文辅导班，上课时间最好是周三或周六，上课地点最好在园区或姑苏区，方便我接送，帮忙推荐一个合适的班。
+RiSAWOZ-0136,RiSAWOZ,局部模糊,地点选项,在新区或者园区吧，这俩地方都可以。,我家孩子现在是小学六年级了，马上小升初了，我想给他报个辅导班提升下成绩，你帮我推荐个呗？｜我打算给他报个数学的辅导班。｜在新区或者园区吧，这俩地方都可以。｜为了接送他，时间最好是周五或者周六。
+RiSAWOZ-0136,RiSAWOZ,时间构成,时间偏好,为了接送他，时间最好是周五或者周六。,我家孩子现在是小学六年级了，马上小升初了，我想给他报个辅导班提升下成绩，你帮我推荐个呗？｜我打算给他报个数学的辅导班。｜在新区或者园区吧，这俩地方都可以。｜为了接送他，时间最好是周五或者周六。
+ClarifyBench-0135,ClarifyBench,时间构成,具体行程,"from Los Angeles Internationa (LAX) to John F. Kennedy (JFK) in business class on November 15, 2024.","I'm considering flying from Los Angeles Internationa (LAX) to John F. Kennedy (JFK) in business class on November 15, 2024. What would this flight typically cost?"
+CSDS-0194,CSDS,时间构成,询问时间,今天[数字]点之前,今天[数字]点之前白条能退回来么?
+MobileCS-0061,MobileCS,局部模糊,指示代词模糊指代,那个,你好这样你帮我查一下那个西关大街移动公司电话号码
+ClarifyBench-0118,ClarifyBench,独立意图,英文多步指令,Select the third file displayed in that directory and meticulously reorder its contents alphabetically.,Select the third file displayed in that directory and meticulously reorder its contents alphabetically. Proceed to display only the last 10 lines once you've done this.
+ClarifyBench-0125,ClarifyBench,独立意图,多步骤任务并列,integrate a stock into my current watchlist and subsequently provide me with a detailed breakdown of the watchlist's contents?,Could you kindly integrate a stock into my current watchlist and subsequently provide me with a detailed breakdown of the watchlist's contents?
+RiSAWOZ-0143,RiSAWOZ,时间构成,时间条件,下周三下午,你好，下周三下午南京到杭州的车有吗？
+CSDS-0658,CSDS,表达组织,问题描述并列,无法开机｜而外观有一点那种小的那种瑕疵的拍照看不清楚,无法开机｜而外观有一点那种小的那种瑕疵的拍照看不清楚
+IndirectRequests-0043,IndirectRequests,私有叫法,间接指代歌曲,the song where I usually sit with my remote control,Can you play the song where I usually sit with my remote control?
+CSDS-0847,CSDS,参数错误,地址信息提供,原来的地址是凤城五路五号浪琴湾小区，新的地址是凤城三路第三住院部北门,我把收货地址填错了，现在能不能改一下!｜原来的地址是凤城五路五号浪琴湾小区，新的地址是凤城三路第三住院部北门
+CSDS-0473,CSDS,时间构成,时间条件,上午下单,我想询问下上午下单货物什么时候可以送到
+CrossWOZ-0026,CrossWOZ,体验目标,目的说明,我想带女朋友找一家评分4分以上的餐馆吃寿司,你好，我想带女朋友找一家评分4分以上的餐馆吃寿司，给我推荐一家餐馆用餐吧。
+CSDS-0068,CSDS,历史对比,订单时间说明,[数字]号下单，到现在有点久,你好，请问一下，我这个订单什么时候能发货?｜哦，麻烦催一下，[数字]号下单，到现在有点久
+RiSAWOZ-0222,RiSAWOZ,时间构成,时间条件,下周日上午,你好，我下周日上午和同事要从杭州到南京见客户，我们打算坐二等座的动车，看看有哪个车次？
+RiSAWOZ-0222,RiSAWOZ,轻度模糊,座位要求,二等座的动车,你好，我下周日上午和同事要从杭州到南京见客户，我们打算坐二等座的动车，看看有哪个车次？
+CSDS-0118,CSDS,对象错误,版本确认,是U版么,是U版么｜尿不湿
+MobileCS-0546,MobileCS,目的与逻辑,选择疑问结构,是否仍然正常收费还是就不扣费呢,嗯，你可以说藏语吗｜哦好，我想问一下，这个我已流量已经达到了上限之后那么呃它一块钱是否仍然正常收费还是就不扣费呢
+CrossWOZ-0042,CrossWOZ,局部模糊,具体商品需求,我想吃墨子酥,你好，我想吃墨子酥，请推荐一家人均消费是50-100元，并且评分是4.5分以上的餐馆。
+RiSAWOZ-0220,RiSAWOZ,体验目标,否定并列偏好,不要贵的，也不要便宜了，中等一点的最好。,你好，我来苏州办事，抽空想去商业中心这类地方逛逛，你给我推荐一个吧。｜不要贵的，也不要便宜了，中等一点的最好。
+BQ-0176,BQ,时间构成,具体时间点询问,15号还款，时间是当天几点？,15号还款，时间是当天几点？
+MobileCS-0563,MobileCS,时间构成,具体时间引用,我刚才在十六点四十九分我手机刚开机,唉您好｜帮我看一下我手机上面儿咋回事我手机欠费了我刚才在十六点四十九分我手机刚开机上面儿就出现什么红旗字红旗手机报八块钱什么二十的那些收费的那些东西都是啥东西呀
+MobileCS-0563,MobileCS,重度模糊,模糊指代与重复,上面儿就出现什么红旗字红旗手机报八块钱什么二十的那些收费的那些东西,唉您好｜帮我看一下我手机上面儿咋回事我手机欠费了我刚才在十六点四十九分我手机刚开机上面儿就出现什么红旗字红旗手机报八块钱什么二十的那些收费的那些东西都是啥东西呀
+CrossWOZ-0127,CrossWOZ,体验目标,偏好强调,餐馆的评分最好是5分，环境一定得好。,您好，我打算请客户吃饭，给我找一个人均消费150-500元的餐馆。餐馆的评分最好是5分，环境一定得好。
+CSDS-0257,CSDS,业务对象,业务需求陈述,我这订单需要开增值税专票,你好，我这订单需要开增值税专票
+BQ-0412,BQ,历史对比,过往事实陈述,上次还借了2000，现在不能了,上次还借了2000，现在不能了，我每次还款都按时啊
+RiSAWOZ-0295,RiSAWOZ,时间构成,时间指定,下周五上午吧。,我下周准备出去玩，你帮我看下厦门到南京的动车呗？｜下周五上午吧。｜一等座吧，舒服一下。｜那到达时间呢？我好预定下酒店。｜那票价呢？我看下手里的预算够不够。
+RiSAWOZ-0295,RiSAWOZ,体验目标,座位偏好,一等座吧，舒服一下。,我下周准备出去玩，你帮我看下厦门到南京的动车呗？｜下周五上午吧。｜一等座吧，舒服一下。｜那到达时间呢？我好预定下酒店。｜那票价呢？我看下手里的预算够不够。
+MobileCS-0244,MobileCS,局部模糊,指代模糊,这这张卡,呃你好我我我我为什嘛这这张卡小号打不成
+CSDS-0346,CSDS,时间错误,时间指代占位,我[金额]号,我[金额]号买了一个冰箱，当时我在的这个地区显示是有货的，现在就是这个地区购买不了了，那我想问我下的单能帮我发货吗?
+CSDS-0346,CSDS,历史对比,过去与现在状态对比,当时我在的这个地区显示是有货的，现在就是这个地区购买不了了,我[金额]号买了一个冰箱，当时我在的这个地区显示是有货的，现在就是这个地区购买不了了，那我想问我下的单能帮我发货吗?
+CSDS-0346,CSDS,请求目标,条件式请求,那我想问我下的单能帮我发货吗?,我[金额]号买了一个冰箱，当时我在的这个地区显示是有货的，现在就是这个地区购买不了了，那我想问我下的单能帮我发货吗?
+BQ-0409,BQ,句法组织,编号式提问,2.,2.为什么我没有微粒货
+BQ-0409,BQ,句法组织,直接疑问句式,为什么我没有微粒货,2.为什么我没有微粒货
+MobileCS-0138,MobileCS,标准用词与句法,口语填充词,那个,你好那个我想查一下我的流量套餐分别剩余多少
+MobileCS-0138,MobileCS,语用方式,请求查询,我想查一下,你好那个我想查一下我的流量套餐分别剩余多少
+MobileCS-0138,MobileCS,句法组织,分别询问,分别剩余多少,你好那个我想查一下我的流量套餐分别剩余多少
+MobileCS-0548,MobileCS,表达组织,分隔符分隔发言者,李白｜,李白｜啊我想请问一下这套餐啊有没有二十八的那种
+MobileCS-0548,MobileCS,标准用词与句法,语气词插入,啊,李白｜啊我想请问一下这套餐啊有没有二十八的那种
+MobileCS-0548,MobileCS,语用方式,委婉询问,我想请问一下,李白｜啊我想请问一下这套餐啊有没有二十八的那种
+MobileCS-0548,MobileCS,轻度模糊,价格区间模糊表达,有没有二十八的那种,李白｜啊我想请问一下这套餐啊有没有二十八的那种
+BQ-0058,BQ,句法组织,直接疑问句式,为什么我钱包里有微粒贷却没额度？,为什么我钱包里有微粒贷却没额度？
+CSDS-0433,CSDS,句法组织,多订单合并请求,我有四个订单的发票可以一起发出吗,我有四个订单的发票可以一起发出吗｜怎么申请呢｜嗯，发票时间不急，只是帮忙一个快递寄出，不要分成四个吧
+CSDS-0433,CSDS,语用方式,追问申请方式,怎么申请呢,我有四个订单的发票可以一起发出吗｜怎么申请呢｜嗯，发票时间不急，只是帮忙一个快递寄出，不要分成四个吧
+CSDS-0433,CSDS,资源取舍,条件让步,发票时间不急,我有四个订单的发票可以一起发出吗｜怎么申请呢｜嗯，发票时间不急，只是帮忙一个快递寄出，不要分成四个吧
+CSDS-0433,CSDS,语用方式,目的说明,只是帮忙一个快递寄出,我有四个订单的发票可以一起发出吗｜怎么申请呢｜嗯，发票时间不急，只是帮忙一个快递寄出，不要分成四个吧
+CSDS-0433,CSDS,句法组织,否定式强调,不要分成四个吧,我有四个订单的发票可以一起发出吗｜怎么申请呢｜嗯，发票时间不急，只是帮忙一个快递寄出，不要分成四个吧
+CSDS-0264,CSDS,语用方式,咨询开场,我咨询一下,我咨询一下，我买的那款手机是不是哪个网的手机卡都可以用?
+CSDS-0264,CSDS,句法组织,确认兼容性,是不是哪个网的手机卡都可以用?,我咨询一下，我买的那款手机是不是哪个网的手机卡都可以用?
+MobileCS-0223,MobileCS,标准用词与句法,礼貌开场,你好，请问一下,你好，请问一下现在我这个手机什么套餐
+MobileCS-0223,MobileCS,句法组织,当前状态询问,现在我这个手机什么套餐,你好，请问一下现在我这个手机什么套餐
+CSDS-0256,CSDS,句法组织,状态确认疑问,我的退款申请还没成功呢吗,我的退款申请还没成功呢吗
+MobileCS-0327,MobileCS,标准用词与句法,语气词开场,诶，你好,诶，你好，可不可以帮我查一下，我这个呃，手机有没有其他套餐啊，为什么我上个月充了话费_一下子没了，这个月充了一百又没有了_是不是我手机带了其他软件扣掉了呢
+MobileCS-0327,MobileCS,语用方式,请求协助,可不可以帮我查一下,诶，你好，可不可以帮我查一下，我这个呃，手机有没有其他套餐啊，为什么我上个月充了话费_一下子没了，这个月充了一百又没有了_是不是我手机带了其他软件扣掉了呢
+MobileCS-0327,MobileCS,标准用词与句法,口语填充与犹豫,我这个呃,诶，你好，可不可以帮我查一下，我这个呃，手机有没有其他套餐啊，为什么我上个月充了话费_一下子没了，这个月充了一百又没有了_是不是我手机带了其他软件扣掉了呢
+MobileCS-0327,MobileCS,句法组织,并列询问,有没有其他套餐啊,诶，你好，可不可以帮我查一下，我这个呃，手机有没有其他套餐啊，为什么我上个月充了话费_一下子没了，这个月充了一百又没有了_是不是我手机带了其他软件扣掉了呢
+MobileCS-0327,MobileCS,句法组织,连续事件描述,为什么我上个月充了话费_一下子没了，这个月充了一百又没有了,诶，你好，可不可以帮我查一下，我这个呃，手机有没有其他套餐啊，为什么我上个月充了话费_一下子没了，这个月充了一百又没有了_是不是我手机带了其他软件扣掉了呢
+MobileCS-0327,MobileCS,目的与逻辑,猜测性疑问,是不是我手机带了其他软件扣掉了呢,诶，你好，可不可以帮我查一下，我这个呃，手机有没有其他套餐啊，为什么我上个月充了话费_一下子没了，这个月充了一百又没有了_是不是我手机带了其他软件扣掉了呢
+CSDS-0449,CSDS,请求目标,降价退差请求,我买的创维降价了，我想申请退差价,我买的创维降价了，我想申请退差价
+BQ-0285,BQ,句法组织,否定认知表达,不知道还款日每一笔都一样,不知道还款日每一笔都一样
+IndirectRequests-0063,IndirectRequests,语言变体,英文表达,I need to verify the balance in my account that I've set up as an emergency fund.,I need to verify the balance in my account that I've set up as an emergency fund.
+CrossWOZ-0084,CrossWOZ,标准用词与句法,礼貌请求,你好，能为我安排,你好，能为我安排一个游玩时长是4小时，票价是200元以上，评分是5分的景点吗？
+CrossWOZ-0084,CrossWOZ,句法组织,多条件筛选,游玩时长是4小时，票价是200元以上，评分是5分的景点吗？,你好，能为我安排一个游玩时长是4小时，票价是200元以上，评分是5分的景点吗？
+CSDS-0452,CSDS,句法组织,直接疑问句式,我想说为什么,我想说为什么，你们快递送了之后送到了某个代售点，需要我付钱才能拿到货｜一共四个订单，每个订单，都向我收了一块钱的费用｜当时业务员，联系了一下我，当时我不在家，他放代售点，也没有明确跟我说这个代售点会收费
+CSDS-0452,CSDS,句法组织,问题描述,你们快递送了之后送到了某个代售点，需要我付钱才能拿到货,我想说为什么，你们快递送了之后送到了某个代售点，需要我付钱才能拿到货｜一共四个订单，每个订单，都向我收了一块钱的费用｜当时业务员，联系了一下我，当时我不在家，他放代售点，也没有明确跟我说这个代售点会收费
+CSDS-0452,CSDS,句法组织,数量强调,一共四个订单，每个订单，都向我收了一块钱的费用,我想说为什么，你们快递送了之后送到了某个代售点，需要我付钱才能拿到货｜一共四个订单，每个订单，都向我收了一块钱的费用｜当时业务员，联系了一下我，当时我不在家，他放代售点，也没有明确跟我说这个代售点会收费
+CSDS-0452,CSDS,句法组织,时间背景说明,当时业务员，联系了一下我，当时我不在家,我想说为什么，你们快递送了之后送到了某个代售点，需要我付钱才能拿到货｜一共四个订单，每个订单，都向我收了一块钱的费用｜当时业务员，联系了一下我，当时我不在家，他放代售点，也没有明确跟我说这个代售点会收费
+CSDS-0452,CSDS,句法组织,未告知强调,也没有明确跟我说这个代售点会收费,我想说为什么，你们快递送了之后送到了某个代售点，需要我付钱才能拿到货｜一共四个订单，每个订单，都向我收了一块钱的费用｜当时业务员，联系了一下我，当时我不在家，他放代售点，也没有明确跟我说这个代售点会收费
+RiSAWOZ-0158,RiSAWOZ,语用方式,背景说明,我和小伙伴约好下周一出去玩，他让我提前了解一下天气情况,我和小伙伴约好下周一出去玩，他让我提前了解一下天气情况，能不能帮我查查下周一厦门是什么天气？
+RiSAWOZ-0158,RiSAWOZ,语用方式,请求查询,能不能帮我查查下周一厦门是什么天气？,我和小伙伴约好下周一出去玩，他让我提前了解一下天气情况，能不能帮我查查下周一厦门是什么天气？
+IndirectRequests-0002,IndirectRequests,语言变体,英文表达,I'm really into trying out different happy hour spots so can you find me a place like that?,I'm really into trying out different happy hour spots so can you find me a place like that?
+CSDS-0302,CSDS,句法组织,已联系说明,我跟派件员联系了,我跟派件员联系了｜说由于有一项东西没到他们那边｜但是我接下来一周都不在家，没人收货｜能帮我退货吗?｜或者修改派件时间?
+CSDS-0302,CSDS,句法组织,原因转述,说由于有一项东西没到他们那边,我跟派件员联系了｜说由于有一项东西没到他们那边｜但是我接下来一周都不在家，没人收货｜能帮我退货吗?｜或者修改派件时间?
+CSDS-0302,CSDS,句法组织,时间条件说明,但是我接下来一周都不在家，没人收货,我跟派件员联系了｜说由于有一项东西没到他们那边｜但是我接下来一周都不在家，没人收货｜能帮我退货吗?｜或者修改派件时间?
+MobileCS-0023,MobileCS,标准用词与句法,口语填充,喂你好请问我这你看我,喂你好请问我这你看我流量还有多少
+MobileCS-0023,MobileCS,句法组织,剩余量询问,流量还有多少,喂你好请问我这你看我流量还有多少
+MobileCS-0500,MobileCS,时间构成,时间条件从句,用完以后,呃，我流量那个用完以后
+CSDS-0867,CSDS,独立意图,多事件并列,有一本书我拍多了一本｜麻烦你帮我查下自提点在哪里,有一本书我拍多了一本｜麻烦你帮我查下自提点在哪里
+CSDS-0418,CSDS,时间构成,时间状语前置,我今天,我今天申请换吧
+IndirectRequests-0145,IndirectRequests,语言变体,英文表达,I'm not in a hurry and I could do with a cost-effective ride.,I'm not in a hurry and I could do with a cost-effective ride.
+IndirectRequests-0145,IndirectRequests,体验目标,时间条件,not in a hurry,I'm not in a hurry and I could do with a cost-effective ride.
+IndirectRequests-0145,IndirectRequests,资源取舍,价格偏好,cost-effective,I'm not in a hurry and I could do with a cost-effective ride.
+BQ-0122,BQ,时间构成,时间背景,下午充值,下午充值一直没到帐是怎么为事呢
+MobileCS-0107,MobileCS,目的与逻辑,范围二选一疑问,接听免费是全省还是全国,嗯你好我想问一下我这个手机套餐里面接听免费是全省还是全国
+MobileCS-0022,MobileCS,目的与逻辑,二选一疑问,是还是唉是其他人的还是已经是我的呢,诶你好｜唉你好我想请你帮我查一下就是因为我这张卡是前几天才办的哦但这个卡的就是注册的姓名是不是还是唉是其他人的还是已经是我的呢因为经常收到供电局啊这些单位发来的是什么欠费啊欠费啊这些
+BQ-0295,BQ,标准用词与句法,计息方式,按日计息,申请额度，按日计息
+RiSAWOZ-0087,RiSAWOZ,体验目标,舱位偏好,想坐公务舱的飞机,你好，我下周日要从深圳到上海开会，想坐公务舱的飞机，请问当天有哪个航班呢？
+CSDS-0032,CSDS,局部模糊,平台限定,电脑端,我在电脑端怎么找不到你们的分期商城呢
+IndirectRequests-0138,IndirectRequests,语言变体,英文表达,I would like an apartment,I would like an apartment where I don't have to worry about buying
+IndirectRequests-0138,IndirectRequests,句法组织,否定条件,where I don't have to worry about buying,I would like an apartment where I don't have to worry about buying
+CSDS-0580,CSDS,语用方式,口语化请求,我想看下,我想看下我买的卡有没有绑定｜京东E卡APP
+CSDS-0580,CSDS,表达组织,并列信息,有没有绑定｜京东E卡APP,我想看下我买的卡有没有绑定｜京东E卡APP
+CSDS-0553,CSDS,时间构成,时间条件,刚买完第二天,刚买完第二天有个券｜便宜十块
+CSDS-0553,CSDS,句法组织,补充说明,有个券｜便宜十块,刚买完第二天有个券｜便宜十块
+CrossWOZ-0065,CrossWOZ,语用方式,礼貌请求,请给我推荐,你好，请给我推荐一个门票在20-50元的景点游玩。
+CrossWOZ-0065,CrossWOZ,体验目标,价格范围,20-50元,你好，请给我推荐一个门票在20-50元的景点游玩。
+CrossWOZ-0065,CrossWOZ,业务对象,限定条件,景点游玩,你好，请给我推荐一个门票在20-50元的景点游玩。
+CSDS-0539,CSDS,句法组织,问题陈述,地址写错了,你好，我地址写错了｜需要改地址
+CSDS-0539,CSDS,请求目标,诉求,需要改地址,你好，我地址写错了｜需要改地址
+MobileCS-0392,MobileCS,语用方式,口语化请求,我请你跟我开通,哦你好我请你跟我开通十块钱流量哈
+MobileCS-0392,MobileCS,参数错误,具体金额,十块钱流量,哦你好我请你跟我开通十块钱流量哈
+RiSAWOZ-0230,RiSAWOZ,语用方式,场景说明,我来苏州办事,你好，我来苏州办事，准备先找个地方吃东西，有没有价位偏贵的西餐餐厅推荐一家。
+RiSAWOZ-0230,RiSAWOZ,句法组织,需求描述,准备先找个地方吃东西,你好，我来苏州办事，准备先找个地方吃东西，有没有价位偏贵的西餐餐厅推荐一家。
+RiSAWOZ-0230,RiSAWOZ,体验目标,价格偏好,价位偏贵的,你好，我来苏州办事，准备先找个地方吃东西，有没有价位偏贵的西餐餐厅推荐一家。
+RiSAWOZ-0230,RiSAWOZ,业务对象,限定条件,西餐餐厅推荐一家,你好，我来苏州办事，准备先找个地方吃东西，有没有价位偏贵的西餐餐厅推荐一家。
+CSDS-0012,CSDS,语用方式,转述请求,问问她,问问她｜都没有京券返回
+CSDS-0012,CSDS,句法组织,否定陈述,都没有京券返回,问问她｜都没有京券返回
+CSDS-0483,CSDS,语用方式,疑问,为什么还不来收包的,为什么还不来收包的｜我申请退货了｜显示钱已经退给我了
+CSDS-0483,CSDS,句法组织,动作陈述,我申请退货了,为什么还不来收包的｜我申请退货了｜显示钱已经退给我了
+CSDS-0483,CSDS,句法组织,状态描述,显示钱已经退给我了,为什么还不来收包的｜我申请退货了｜显示钱已经退给我了
+MobileCS-0099,MobileCS,标准用词与句法,语气词开头,哎，你好,哎，你好，我想问一下我这卡那十四号交了五十块钱的话费，怎么现在又欠了四十多
+MobileCS-0099,MobileCS,时间构成,时间条件,十四号交了五十块钱的话费,哎，你好，我想问一下我这卡那十四号交了五十块钱的话费，怎么现在又欠了四十多
+MobileCS-0099,MobileCS,句法组织,疑问,怎么现在又欠了四十多,哎，你好，我想问一下我这卡那十四号交了五十块钱的话费，怎么现在又欠了四十多
+ClarifyBench-0119,ClarifyBench,语言变体,英文表达,Could you help me out,"Hi there! Could you help me out by redacting pages 5 through 10 in the PDF document titled ""summary_2yky.pdf""? Thanks!"
+ClarifyBench-0119,ClarifyBench,句法组织,具体操作,redacting pages 5 through 10,"Hi there! Could you help me out by redacting pages 5 through 10 in the PDF document titled ""summary_2yky.pdf""? Thanks!"
+ClarifyBench-0119,ClarifyBench,句法组织,文件引用,"PDF document titled ""summary_2yky.pdf""","Hi there! Could you help me out by redacting pages 5 through 10 in the PDF document titled ""summary_2yky.pdf""? Thanks!"
+CSDS-0794,CSDS,句法组织,否定意愿,我不要了,这个预付定金的，我不要了｜看评论说这个隔尿垫不实用，我还买了两条，不想要了。
+CSDS-0794,CSDS,句法组织,原因说明,看评论说这个隔尿垫不实用,这个预付定金的，我不要了｜看评论说这个隔尿垫不实用，我还买了两条，不想要了。
+CSDS-0794,CSDS,句法组织,数量补充,我还买了两条,这个预付定金的，我不要了｜看评论说这个隔尿垫不实用，我还买了两条，不想要了。
+CrossWOZ-0086,CrossWOZ,语用方式,礼貌请求,请帮我查一下,你好，请帮我查一下星美小镇周边有餐馆吗？
+CrossWOZ-0086,CrossWOZ,局部模糊,地点限定,星美小镇周边,你好，请帮我查一下星美小镇周边有餐馆吗？
+CrossWOZ-0086,CrossWOZ,句法组织,需求,有餐馆吗,你好，请帮我查一下星美小镇周边有餐馆吗？
+MobileCS-0041,MobileCS,语用方式,口语化请求,办一下国内的那个流量,喂你好嗯那个我这个办一下国内的那个流量可以不之前用的是那个省内流量现在出省了三个
+MobileCS-0041,MobileCS,句法组织,对比说明,之前用的是那个省内流量,喂你好嗯那个我这个办一下国内的那个流量可以不之前用的是那个省内流量现在出省了三个
+MobileCS-0041,MobileCS,句法组织,现状,现在出省了三个,喂你好嗯那个我这个办一下国内的那个流量可以不之前用的是那个省内流量现在出省了三个
+CSDS-0082,CSDS,句法组织,规则疑问,京享值不是购物有加分吗,京享值不是购物有加分吗｜我购物好多。都没见加分
+CSDS-0082,CSDS,句法组织,事实陈述,我购物好多。都没见加分,京享值不是购物有加分吗｜我购物好多。都没见加分
+CSDS-0808,CSDS,标准用词与句法,称呼,亲,亲，你能帮我把小金库钱，给我转到卡上，或者微信上吗我不会操作
+CSDS-0808,CSDS,句法组织,请求,帮我把小金库钱，给我转到卡上，或者微信上,亲，你能帮我把小金库钱，给我转到卡上，或者微信上吗我不会操作
+CSDS-0808,CSDS,句法组织,能力说明,我不会操作,亲，你能帮我把小金库钱，给我转到卡上，或者微信上吗我不会操作
+CSDS-0003,CSDS,句法组织,请求,您帮我把人工客服电话接一下,您帮我把人工客服电话接一下，我现在想先搞清楚自营怎么变成第三方了，这个很关心，因为一直以来都只认自营，认为是正品｜我担心的是京东自营这个牌子，到底是真的还是假的｜因为京东自营会比第三方贵一点，但想买个踏实，结果出现这种情况心里很别扭
+CSDS-0003,CSDS,句法组织,关注点,我现在想先搞清楚自营怎么变成第三方了,您帮我把人工客服电话接一下，我现在想先搞清楚自营怎么变成第三方了，这个很关心，因为一直以来都只认自营，认为是正品｜我担心的是京东自营这个牌子，到底是真的还是假的｜因为京东自营会比第三方贵一点，但想买个踏实，结果出现这种情况心里很别扭
+CSDS-0003,CSDS,句法组织,担忧,我担心的是京东自营这个牌子，到底是真的还是假的,您帮我把人工客服电话接一下，我现在想先搞清楚自营怎么变成第三方了，这个很关心，因为一直以来都只认自营，认为是正品｜我担心的是京东自营这个牌子，到底是真的还是假的｜因为京东自营会比第三方贵一点，但想买个踏实，结果出现这种情况心里很别扭
+CSDS-0003,CSDS,句法组织,对比说明,因为京东自营会比第三方贵一点，但想买个踏实,您帮我把人工客服电话接一下，我现在想先搞清楚自营怎么变成第三方了，这个很关心，因为一直以来都只认自营，认为是正品｜我担心的是京东自营这个牌子，到底是真的还是假的｜因为京东自营会比第三方贵一点，但想买个踏实，结果出现这种情况心里很别扭
+CSDS-0003,CSDS,句法组织,情绪表达,结果出现这种情况心里很别扭,您帮我把人工客服电话接一下，我现在想先搞清楚自营怎么变成第三方了，这个很关心，因为一直以来都只认自营，认为是正品｜我担心的是京东自营这个牌子，到底是真的还是假的｜因为京东自营会比第三方贵一点，但想买个踏实，结果出现这种情况心里很别扭
+MobileCS-0508,MobileCS,标准用词与句法,重复称呼,喂喂你好,喂喂你好｜诶我我想问一下你，帮我查一下我这（不-），这个号码的那个流量有没有超嘛？超出多少
+MobileCS-0508,MobileCS,语用方式,口语化请求,帮我查一下,喂喂你好｜诶我我想问一下你，帮我查一下我这（不-），这个号码的那个流量有没有超嘛？超出多少
+MobileCS-0508,MobileCS,句法组织,疑问,这个号码的那个流量有没有超嘛？,喂喂你好｜诶我我想问一下你，帮我查一下我这（不-），这个号码的那个流量有没有超嘛？超出多少
+MobileCS-0508,MobileCS,句法组织,追问,超出多少,喂喂你好｜诶我我想问一下你，帮我查一下我这（不-），这个号码的那个流量有没有超嘛？超出多少
+RiSAWOZ-0244,RiSAWOZ,局部模糊,地点条件,我们想在吴中区找一个便宜点的景点玩一玩,你好，朋友来苏州了，我们想在吴中区找一个便宜点的景点玩一玩，离我家近一些。
+RiSAWOZ-0244,RiSAWOZ,局部模糊,距离条件,离我家近一些。,你好，朋友来苏州了，我们想在吴中区找一个便宜点的景点玩一玩，离我家近一些。
+MobileCS-0268,MobileCS,时间构成,时间范围,我这个月,啊喂你好麻烦你帮我看一法式我这个月都扣了些啷子费用哦
+MobileCS-0268,MobileCS,语言变体,方言/口语表达,都扣了些啷子费用哦,啊喂你好麻烦你帮我看一法式我这个月都扣了些啷子费用哦
+CSDS-0347,CSDS,历史对比,陈述预期,我买的这两桶机油，照理包括更换机油机滤的费用,我买的这两桶机油，照理包括更换机油机滤的费用｜但是汽修店说那里原本负责京东上面合作业务的人离职了｜所以自己付[数字]元费用｜安装码没有到期｜店里管这个安装码的人离职了
+BQ-0310,BQ,非核心省略,省略主语的简短陈述,一直没打来,一直没打来
+CSDS-0542,CSDS,表达组织,重复追问,能送过来吗｜我的衣服能送过来吗,能送过来吗｜我的衣服能送过来吗
+CSDS-0542,CSDS,非核心省略,省略主语,能送过来吗,能送过来吗｜我的衣服能送过来吗
+IndirectRequests-0078,IndirectRequests,语言变体,英文请求,can we have some music to set the mood?,"I am hosting a dinner party tonight, can we have some music to set the mood?"
+IndirectRequests-0078,IndirectRequests,语用方式,场景说明,I am hosting a dinner party tonight,"I am hosting a dinner party tonight, can we have some music to set the mood?"
+IndirectRequests-0078,IndirectRequests,体验目标,目的表达,to set the mood,"I am hosting a dinner party tonight, can we have some music to set the mood?"
+BQ-0254,BQ,非核心省略,省略主语,自动降额度？,自动降额度？
+CrossWOZ-0053,CrossWOZ,边界表达,问候语,你好，,你好，我要去亚太花园酒店二层翡翠金阁中餐厅用餐，请告诉我这家餐馆的周边有哪些酒店啊？
+CrossWOZ-0053,CrossWOZ,局部模糊,详细地点描述,亚太花园酒店二层翡翠金阁中餐厅,你好，我要去亚太花园酒店二层翡翠金阁中餐厅用餐，请告诉我这家餐馆的周边有哪些酒店啊？
+CrossWOZ-0012,CrossWOZ,标准用词与句法,礼貌请求,请问有没有,请问有没有价格在600-700元的酒店推荐？
+CrossWOZ-0012,CrossWOZ,体验目标,价格区间限定,价格在600-700元的,请问有没有价格在600-700元的酒店推荐？
+ClarifyBench-0019,ClarifyBench,句法组织,英文长句,"Having kept a keen eye on the advancements in the tech industry, I recently caught wind of some stellar performance from a company.","Having kept a keen eye on the advancements in the tech industry, I recently caught wind of some stellar performance from a company. How's their stock currently faring?"
+ClarifyBench-0019,ClarifyBench,语用方式,背景铺垫,Having kept a keen eye on the advancements in the tech industry,"Having kept a keen eye on the advancements in the tech industry, I recently caught wind of some stellar performance from a company. How's their stock currently faring?"
+CSDS-0306,CSDS,边界表达,问候语,你好!,你好!行车记录仪收到啦，但是能不能提供安装地点呐?
+CSDS-0306,CSDS,既有任务保护,收货确认,行车记录仪收到啦,你好!行车记录仪收到啦，但是能不能提供安装地点呐?
+MobileCS-0103,MobileCS,边界表达,问候语,您好,您好你帮我查一下我刚才交了话费为啥到现在
+MobileCS-0103,MobileCS,重度模糊,不完整表述,为啥到现在,您好你帮我查一下我刚才交了话费为啥到现在
+BQ-0215,BQ,非核心省略,省略主语,发放受邀用户,发放受邀用户，多久发放
+BQ-0215,BQ,时间构成,时间询问,多久发放,发放受邀用户，多久发放
+CSDS-0391,CSDS,私有叫法,亲昵称呼,宝贝,宝贝有优惠吗｜不是看到上面二百九十几吗
+CSDS-0391,CSDS,历史对比,价格质疑,不是看到上面二百九十几吗,宝贝有优惠吗｜不是看到上面二百九十几吗
+CSDS-0523,CSDS,边界表达,问候语,你好，,你好，我又买了一件东西，发票还是按照错误的开的，我怎么把错误的发票台头改过来?
+ClarifyBench-0084,ClarifyBench,句法组织,英文长句,I'm on a quest to escape my quaint hometown of Oakendale for the dynamic allure of Los Angeles!,"I'm on a quest to escape my quaint hometown of Oakendale for the dynamic allure of Los Angeles! Eagerly anticipating this journey, I need to arrange a flight on the 15th of next month, which is November of 2024. I’ll be using my reliable credit card represented by 'crd6789', to reserve a seat in business class. Could someone handle these travel arrangements for me, please?"
+ClarifyBench-0084,ClarifyBench,时间构成,具体日期,"the 15th of next month, which is November of 2024","I'm on a quest to escape my quaint hometown of Oakendale for the dynamic allure of Los Angeles! Eagerly anticipating this journey, I need to arrange a flight on the 15th of next month, which is November of 2024. I’ll be using my reliable credit card represented by 'crd6789', to reserve a seat in business class. Could someone handle these travel arrangements for me, please?"
+ClarifyBench-0084,ClarifyBench,参数错误,支付信息,credit card represented by 'crd6789',"I'm on a quest to escape my quaint hometown of Oakendale for the dynamic allure of Los Angeles! Eagerly anticipating this journey, I need to arrange a flight on the 15th of next month, which is November of 2024. I’ll be using my reliable credit card represented by 'crd6789', to reserve a seat in business class. Could someone handle these travel arrangements for me, please?"
+ClarifyBench-0084,ClarifyBench,资源规则,舱位要求,business class,"I'm on a quest to escape my quaint hometown of Oakendale for the dynamic allure of Los Angeles! Eagerly anticipating this journey, I need to arrange a flight on the 15th of next month, which is November of 2024. I’ll be using my reliable credit card represented by 'crd6789', to reserve a seat in business class. Could someone handle these travel arrangements for me, please?"
+MobileCS-0036,MobileCS,私有叫法,身份限定表达,单位名头的那个银行那个手机卡,你好，我想问一下就是，呃我是单位名头的那个银行那个手机卡然后想要交话费开发票能开真票儿吗
+BQ-0317,BQ,非核心省略,简短身份陈述,我是建行卡,我是建行卡
+BQ-0202,BQ,边界表达,否定意愿表达,不需要了,不需要了。谢谢
+CSDS-0615,CSDS,时间构成,时间询问,大概什么时候送到,这单大概什么时候送到，我周末不在家
+CSDS-0615,CSDS,资源取舍,条件说明,我周末不在家,这单大概什么时候送到，我周末不在家
+CSDS-0368,CSDS,时间构成,时间状语,现在,你好，我想问下，京准通现在还能开发票么
+CSDS-0597,CSDS,历史对比,时间对比表达,早上显示派送｜到现在都没签收,我这个订单怎么早上显示派送｜到现在都没签收
+CSDS-0761,CSDS,对象错误,平台指认,京东到家是,我送的东西不对啊｜京东到家是｜我已经申请售后了
+CSDS-0761,CSDS,既有任务保护,已采取行动说明,我已经申请售后了,我送的东西不对啊｜京东到家是｜我已经申请售后了
+MobileCS-0290,MobileCS,语用方式,口语填充词,喂我问一下就是,喂我问一下就是开通个安心包嘛
+CrossWOZ-0264,CrossWOZ,局部模糊,伴随对象,带女朋友,你好，我想带女朋友找一家餐馆吃花溪牛肉粉，给我推荐一家餐馆用餐吧。
+BQ-0151,BQ,历史对比,自我陈述,我qq等级很好还老开会员还在qq消费,我qq等级很好还老开会员还在qq消费我为啥没有
+MobileCS-0215,MobileCS,局部模糊,含糊指代,这叫什么,喂你好｜我感觉这两天这两个月话费那个啥的很，我说看了开通业务开通我说看看看一下我的业务开通这叫什么，还有什么
+BQ-0203,BQ,历史对比,时间对比,昨天还款失败了今天怎么还,你好我昨天还款失败了今天怎么还
+ClarifyBench-0007,ClarifyBench,独立意图,多步骤指令,Integrate a stock into my watchlist and subsequently display the current contents of that watchlist.,Integrate a stock into my watchlist and subsequently display the current contents of that watchlist.
+MobileCS-0053,MobileCS,重度模糊,模糊指代,那个不是最近有一个加十块钱那个分钟数或者送流量那个,我想问一下那个不是最近有一个加十块钱那个分钟数或者送流量那个｜它这个我说还有个手机要办理它这个有没有套餐限制
+MobileCS-0286,MobileCS,历史对比,时间对比疑问,我中午刚充的话费怎么又扣完了,喂｜呃，_你好，你帮我查一下，我中午刚充的话费怎么又扣完了
+CSDS-0131,CSDS,历史对比,时间对比,我前天才到货，今天就降价一百块了,我前天才到货，今天就降价一百块了，能补回差价吗?
+MobileCS-0450,MobileCS,局部模糊,指代模糊,我那个我的那个000话话费和一g流,哎请问一下我那个我的那个000话话费和一g流为什么还没有到账啊
+RiSAWOZ-0128,RiSAWOZ,局部模糊,补充位置条件,我想在高新区找，这样离我家近些。,你好，我朋友来苏州找我玩，首先，我们准备找个便宜点的餐厅，你有什么主意吗？｜我想在高新区找，这样离我家近些。
+CSDS-0337,CSDS,非核心省略,口语化省略主语,返到商家了吗,这件衣服返到商家了吗｜办理的换货
+RiSAWOZ-0171,RiSAWOZ,独立意图,并列询问,什么天气？多少度呀？,你好，下周四我要去苏州见女友，请问那在苏州什么天气？多少度呀？
+RiSAWOZ-0024,RiSAWOZ,时间构成,时间条件,可以在周六或周日补课,请你帮我找一个可以在周六或周日补课的小学五年级数学辅导班。｜最好在姑苏区或者吴中区。
+CSDS-0604,CSDS,时间构成,时间转折,但是今天我才拿到货，,我买了个无叶风扇，带赠送的一个小风扇，但是今天我才拿到货，一看没有赠送的风扇
+CSDS-0339,CSDS,局部模糊,条件说明,我的收货地址周末没人,我的收货地址周末没人，我想要到上海后自取可以吗?｜或者到上海以后在派件之前告诉我｜我去那个收件地址等也可以
+RiSAWOZ-0225,RiSAWOZ,标准用词与句法,星级条件,1星级酒店,你好，我想找一家商务出行的1星级酒店，最好是大床房的。
+CSDS-0513,CSDS,时间构成,时间条件,提前一天,能提前一天送货吗?
+CrossWOZ-0284,CrossWOZ,标准用词与句法,礼貌称呼,您好,您好，我要到桃源深处民俗餐厅吃饭，请告诉我它的评分和周边景点，谢谢！
+RiSAWOZ-0139,RiSAWOZ,标准用词与句法,礼貌称呼,你好,你好，我想下周一从深圳到北京办点事，我想了解一下两地的天气情况，先看看下周一的北京什么天气吧？
+CrossWOZ-0075,CrossWOZ,标准用词与句法,礼貌称呼,您好,您好，我想吃凉皮，人均消费别太高，最好在100-150的餐馆有没有？
+MobileCS-0206,MobileCS,标准用词与句法,礼貌称呼,你好,唉你好那个您帮我查一下我这有开什么业务吗
+MobileCS-0539,MobileCS,标准用词与句法,礼貌称呼,你好,呃你好你可以帮我查一下我现在这个手机上流量套餐吗
+CrossWOZ-0092,CrossWOZ,标准用词与句法,礼貌称呼,你好,你好，我想吃尖椒肉丝，能帮我推荐几家评分在4.5分以上的餐馆吗？
+MobileCS-0205,MobileCS,标准用词与句法,礼貌称呼,你好,哎，你好｜（我-）想请问一下，我那个集群网那个五块钱啊我下个月想退掉，呃要怎么办理啊
+ClarifyBench-0072,ClarifyBench,私有叫法,文件名引用,"""report_c6f4.pdf""","Can you please help me remove page 5 from the document ""report_c6f4.pdf""? I want to save the changes as a new file called ""report_c6f4_modified.pdf"" without overwriting the original file."
+ClarifyBench-0072,ClarifyBench,私有叫法,新文件名指定,"""report_c6f4_modified.pdf""","Can you please help me remove page 5 from the document ""report_c6f4.pdf""? I want to save the changes as a new file called ""report_c6f4_modified.pdf"" without overwriting the original file."
+ClarifyBench-0072,ClarifyBench,资源规则,避免覆盖条件,without overwriting the original file,"Can you please help me remove page 5 from the document ""report_c6f4.pdf""? I want to save the changes as a new file called ""report_c6f4_modified.pdf"" without overwriting the original file."
+CSDS-0392,CSDS,局部模糊,指代具体商品,那个身体乳,请问广东没货了吗｜那个身体乳
+RiSAWOZ-0292,RiSAWOZ,语用方式,信息咨询意图,我想知道一下,你好，我想知道一下近些年中国大陆最好看的爱情片，给我推荐一部吧，没事的时候我看！
+RiSAWOZ-0292,RiSAWOZ,时间构成,时间范围限定,近些年,你好，我想知道一下近些年中国大陆最好看的爱情片，给我推荐一部吧，没事的时候我看！
+RiSAWOZ-0292,RiSAWOZ,局部模糊,地域限定,中国大陆,你好，我想知道一下近些年中国大陆最好看的爱情片，给我推荐一部吧，没事的时候我看！
+RiSAWOZ-0292,RiSAWOZ,体验目标,主观评价标准,最好看的,你好，我想知道一下近些年中国大陆最好看的爱情片，给我推荐一部吧，没事的时候我看！
+RiSAWOZ-0292,RiSAWOZ,请求目标,推荐请求,给我推荐一部吧,你好，我想知道一下近些年中国大陆最好看的爱情片，给我推荐一部吧，没事的时候我看！
+MobileCS-0006,MobileCS,业务对象,查询对象,我的流量,喂您好请帮我查一下我的流量
+ClarifyBench-0087,ClarifyBench,资源规则,避免覆盖条件,without overwriting the original file,"Hi there! I have a PDF document named ""proposal_2oa7.pdf"" that contains 15 pages. Could you help me redact the content from pages 5 to 10? I need the redacted version to be saved as ""proposal_2oa7_redacted.pdf"" without overwriting the original file. Thanks!"
+MobileCS-0072,MobileCS,业务对象,查询对象,我这个手机有没有什么额外开通的东西,那个你看一下我这个手机有没有什么额外开通的东西
+CSDS-0649,CSDS,时间构成,收货时间,昨天收到的,这个电推子我昨天收到的｜但是式用了一下｜不好用｜能退货么
+CSDS-0617,CSDS,参数错误,具体诉求,赔偿吗[数字]京卷,你能帮我申请一下赔偿吗[数字]京卷
+MobileCS-0319,MobileCS,历史对比,时间对比,前几天缴了五十今天又缴了五十,噢您好就啊就是请问一下就是我这几天就噢缴噢前几天缴了五十今天又缴了五十怎么话费又没有了
+BQ-0520,BQ,目的与逻辑,选择疑问,是打入卡内还是到财付通,借款是打入卡内还是到财付通
+IndirectRequests-0142,IndirectRequests,体验目标,偏好描述,Something comfortable with an affordable rate would be great.,We're a small family and we don't need a big car. Something comfortable with an affordable rate would be great.
+CrossWOZ-0232,CrossWOZ,业务对象,菜品指定,我想吃干过豆腐和干锅茶树菇。,我想吃干过豆腐和干锅茶树菇。你能给我推荐一个评分是4.5分以上的餐馆吗？
+CrossWOZ-0232,CrossWOZ,体验目标,评分条件,评分是4.5分以上的,我想吃干过豆腐和干锅茶树菇。你能给我推荐一个评分是4.5分以上的餐馆吗？
+MobileCS-0137,MobileCS,目的与逻辑,设置主体疑问,是必须自己本人设置还是有时系统会随机分配,你好我问一下就是那个呼叫转移的那个号码设置是必须自己本人设置还是有时系统会随机分配
+CrossWOZ-0277,CrossWOZ,资源规则,服务要求,有桑拿和吹风机服务的酒店住宿,你好，我想带女朋友找一家评分4分以上最低价格在500-600元的，有桑拿和吹风机服务的酒店住宿，给推荐一家吧。
+MobileCS-0092,MobileCS,轻度模糊,模糊数量表达,一一一百块钱左右,喂｜我想问一下就是那个在一一一百块钱左右的那种有没有就是说流量_比较划算的那种套餐_只有流量
+MobileCS-0459,MobileCS,私有叫法,模糊指代,那应用,喂你好可以帮我关一下那应用吗
+CSDS-0318,CSDS,局部模糊,具体情境描述,裂屏这种情况,我想问的是裂屏这种情况该怎么售后
+CSDS-0019,CSDS,历史对比,过去状态说明,我这个发票当初开成个人了,我这个发票当初开成个人了｜还能改成公司吗
+BQ-0262,BQ,时间构成,金额与期限,20000块钱5个月,20000块钱5个月是多少
+BQ-0262,BQ,非核心省略,省略询问,是多少,20000块钱5个月是多少
+BQ-0596,BQ,历史对比,前后对比陈述,有微粒贷之前可以用但现在钱还完了就不能用,有微粒贷之前可以用但现在钱还完了就不能用
+CSDS-0862,CSDS,时间构成,时间线,然后我就出差了,我前些天在京东买了个电子产品及其他两个东西，然后我就出差了。我是买给别人的。回来以后。人家自己已经买了不需要了。所以我这边要退货。｜但是。网页上显示订单已完成
+BQ-0420,BQ,独立意图,并列疑问,如何借款如何还款,如何借款如何还款
+CrossWOZ-0034,CrossWOZ,局部模糊,菜品指定,我想吃的菜肴是蟹棒,你好，我想吃的菜肴是蟹棒，能帮我找一个有这个菜的，人均消费500-1000元的餐馆吗？
+MobileCS-0208,MobileCS,重度模糊,时间指代,前个月我们不是参加这个客户端,前个月我们不是参加这个客户端不是交哦这话费到到一号都悲送之哦话费到哪将送
+MobileCS-0088,MobileCS,局部模糊,模糊限定,我的就是本机上面,我给你说｜诶好，麻烦你看一下我的就是本机上面有没有那个亲情卡的那个服务
+CSDS-0818,CSDS,业务对象,具体业务场景,我拍的京东自营商品,我想问一下我拍的京东自营商品为何不能用e卡支付?
+IndirectRequests-0105,IndirectRequests,局部模糊,地点限定,Any place around here serving that?,I'm craving some good ol' barbecue and fries. Any place around here serving that?
+MobileCS-0279,MobileCS,时间构成,时间限定,现在,啊请问一下现在有那个日流量吗
+MobileCS-0414,MobileCS,时间构成,时间指代,不是今天有个就是_说,嗯我想问下不是今天有个就是_说移动公司打过来电话说是咱这里面就是我这个套餐嘛
+RiSAWOZ-0263,RiSAWOZ,时间构成,时间计划,计划是下周四出发,我下周要去广州一趟，你能帮我查一下成都直飞广州的航班吗？｜计划是下周四出发。｜公务舱吧，舒服一点。
+RiSAWOZ-0263,RiSAWOZ,体验目标,舱位偏好,公务舱吧，舒服一点,我下周要去广州一趟，你能帮我查一下成都直飞广州的航班吗？｜计划是下周四出发。｜公务舱吧，舒服一点。
+CrossWOZ-0269,CrossWOZ,局部模糊,地点限定,这个景点周边,你好，我要去北顶娘娘庙游玩，请告诉我这个景点周边有哪些酒店啊？
+CrossWOZ-0028,CrossWOZ,轻度模糊,价格模糊限定,价格大概是多少？,您好我要去北京连杰酒店住宿，请帮我看一下这家酒店有24小时热水吗？是否包含健身房？价格大概是多少？
+IndirectRequests-0054,IndirectRequests,语言变体,英文询问,Do you know any place that specializes in beverages like tea and coffee instead of hard drinks?,Do you know any place that specializes in beverages like tea and coffee instead of hard drinks?
+CSDS-0728,CSDS,目的与逻辑,二选一询问,是全退还是只退商品价,如果我申请退款，是全退还是只退商品价
+RiSAWOZ-0096,RiSAWOZ,时间构成,时间指定,下周日,你好，下周日我要从南京到深圳开会，想买经济舱的票，请问当天有哪个航班呢？
+RiSAWOZ-0096,RiSAWOZ,体验目标,舱位偏好,想买经济舱的票,你好，下周日我要从南京到深圳开会，想买经济舱的票，请问当天有哪个航班呢？
+RiSAWOZ-0028,RiSAWOZ,体验目标,价格偏好,偏贵的地方,你好呀，我的朋友要来苏州找我玩，能给我找一个偏贵的地方吗？地址在昆山。
+RiSAWOZ-0028,RiSAWOZ,局部模糊,地点限定,地址在昆山,你好呀，我的朋友要来苏州找我玩，能给我找一个偏贵的地方吗？地址在昆山。
+RiSAWOZ-0291,RiSAWOZ,时间构成,年代限定,2000年代,你好，麻烦帮我找找2000年代中国香港的剧情类电视剧呗！
+RiSAWOZ-0291,RiSAWOZ,私有叫法,地域限定,中国香港,你好，麻烦帮我找找2000年代中国香港的剧情类电视剧呗！
+RiSAWOZ-0291,RiSAWOZ,业务对象,类型限定,剧情类电视剧,你好，麻烦帮我找找2000年代中国香港的剧情类电视剧呗！
+IndirectRequests-0106,IndirectRequests,语言变体,英文陈述,My acne has been acting up,"My acne has been acting up, I need to find a good doctor."
+RiSAWOZ-0194,RiSAWOZ,体验目标,计划说明,我计划换一台5000到10000元的电脑,您好，我计划换一台5000到10000元的电脑，推荐一款。｜了解一下小米-Air系列的电脑。
+CrossWOZ-0080,CrossWOZ,体验目标,评分条件,评分4分以上,你好，帮我找一家评分4分以上，舒适型的酒店。
+CrossWOZ-0080,CrossWOZ,业务对象,类型限定,舒适型的酒店,你好，帮我找一家评分4分以上，舒适型的酒店。
+RiSAWOZ-0200,RiSAWOZ,局部模糊,地点限定,想在工业园区,你好，我是第一次来苏州，想在工业园区找个川菜馆，不知道这边有没有？
+RiSAWOZ-0200,RiSAWOZ,局部模糊,需求描述,找个川菜馆,你好，我是第一次来苏州，想在工业园区找个川菜馆，不知道这边有没有？
+RiSAWOZ-0254,RiSAWOZ,局部模糊,地点限定,住在吴中区,你好，我一家人来苏州旅游，住在吴中区，想找一家附近的东北菜餐厅，价钱无所谓。
+RiSAWOZ-0254,RiSAWOZ,局部模糊,需求描述,想找一家附近的东北菜餐厅,你好，我一家人来苏州旅游，住在吴中区，想找一家附近的东北菜餐厅，价钱无所谓。
+RiSAWOZ-0254,RiSAWOZ,体验目标,价格不敏感,价钱无所谓。,你好，我一家人来苏州旅游，住在吴中区，想找一家附近的东北菜餐厅，价钱无所谓。
+RiSAWOZ-0001,RiSAWOZ,局部模糊,地点限定,想在工业园区,你好，我想在工业园区找个西北菜餐厅，推荐一个好吗？
+RiSAWOZ-0001,RiSAWOZ,局部模糊,需求描述,找个西北菜餐厅,你好，我想在工业园区找个西北菜餐厅，推荐一个好吗？
+RiSAWOZ-0236,RiSAWOZ,局部模糊,地点限定,想先在姑苏区找个景区玩,您好，我带家人来苏州旅游的。想先在姑苏区找个景区玩，价位最好中等，您给选个地儿吧，我是不太了解。
+RiSAWOZ-0236,RiSAWOZ,体验目标,价格偏好,价位最好中等,您好，我带家人来苏州旅游的。想先在姑苏区找个景区玩，价位最好中等，您给选个地儿吧，我是不太了解。
+MobileCS-0132,MobileCS,轻度模糊,口语指代,那个现在办那个十元那个阅览流量,那个现在办那个十元那个阅览流量今天晚上就能用吧
+IndirectRequests-0085,IndirectRequests,局部模糊,障碍描述,the language barrier,I'd like to watch a foreign language film but I'm worried about the language barrier.
+MobileCS-0162,MobileCS,时间构成,时间条件表达,三月份一到就可以取消了,麻烦你给我看一下，我这个上面这个手机号上的这个套餐三月份一到就可以取消了
+CrossWOZ-0076,CrossWOZ,局部模糊,时间条件,下个月要去北京出差,你好，我下个月要去北京出差，麻烦你帮我找个4.5分以上，最低价格是100-200元的酒店。
+CrossWOZ-0076,CrossWOZ,体验目标,评分条件,4.5分以上,你好，我下个月要去北京出差，麻烦你帮我找个4.5分以上，最低价格是100-200元的酒店。
+CrossWOZ-0076,CrossWOZ,体验目标,价格区间条件,最低价格是100-200元,你好，我下个月要去北京出差，麻烦你帮我找个4.5分以上，最低价格是100-200元的酒店。
+BQ-0075,BQ,目的与逻辑,条件与结果询问,一次性还清后额度会马上回复吗？,一次性还清后额度会马上回复吗？
+CSDS-0453,CSDS,反语与错误前提,矛盾质问,我申请退货，为什么还给我发过来了,我申请退货，为什么还给我发过来了
+MobileCS-0554,MobileCS,私有叫法,亲属指代,我这个手机是我父亲的,唉，你好，我这个手机是我父亲的，然后他感觉_总是那个就话费交不了点儿两天就没费，交不了两天就没费了_你帮我爸查一下，就是我这个主叫机，那个资费是什么吗
+CSDS-0355,CSDS,历史对比,时间对比,我看到我昨天买的垫子｜今天做活动,我看到我昨天买的垫子｜今天做活动
+RiSAWOZ-0196,RiSAWOZ,局部模糊,时间与同行,我下周要和朋友去苏州旅行,我下周要和朋友去苏州旅行，能帮我查查下周苏州的天气情况么？｜计划是下周三去，帮我查下周三的吧。
+CSDS-0043,CSDS,资源规则,条件对比,每个都可以三期免息｜为啥放在一起不可以呢,这几个东西，每个都可以三期免息｜为啥放在一起不可以呢
+CSDS-0114,CSDS,局部模糊,条件说明,明天我家里不一定有人,微波炉今天送吗?｜明天我家里不一定有人
+CSDS-0570,CSDS,对象错误,矛盾陈述,我选的[金额]日送货，为啥系统生成的是明天送货,我选的[金额]日送货，为啥系统生成的是明天送货｜我要修改送货时间
+RiSAWOZ-0083,RiSAWOZ,轻度模糊,选项限定,经济舱吧，麻烦你推荐我一个就好。,你好，公司要我出差，下周日出发，麻烦你我想看看深圳到北京的航班。｜经济舱吧，麻烦你推荐我一个就好。
+CrossWOZ-0038,CrossWOZ,局部模糊,指定品类需求,吃甜点这道美食,你好，我想找一家评分4.5分以上人均消费150-500元的餐馆吃甜点这道美食，请给我推荐一家餐馆用餐吧。
+RiSAWOZ-0116,RiSAWOZ,重度模糊,模糊地点类型,山水景区的地方么？,你好，我和女友来苏州旅行，准备去工业园区转转，能帮我找一下山水景区的地方么？
+ClarifyBench-0047,ClarifyBench,语言变体,英文表达,My vehicle's fuel tank is low; please refuel it to a certain level.,"My vehicle's fuel tank is low; please refuel it to a certain level. Following that, initiate the engine using ignition mode 'START', ensuring all doors are secured and the parking brake is set to avoid errors."
+RiSAWOZ-0052,RiSAWOZ,时间构成,地点与时间条件,厦门下周日,厦门下周日天气适合出门吗？
+ClarifyBench-0050,ClarifyBench,标准用词与句法,明确格式要求,font size 12,"Could you please add a page to the document with the title ""Installation Instructions for 12kW Generator""? I would like the text to be in font size 12. Please ensure this is added as page number 22 without overwriting any existing content. The updated document should be saved as ""manual_12kw_updated.pdf"". Thank you!"
+ClarifyBench-0050,ClarifyBench,标准用词与句法,指定保存名,"saved as ""manual_12kw_updated.pdf""","Could you please add a page to the document with the title ""Installation Instructions for 12kW Generator""? I would like the text to be in font size 12. Please ensure this is added as page number 22 without overwriting any existing content. The updated document should be saved as ""manual_12kw_updated.pdf"". Thank you!"
+RiSAWOZ-0234,RiSAWOZ,时间构成,时间地点条件,下周五从上海到厦门的航班,你好，请帮我看下下周五从上海到厦门的航班有哪个？
+RiSAWOZ-0016,RiSAWOZ,局部模糊,地点限定,在昆山附近的江浙菜餐厅,我们一家是来苏州旅游的，你可以给我们推荐一家在昆山附近的江浙菜餐厅吗？
+MobileCS-0299,MobileCS,私有叫法,产品名称,流量加油包,喂｜哦我之哦为啷呃订不到起啊个流量加油包嘞
+CSDS-0423,CSDS,历史对比,时间说明,您好我们[数字]月2[数字]日订的货到现在没有到货,您好我们[数字]月2[数字]日订的货到现在没有到货网上现在显示订单已完成
+CSDS-0008,CSDS,时间构成,时间强调与不满,主要是订单都完成二天了,[订单编号]订单已完成，没有收到货｜主要是订单都完成二天了
+BQ-0525,BQ,隐式诉求,简短询问,借记录没有,借记录没有
+MobileCS-0529,MobileCS,句法组织,口语填充词,呃我问一下那个有没有那个,呃我问一下那个有没有那个八十_好好像是_呃七十九元的那个二十g的流量那个套餐有没
+MobileCS-0529,MobileCS,轻度模糊,不确定表述,八十_好好像是_呃七十九元的,呃我问一下那个有没有那个八十_好好像是_呃七十九元的那个二十g的流量那个套餐有没
+MobileCS-0529,MobileCS,私有叫法,套餐内容描述,二十g的流量那个套餐,呃我问一下那个有没有那个八十_好好像是_呃七十九元的那个二十g的流量那个套餐有没
+CSDS-0796,CSDS,标准用词与句法,支付方式说明,企业账户可以选择公司转账，通常有企业网银和线下支付两个通道,企业账户可以选择公司转账，通常有企业网银和线下支付两个通道。但有时候，只显示企业网银，没有线下支付
+BQ-0268,BQ,纠正来源,转述他人说法,她说我输入信息错误次数多了,她说我输入信息错误次数多了是不是就都不能借款了
+BQ-0251,BQ,时间构成,还款方式说明,一次性还清,一次性还清，第二次借钱要相隔多久？
+MobileCS-0227,MobileCS,句法组织,口语重复,我这我这,我就想问一下我这我这办的是那个十元一G的那个流量流量包是吧
+MobileCS-0317,MobileCS,局部模糊,物品提及,热水袋,热水袋｜麻烦问一下，就那个_十块钱用完一个G送一个（G-）G的那个流量飞享套餐_还办吗
+MobileCS-0317,MobileCS,句法组织,口语填充,麻烦问一下，就那个_十块钱用完一个G送一个（G-）G的,热水袋｜麻烦问一下，就那个_十块钱用完一个G送一个（G-）G的那个流量飞享套餐_还办吗
+MobileCS-0317,MobileCS,私有叫法,套餐名称,流量飞享套餐,热水袋｜麻烦问一下，就那个_十块钱用完一个G送一个（G-）G的那个流量飞享套餐_还办吗
+CSDS-0786,CSDS,时间构成,购买历史,我[数字]年购买了一台dell电脑,我[数字]年购买了一台dell电脑｜现在有些按键不好用｜我申请了维修，但是电脑不在家，无法上门取货
+IndirectRequests-0016,IndirectRequests,语言变体,英文表达,I’m looking for a car that's easy to park and great for city driving.,I’m looking for a car that's easy to park and great for city driving.
+CSDS-0362,CSDS,历史对比,时间对比陈述,昨天我选择的定时送货，结果今天给送的,昨天我选择的定时送货，结果今天给送的｜那运费什么时候退呢
+CSDS-0684,CSDS,独立意图,多问题并列,我怎么开发票，另外发票要税吗?,你好，我怎么开发票，另外发票要税吗?
+RiSAWOZ-0095,RiSAWOZ,时间构成,时间与科目条件,周日下午的数学辅导班,你好，我家孩子读五年级，请你帮我查找一个周日下午的数学辅导班。
+RiSAWOZ-0045,RiSAWOZ,体验目标,偏好描述,最好是四驱驱动的,你好，我考虑买一辆中大型的SUV，最好是四驱驱动的，你能推荐给我一款吗？

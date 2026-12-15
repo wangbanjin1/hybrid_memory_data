@@ -1,0 +1,67 @@
+{
+  "mode": "open",
+  "sample": [
+    "MobileCS-0007",
+    "MobileCS-0013",
+    "CSDS-0026",
+    "BQ-0011",
+    "CSDS-0085",
+    "BQ-0010"
+  ],
+  "requested_model": "deepseek-v4.1-flash",
+  "status": 200,
+  "id": "chatcmpl-88ceeca5-1b9b-9783-a9b5-8618da766f3a",
+  "request_id": "88ceeca5-1b9b-9783-a9b5-8618da766f3a",
+  "model": "deepseek-v4.1-flash",
+  "usage": {
+    "prompt_tokens": 241,
+    "total_tokens": 363,
+    "completion_tokens": 122,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "image_tokens": 0,
+      "text_tokens": 241
+    },
+    "completion_tokens_details": {
+      "text_tokens": 122
+    }
+  },
+  "date": "Tue, 15 Dec 2026 12:03:48 GMT",
+  "local": {
+    "calls_by_model": {
+      "deepseek-v4.1-flash": 1
+    },
+    "prompt_tokens": 241,
+    "completion_tokens": 122,
+    "cache_hits": 0,
+    "retries": 0,
+    "errors": 0,
+    "estimated_cost_rmb": 0.000485
+  },
+  "output": {
+    "1": [
+      "口语化冗余",
+      "哎你好那个我想问一下我现在套餐里边就是现在手机里边本月的流量还剩多少"
+    ],
+    "2": [
+      "身份声明",
+      "我是本机机主"
+    ],
+    "3": [
+      "时间对比",
+      "说十五分钟解决，现在过去一个多小时了"
+    ],
+    "4": [
+      "前后矛盾",
+      "提示成功。怎么又扣之前的卡了"
+    ],
+    "5": [
+      "状态不符",
+      "未收到却显示已完成"
+    ],
+    "6": [
+      "类比求证",
+      "是和普通银行的整存整取一样没有风险的吗"
+    ]
+  }
+}
