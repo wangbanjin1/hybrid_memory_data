@@ -1,0 +1,187 @@
+{
+  "tag": "full_1500",
+  "requests": 1500,
+  "total_extracted": 4172,
+  "judgeable_features": 4153,
+  "fine_match": 3799,
+  "parent_only": 0,
+  "unmatched": 354,
+  "fine_match_rate": 0.9148,
+  "parent_match_rate": 0.9148,
+  "tokens": {
+    "open": 162616,
+    "closed": 361685,
+    "total": 524301
+  },
+  "by_source": {
+    "twcs_telecom": {
+      "fine_match": 916,
+      "unmatched": 80,
+      "invalid": 3
+    },
+    "clarify_mt": {
+      "fine_match": 613,
+      "invalid": 2,
+      "unmatched": 54
+    },
+    "fused_tact": {
+      "fine_match": 1100,
+      "unmatched": 11,
+      "invalid": 1
+    },
+    "c3_rut": {
+      "fine_match": 687,
+      "invalid": 2,
+      "unmatched": 100
+    },
+    "ir_mobilecs": {
+      "fine_match": 354,
+      "unmatched": 92,
+      "invalid": 10
+    },
+    "clinc150": {
+      "fine_match": 129,
+      "unmatched": 17,
+      "invalid": 1
+    }
+  },
+  "top_fine_factors": [
+    {
+      "id": "P2_038",
+      "label": "仅查询信息或可行性，不要求实际变更",
+      "count": 696
+    },
+    {
+      "id": "P4_015",
+      "label": "显式负面情绪",
+      "count": 230
+    },
+    {
+      "id": "P2_039",
+      "label": "陈述异常未明说解决要求",
+      "count": 200
+    },
+    {
+      "id": "P4_004",
+      "label": "礼貌标记如请问、麻烦、谢谢、能帮、kindly",
+      "count": 143
+    },
+    {
+      "id": "P1_003",
+      "label": "背景引出需求",
+      "count": 141
+    },
+    {
+      "id": "P2_002",
+      "label": "发起新建保障办理",
+      "count": 138
+    },
+    {
+      "id": "P2_022",
+      "label": "同句互斥要求",
+      "count": 128
+    },
+    {
+      "id": "P4_016",
+      "label": "显式正面情绪",
+      "count": 119
+    },
+    {
+      "id": "P2_027",
+      "label": "通用域外请求",
+      "count": 77
+    },
+    {
+      "id": "P5_005",
+      "label": "同句即时改口",
+      "count": 70
+    },
+    {
+      "id": "P2_037",
+      "label": "同时表达互不依赖的多个任务",
+      "count": 69
+    },
+    {
+      "id": "P2_034",
+      "label": "事实前提错误",
+      "count": 68
+    },
+    {
+      "id": "P4_023",
+      "label": "全权委派",
+      "count": 68
+    },
+    {
+      "id": "P2_040",
+      "label": "提出猜测请对方判断",
+      "count": 54
+    },
+    {
+      "id": "P3_024",
+      "label": "仅描述体验感受",
+      "count": 53
+    }
+  ],
+  "top_unmatched": [
+    {
+      "feature": "语气词开头",
+      "count": 13
+    },
+    {
+      "feature": "话题标签",
+      "count": 10
+    },
+    {
+      "feature": "不确定语气",
+      "count": 8
+    },
+    {
+      "feature": "自述分心状态",
+      "count": 8
+    },
+    {
+      "feature": "第一人称进行时需求表达",
+      "count": 7
+    },
+    {
+      "feature": "提及账号",
+      "count": 5
+    },
+    {
+      "feature": "确认式过渡",
+      "count": 5
+    },
+    {
+      "feature": "话题标签开头",
+      "count": 4
+    },
+    {
+      "feature": "主题限定",
+      "count": 3
+    },
+    {
+      "feature": "任务委托式祈使句",
+      "count": 3
+    },
+    {
+      "feature": "省略号停顿",
+      "count": 2
+    },
+    {
+      "feature": "表情符号收尾",
+      "count": 2
+    },
+    {
+      "feature": "多账号提及",
+      "count": 2
+    },
+    {
+      "feature": "提及账号开头",
+      "count": 2
+    },
+    {
+      "feature": "多个话题标签",
+      "count": 2
+    }
+  ]
+}
