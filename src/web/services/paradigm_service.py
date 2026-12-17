@@ -20,6 +20,7 @@ from src.web.schemas import (
     ParadigmUpdateRequest,
     ScenarioRegistryUpsertRequest,
 )
+from src.web.services.expression_spec_service import ExpressionSpecService
 from src.web.settings import WebSettings
 
 logger = logging.getLogger(__name__)
@@ -41,6 +42,7 @@ class ParadigmService:
 
     def __init__(self, settings: WebSettings) -> None:
         self.settings = settings
+        self.expression_spec = ExpressionSpecService(settings.repo_root)
 
     def _iter_paradigm_files(self) -> list[Path]:
         if not self.settings.paradigms_dir.exists():

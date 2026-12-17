@@ -455,6 +455,25 @@ export const api = {
     req<Record<string, any>>('/api/paradigms/persona-catalog/expressions', { method: 'POST', body: JSON.stringify(body) }),
   deletePersonaExpression: (id: string) =>
     req<Record<string, any>>(`/api/paradigms/persona-catalog/expressions/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  getExpressionSpec: () => req<Record<string, any>>('/api/paradigms/expression-spec'),
+  syncExpressionSpec: () => req<Record<string, any>>('/api/paradigms/expression-spec/sync', { method: 'POST' }),
+  updateExpressionSpecParams: (body: Record<string, any>) =>
+    req<Record<string, any>>('/api/paradigms/expression-spec/params', { method: 'PUT', body: JSON.stringify(body) }),
+  updateExpressionFactorStatus: (factorId: string, sourceStatus: string) =>
+    req<Record<string, any>>('/api/paradigms/expression-spec/factors/status', {
+      method: 'POST',
+      body: JSON.stringify({ factor_id: factorId, source_status: sourceStatus }),
+    }),
+  createExpressionFactor: (body: Record<string, any>) =>
+    req<{ created_factor: Record<string, any>; spec: Record<string, any> }>('/api/paradigms/expression-spec/factors', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  previewExpressionSampling: (body: { total_samples?: number; seed?: number; include_pending?: boolean }) =>
+    req<Record<string, any>>('/api/paradigms/expression-spec/sample-preview', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   getLlmDefaults: () => req<Record<string, any>>('/api/jobs/llm-defaults'),
   listJobs: () => req<{ items: Array<Record<string, any>> }>('/api/jobs'),
   launchJob: (body: Record<string, any>) => req<{ job: Record<string, any> }>('/api/jobs', { method: 'POST', body: JSON.stringify(body) }),

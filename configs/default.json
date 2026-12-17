@@ -5,12 +5,15 @@
     "raw_profiles": "data/raw/user_profiles.json",
     "registry_file": "configs/dimensions_registry.json",
     "override_file": "configs/dimensions_override.json",
+    "expression_spec_file": "configs/expression_spec.json",
+    "expression_spec_override_file": "configs/expression_spec_override.json",
     "cache_dir": "data/cache",
     "runs_dir": "runs",
     "dashboard_root": ".lavish",
     "excel_sources": {
       "minimal_eval": "D:/coding/sharing/slides/storyline_methodology/minimal_eval_alignment_with_aisf.xlsx",
-      "unified_tables": "D:/coding/sharing/slides/storyline_methodology/storyline_and_intent_unified_table.xlsx"
+      "unified_tables": "D:/coding/sharing/slides/storyline_methodology/storyline_and_intent_unified_table.xlsx",
+      "expression_derivation": "docs/意图表达维度推导.xlsx"
     }
   },
   "registry": {

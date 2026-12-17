@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, BookOpen, Database, LogOut, ShieldCheck, SunMoon, UserCheck, Wrench } from 'lucide-react';
+import { BarChart3, BookOpen, Database, LogOut, ShieldCheck, SlidersHorizontal, SunMoon, UserCheck, Wrench } from 'lucide-react';
 import { api, AuthUser, RunListItem, SessionCapabilities, setAdminToken } from './api';
+import { ExpressionSpecManager } from './components/ExpressionSpecManager';
 import { LoginGate } from './components/LoginGate';
 import { CoverageAndDimensionsPage } from './pages/CoverageAndDimensionsPage';
 import { DatasetHubPage } from './pages/DatasetHubPage';
 import { ParadigmStudioPage } from './pages/ParadigmStudioPage';
 import { QaWorkbenchPage } from './pages/QaWorkbenchPage';
 
-type NavTab = 'qa' | 'coverage' | 'hub' | 'paradigm';
+type NavTab = 'qa' | 'coverage' | 'hub' | 'paradigm' | 'expression';
 
 const RELEASE_CN: Record<string, string> = {
   Draft: '草稿',
@@ -22,7 +23,9 @@ function readInitialUrlParams(): { run: string; tab: NavTab; caseId: string } {
     const sp = new URLSearchParams(window.location.search);
     const rawTab = sp.get('tab');
     const validTab: NavTab =
-      rawTab === 'qa' || rawTab === 'coverage' || rawTab === 'hub' || rawTab === 'paradigm' ? rawTab : 'hub';
+      rawTab === 'qa' || rawTab === 'coverage' || rawTab === 'hub' || rawTab === 'paradigm' || rawTab === 'expression'
+        ? rawTab
+        : 'hub';
     const caseId = sp.get('case') || '';
     return {
       run: sp.get('run') || '',
@@ -162,6 +165,7 @@ export function App() {
     ['hub', `批次下载与管理 (${runs.length})`, Database],
     ['qa', isAdmin ? '质检与编辑' : '数据浏览与反馈', Wrench],
     ['coverage', '覆盖与维度', BarChart3],
+    ['expression', '意图表达体系', SlidersHorizontal],
     ['paradigm', '范式与规则', BookOpen],
   ] as const;
 
@@ -360,6 +364,7 @@ export function App() {
               onOpenAdminUnlock={handleLogout}
             />
           )}
+          {tab === 'expression' && <ExpressionSpecManager readOnly={!isAdmin} />}
           {tab === 'paradigm' && <ParadigmStudioPage readOnly={!isAdmin} />}
         </main>
       </div>

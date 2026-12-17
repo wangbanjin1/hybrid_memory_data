@@ -9,6 +9,10 @@ from fastapi import APIRouter
 from src.web.deps import AdminGuardDep, ParadigmSvcDep, RunSvcDep
 from src.web.schemas import (
     DimensionUpsertRequest,
+    ExpressionFactorCreateRequest,
+    ExpressionFactorStatusRequest,
+    ExpressionSamplePreviewRequest,
+    ExpressionSpecParamsUpdateRequest,
     InteractionModeUpsertRequest,
     ParadigmCreateRequest,
     ParadigmUpdateRequest,
@@ -109,6 +113,42 @@ def upsert_persona_expression(body: PersonaExpressionUpsertRequest, svc: Paradig
 @router.delete("/persona-catalog/expressions/{item_id}")
 def delete_persona_expression(item_id: str, svc: ParadigmSvcDep, _: AdminGuardDep) -> dict[str, Any]:
     return svc.delete_persona_expression(item_id)
+
+
+@router.get("/expression-spec")
+def get_expression_spec(svc: ParadigmSvcDep) -> dict[str, Any]:
+    return svc.expression_spec.get_effective_spec()
+
+
+@router.post("/expression-spec/sync")
+def sync_expression_spec(svc: ParadigmSvcDep, _: AdminGuardDep) -> dict[str, Any]:
+    return svc.expression_spec.sync_from_excel()
+
+
+@router.put("/expression-spec/params")
+def update_expression_spec_params(
+    body: ExpressionSpecParamsUpdateRequest, svc: ParadigmSvcDep, _: AdminGuardDep
+) -> dict[str, Any]:
+    return svc.expression_spec.update_params(body)
+
+
+@router.post("/expression-spec/factors/status")
+def update_expression_factor_status(
+    body: ExpressionFactorStatusRequest, svc: ParadigmSvcDep, _: AdminGuardDep
+) -> dict[str, Any]:
+    return svc.expression_spec.update_factor_status(body)
+
+
+@router.post("/expression-spec/factors", status_code=201)
+def create_expression_factor(
+    body: ExpressionFactorCreateRequest, svc: ParadigmSvcDep, _: AdminGuardDep
+) -> dict[str, Any]:
+    return svc.expression_spec.create_factor(body)
+
+
+@router.post("/expression-spec/sample-preview")
+def preview_expression_sampling(body: ExpressionSamplePreviewRequest, svc: ParadigmSvcDep) -> dict[str, Any]:
+    return svc.expression_spec.preview_sampling(body)
 
 
 @router.get("/{paradigm_id}")

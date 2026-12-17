@@ -186,4 +186,34 @@ class GitPushEditsRequest(BaseModel):
     editor: str = Field(default="", max_length=80)
 
 
+class ExpressionSpecParamsUpdateRequest(BaseModel):
+    state_weight_overrides: dict[str, float] = Field(default_factory=dict)
+    forbidden_rule_overrides: dict[str, bool] = Field(default_factory=dict)
+    synergy_multiplier_overrides: dict[str, float] = Field(default_factory=dict)
+    base_sample_total: int | None = Field(default=None, ge=10, le=100000)
+    high_freq_threshold: float | None = Field(default=None, ge=0.10, le=0.99)
+
+
+class ExpressionFactorStatusRequest(BaseModel):
+    factor_id: str = Field(..., min_length=3, max_length=32)
+    source_status: Literal["自顶向下已有基线", "正式启用", "外部反哺待审核", "已停用"] = "正式启用"
+
+
+class ExpressionFactorCreateRequest(BaseModel):
+    formula_slot: str = Field(..., min_length=2, max_length=80)
+    subcategory: str = Field(..., min_length=1, max_length=80)
+    label: str = Field(..., min_length=1, max_length=200)
+    decision_basis: Literal["单句文本", "需业务规则", "需历史上下文", "需基准对照"] = "单句文本"
+    linked_axes: str = Field(default="沟通方式与态度", max_length=120)
+    example: str = Field(default="", max_length=500)
+    source_status: Literal["正式启用", "外部反哺待审核"] = "外部反哺待审核"
+
+
+class ExpressionSamplePreviewRequest(BaseModel):
+    total_samples: int = Field(default=1000, ge=50, le=20000)
+    seed: int = Field(default=20261216)
+    include_pending: bool = False
+
+
+
 
