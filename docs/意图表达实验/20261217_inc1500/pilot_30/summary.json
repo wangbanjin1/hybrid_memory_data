@@ -1,0 +1,145 @@
+{
+  "tag": "pilot_30",
+  "requests": 30,
+  "total_extracted": 95,
+  "judgeable_features": 83,
+  "fine_match": 76,
+  "parent_only": 0,
+  "unmatched": 7,
+  "fine_match_rate": 0.9157,
+  "parent_match_rate": 0.9157,
+  "tokens": {
+    "open": 12606,
+    "closed": 9807,
+    "total": 22413
+  },
+  "by_source": {
+    "twcs_telecom": {
+      "fine_match": 13
+    },
+    "clarify_mt": {
+      "fine_match": 13
+    },
+    "fused_tact": {
+      "fine_match": 21
+    },
+    "c3_rut": {
+      "fine_match": 24
+    },
+    "ir_mobilecs": {
+      "unmatched": 7,
+      "fine_match": 2
+    },
+    "lost_clinc": {
+      "invalid": 12,
+      "fine_match": 3
+    }
+  },
+  "top_fine_factors": [
+    {
+      "id": "P2_038",
+      "label": "仅查询信息或可行性，不要求实际变更",
+      "count": 15
+    },
+    {
+      "id": "P2_027",
+      "label": "通用域外请求",
+      "count": 11
+    },
+    {
+      "id": "P1_003",
+      "label": "背景引出需求",
+      "count": 6
+    },
+    {
+      "id": "P3_015",
+      "label": "用档位代替精确参数",
+      "count": 4
+    },
+    {
+      "id": "P2_028",
+      "label": "纯生活吐槽",
+      "count": 4
+    },
+    {
+      "id": "P3_009",
+      "label": "后轮仅报新值",
+      "count": 4
+    },
+    {
+      "id": "P2_040",
+      "label": "提出猜测请对方判断",
+      "count": 3
+    },
+    {
+      "id": "P4_016",
+      "label": "显式正面情绪",
+      "count": 3
+    },
+    {
+      "id": "P2_037",
+      "label": "同时表达互不依赖的多个任务",
+      "count": 3
+    },
+    {
+      "id": "P5_015",
+      "label": "同一问题分多条用户消息，输入含｜",
+      "count": 3
+    },
+    {
+      "id": "P2_039",
+      "label": "陈述异常未明说解决要求",
+      "count": 2
+    },
+    {
+      "id": "P5_013",
+      "label": "乱码",
+      "count": 2
+    },
+    {
+      "id": "P4_023",
+      "label": "全权委派",
+      "count": 2
+    },
+    {
+      "id": "P4_015",
+      "label": "显式负面情绪",
+      "count": 1
+    },
+    {
+      "id": "B0_020",
+      "label": "相对历史实测值要求改善",
+      "count": 1
+    }
+  ],
+  "top_unmatched": [
+    {
+      "feature": "兴趣偏好表达",
+      "count": 1
+    },
+    {
+      "feature": "举例说明",
+      "count": 1
+    },
+    {
+      "feature": "心情状态表达",
+      "count": 1
+    },
+    {
+      "feature": "地点特征描述",
+      "count": 1
+    },
+    {
+      "feature": "模糊需求表达",
+      "count": 1
+    },
+    {
+      "feature": "预算限制表达",
+      "count": 1
+    },
+    {
+      "feature": "简单体验诉求",
+      "count": 1
+    }
+  ]
+}
