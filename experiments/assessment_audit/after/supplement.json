@@ -1,0 +1,17 @@
+[
+ [
+  411,
+  0,
+  {}
+ ],
+ [
+  827,
+  6,
+  {
+   "I1_POS_EXISTING": 1,
+   "I3_NEG_PREMISE": 3,
+   "I2_NEG_OBJECT": 1,
+   "I2_POS_ADD": 1
+  }
+ ]
+]

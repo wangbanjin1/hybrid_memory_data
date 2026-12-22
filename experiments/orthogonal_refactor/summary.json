@@ -1,0 +1,402 @@
+{
+  "space": {
+    "flat_92_fields": 92,
+    "flat_92_default_log10": 52.41,
+    "core_63_flat_log10": 36.5,
+    "core_orthogonal_log10": 33.82,
+    "log10_reduction": 18.59,
+    "bundle_cardinalities": {
+      "B1_周期束": {
+        "flat": 144,
+        "orthogonal": 109
+      },
+      "B2_干扰束": {
+        "flat": 20,
+        "orthogonal": 13
+      },
+      "B3_变更束": {
+        "flat": 135,
+        "orthogonal": 61
+      },
+      "B4_多源证据束": {
+        "flat": 108,
+        "orthogonal": 24
+      },
+      "B5_执行与选择束": {
+        "flat": 1920,
+        "orthogonal": 882
+      },
+      "B6_业务与范围束": {
+        "flat": 11880,
+        "orthogonal": 1764
+      },
+      "B7_时间与参数合法性束": {
+        "flat": 448,
+        "orthogonal": 273
+      }
+    },
+    "core_approved_single_values": 315
+  },
+  "legal_core_pairs": 47428,
+  "sampling": [
+    {
+      "seed": 411,
+      "elapsed_sec": 39.981,
+      "sha256": "60bba511258c1a065952ff14aa44f84dd27787cee25088c26e53da65e189ca0c",
+      "structural_false_conflict_samples": 0,
+      "review_token_rejects": 0,
+      "strata": {
+        "任务锚点": {
+          "n": 25000,
+          "legal": 25000,
+          "legal_pct": 100.0,
+          "hit": 25000,
+          "hit_in_legal_pct": 100.0,
+          "avg_tasks": 1.693
+        },
+        "合计": {
+          "n": 100000,
+          "legal": 98948,
+          "legal_pct": 98.948,
+          "hit": 72645,
+          "hit_in_legal_pct": 73.417,
+          "avg_tasks": 1.244
+        },
+        "锚点扰动": {
+          "n": 25000,
+          "legal": 23988,
+          "legal_pct": 95.952,
+          "hit": 19481,
+          "hit_in_legal_pct": 81.211,
+          "avg_tasks": 1.381
+        },
+        "稀疏正交": {
+          "n": 25000,
+          "legal": 24977,
+          "legal_pct": 99.908,
+          "hit": 13608,
+          "hit_in_legal_pct": 54.482,
+          "avg_tasks": 0.893
+        },
+        "扩展正交": {
+          "n": 25000,
+          "legal": 24983,
+          "legal_pct": 99.932,
+          "hit": 14556,
+          "hit_in_legal_pct": 58.264,
+          "avg_tasks": 1.013
+        }
+      },
+      "top_reasons": [
+        [
+          "白名单外业务需配套越界表达",
+          387
+        ],
+        [
+          "目标范围空白与已有记录冲突",
+          363
+        ],
+        [
+          "多业务模式与单业务冲突",
+          118
+        ],
+        [
+          "单独问候或告别需社交模式",
+          63
+        ],
+        [
+          "单轮直述和跨会话指代不符",
+          47
+        ],
+        [
+          "历史复用需明确历史线索或省略信息",
+          46
+        ],
+        [
+          "假设性咨询不是直接办理",
+          24
+        ],
+        [
+          "新简称绑定需要对话证据",
+          13
+        ]
+      ],
+      "covered_core_values": 315,
+      "covered_core_pairs": 47418,
+      "core_pair_coverage_pct": 99.979,
+      "distinct_tasks_hit": 65
+    },
+    {
+      "seed": 827,
+      "elapsed_sec": 34.233,
+      "sha256": "1b5ade207d9893c0ea308c117d0f2258abb10c68258c8088f81a69e1b9d9a8bd",
+      "structural_false_conflict_samples": 0,
+      "review_token_rejects": 0,
+      "strata": {
+        "任务锚点": {
+          "n": 25000,
+          "legal": 25000,
+          "legal_pct": 100.0,
+          "hit": 25000,
+          "hit_in_legal_pct": 100.0,
+          "avg_tasks": 1.693
+        },
+        "合计": {
+          "n": 100000,
+          "legal": 98963,
+          "legal_pct": 98.963,
+          "hit": 72715,
+          "hit_in_legal_pct": 73.477,
+          "avg_tasks": 1.241
+        },
+        "锚点扰动": {
+          "n": 25000,
+          "legal": 23994,
+          "legal_pct": 95.976,
+          "hit": 19491,
+          "hit_in_legal_pct": 81.233,
+          "avg_tasks": 1.379
+        },
+        "稀疏正交": {
+          "n": 25000,
+          "legal": 24981,
+          "legal_pct": 99.924,
+          "hit": 13620,
+          "hit_in_legal_pct": 54.521,
+          "avg_tasks": 0.889
+        },
+        "扩展正交": {
+          "n": 25000,
+          "legal": 24988,
+          "legal_pct": 99.952,
+          "hit": 14604,
+          "hit_in_legal_pct": 58.444,
+          "avg_tasks": 1.009
+        }
+      },
+      "top_reasons": [
+        [
+          "目标范围空白与已有记录冲突",
+          378
+        ],
+        [
+          "白名单外业务需配套越界表达",
+          365
+        ],
+        [
+          "多业务模式与单业务冲突",
+          102
+        ],
+        [
+          "单独问候或告别需社交模式",
+          73
+        ],
+        [
+          "单轮直述和跨会话指代不符",
+          50
+        ],
+        [
+          "历史复用需明确历史线索或省略信息",
+          46
+        ],
+        [
+          "新简称绑定需要对话证据",
+          17
+        ],
+        [
+          "假设性咨询不是直接办理",
+          15
+        ]
+      ],
+      "covered_core_values": 315,
+      "covered_core_pairs": 47418,
+      "core_pair_coverage_pct": 99.979,
+      "distinct_tasks_hit": 65
+    }
+  ],
+  "convergence": [
+    {
+      "seed": 411,
+      "elapsed_sec": 2.229,
+      "sha256": "c69183fe14ed43be649515003feccef30be9f43614a8e843a244b3e583b72462",
+      "milestones": [
+        {
+          "seed": 411,
+          "step": 100,
+          "tasks": 54,
+          "core_values": 225,
+          "core_value_pct": 71.429,
+          "core_pairs": 3492,
+          "core_pair_pct": 7.363,
+          "combos": 113,
+          "pos": 103,
+          "neg": 35,
+          "empty_rounds": 14
+        },
+        {
+          "seed": 411,
+          "step": 500,
+          "tasks": 65,
+          "core_values": 235,
+          "core_value_pct": 74.603,
+          "core_pairs": 8345,
+          "core_pair_pct": 17.595,
+          "combos": 474,
+          "pos": 413,
+          "neg": 168,
+          "empty_rounds": 92
+        },
+        {
+          "seed": 411,
+          "step": 1000,
+          "tasks": 65,
+          "core_values": 240,
+          "core_value_pct": 76.19,
+          "core_pairs": 12118,
+          "core_pair_pct": 25.55,
+          "combos": 955,
+          "pos": 812,
+          "neg": 359,
+          "empty_rounds": 165
+        },
+        {
+          "seed": 411,
+          "step": 3000,
+          "tasks": 65,
+          "core_values": 242,
+          "core_value_pct": 76.825,
+          "core_pairs": 18979,
+          "core_pair_pct": 40.016,
+          "combos": 2835,
+          "pos": 2355,
+          "neg": 1092,
+          "empty_rounds": 505
+        },
+        {
+          "seed": 411,
+          "step": 5000,
+          "tasks": 65,
+          "core_values": 242,
+          "core_value_pct": 76.825,
+          "core_pairs": 21633,
+          "core_pair_pct": 45.612,
+          "combos": 4726,
+          "pos": 3934,
+          "neg": 1806,
+          "empty_rounds": 837
+        },
+        {
+          "seed": 411,
+          "step": 10000,
+          "tasks": 65,
+          "core_values": 242,
+          "core_value_pct": 76.825,
+          "core_pairs": 24114,
+          "core_pair_pct": 50.843,
+          "combos": 9481,
+          "pos": 7913,
+          "neg": 3620,
+          "empty_rounds": 1640
+        }
+      ]
+    },
+    {
+      "seed": 827,
+      "elapsed_sec": 2.229,
+      "sha256": "72babb06a252333cf042dd826b457b023e75f2841ee10968a5631f02825a9bd6",
+      "milestones": [
+        {
+          "seed": 827,
+          "step": 100,
+          "tasks": 58,
+          "core_values": 226,
+          "core_value_pct": 71.746,
+          "core_pairs": 3545,
+          "core_pair_pct": 7.474,
+          "combos": 116,
+          "pos": 103,
+          "neg": 39,
+          "empty_rounds": 11
+        },
+        {
+          "seed": 827,
+          "step": 500,
+          "tasks": 65,
+          "core_values": 238,
+          "core_value_pct": 75.556,
+          "core_pairs": 8480,
+          "core_pair_pct": 17.88,
+          "combos": 492,
+          "pos": 441,
+          "neg": 180,
+          "empty_rounds": 75
+        },
+        {
+          "seed": 827,
+          "step": 1000,
+          "tasks": 65,
+          "core_values": 241,
+          "core_value_pct": 76.508,
+          "core_pairs": 12281,
+          "core_pair_pct": 25.894,
+          "combos": 955,
+          "pos": 825,
+          "neg": 364,
+          "empty_rounds": 156
+        },
+        {
+          "seed": 827,
+          "step": 3000,
+          "tasks": 65,
+          "core_values": 242,
+          "core_value_pct": 76.825,
+          "core_pairs": 19046,
+          "core_pair_pct": 40.158,
+          "combos": 2865,
+          "pos": 2406,
+          "neg": 1082,
+          "empty_rounds": 500
+        },
+        {
+          "seed": 827,
+          "step": 5000,
+          "tasks": 65,
+          "core_values": 242,
+          "core_value_pct": 76.825,
+          "core_pairs": 21629,
+          "core_pair_pct": 45.604,
+          "combos": 4759,
+          "pos": 4007,
+          "neg": 1805,
+          "empty_rounds": 813
+        },
+        {
+          "seed": 827,
+          "step": 10000,
+          "tasks": 65,
+          "core_values": 242,
+          "core_value_pct": 76.825,
+          "core_pairs": 24086,
+          "core_pair_pct": 50.784,
+          "combos": 9455,
+          "pos": 7892,
+          "neg": 3597,
+          "empty_rounds": 1651
+        }
+      ]
+    }
+  ],
+  "regression": {
+    "tasks_total": 65,
+    "positive_passed": 65,
+    "negative_passed": 65,
+    "probes_total": 22,
+    "probes_passed": 22
+  },
+  "replay_check": {
+    "sampling_411": true,
+    "sampling_827": true,
+    "convergence_411": true,
+    "convergence_827": true
+  }
+}

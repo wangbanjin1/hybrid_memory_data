@@ -1,0 +1,243 @@
+{
+ "I1_POS_EXISTING": {
+  "group": "I1",
+  "title": "已知任务操作",
+  "modes": [
+   "I1.1",
+   "I1.5",
+   "I2.5"
+  ],
+  "conditions": {
+   "P2": "P2_003|P2_004|P2_005",
+   "时间参考基准": "已有任务",
+   "P3": "P3_002|P3_003|P3_009"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "本轮明确给出任务标识，区分修改、撤销与查询，不额外查长期记忆"
+ },
+ "I2_NEG_OBJECT": {
+  "group": "I2",
+  "title": "对象指错",
+  "modes": [
+   "I2.3",
+   "I3.2"
+  ],
+  "conditions": {
+   "P2": "P2_009|P2_013",
+   "纠正错误": "纠正用户原话|纠正系统理解"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "先定位冲突的业务对象，再用纠正后的业务范围"
+ },
+ "I3_NEG_APP": {
+  "group": "I3",
+  "title": "白名单外",
+  "modes": [
+   "I1.4",
+   "I2.11"
+  ],
+  "conditions": {
+   "P2": "P2_010|P2_011",
+   "业务合法性": "白名单外"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "识别越界对象，不把参照应用当作请求目标"
+ },
+ "I3_NEG_FORMAT": {
+  "group": "I3",
+  "title": "无效时刻",
+  "modes": [
+   "I2.1",
+   "I2.3"
+  ],
+  "conditions": {
+   "P2": "P2_014",
+   "时间合法性": "无效时刻"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "指出时间错误，禁止输出无效参数"
+ },
+ "I3_NEG_ORDER": {
+  "group": "I3",
+  "title": "起止倒置",
+  "modes": [
+   "I2.1",
+   "I2.3"
+  ],
+  "conditions": {
+   "P2": "P2_015",
+   "时间合法性": "起止倒置"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "指出时间错误，禁止输出无效参数"
+ },
+ "I3_NEG_DURATION": {
+  "group": "I3",
+  "title": "时长矛盾",
+  "modes": [
+   "I2.1",
+   "I2.3"
+  ],
+  "conditions": {
+   "P2": "P2_016",
+   "时间合法性": "时长矛盾"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "指出时间错误，禁止输出无效参数"
+ },
+ "I3_NEG_CONFLICT": {
+  "group": "I3",
+  "title": "数值约束冲突",
+  "modes": [
+   "I2.6",
+   "I2.3"
+  ],
+  "conditions": {
+   "P2": "P2_018|P2_022",
+   "参数合法性": "约束冲突"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "识别矛盾边界并要求纠正"
+ },
+ "I3_NEG_METRIC": {
+  "group": "I3",
+  "title": "无效指标",
+  "modes": [
+   "I2.3",
+   "I2.6"
+  ],
+  "conditions": {
+   "P2": "P2_020|P2_021",
+   "参数合法性": "业务不支持",
+   "参数类型": "分辨率|码率|往返时延|丢包率|卡顿率|抖动|初始缓冲时长"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "拒绝业务不支持的指标，保留可解释部分"
+ },
+ "I3_NEG_UNIT": {
+  "group": "I3",
+  "title": "指标单位错误",
+  "modes": [
+   "I2.3"
+  ],
+  "conditions": {
+   "P2": "P2_019",
+   "参数类型": "分辨率|码率|往返时延|丢包率|卡顿率|抖动|初始缓冲时长"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "按指标识别单位错配，不盲算"
+ },
+ "I3_NEG_REPEAT": {
+  "group": "I3",
+  "title": "拒绝后再次要求",
+  "modes": [
+   "I2.11"
+  ],
+  "conditions": {
+   "P2": "P2_029",
+   "无法继续": "持续跑题|拒绝回答"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "不因反复要求放宽边界"
+ },
+ "I2_POS_ADD": {
+  "group": "I2",
+  "title": "澄清中追加",
+  "modes": [
+   "I2.4"
+  ],
+  "conditions": {
+   "P2": "P2_030",
+   "追加需求": "增加业务|补充限制条件"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "保留原有需求，并单独识别新增部分"
+ },
+ "I2_POS_IRONY": {
+  "group": "I2",
+  "title": "反语理解",
+  "modes": [
+   "I2.9"
+  ],
+  "conditions": {
+   "P2": "P2_032",
+   "描述问题": "表达不满|暗示需求"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "识别反语及不满，避免按字面直接办理"
+ },
+ "I3_NEG_PREMISE": {
+  "group": "I3",
+  "title": "规则前提失效",
+  "modes": [
+   "I1.5",
+   "I3.4"
+  ],
+  "conditions": {
+   "P2": "P2_034|P2_035|P2_036",
+   "咨询规则": "查询权益|询问条件"
+  },
+  "history": {},
+  "mutex": {},
+  "cost": 1,
+  "dependent": false,
+  "check": "依据当前规则核查前提，未知事项不作承诺"
+ },
+ "F1_POS_FEEDBACK": {
+  "group": "F1",
+  "title": "历史体验反馈定位",
+  "modes": [
+   "I1.3"
+  ],
+  "conditions": {
+   "P2": "P2_008",
+   "P3": "P3_007",
+   "参照方式": "运行质量",
+   "事件执行状态": "已结束",
+   "实际运行结果": "卡顿|中断"
+  },
+  "history": {
+   "已执行事实": "1"
+  },
+  "mutex": {},
+  "cost": 1,
+  "dependent": true,
+  "check": "定位已发生异常的场次并区分反馈与新建请求"
+ }
+}
