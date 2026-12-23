@@ -12,7 +12,7 @@ class Routing(unittest.TestCase):
     total+=1
   print('小树计数交叉验证',total)
  def test_basics(self):
-  self.assertEqual((len(nodes),len(meta),len(rules)),(627,459,34))
+  self.assertEqual((len(nodes),len(meta),len(rules)),(685,506,37))
   self.assertEqual(len(periods()),127)
   self.assertEqual(relative(5)['临界未达'],4)
   self.assertNotIn('偶发',relative(2))
@@ -27,9 +27,16 @@ class Routing(unittest.TestCase):
   r=random.Random(765)
   with self.assertRaises(ValueError):route(by['业务数量'],r,{by['单业务'],by['多业务']})
   for _ in range(100):
-   z,_,_=apply(full(r,[by['空白'],by['单业务']]))
-   self.assertFalse(z&(desc[by['事件关系']]|desc[by['业务分配']]|review))
+   z,_,_=apply(full(r,[by['空白'],by['单业务'],by['单时间段'],by['单次']]))
+   self.assertFalse(z&(desc[by['事件关系']]|desc[by['业务×参数']]|desc[by['业务×时间']]|desc[by['时间段关系']]|desc[by['周期例外']]|review))
    self.assertEqual(z,apply(z)[0])
+ def test_zero_start(self):
+  rng=random.Random(411)
+  for j in range(80):
+   t=plan(rng,j)
+   if t:
+    self.assertFalse(set(t["z"])&desc[by["初始状态"]])
+    self.assertFalse({"初始偏好","初始个人约定","初始处理经验","初始业务状态"}&t["f"].keys())
  def test_outputs(self):
   cfg=json.loads((OUT/'因子路由与取值配置.json').read_text('utf8'))
   for s,x in cfg['路径见证'].items():
@@ -44,7 +51,7 @@ class Routing(unittest.TestCase):
    r=random.Random(s);j=0
    for p in [x for x in rows if x['seed']==s][:10]:
     while True:
-     t=plan(r,j);j+=1
+     t=plan(r,j,replay_archive=True);j+=1
      if t:break
     self.assertEqual(t['z'],p['z'])
 if __name__=='__main__':unittest.main(verbosity=2)

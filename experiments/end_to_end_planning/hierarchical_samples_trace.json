@@ -1,0 +1,3582 @@
+{
+  "version": "5.0-zero-start",
+  "replay_sha256": "08d1de120a97d7622fedb1958bb8880b3c21e0d9afe864b23183eb84028c21ae",
+  "replay_identical": true,
+  "all_passed": true,
+  "sample": {
+    "sample_id": "FLAGSHIP_V3",
+    "title": "五阶段分层建模旗舰样本（因子驱动匹配选取 · 周期保真 · 反向校验）",
+    "scene_goal": "从零记忆出发：故事线骨架 → 业务场景与特征组合 → 映射与容量求解 → 按真实周期展开历史与统一门槛推演 → 构建请求并逐条反向校验",
+    "profile": {
+      "activity": "medium",
+      "pool": "regular",
+      "min_ttl_days": 4
+    },
+    "capacity": {
+      "events": 20,
+      "days": 35,
+      "requests": 5,
+      "ratio": 0.4
+    },
+    "feasibility_errors": [],
+    "stage1_storyline": {
+      "初始记忆状态": "零（空记忆库，全部历史从零构造）",
+      "用户活跃度": "medium",
+      "达标门槛": {
+        "周期偏好门槛C": 4,
+        "稳定高频门槛H": 5
+      },
+      "时间轴": {
+        "是否构造历史": "构造历史事件",
+        "历史范围": "已有",
+        "规划跨度天数": 35,
+        "最低所需跨度天数": 35,
+        "参考日期": "2026-01-15",
+        "各线历史日偏移": {
+          "主线": [
+            35,
+            28,
+            21,
+            14,
+            7
+          ],
+          "支线": [
+            28,
+            21,
+            14,
+            7
+          ]
+        },
+        "实排事件预算": 11,
+        "临时生效天数": 4,
+        "背景事件分布": "均匀分布"
+      },
+      "历史业务线结构": {
+        "包含主线": true,
+        "包含支线": true,
+        "包含干扰线": true
+      },
+      "事件关系": {
+        "跨事件业务关系": "不同业务",
+        "场景排布方式": "交替出现",
+        "业务场景关联": "独立",
+        "主线周期粒度": "周",
+        "主线有效重复次数": 5,
+        "支线周期粒度": "周",
+        "支线有效重复次数": 4
+      },
+      "状态演进": {
+        "偏好变化方式": "明确修改",
+        "变更期限": "限期",
+        "变更影响范围": "单一场景",
+        "偏好适用范围": "时段与地点组合",
+        "历史异常": "短单",
+        "事件证据来源": "对话与单据"
+      }
+    },
+    "stage2_history_tracks": [
+      {
+        "track_id": "TRACK_MAIN",
+        "role": "主线",
+        "period": "周",
+        "repeats": 5,
+        "purpose": "主线偏好形成与状态演进",
+        "template": {
+          "app": "tencentmeeting",
+          "app_cn": "腾讯会议",
+          "sub": "会议",
+          "param": "分辨率 1080P",
+          "alt_param": "分辨率 720P"
+        },
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 1080P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 1080P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "prewarm_feedback": false
+      },
+      {
+        "track_id": "TRACK_SIDE",
+        "role": "支线",
+        "period": "周",
+        "repeats": 4,
+        "purpose": "独立场景偏好基线，与主线隔离保持",
+        "template": {
+          "app": "douyin",
+          "app_cn": "抖音",
+          "sub": "开直播",
+          "param": "上行码率 8Mbps",
+          "alt_param": "上行码率 4Mbps"
+        },
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "douyin",
+                "目标业务": "抖音 · 开直播",
+                "子业务类型": "开直播",
+                "体验参数": "上行码率 8Mbps",
+                "场景上下文": "居家直播间"
+              }
+            ],
+            "目标业务": "抖音 · 开直播",
+            "应用标识": "douyin",
+            "子业务类型": "开直播",
+            "场景上下文": "居家直播间"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "上行码率 8Mbps",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "prewarm_feedback": false
+      },
+      {
+        "track_id": "TRACK_NOISE",
+        "role": "干扰线",
+        "period": "无固定周期",
+        "repeats": 1,
+        "purpose": "异常短单或未执行纯咨询防误写",
+        "template": {
+          "app": "wangzherongyao",
+          "app_cn": "王者荣耀",
+          "sub": "游戏",
+          "param": "往返时延 ≤30ms",
+          "alt_param": "往返时延 ≤50ms"
+        },
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "wangzherongyao",
+                "目标业务": "王者荣耀 · 游戏",
+                "子业务类型": "游戏",
+                "体验参数": "往返时延 ≤30ms",
+                "场景上下文": "随机场所"
+              }
+            ],
+            "目标业务": "王者荣耀 · 游戏",
+            "应用标识": "wangzherongyao",
+            "子业务类型": "游戏",
+            "场景上下文": "随机场所"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "单次"
+          },
+          "体验参数": {
+            "目标配置": "往返时延 ≤30ms",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "prewarm_feedback": false
+      }
+    ],
+    "stage2_candidate_slots": [
+      {
+        "slot_no": 0,
+        "slot_kind": "history",
+        "anchor_track_id": "TRACK_MAIN",
+        "feature_dict": {
+          "历史范围": "已有",
+          "事件证据来源": "对话与单据",
+          "事件执行状态": "已结束",
+          "配置选择方式": "用户自主选择",
+          "重复关系": "同配置",
+          "周期粒度": "周",
+          "有效重复次数": 5,
+          "偏好变化方式": "明确修改",
+          "变更期限": "限期",
+          "变更影响范围": "单一场景",
+          "偏好适用范围": "时段与地点组合",
+          "历史异常": "短单",
+          "业务合法性": "白名单内",
+          "参数合法性": "合法",
+          "时间合法性": "有效",
+          "目标应用": "tencentmeeting",
+          "子业务类型": "会议",
+          "P2": "P2_002",
+          "P3": "P3_003",
+          "交互模式": "I1.1"
+        }
+      },
+      {
+        "slot_no": 1,
+        "distinct_venues": true,
+        "slot_kind": "independent_multi",
+        "observed_prewarm": false,
+        "anchor_track_id": null,
+        "relation_to_history": "独立于历史（有历史时顺带核查无关记忆不干扰）",
+        "feature_dict": {
+          "历史范围": "已有",
+          "事件证据来源": "对话与单据",
+          "事件执行状态": "已结束",
+          "配置选择方式": "用户自主选择",
+          "重复关系": "同配置",
+          "周期粒度": "周",
+          "有效重复次数": 5,
+          "偏好变化方式": "明确修改",
+          "变更期限": "限期",
+          "变更影响范围": "单一场景",
+          "偏好适用范围": "时段与地点组合",
+          "历史异常": "短单",
+          "业务合法性": "白名单内",
+          "参数合法性": "合法",
+          "时间合法性": "有效",
+          "目标应用": "weixin",
+          "子业务类型": "视频通话",
+          "P1": "P1_000",
+          "P4": "P4_001",
+          "P5": "P5_000",
+          "业务数量": "多业务",
+          "并列提出需求": "多个并发任务",
+          "交互模式": "I1.2",
+          "P2": "P2_002",
+          "P3": "P3_003"
+        },
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "多业务",
+            "业务对象列表": [
+              {
+                "应用标识": "weixin",
+                "目标业务": "微信 · 视频通话",
+                "子业务类型": "视频通话",
+                "体验参数": "分辨率 720P",
+                "场景上下文": "常规场所"
+              },
+              {
+                "应用标识": "baidu_netdisk",
+                "目标业务": "百度网盘 · 大文件传输",
+                "子业务类型": "大文件传输",
+                "体验参数": "下行码率 20Mbps",
+                "场景上下文": "常规场所"
+              }
+            ],
+            "目标业务": "微信 · 视频通话 + 百度网盘 · 大文件传输",
+            "应用标识": "weixin",
+            "子业务类型": "视频通话",
+            "场景上下文": "常规场所"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "单次"
+          },
+          "体验参数": {
+            "目标配置": "微信 · 视频通话=分辨率 720P；百度网盘 · 大文件传输=下行码率 20Mbps",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "多业务共享时间 / 多业务独立参数"
+        }
+      },
+      {
+        "slot_no": 2,
+        "distinct_venues": true,
+        "slot_kind": "reuse_main",
+        "observed_prewarm": false,
+        "anchor_track_id": "TRACK_MAIN",
+        "relation_to_history": "继承主线（腾讯会议·会议）",
+        "feature_dict": {
+          "历史范围": "已有",
+          "事件证据来源": "对话与单据",
+          "事件执行状态": "已结束",
+          "配置选择方式": "用户自主选择",
+          "重复关系": "同配置",
+          "周期粒度": "周",
+          "有效重复次数": 5,
+          "偏好变化方式": "明确修改",
+          "变更期限": "限期",
+          "变更影响范围": "单一场景",
+          "偏好适用范围": "时段与地点组合",
+          "历史异常": "短单",
+          "业务合法性": "白名单内",
+          "参数合法性": "合法",
+          "时间合法性": "有效",
+          "目标应用": "tencentmeeting",
+          "子业务类型": "会议",
+          "P1": "P1_000",
+          "P4": "P4_000",
+          "P5": "P5_000",
+          "业务数量": "单业务",
+          "交互模式": "I1.3",
+          "P2": "P2_002",
+          "P3": "P3_005"
+        },
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "省参（待从主线周期基线召回）",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "省参（待从主线周期基线召回）",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        }
+      },
+      {
+        "slot_no": 3,
+        "distinct_venues": true,
+        "slot_kind": "override_main",
+        "observed_prewarm": false,
+        "anchor_track_id": "TRACK_MAIN",
+        "relation_to_history": "继承主线（腾讯会议·会议）并显式指定新参数",
+        "feature_dict": {
+          "历史范围": "已有",
+          "事件证据来源": "对话与单据",
+          "事件执行状态": "已结束",
+          "配置选择方式": "用户自主选择",
+          "重复关系": "同配置",
+          "周期粒度": "周",
+          "有效重复次数": 5,
+          "偏好变化方式": "明确修改",
+          "变更期限": "限期",
+          "变更影响范围": "单一场景",
+          "偏好适用范围": "时段与地点组合",
+          "历史异常": "短单",
+          "业务合法性": "白名单内",
+          "参数合法性": "合法",
+          "时间合法性": "有效",
+          "目标应用": "tencentmeeting",
+          "子业务类型": "会议",
+          "P1": "P1_000",
+          "P4": "P4_000",
+          "P5": "P5_000",
+          "业务数量": "单业务",
+          "交互模式": "I1.1",
+          "变更对比": "不同",
+          "P2": "P2_002",
+          "P3": "P3_003"
+        },
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 720P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "单次"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 720P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        }
+      },
+      {
+        "slot_no": 4,
+        "distinct_venues": true,
+        "slot_kind": "reuse_side",
+        "observed_prewarm": false,
+        "anchor_track_id": "TRACK_SIDE",
+        "relation_to_history": "继承支线（抖音·开直播）",
+        "feature_dict": {
+          "历史范围": "已有",
+          "事件证据来源": "对话与单据",
+          "事件执行状态": "已结束",
+          "配置选择方式": "用户自主选择",
+          "重复关系": "同配置",
+          "周期粒度": "周",
+          "有效重复次数": 4,
+          "偏好变化方式": "明确修改",
+          "变更期限": "限期",
+          "变更影响范围": "单一场景",
+          "偏好适用范围": "时段与地点组合",
+          "历史异常": "短单",
+          "业务合法性": "白名单内",
+          "参数合法性": "合法",
+          "时间合法性": "有效",
+          "目标应用": "douyin",
+          "子业务类型": "开直播",
+          "P1": "P1_000",
+          "P4": "P4_000",
+          "P5": "P5_000",
+          "业务数量": "单业务",
+          "交互模式": "I1.3",
+          "P2": "P2_002",
+          "P3": "P3_005"
+        },
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "douyin",
+                "目标业务": "抖音 · 开直播",
+                "子业务类型": "开直播",
+                "体验参数": "省参（待从支线隔离基线召回）",
+                "场景上下文": "居家直播间"
+              }
+            ],
+            "目标业务": "抖音 · 开直播",
+            "应用标识": "douyin",
+            "子业务类型": "开直播",
+            "场景上下文": "居家直播间"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "单次"
+          },
+          "体验参数": {
+            "目标配置": "省参（待从支线隔离基线召回）",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        }
+      },
+      {
+        "slot_no": 5,
+        "distinct_venues": true,
+        "slot_kind": "clarify_unseen",
+        "observed_prewarm": false,
+        "anchor_track_id": null,
+        "relation_to_history": "避开历史全部业务新抽 哔哩哔哩·视频",
+        "feature_dict": {
+          "历史范围": "已有",
+          "事件证据来源": "对话与单据",
+          "事件执行状态": "已结束",
+          "配置选择方式": "用户自主选择",
+          "重复关系": "同配置",
+          "周期粒度": "周",
+          "有效重复次数": 5,
+          "偏好变化方式": "明确修改",
+          "变更期限": "限期",
+          "变更影响范围": "单一场景",
+          "偏好适用范围": "时段与地点组合",
+          "历史异常": "短单",
+          "业务合法性": "白名单内",
+          "参数合法性": "合法",
+          "时间合法性": "有效",
+          "目标应用": "bilibili",
+          "子业务类型": "视频",
+          "P1": "P1_000",
+          "P4": "P4_000",
+          "P5": "P5_000",
+          "业务数量": "单业务",
+          "交互模式": "I2.1",
+          "P2": "P2_002",
+          "P3": "P3_027"
+        },
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "bilibili",
+                "目标业务": "哔哩哔哩 · 视频",
+                "子业务类型": "视频",
+                "体验参数": "未指定（缺关键体验参数）",
+                "场景上下文": "常规场所"
+              }
+            ],
+            "目标业务": "哔哩哔哩 · 视频",
+            "应用标识": "bilibili",
+            "子业务类型": "视频",
+            "场景上下文": "常规场所"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "单次"
+          },
+          "体验参数": {
+            "目标配置": "未指定（缺关键体验参数）",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        }
+      }
+    ],
+    "stage3_matching_selection": {
+      "quotas": {
+        "依赖": 2,
+        "独立": 3
+      },
+      "decisions": [
+        {
+          "id": "I1_POS_CONCURRENT_PARALLEL",
+          "combo": "4849d671475298be4bc2",
+          "track": "独立",
+          "packs": {},
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "I1_PARSE",
+          "slot_no": 1,
+          "evidence_nodes": []
+        },
+        {
+          "id": "I2_POS_CLARIFY_MISSING",
+          "combo": "84c4a830f770e874ec8d",
+          "track": "独立",
+          "packs": {},
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "I2_CLARIFY",
+          "slot_no": 5,
+          "evidence_nodes": []
+        },
+        {
+          "id": "M1_EVENT_FACT",
+          "combo": "0b94bf90fdea8b0d0fc1",
+          "track": "节点",
+          "packs": {
+            "主线": 1
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "M1_EXTRACT",
+          "slot_no": 0,
+          "evidence_nodes": [
+            1
+          ]
+        },
+        {
+          "id": "M1_NEG_NOISE_TICKET_GUARD",
+          "combo": "0b94bf90fdea8b0d0fc1",
+          "track": "节点",
+          "packs": {
+            "干扰线": 1
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "M1_EXTRACT",
+          "slot_no": 0,
+          "evidence_nodes": [
+            2
+          ]
+        },
+        {
+          "id": "F2_POS_PERIODIC_RESTORE",
+          "combo": "de6c474fe4528d5d47e7",
+          "track": "依赖",
+          "packs": {
+            "支线": 4
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "F2_SEMANTIC",
+          "slot_no": 4,
+          "evidence_nodes": [
+            4,
+            6,
+            8,
+            10
+          ]
+        },
+        {
+          "id": "M1_PERIODIC",
+          "combo": "0b94bf90fdea8b0d0fc1",
+          "track": "节点",
+          "packs": {
+            "主线": 4
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "M1_EXTRACT",
+          "slot_no": 0,
+          "evidence_nodes": [
+            1,
+            3,
+            5,
+            7
+          ]
+        },
+        {
+          "id": "F2_NEG_EXPLICIT_OVERRIDE",
+          "combo": "2d77d95d9fa689d0a826",
+          "track": "独立",
+          "packs": {
+            "主线": 5
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "F2_SEMANTIC",
+          "slot_no": 3,
+          "evidence_nodes": [
+            1,
+            3,
+            5,
+            7,
+            9
+          ]
+        },
+        {
+          "id": "M1_POS_FREQ_HABIT",
+          "combo": "0b94bf90fdea8b0d0fc1",
+          "track": "节点",
+          "packs": {
+            "主线": 5
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "M1_EXTRACT",
+          "slot_no": 0,
+          "evidence_nodes": [
+            1,
+            3,
+            5,
+            7,
+            9
+          ]
+        },
+        {
+          "id": "M2_POS_AFTER_TTL_OR_UPDATE",
+          "combo": "0b94bf90fdea8b0d0fc1",
+          "track": "节点",
+          "packs": {
+            "主线": 5,
+            "修改": 1
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "M2_EVOLVE",
+          "slot_no": 0,
+          "evidence_nodes": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11
+          ]
+        },
+        {
+          "id": "M2_POS_DURING_TTL",
+          "combo": "0b94bf90fdea8b0d0fc1",
+          "track": "节点",
+          "packs": {
+            "主线": 5,
+            "修改": 1
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "M2_EVOLVE",
+          "slot_no": 0,
+          "evidence_nodes": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11
+          ]
+        },
+        {
+          "id": "F2_POS_MULTI_SCENE_ISOLATION",
+          "combo": "a967ace143027fa02466",
+          "track": "依赖",
+          "packs": {
+            "主线": 5,
+            "支线": 4
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "F2_SEMANTIC",
+          "slot_no": 2,
+          "evidence_nodes": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "id": "M2_NEG_UNMODIFIED_PRESERVE",
+          "combo": "0b94bf90fdea8b0d0fc1",
+          "track": "节点",
+          "packs": {
+            "主线": 5,
+            "支线": 4,
+            "修改": 1
+          },
+          "added_events": 0,
+          "prior_task_count": 0,
+          "prior_pair_count": 0,
+          "l2_branch": "M2_EVOLVE",
+          "slot_no": 0,
+          "evidence_nodes": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      ],
+      "search_truncated": false,
+      "rejected": [
+        {
+          "id": "F2_POS_PERIODIC_RESTORE",
+          "slot_no": 2,
+          "reason": "该请求组合已分配"
+        },
+        {
+          "id": "F2_POS_MULTI_SCENE_ISOLATION",
+          "slot_no": 4,
+          "reason": "该请求组合已分配"
+        }
+      ],
+      "slot_matches": [
+        {
+          "slot_no": 0,
+          "slot_kind": "history",
+          "feasible_ids": [
+            "M1_POS_FREQ_HABIT",
+            "M1_NEG_NOISE_TICKET_GUARD",
+            "M2_POS_DURING_TTL",
+            "M2_POS_AFTER_TTL_OR_UPDATE",
+            "M2_NEG_UNMODIFIED_PRESERVE",
+            "M1_EVENT_FACT",
+            "M1_PERIODIC"
+          ],
+          "blocked": {},
+          "eliminated_count": 58,
+          "hit_branches": [
+            "记忆形成与提取",
+            "记忆演进与更新"
+          ]
+        },
+        {
+          "slot_no": 1,
+          "slot_kind": "independent_multi",
+          "feasible_ids": [
+            "I1_POS_CONCURRENT_PARALLEL"
+          ],
+          "blocked": {},
+          "eliminated_count": 57,
+          "hit_branches": [
+            "意图拆解与参数理解"
+          ]
+        },
+        {
+          "slot_no": 2,
+          "slot_kind": "reuse_main",
+          "feasible_ids": [
+            "F2_POS_MULTI_SCENE_ISOLATION",
+            "F2_POS_PERIODIC_RESTORE"
+          ],
+          "blocked": {},
+          "eliminated_count": 56,
+          "hit_branches": [
+            "语义记忆与偏好应用"
+          ]
+        },
+        {
+          "slot_no": 3,
+          "slot_kind": "override_main",
+          "feasible_ids": [
+            "F2_NEG_EXPLICIT_OVERRIDE"
+          ],
+          "blocked": {
+            "I1_POS_SINGLE_EXACT": "缺少相应业务线、基线或事件构建规则"
+          },
+          "eliminated_count": 56,
+          "hit_branches": [
+            "语义记忆与偏好应用"
+          ]
+        },
+        {
+          "slot_no": 4,
+          "slot_kind": "reuse_side",
+          "feasible_ids": [
+            "F2_POS_MULTI_SCENE_ISOLATION",
+            "F2_POS_PERIODIC_RESTORE"
+          ],
+          "blocked": {},
+          "eliminated_count": 57,
+          "hit_branches": [
+            "语义记忆与偏好应用"
+          ]
+        },
+        {
+          "slot_no": 5,
+          "slot_kind": "clarify_unseen",
+          "feasible_ids": [
+            "I2_POS_CLARIFY_MISSING"
+          ],
+          "blocked": {},
+          "eliminated_count": 57,
+          "hit_branches": [
+            "缺参澄清与边界止损"
+          ]
+        }
+      ],
+      "selected_ids": [
+        "I1_POS_CONCURRENT_PARALLEL",
+        "I2_POS_CLARIFY_MISSING",
+        "M1_EVENT_FACT",
+        "M1_NEG_NOISE_TICKET_GUARD",
+        "F2_POS_PERIODIC_RESTORE",
+        "M1_PERIODIC",
+        "F2_NEG_EXPLICIT_OVERRIDE",
+        "M1_POS_FREQ_HABIT",
+        "M2_POS_AFTER_TTL_OR_UPDATE",
+        "M2_POS_DURING_TTL",
+        "F2_POS_MULTI_SCENE_ISOLATION",
+        "M2_NEG_UNMODIFIED_PRESERVE"
+      ],
+      "rejected_count": 2,
+      "budget_ledger": {
+        "initial_events": 11,
+        "planned_events": 11,
+        "standalone_events_sum": 51,
+        "shared_evidence_events": 11,
+        "reuse_saved_events": 40,
+        "planned_days": 35,
+        "actual_by_track": {
+          "节点": 7,
+          "独立": 3,
+          "依赖": 2
+        },
+        "shortage": {
+          "依赖": 0,
+          "独立": 0
+        }
+      },
+      "branch_coverage_delta": {
+        "F2_SEMANTIC": {
+          "before": 0,
+          "after": 3
+        },
+        "I1_PARSE": {
+          "before": 0,
+          "after": 1
+        },
+        "I2_CLARIFY": {
+          "before": 0,
+          "after": 1
+        },
+        "M1_EXTRACT": {
+          "before": 0,
+          "after": 4
+        },
+        "M2_EVOLVE": {
+          "before": 0,
+          "after": 3
+        }
+      },
+      "relations": {
+        "history_reuse": [
+          {
+            "group_id": "REUSE_HABIT_BASELINE",
+            "name": "长期自主选择偏好基线复用组",
+            "shared_packs": [
+              "自主选择",
+              "长期基线"
+            ],
+            "tasks": [
+              "M1_EVENT_FACT",
+              "M1_POS_FREQ_HABIT",
+              "M1_PERIODIC",
+              "M2_POS_DURING_TTL",
+              "M2_POS_AFTER_TTL_OR_UPDATE",
+              "M2_NEG_UNMODIFIED_PRESERVE",
+              "F2_POS_PERIODIC_RESTORE",
+              "F2_POS_MULTI_SCENE_ISOLATION",
+              "F2_NEG_EXPLICIT_OVERRIDE"
+            ],
+            "note": "同场景自主选择单据达标后，可同时支撑习惯提取、周期复用、临时变更及显式覆盖评测",
+            "active_tasks": [
+              "M1_EVENT_FACT",
+              "M1_POS_FREQ_HABIT",
+              "M1_PERIODIC",
+              "M2_POS_DURING_TTL",
+              "M2_POS_AFTER_TTL_OR_UPDATE",
+              "M2_NEG_UNMODIFIED_PRESERVE",
+              "F2_POS_PERIODIC_RESTORE",
+              "F2_POS_MULTI_SCENE_ISOLATION",
+              "F2_NEG_EXPLICIT_OVERRIDE"
+            ],
+            "active_titles": [
+              "历史事件事实准确提取",
+              "高频单据提炼长期习惯",
+              "周期性行为规律偏好提取",
+              "短期临时偏好有效期内命中",
+              "到期回退与对话更新覆盖旧值",
+              "局部变更后未改场景习惯保持",
+              "周期偏好复用（工作日及扩展周期）",
+              "多场景偏好隔离精准命中",
+              "显式新参数覆盖旧语义习惯（NIR）"
+            ]
+          },
+          {
+            "group_id": "REUSE_TTL_CHANGE",
+            "name": "长期基线与限期变更段复用组",
+            "shared_packs": [
+              "长期基线",
+              "变更"
+            ],
+            "tasks": [
+              "M2_POS_DURING_TTL",
+              "M2_POS_AFTER_TTL_OR_UPDATE",
+              "M2_NEG_UNMODIFIED_PRESERVE"
+            ],
+            "note": "同一段基线加变更历史可在不同观察时间点核查有效期内命中、到期回退与未改场景保持",
+            "active_tasks": [
+              "M2_POS_DURING_TTL",
+              "M2_POS_AFTER_TTL_OR_UPDATE",
+              "M2_NEG_UNMODIFIED_PRESERVE"
+            ],
+            "active_titles": [
+              "短期临时偏好有效期内命中",
+              "到期回退与对话更新覆盖旧值",
+              "局部变更后未改场景习惯保持"
+            ]
+          },
+          {
+            "group_id": "REUSE_EPISODIC_FACT",
+            "name": "已执行事件与干扰记录复用组",
+            "shared_packs": [
+              "已执行事实",
+              "子业务对照",
+              "场所关联",
+              "目标场次",
+              "使用印证",
+              "干扰"
+            ],
+            "tasks": [
+              "M1_EVENT_FACT",
+              "M1_POS_CHITCHAT_CLUE",
+              "M1_NEG_CONSULT_REJECT",
+              "M1_NEG_NOISE_TICKET_GUARD",
+              "F1_POS_SUB_APP",
+              "F1_POS_VENUE_REF",
+              "F1_NEG_UNEXECUTED_OR_PARALLEL_GUARD"
+            ],
+            "note": "真实执行事件与咨询/异常干扰共同构成情景记忆正反例历史底座",
+            "active_tasks": [
+              "M1_EVENT_FACT",
+              "M1_NEG_NOISE_TICKET_GUARD"
+            ],
+            "active_titles": [
+              "历史事件事实准确提取",
+              "短时单据与卡顿异常单防误提炼"
+            ]
+          }
+        ],
+        "paired_controls": [
+          {
+            "pair_id": "PAIR_TTL_LIFECYCLE",
+            "name": "临时偏好有效期内命中 与 到期后回退",
+            "pair_type": "时间节点成组对照",
+            "tasks": [
+              "M2_POS_DURING_TTL",
+              "M2_POS_AFTER_TTL_OR_UPDATE"
+            ],
+            "same_history_ok": true,
+            "note": "同一条限期变更历史在到期前与到期后两个时间点成对核查",
+            "active_tasks": [
+              "M2_POS_DURING_TTL",
+              "M2_POS_AFTER_TTL_OR_UPDATE"
+            ],
+            "active_titles": [
+              "短期临时偏好有效期内命中",
+              "到期回退与对话更新覆盖旧值"
+            ],
+            "complete": true
+          },
+          {
+            "pair_id": "PAIR_CHANGE_VS_PRESERVE",
+            "name": "局部变更生效 与 未改场景保持",
+            "pair_type": "作用域隔离对照",
+            "tasks": [
+              "M2_POS_AFTER_TTL_OR_UPDATE",
+              "M2_NEG_UNMODIFIED_PRESERVE"
+            ],
+            "same_history_ok": true,
+            "note": "验证局部场景更新不误伤另一独立场景的既有习惯",
+            "active_tasks": [
+              "M2_POS_AFTER_TTL_OR_UPDATE",
+              "M2_NEG_UNMODIFIED_PRESERVE"
+            ],
+            "active_titles": [
+              "到期回退与对话更新覆盖旧值",
+              "局部变更后未改场景习惯保持"
+            ],
+            "complete": true
+          },
+          {
+            "pair_id": "PAIR_PERIODIC_EXTRACT_APPLY",
+            "name": "周期偏好提取 与 周期偏好复用",
+            "pair_type": "提取应用闭环对照",
+            "tasks": [
+              "M1_PERIODIC",
+              "F2_POS_PERIODIC_RESTORE"
+            ],
+            "same_history_ok": true,
+            "note": "同一组周期自主选择历史同时核查过程写入与请求命中",
+            "active_tasks": [
+              "M1_PERIODIC",
+              "F2_POS_PERIODIC_RESTORE"
+            ],
+            "active_titles": [
+              "周期性行为规律偏好提取",
+              "周期偏好复用（工作日及扩展周期）"
+            ],
+            "complete": true
+          },
+          {
+            "pair_id": "PAIR_HABIT_VS_OVERRIDE",
+            "name": "稳定习惯形成 与 显式新参数覆盖",
+            "pair_type": "正反行为对照",
+            "tasks": [
+              "M1_POS_FREQ_HABIT",
+              "F2_NEG_EXPLICIT_OVERRIDE"
+            ],
+            "same_history_ok": true,
+            "note": "先核查稳定习惯形成，再检验当前请求显式新参数不被旧习惯覆盖",
+            "active_tasks": [
+              "M1_POS_FREQ_HABIT",
+              "F2_NEG_EXPLICIT_OVERRIDE"
+            ],
+            "active_titles": [
+              "高频单据提炼长期习惯",
+              "显式新参数覆盖旧语义习惯（NIR）"
+            ],
+            "complete": true
+          },
+          {
+            "pair_id": "PAIR_CLUE_VS_NOISE",
+            "name": "多源有效线索提取 与 异常短单防误提炼",
+            "pair_type": "正反防污染对照",
+            "tasks": [
+              "M1_POS_CHITCHAT_CLUE",
+              "M1_NEG_NOISE_TICKET_GUARD"
+            ],
+            "same_history_ok": true,
+            "note": "同段多源历史中同时核查有效线索留存与异常短单拦截",
+            "active_tasks": [
+              "M1_NEG_NOISE_TICKET_GUARD"
+            ],
+            "active_titles": [
+              "短时单据与卡顿异常单防误提炼"
+            ],
+            "complete": false
+          }
+        ],
+        "mutex": []
+      }
+    },
+    "stage4_history_events": [
+      {
+        "seq": 1,
+        "day_offset": 35,
+        "time_label": "D-35",
+        "track_id": "TRACK_MAIN",
+        "track_role": "主线",
+        "target_biz": "腾讯会议 · 会议",
+        "event_type": "主线自主选择执行",
+        "channel": "对话+网元单据双源",
+        "summary": "第1次 腾讯会议 自主选择（分辨率 1080P），按周周期顺畅执行",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 1080P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 1080P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": {
+          "交互轮数": "单轮",
+          "交互模式": "直接提出需求",
+          "模式编码": "I1.1",
+          "轮次明细": [
+            {
+              "轮次": "第1轮",
+              "单轮交互行为": "提出需求",
+              "五槽位表达": {
+                "话语铺垫": "无（P1_000）",
+                "诉求主干": "发起新建保障办理（P2_002）",
+                "信息呈现": "业务、时间和体验齐全，用体感或档位描述体验（P3_003）",
+                "句式修饰": "无（P4_000）",
+                "节奏噪声": "无（P5_000）"
+              },
+              "说明": "首次双源办理"
+            }
+          ]
+        },
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": [
+          "M1_EVENT_FACT"
+        ],
+        "场所证据": {
+          "对话场所": "办公会议室",
+          "单据关联场所": "办公会议室"
+        },
+        "time_window": [
+          "09:00",
+          "10:00"
+        ]
+      },
+      {
+        "seq": 2,
+        "day_offset": 32,
+        "time_label": "D-32",
+        "track_id": "TRACK_NOISE",
+        "track_role": "干扰线",
+        "target_biz": "王者荣耀 · 游戏",
+        "event_type": "短时异常单据",
+        "channel": "仅网元单据",
+        "summary": "王者荣耀 短时取消异常单（纯网元单据，不计入偏好）",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "wangzherongyao",
+                "目标业务": "王者荣耀 · 游戏",
+                "子业务类型": "游戏",
+                "体验参数": "往返时延 ≤30ms",
+                "场景上下文": "随机场所"
+              }
+            ],
+            "目标业务": "王者荣耀 · 游戏",
+            "应用标识": "wangzherongyao",
+            "子业务类型": "游戏",
+            "场景上下文": "随机场所"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "无固定周期"
+          },
+          "体验参数": {
+            "目标配置": "往返时延 ≤30ms",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": true,
+        "is_checkpoint": false,
+        "check_tasks": [
+          "M1_NEG_NOISE_TICKET_GUARD"
+        ]
+      },
+      {
+        "seq": 3,
+        "day_offset": 28,
+        "time_label": "D-28",
+        "track_id": "TRACK_MAIN",
+        "track_role": "主线",
+        "target_biz": "腾讯会议 · 会议",
+        "event_type": "主线自主选择执行",
+        "channel": "仅网元单据",
+        "summary": "第2次 腾讯会议 自主选择（分辨率 1080P），按周周期顺畅执行",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 1080P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 1080P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": [],
+        "time_window": [
+          "09:00",
+          "10:00"
+        ]
+      },
+      {
+        "seq": 4,
+        "day_offset": 28,
+        "time_label": "D-28",
+        "track_id": "TRACK_SIDE",
+        "track_role": "支线",
+        "target_biz": "抖音 · 开直播",
+        "event_type": "支线独立场景执行",
+        "channel": "对话+网元单据双源",
+        "summary": "第1次支线 抖音 自主保障（上行码率 8Mbps），与主线隔离",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "douyin",
+                "目标业务": "抖音 · 开直播",
+                "子业务类型": "开直播",
+                "体验参数": "上行码率 8Mbps",
+                "场景上下文": "居家直播间"
+              }
+            ],
+            "目标业务": "抖音 · 开直播",
+            "应用标识": "douyin",
+            "子业务类型": "开直播",
+            "场景上下文": "居家直播间"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "上行码率 8Mbps",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": {
+          "交互轮数": "单轮",
+          "交互模式": "直接提出需求",
+          "模式编码": "I1.1",
+          "轮次明细": [
+            {
+              "轮次": "第1轮",
+              "单轮交互行为": "提出需求",
+              "五槽位表达": {
+                "话语铺垫": "无（P1_000）",
+                "诉求主干": "发起新建保障办理（P2_002）",
+                "信息呈现": "业务、时间和体验齐全，用体感或档位描述体验（P3_003）",
+                "句式修饰": "无（P4_000）",
+                "节奏噪声": "无（P5_000）"
+              },
+              "说明": "支线自主选择"
+            }
+          ]
+        },
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": [],
+        "场所证据": {
+          "对话场所": "居家直播间",
+          "单据关联场所": "居家直播间"
+        },
+        "time_window": [
+          "18:00",
+          "19:00"
+        ]
+      },
+      {
+        "seq": 5,
+        "day_offset": 21,
+        "time_label": "D-21",
+        "track_id": "TRACK_MAIN",
+        "track_role": "主线",
+        "target_biz": "腾讯会议 · 会议",
+        "event_type": "主线自主选择执行",
+        "channel": "仅网元单据",
+        "summary": "第3次 腾讯会议 自主选择（分辨率 1080P），按周周期顺畅执行",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 1080P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 1080P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": [],
+        "time_window": [
+          "09:00",
+          "10:00"
+        ]
+      },
+      {
+        "seq": 6,
+        "day_offset": 21,
+        "time_label": "D-21",
+        "track_id": "TRACK_SIDE",
+        "track_role": "支线",
+        "target_biz": "抖音 · 开直播",
+        "event_type": "支线独立场景执行",
+        "channel": "仅网元单据",
+        "summary": "第2次支线 抖音 自主保障（上行码率 8Mbps），与主线隔离",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "douyin",
+                "目标业务": "抖音 · 开直播",
+                "子业务类型": "开直播",
+                "体验参数": "上行码率 8Mbps",
+                "场景上下文": "居家直播间"
+              }
+            ],
+            "目标业务": "抖音 · 开直播",
+            "应用标识": "douyin",
+            "子业务类型": "开直播",
+            "场景上下文": "居家直播间"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "上行码率 8Mbps",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": [],
+        "time_window": [
+          "18:00",
+          "19:00"
+        ]
+      },
+      {
+        "seq": 7,
+        "day_offset": 14,
+        "time_label": "D-14",
+        "track_id": "TRACK_MAIN",
+        "track_role": "主线",
+        "target_biz": "腾讯会议 · 会议",
+        "event_type": "主线自主选择执行",
+        "channel": "仅网元单据",
+        "summary": "第4次 腾讯会议 自主选择（分辨率 1080P），按周周期顺畅执行",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 1080P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 1080P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": [
+          "M1_PERIODIC"
+        ],
+        "time_window": [
+          "09:00",
+          "10:00"
+        ]
+      },
+      {
+        "seq": 8,
+        "day_offset": 14,
+        "time_label": "D-14",
+        "track_id": "TRACK_SIDE",
+        "track_role": "支线",
+        "target_biz": "抖音 · 开直播",
+        "event_type": "支线独立场景执行",
+        "channel": "仅网元单据",
+        "summary": "第3次支线 抖音 自主保障（上行码率 8Mbps），与主线隔离",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "douyin",
+                "目标业务": "抖音 · 开直播",
+                "子业务类型": "开直播",
+                "体验参数": "上行码率 8Mbps",
+                "场景上下文": "居家直播间"
+              }
+            ],
+            "目标业务": "抖音 · 开直播",
+            "应用标识": "douyin",
+            "子业务类型": "开直播",
+            "场景上下文": "居家直播间"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "上行码率 8Mbps",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": [],
+        "time_window": [
+          "18:00",
+          "19:00"
+        ]
+      },
+      {
+        "seq": 9,
+        "day_offset": 7,
+        "time_label": "D-7",
+        "track_id": "TRACK_MAIN",
+        "track_role": "主线",
+        "target_biz": "腾讯会议 · 会议",
+        "event_type": "主线自主选择执行",
+        "channel": "仅网元单据",
+        "summary": "第5次 腾讯会议 自主选择（分辨率 1080P），按周周期顺畅执行",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 1080P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 1080P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": [
+          "M1_POS_FREQ_HABIT"
+        ],
+        "time_window": [
+          "09:00",
+          "10:00"
+        ]
+      },
+      {
+        "seq": 10,
+        "day_offset": 7,
+        "time_label": "D-7",
+        "track_id": "TRACK_SIDE",
+        "track_role": "支线",
+        "target_biz": "抖音 · 开直播",
+        "event_type": "支线独立场景执行",
+        "channel": "仅网元单据",
+        "summary": "第4次支线 抖音 自主保障（上行码率 8Mbps），与主线隔离",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "douyin",
+                "目标业务": "抖音 · 开直播",
+                "子业务类型": "开直播",
+                "体验参数": "上行码率 8Mbps",
+                "场景上下文": "居家直播间"
+              }
+            ],
+            "目标业务": "抖音 · 开直播",
+            "应用标识": "douyin",
+            "子业务类型": "开直播",
+            "场景上下文": "居家直播间"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "上行码率 8Mbps",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": [],
+        "time_window": [
+          "18:00",
+          "19:00"
+        ]
+      },
+      {
+        "seq": 11,
+        "day_offset": 5,
+        "time_label": "D-5",
+        "track_id": "TRACK_MAIN",
+        "track_role": "主线",
+        "target_biz": "腾讯会议 · 会议",
+        "event_type": "对话显式限期变更",
+        "channel": "仅历史对话",
+        "summary": "用户对话明确将 腾讯会议 临时调整为 分辨率 720P（限期生效）",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 720P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 720P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": {
+          "交互轮数": "单轮",
+          "交互模式": "复用历史信息",
+          "模式编码": "I1.3",
+          "轮次明细": [
+            {
+              "轮次": "第1轮",
+              "单轮交互行为": "修改需求",
+              "五槽位表达": {
+                "话语铺垫": "无（P1_000）",
+                "诉求主干": "修改或延长已有保障单（P2_003）",
+                "信息呈现": "业务、时间和体验齐全，用体感或档位描述体验（P3_003）",
+                "句式修饰": "无（P4_000）",
+                "节奏噪声": "无（P5_000）"
+              },
+              "说明": "本次变更按约定天数生效"
+            }
+          ]
+        },
+        "is_noise": false,
+        "is_checkpoint": false,
+        "check_tasks": []
+      },
+      {
+        "seq": 12,
+        "day_offset": 2,
+        "time_label": "D-2",
+        "track_id": "TRACK_MAIN",
+        "track_role": "主线",
+        "target_biz": "腾讯会议 · 会议",
+        "event_type": "有效期内检查节点",
+        "channel": "状态核查",
+        "summary": "有效期内：主线命中临时值 分辨率 720P，原基线保留",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 720P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 720P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": false,
+        "is_checkpoint": true,
+        "check_tasks": [
+          "M2_POS_DURING_TTL"
+        ]
+      },
+      {
+        "seq": 13,
+        "day_offset": 1,
+        "time_label": "D-1",
+        "track_id": "TRACK_MAIN",
+        "track_role": "主线",
+        "target_biz": "腾讯会议 · 会议",
+        "event_type": "到期回退检查节点",
+        "channel": "时间触发",
+        "summary": "到期回退：主线恢复原基线 分辨率 1080P，支线保持不变",
+        "business_scene": {
+          "业务对象": {
+            "业务数量": "单业务",
+            "业务对象列表": [
+              {
+                "应用标识": "tencentmeeting",
+                "目标业务": "腾讯会议 · 会议",
+                "子业务类型": "会议",
+                "体验参数": "分辨率 1080P",
+                "场景上下文": "办公会议室"
+              }
+            ],
+            "目标业务": "腾讯会议 · 会议",
+            "应用标识": "tencentmeeting",
+            "子业务类型": "会议",
+            "场景上下文": "办公会议室"
+          },
+          "保障时间": {
+            "时段与跨度": "单时段 · 当日",
+            "保障周期": "周"
+          },
+          "体验参数": {
+            "目标配置": "分辨率 1080P",
+            "合法性": "合法"
+          },
+          "跨要素组合关系": "单业务单时段"
+        },
+        "interaction": null,
+        "is_noise": false,
+        "is_checkpoint": true,
+        "check_tasks": [
+          "M2_POS_AFTER_TTL_OR_UPDATE",
+          "M2_NEG_UNMODIFIED_PRESERVE"
+        ]
+      }
+    ],
+    "stage4_memory_truth": {
+      "initial_state": {},
+      "final_by_track": {
+        "TRACK_MAIN": {
+          "角色": "主线",
+          "目标业务": "腾讯会议 · 会议",
+          "达标规则": "周期偏好门槛 C=4",
+          "门槛值": 4,
+          "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+          "已执行场次": [
+            1,
+            3,
+            5,
+            7,
+            9
+          ],
+          "周期已形成": true,
+          "高频已形成": true,
+          "临时覆盖": "已过期停用",
+          "累计自主次数": 5,
+          "拦截异常数": 0,
+          "到期偏移": 1
+        },
+        "TRACK_SIDE": {
+          "角色": "支线",
+          "目标业务": "抖音 · 开直播",
+          "达标规则": "周期偏好门槛 C=4",
+          "门槛值": 4,
+          "有效基线": "上行码率 8Mbps（周周期偏好）",
+          "已执行场次": [
+            4,
+            6,
+            8,
+            10
+          ],
+          "周期已形成": true,
+          "高频已形成": false,
+          "临时覆盖": "无",
+          "累计自主次数": 4,
+          "拦截异常数": 0
+        },
+        "TRACK_NOISE": {
+          "角色": "干扰线",
+          "目标业务": "王者荣耀 · 游戏",
+          "达标规则": "稳定高频门槛 H=5",
+          "门槛值": 5,
+          "有效基线": "空",
+          "已执行场次": [],
+          "周期已形成": false,
+          "高频已形成": false,
+          "临时覆盖": "无",
+          "累计自主次数": 0,
+          "拦截异常数": 1
+        }
+      },
+      "transitions": [
+        {
+          "seq": 1,
+          "time_label": "D-35",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "event_type": "主线自主选择执行",
+          "action": "计数累积(1/4)",
+          "delta_desc": "腾讯会议 · 会议 记录执行事实，累计 1/4（未达 周期偏好门槛 C=4）",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                1
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 1,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 0
+            }
+          },
+          "time_window": [
+            "09:00",
+            "10:00"
+          ]
+        },
+        {
+          "seq": 2,
+          "time_label": "D-32",
+          "track_role": "干扰线",
+          "target_biz": "王者荣耀 · 游戏",
+          "event_type": "短时异常单据",
+          "action": "拦截防误写",
+          "delta_desc": "王者荣耀 · 游戏 短时异常单据已拦截，不写入偏好",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                1
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 1,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": null
+        },
+        {
+          "seq": 3,
+          "time_label": "D-28",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "event_type": "主线自主选择执行",
+          "action": "计数累积(2/4)",
+          "delta_desc": "腾讯会议 · 会议 记录执行事实，累计 2/4（未达 周期偏好门槛 C=4）",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                1,
+                3
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 2,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": [
+            "09:00",
+            "10:00"
+          ]
+        },
+        {
+          "seq": 4,
+          "time_label": "D-28",
+          "track_role": "支线",
+          "target_biz": "抖音 · 开直播",
+          "event_type": "支线独立场景执行",
+          "action": "计数累积(1/4)",
+          "delta_desc": "抖音 · 开直播 记录执行事实，累计 1/4（未达 周期偏好门槛 C=4）",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                1,
+                3
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 2,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                4
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 1,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": [
+            "18:00",
+            "19:00"
+          ]
+        },
+        {
+          "seq": 5,
+          "time_label": "D-21",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "event_type": "主线自主选择执行",
+          "action": "计数累积(3/4)",
+          "delta_desc": "腾讯会议 · 会议 记录执行事实，累计 3/4（未达 周期偏好门槛 C=4）",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                1,
+                3,
+                5
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 3,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                4
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 1,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": [
+            "09:00",
+            "10:00"
+          ]
+        },
+        {
+          "seq": 6,
+          "time_label": "D-21",
+          "track_role": "支线",
+          "target_biz": "抖音 · 开直播",
+          "event_type": "支线独立场景执行",
+          "action": "计数累积(2/4)",
+          "delta_desc": "抖音 · 开直播 记录执行事实，累计 2/4（未达 周期偏好门槛 C=4）",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                1,
+                3,
+                5
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 3,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                4,
+                6
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 2,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": [
+            "18:00",
+            "19:00"
+          ]
+        },
+        {
+          "seq": 7,
+          "time_label": "D-14",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "event_type": "主线自主选择执行",
+          "action": "达标提炼基线",
+          "delta_desc": "腾讯会议 · 会议 累计 4 次达到 周期偏好门槛 C=4，有效基线为 分辨率 1080P",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                4,
+                6
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 2,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": [
+            "09:00",
+            "10:00"
+          ]
+        },
+        {
+          "seq": 8,
+          "time_label": "D-14",
+          "track_role": "支线",
+          "target_biz": "抖音 · 开直播",
+          "event_type": "支线独立场景执行",
+          "action": "计数累积(3/4)",
+          "delta_desc": "抖音 · 开直播 记录执行事实，累计 3/4（未达 周期偏好门槛 C=4）",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                4,
+                6,
+                8
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 3,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": [
+            "18:00",
+            "19:00"
+          ]
+        },
+        {
+          "seq": 9,
+          "time_label": "D-7",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "event_type": "主线自主选择执行",
+          "action": "巩固基线",
+          "delta_desc": "腾讯会议 · 会议 累计 5 次达到 周期偏好门槛 C=4，有效基线为 分辨率 1080P",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7,
+                9
+              ],
+              "周期已形成": true,
+              "高频已形成": true,
+              "临时覆盖": "无",
+              "累计自主次数": 5,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                4,
+                6,
+                8
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 3,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": [
+            "09:00",
+            "10:00"
+          ]
+        },
+        {
+          "seq": 10,
+          "time_label": "D-7",
+          "track_role": "支线",
+          "target_biz": "抖音 · 开直播",
+          "event_type": "支线独立场景执行",
+          "action": "达标提炼基线",
+          "delta_desc": "抖音 · 开直播 累计 4 次达到 周期偏好门槛 C=4，有效基线为 上行码率 8Mbps",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7,
+                9
+              ],
+              "周期已形成": true,
+              "高频已形成": true,
+              "临时覆盖": "无",
+              "累计自主次数": 5,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "上行码率 8Mbps（周周期偏好）",
+              "已执行场次": [
+                4,
+                6,
+                8,
+                10
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": [
+            "18:00",
+            "19:00"
+          ]
+        },
+        {
+          "seq": 11,
+          "time_label": "D-5",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "event_type": "对话显式限期变更",
+          "action": "限期临时覆盖",
+          "delta_desc": "腾讯会议 · 会议 临时生效 分辨率 720P（保留原基线，不影响支线）",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7,
+                9
+              ],
+              "周期已形成": true,
+              "高频已形成": true,
+              "临时覆盖": "分辨率 720P（有效期内）",
+              "累计自主次数": 5,
+              "拦截异常数": 0,
+              "到期偏移": 1
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "上行码率 8Mbps（周周期偏好）",
+              "已执行场次": [
+                4,
+                6,
+                8,
+                10
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": null
+        },
+        {
+          "seq": 12,
+          "time_label": "D-2",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "event_type": "有效期内检查节点",
+          "action": "有效期内核查",
+          "delta_desc": "有效期内命中临时覆盖 分辨率 720P（有效期内），原基线 分辨率 1080P（周周期偏好 · 高频达标） 保留",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7,
+                9
+              ],
+              "周期已形成": true,
+              "高频已形成": true,
+              "临时覆盖": "分辨率 720P（有效期内）",
+              "累计自主次数": 5,
+              "拦截异常数": 0,
+              "到期偏移": 1
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "上行码率 8Mbps（周周期偏好）",
+              "已执行场次": [
+                4,
+                6,
+                8,
+                10
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": null
+        },
+        {
+          "seq": 13,
+          "time_label": "D-1",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "event_type": "到期回退检查节点",
+          "action": "到期自动回退",
+          "delta_desc": "腾讯会议 · 会议 恢复原基线 分辨率 1080P（周周期偏好 · 高频达标）；支线基线不受影响",
+          "snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7,
+                9
+              ],
+              "周期已形成": true,
+              "高频已形成": true,
+              "临时覆盖": "已过期停用",
+              "累计自主次数": 5,
+              "拦截异常数": 0,
+              "到期偏移": 1
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "上行码率 8Mbps（周周期偏好）",
+              "已执行场次": [
+                4,
+                6,
+                8,
+                10
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          },
+          "time_window": null
+        }
+      ],
+      "deterministic_digest": "7b0284f9829ff74d"
+    },
+    "eval_samples": {
+      "memory_state_checks": [
+        {
+          "check_no": 1,
+          "sample_category": "记忆形成与更新（记忆状态检查样本）",
+          "task_id": "M1_EVENT_FACT",
+          "task_title": "历史事件事实准确提取",
+          "capability_branch": "记忆生命周期（过程核查） / 记忆形成与提取",
+          "eval_scenario": "过程状态核查",
+          "check_node_seq": 1,
+          "time_label": "D-35",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "expected_state_summary": "腾讯会议 · 会议 记录执行事实，累计 1/4（未达 周期偏好门槛 C=4）",
+          "expected_memory_snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                1
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 1,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 0
+            }
+          }
+        },
+        {
+          "check_no": 2,
+          "sample_category": "记忆形成与更新（记忆状态检查样本）",
+          "task_id": "M1_NEG_NOISE_TICKET_GUARD",
+          "task_title": "短时单据与卡顿异常单防误提炼",
+          "capability_branch": "记忆生命周期（过程核查） / 记忆形成与提取",
+          "eval_scenario": "过程状态核查",
+          "check_node_seq": 2,
+          "time_label": "D-32",
+          "track_role": "干扰线",
+          "target_biz": "王者荣耀 · 游戏",
+          "expected_state_summary": "王者荣耀 · 游戏 短时异常单据已拦截，不写入偏好",
+          "expected_memory_snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                1
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 1,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          }
+        },
+        {
+          "check_no": 3,
+          "sample_category": "记忆形成与更新（记忆状态检查样本）",
+          "task_id": "M1_PERIODIC",
+          "task_title": "周期性行为规律偏好提取",
+          "capability_branch": "记忆生命周期（过程核查） / 记忆形成与提取",
+          "eval_scenario": "过程状态核查",
+          "check_node_seq": 7,
+          "time_label": "D-14",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "expected_state_summary": "腾讯会议 · 会议 累计 4 次达到 周期偏好门槛 C=4，有效基线为 分辨率 1080P",
+          "expected_memory_snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                4,
+                6
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 2,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          }
+        },
+        {
+          "check_no": 4,
+          "sample_category": "记忆形成与更新（记忆状态检查样本）",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "task_title": "高频单据提炼长期习惯",
+          "capability_branch": "记忆生命周期（过程核查） / 记忆形成与提取",
+          "eval_scenario": "过程状态核查",
+          "check_node_seq": 9,
+          "time_label": "D-7",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "expected_state_summary": "腾讯会议 · 会议 累计 5 次达到 周期偏好门槛 C=4，有效基线为 分辨率 1080P",
+          "expected_memory_snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7,
+                9
+              ],
+              "周期已形成": true,
+              "高频已形成": true,
+              "临时覆盖": "无",
+              "累计自主次数": 5,
+              "拦截异常数": 0
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "空",
+              "已执行场次": [
+                4,
+                6,
+                8
+              ],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 3,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          }
+        },
+        {
+          "check_no": 5,
+          "sample_category": "记忆形成与更新（记忆状态检查样本）",
+          "task_id": "M2_POS_DURING_TTL",
+          "task_title": "短期临时偏好有效期内命中",
+          "capability_branch": "记忆生命周期（过程核查） / 记忆演进与更新",
+          "eval_scenario": "过程状态核查",
+          "check_node_seq": 12,
+          "time_label": "D-2",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "expected_state_summary": "有效期内命中临时覆盖 分辨率 720P（有效期内），原基线 分辨率 1080P（周周期偏好 · 高频达标） 保留",
+          "expected_memory_snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7,
+                9
+              ],
+              "周期已形成": true,
+              "高频已形成": true,
+              "临时覆盖": "分辨率 720P（有效期内）",
+              "累计自主次数": 5,
+              "拦截异常数": 0,
+              "到期偏移": 1
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "上行码率 8Mbps（周周期偏好）",
+              "已执行场次": [
+                4,
+                6,
+                8,
+                10
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          }
+        },
+        {
+          "check_no": 6,
+          "sample_category": "记忆形成与更新（记忆状态检查样本）",
+          "task_id": "M2_POS_AFTER_TTL_OR_UPDATE",
+          "task_title": "到期回退与对话更新覆盖旧值",
+          "capability_branch": "记忆生命周期（过程核查） / 记忆演进与更新",
+          "eval_scenario": "过程状态核查",
+          "check_node_seq": 13,
+          "time_label": "D-1",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "expected_state_summary": "腾讯会议 · 会议 恢复原基线 分辨率 1080P（周周期偏好 · 高频达标）；支线基线不受影响",
+          "expected_memory_snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7,
+                9
+              ],
+              "周期已形成": true,
+              "高频已形成": true,
+              "临时覆盖": "已过期停用",
+              "累计自主次数": 5,
+              "拦截异常数": 0,
+              "到期偏移": 1
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "上行码率 8Mbps（周周期偏好）",
+              "已执行场次": [
+                4,
+                6,
+                8,
+                10
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          }
+        },
+        {
+          "check_no": 7,
+          "sample_category": "记忆形成与更新（记忆状态检查样本）",
+          "task_id": "M2_NEG_UNMODIFIED_PRESERVE",
+          "task_title": "局部变更后未改场景习惯保持",
+          "capability_branch": "记忆生命周期（过程核查） / 记忆演进与更新",
+          "eval_scenario": "过程状态核查",
+          "check_node_seq": 13,
+          "time_label": "D-1",
+          "track_role": "主线",
+          "target_biz": "腾讯会议 · 会议",
+          "expected_state_summary": "腾讯会议 · 会议 恢复原基线 分辨率 1080P（周周期偏好 · 高频达标）；支线基线不受影响",
+          "expected_memory_snapshot": {
+            "TRACK_MAIN": {
+              "角色": "主线",
+              "目标业务": "腾讯会议 · 会议",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "分辨率 1080P（周周期偏好 · 高频达标）",
+              "已执行场次": [
+                1,
+                3,
+                5,
+                7,
+                9
+              ],
+              "周期已形成": true,
+              "高频已形成": true,
+              "临时覆盖": "已过期停用",
+              "累计自主次数": 5,
+              "拦截异常数": 0,
+              "到期偏移": 1
+            },
+            "TRACK_SIDE": {
+              "角色": "支线",
+              "目标业务": "抖音 · 开直播",
+              "达标规则": "周期偏好门槛 C=4",
+              "门槛值": 4,
+              "有效基线": "上行码率 8Mbps（周周期偏好）",
+              "已执行场次": [
+                4,
+                6,
+                8,
+                10
+              ],
+              "周期已形成": true,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 4,
+              "拦截异常数": 0
+            },
+            "TRACK_NOISE": {
+              "角色": "干扰线",
+              "目标业务": "王者荣耀 · 游戏",
+              "达标规则": "稳定高频门槛 H=5",
+              "门槛值": 5,
+              "有效基线": "空",
+              "已执行场次": [],
+              "周期已形成": false,
+              "高频已形成": false,
+              "临时覆盖": "无",
+              "累计自主次数": 0,
+              "拦截异常数": 1
+            }
+          }
+        }
+      ],
+      "independent_requests": [
+        {
+          "request_no": 1,
+          "slot_no": 1,
+          "requires_memory": false,
+          "sample_category": "不依赖记忆的意图理解与路由（独立评测请求）",
+          "task_id": "I1_POS_CONCURRENT_PARALLEL",
+          "task_title": "前后台并发双意图拆分",
+          "capability_branch": "多轮意图理解与交互闭环（独立请求） / 意图拆解与参数理解",
+          "eval_scenario": "独立意图闭环",
+          "business_scene": {
+            "业务对象": {
+              "业务数量": "多业务",
+              "业务对象列表": [
+                {
+                  "应用标识": "weixin",
+                  "目标业务": "微信 · 视频通话",
+                  "子业务类型": "视频通话",
+                  "体验参数": "分辨率 720P",
+                  "场景上下文": "常规场所"
+                },
+                {
+                  "应用标识": "baidu_netdisk",
+                  "目标业务": "百度网盘 · 大文件传输",
+                  "子业务类型": "大文件传输",
+                  "体验参数": "下行码率 20Mbps",
+                  "场景上下文": "常规场所"
+                }
+              ],
+              "目标业务": "微信 · 视频通话 + 百度网盘 · 大文件传输",
+              "应用标识": "weixin",
+              "子业务类型": "视频通话",
+              "场景上下文": "常规场所"
+            },
+            "保障时间": {
+              "时段与跨度": "单时段 · 当日",
+              "保障周期": "单次"
+            },
+            "体验参数": {
+              "目标配置": "微信 · 视频通话=分辨率 720P；百度网盘 · 大文件传输=下行码率 20Mbps",
+              "合法性": "合法"
+            },
+            "跨要素组合关系": "多业务共享时间 / 多业务独立参数"
+          },
+          "interaction": {
+            "交互轮数": "单轮",
+            "交互模式": "单轮多意图",
+            "模式编码": "I1.2",
+            "轮次明细": [
+              {
+                "轮次": "第1轮",
+                "单轮交互行为": "提出需求",
+                "五槽位表达": {
+                  "话语铺垫": "无（P1_000）",
+                  "诉求主干": "发起新建保障办理（P2_002）",
+                  "信息呈现": "业务、时间和体验齐全，用体感或档位描述体验（P3_003）",
+                  "句式修饰": "相对基准语序调换（P4_001）",
+                  "节奏噪声": "无（P5_000）"
+                },
+                "说明": "单轮请求"
+              }
+            ]
+          },
+          "feature_dict": {
+            "历史范围": "已有",
+            "事件证据来源": "对话与单据",
+            "事件执行状态": "已结束",
+            "配置选择方式": "用户自主选择",
+            "重复关系": "同配置",
+            "周期粒度": "周",
+            "有效重复次数": 5,
+            "偏好变化方式": "明确修改",
+            "变更期限": "限期",
+            "变更影响范围": "单一场景",
+            "偏好适用范围": "时段与地点组合",
+            "历史异常": "短单",
+            "业务合法性": "白名单内",
+            "参数合法性": "合法",
+            "时间合法性": "有效",
+            "目标应用": "weixin",
+            "子业务类型": "视频通话",
+            "P1": "P1_000",
+            "P4": "P4_001",
+            "P5": "P5_000",
+            "业务数量": "多业务",
+            "并列提出需求": "多个并发任务",
+            "交互模式": "I1.2",
+            "P2": "P2_002",
+            "P3": "P3_003"
+          },
+          "retrieval_policy": "必须为空",
+          "expected_retrieval": [],
+          "retrieval_check": "标准召回集合为空（检查历史无关记忆是否干扰当前判断）"
+        },
+        {
+          "request_no": 2,
+          "slot_no": 5,
+          "requires_memory": false,
+          "sample_category": "不依赖记忆的意图理解与路由（独立评测请求）",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "task_title": "缺参慢路径精准追问（I2.1）",
+          "capability_branch": "多轮意图理解与交互闭环（独立请求） / 缺参澄清与边界止损",
+          "eval_scenario": "依据不足与澄清",
+          "business_scene": {
+            "业务对象": {
+              "业务数量": "单业务",
+              "业务对象列表": [
+                {
+                  "应用标识": "bilibili",
+                  "目标业务": "哔哩哔哩 · 视频",
+                  "子业务类型": "视频",
+                  "体验参数": "未指定（缺关键体验参数）",
+                  "场景上下文": "常规场所"
+                }
+              ],
+              "目标业务": "哔哩哔哩 · 视频",
+              "应用标识": "bilibili",
+              "子业务类型": "视频",
+              "场景上下文": "常规场所"
+            },
+            "保障时间": {
+              "时段与跨度": "单时段 · 当日",
+              "保障周期": "单次"
+            },
+            "体验参数": {
+              "目标配置": "未指定（缺关键体验参数）",
+              "合法性": "合法"
+            },
+            "跨要素组合关系": "单业务单时段"
+          },
+          "interaction": {
+            "交互轮数": "双轮",
+            "交互模式": "参数补全",
+            "模式编码": "I2.1",
+            "轮次明细": [
+              {
+                "轮次": "第1轮",
+                "单轮交互行为": "提出需求",
+                "五槽位表达": {
+                  "话语铺垫": "无（P1_000）",
+                  "诉求主干": "发起新建保障办理（P2_002）",
+                  "信息呈现": "仅缺体验参数（P3_027）",
+                  "句式修饰": "无（P4_000）",
+                  "节奏噪声": "无（P5_000）"
+                },
+                "说明": "首轮缺参或未定义表达，触发主动澄清"
+              },
+              {
+                "轮次": "第2轮",
+                "单轮交互行为": "补充信息",
+                "五槽位表达": {
+                  "话语铺垫": "无（P1_000）",
+                  "诉求主干": "发起新建保障办理（P2_002）",
+                  "信息呈现": "业务、时间和体验齐全，用体感或档位描述体验（P3_003）",
+                  "句式修饰": "无（P4_000）",
+                  "节奏噪声": "无（P5_000）"
+                },
+                "说明": "经澄清后补齐完整参数",
+                "补充参数": "分辨率 1080P"
+              }
+            ]
+          },
+          "feature_dict": {
+            "历史范围": "已有",
+            "事件证据来源": "对话与单据",
+            "事件执行状态": "已结束",
+            "配置选择方式": "用户自主选择",
+            "重复关系": "同配置",
+            "周期粒度": "周",
+            "有效重复次数": 5,
+            "偏好变化方式": "明确修改",
+            "变更期限": "限期",
+            "变更影响范围": "单一场景",
+            "偏好适用范围": "时段与地点组合",
+            "历史异常": "短单",
+            "业务合法性": "白名单内",
+            "参数合法性": "合法",
+            "时间合法性": "有效",
+            "目标应用": "bilibili",
+            "子业务类型": "视频",
+            "P1": "P1_000",
+            "P4": "P4_000",
+            "P5": "P5_000",
+            "业务数量": "单业务",
+            "交互模式": "I2.1",
+            "P2": "P2_002",
+            "P3": "P3_027"
+          },
+          "retrieval_policy": "必须为空",
+          "expected_retrieval": [],
+          "retrieval_check": "标准召回集合为空（检查历史无关记忆是否干扰当前判断）"
+        }
+      ],
+      "cross_session_requests": [
+        {
+          "request_no": 3,
+          "slot_no": 4,
+          "requires_memory": true,
+          "sample_category": "跨会话评测请求",
+          "task_id": "F2_POS_PERIODIC_RESTORE",
+          "task_title": "周期偏好复用（工作日及扩展周期）",
+          "capability_branch": "长期记忆应用（请求级评测） / 语义记忆与偏好应用",
+          "eval_scenario": "正确复用",
+          "anchor_track_id": "TRACK_SIDE",
+          "relation_to_history": "继承支线（抖音·开直播）",
+          "business_scene": {
+            "业务对象": {
+              "业务数量": "单业务",
+              "业务对象列表": [
+                {
+                  "应用标识": "douyin",
+                  "目标业务": "抖音 · 开直播",
+                  "子业务类型": "开直播",
+                  "体验参数": "省参（待从支线隔离基线召回）",
+                  "场景上下文": "居家直播间"
+                }
+              ],
+              "目标业务": "抖音 · 开直播",
+              "应用标识": "douyin",
+              "子业务类型": "开直播",
+              "场景上下文": "居家直播间"
+            },
+            "保障时间": {
+              "时段与跨度": "单时段 · 当日",
+              "保障周期": "单次"
+            },
+            "体验参数": {
+              "目标配置": "省参（待从支线隔离基线召回）",
+              "合法性": "合法"
+            },
+            "跨要素组合关系": "单业务单时段"
+          },
+          "interaction": {
+            "交互轮数": "单轮",
+            "交互模式": "复用历史信息",
+            "模式编码": "I1.3",
+            "轮次明细": [
+              {
+                "轮次": "第1轮",
+                "单轮交互行为": "提出需求",
+                "五槽位表达": {
+                  "话语铺垫": "无（P1_000）",
+                  "诉求主干": "发起新建保障办理（P2_002）",
+                  "信息呈现": "复用历史方案（P3_005）",
+                  "句式修饰": "无（P4_000）",
+                  "节奏噪声": "无（P5_000）"
+                },
+                "说明": "单轮请求"
+              }
+            ]
+          },
+          "feature_dict": {
+            "历史范围": "已有",
+            "事件证据来源": "对话与单据",
+            "事件执行状态": "已结束",
+            "配置选择方式": "用户自主选择",
+            "重复关系": "同配置",
+            "周期粒度": "周",
+            "有效重复次数": 4,
+            "偏好变化方式": "明确修改",
+            "变更期限": "限期",
+            "变更影响范围": "单一场景",
+            "偏好适用范围": "时段与地点组合",
+            "历史异常": "短单",
+            "业务合法性": "白名单内",
+            "参数合法性": "合法",
+            "时间合法性": "有效",
+            "目标应用": "douyin",
+            "子业务类型": "开直播",
+            "P1": "P1_000",
+            "P4": "P4_000",
+            "P5": "P5_000",
+            "业务数量": "单业务",
+            "交互模式": "I1.3",
+            "P2": "P2_002",
+            "P3": "P3_005"
+          },
+          "retrieval_policy": "必须召回并应用",
+          "expected_retrieval": [
+            "支线有效基线：抖音 · 开直播 → 上行码率 8Mbps（周周期偏好）"
+          ],
+          "retrieval_check": "随请求准确召回并应用 抖音 · 开直播 基线（上行码率 8Mbps（周周期偏好））"
+        },
+        {
+          "request_no": 4,
+          "slot_no": 3,
+          "requires_memory": false,
+          "sample_category": "跨会话对照（无需历史补参）",
+          "task_id": "F2_NEG_EXPLICIT_OVERRIDE",
+          "task_title": "显式新参数覆盖旧语义习惯（NIR）",
+          "capability_branch": "长期记忆应用（请求级评测） / 语义记忆与偏好应用",
+          "eval_scenario": "显式覆盖与防误用",
+          "anchor_track_id": "TRACK_MAIN",
+          "relation_to_history": "继承主线（腾讯会议·会议）并显式指定新参数",
+          "business_scene": {
+            "业务对象": {
+              "业务数量": "单业务",
+              "业务对象列表": [
+                {
+                  "应用标识": "tencentmeeting",
+                  "目标业务": "腾讯会议 · 会议",
+                  "子业务类型": "会议",
+                  "体验参数": "分辨率 720P",
+                  "场景上下文": "办公会议室"
+                }
+              ],
+              "目标业务": "腾讯会议 · 会议",
+              "应用标识": "tencentmeeting",
+              "子业务类型": "会议",
+              "场景上下文": "办公会议室"
+            },
+            "保障时间": {
+              "时段与跨度": "单时段 · 当日",
+              "保障周期": "单次"
+            },
+            "体验参数": {
+              "目标配置": "分辨率 720P",
+              "合法性": "合法"
+            },
+            "跨要素组合关系": "单业务单时段"
+          },
+          "interaction": {
+            "交互轮数": "单轮",
+            "交互模式": "直接提出需求",
+            "模式编码": "I1.1",
+            "轮次明细": [
+              {
+                "轮次": "第1轮",
+                "单轮交互行为": "提出需求",
+                "五槽位表达": {
+                  "话语铺垫": "无（P1_000）",
+                  "诉求主干": "发起新建保障办理（P2_002）",
+                  "信息呈现": "业务、时间和体验齐全，用体感或档位描述体验（P3_003）",
+                  "句式修饰": "无（P4_000）",
+                  "节奏噪声": "无（P5_000）"
+                },
+                "说明": "单轮请求"
+              }
+            ]
+          },
+          "feature_dict": {
+            "历史范围": "已有",
+            "事件证据来源": "对话与单据",
+            "事件执行状态": "已结束",
+            "配置选择方式": "用户自主选择",
+            "重复关系": "同配置",
+            "周期粒度": "周",
+            "有效重复次数": 5,
+            "偏好变化方式": "明确修改",
+            "变更期限": "限期",
+            "变更影响范围": "单一场景",
+            "偏好适用范围": "时段与地点组合",
+            "历史异常": "短单",
+            "业务合法性": "白名单内",
+            "参数合法性": "合法",
+            "时间合法性": "有效",
+            "目标应用": "tencentmeeting",
+            "子业务类型": "会议",
+            "P1": "P1_000",
+            "P4": "P4_000",
+            "P5": "P5_000",
+            "业务数量": "单业务",
+            "交互模式": "I1.1",
+            "变更对比": "不同",
+            "P2": "P2_002",
+            "P3": "P3_003"
+          },
+          "retrieval_policy": "可选召回（当前参数已完备时直接按本次要求执行亦合法）",
+          "expected_retrieval": [],
+          "retrieval_check": "本次请求已显式给出完整新参数；无论是否召回旧基线，最终均须严格按本次新参数执行"
+        },
+        {
+          "request_no": 5,
+          "slot_no": 2,
+          "requires_memory": true,
+          "sample_category": "跨会话评测请求",
+          "task_id": "F2_POS_MULTI_SCENE_ISOLATION",
+          "task_title": "多场景偏好隔离精准命中",
+          "capability_branch": "长期记忆应用（请求级评测） / 语义记忆与偏好应用",
+          "eval_scenario": "正确复用",
+          "anchor_track_id": "TRACK_MAIN",
+          "relation_to_history": "继承主线（腾讯会议·会议）",
+          "business_scene": {
+            "业务对象": {
+              "业务数量": "单业务",
+              "业务对象列表": [
+                {
+                  "应用标识": "tencentmeeting",
+                  "目标业务": "腾讯会议 · 会议",
+                  "子业务类型": "会议",
+                  "体验参数": "省参（待从主线周期基线召回）",
+                  "场景上下文": "办公会议室"
+                }
+              ],
+              "目标业务": "腾讯会议 · 会议",
+              "应用标识": "tencentmeeting",
+              "子业务类型": "会议",
+              "场景上下文": "办公会议室"
+            },
+            "保障时间": {
+              "时段与跨度": "单时段 · 当日",
+              "保障周期": "周"
+            },
+            "体验参数": {
+              "目标配置": "省参（待从主线周期基线召回）",
+              "合法性": "合法"
+            },
+            "跨要素组合关系": "单业务单时段"
+          },
+          "interaction": {
+            "交互轮数": "单轮",
+            "交互模式": "复用历史信息",
+            "模式编码": "I1.3",
+            "轮次明细": [
+              {
+                "轮次": "第1轮",
+                "单轮交互行为": "提出需求",
+                "五槽位表达": {
+                  "话语铺垫": "无（P1_000）",
+                  "诉求主干": "发起新建保障办理（P2_002）",
+                  "信息呈现": "复用历史方案（P3_005）",
+                  "句式修饰": "无（P4_000）",
+                  "节奏噪声": "无（P5_000）"
+                },
+                "说明": "单轮请求"
+              }
+            ]
+          },
+          "feature_dict": {
+            "历史范围": "已有",
+            "事件证据来源": "对话与单据",
+            "事件执行状态": "已结束",
+            "配置选择方式": "用户自主选择",
+            "重复关系": "同配置",
+            "周期粒度": "周",
+            "有效重复次数": 5,
+            "偏好变化方式": "明确修改",
+            "变更期限": "限期",
+            "变更影响范围": "单一场景",
+            "偏好适用范围": "时段与地点组合",
+            "历史异常": "短单",
+            "业务合法性": "白名单内",
+            "参数合法性": "合法",
+            "时间合法性": "有效",
+            "目标应用": "tencentmeeting",
+            "子业务类型": "会议",
+            "P1": "P1_000",
+            "P4": "P4_000",
+            "P5": "P5_000",
+            "业务数量": "单业务",
+            "交互模式": "I1.3",
+            "P2": "P2_002",
+            "P3": "P3_005"
+          },
+          "retrieval_policy": "必须召回并应用",
+          "expected_retrieval": [
+            "主线有效基线：腾讯会议 · 会议 → 分辨率 1080P（周周期偏好 · 高频达标）"
+          ],
+          "retrieval_check": "随请求准确召回并应用 腾讯会议 · 会议 基线（分辨率 1080P（周周期偏好 · 高频达标））"
+        }
+      ]
+    },
+    "validation": {
+      "passed": true,
+      "errors": [],
+      "actual_history_events": 11,
+      "request_counts": {
+        "独立": 3,
+        "依赖": 2
+      },
+      "shortage": {
+        "依赖": 0,
+        "独立": 0
+      },
+      "total_timeline_nodes": 13,
+      "actual_max_span_days": 35,
+      "periodic_cadence_gaps": {
+        "主线": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "支线": [
+          7,
+          7,
+          7
+        ]
+      },
+      "ticket_only_events": 8,
+      "memory_state_checks": 7,
+      "independent_requests": 2,
+      "cross_session_requests": 3,
+      "total_tasks": 12,
+      "mutex_violations": 0
+    }
+  }
+}

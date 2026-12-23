@@ -6,6 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
 
 from .factors import CONFIG, DEFAULT, TASKS, business_constraints, grid, invalid, span_days
+from .task_registry import TASK_META, paired_partners, task_branch
 
 HISTORY_KEYS = set(CONFIG["story"]) | {"目标应用", "子业务类型", "历史范围", "历史异常", "重复关系"}
 
@@ -73,7 +74,7 @@ def matches(f, task, limits):
     ):
         yield "请求主干不支持该记忆任务"
     for name, rule in task["conditions"].items():
-        value = f.get(name)
+        value = f.get(name, '无' if name in ('初始偏好','初始个人约定','初始处理经验') else None)
         if name == "降档例外":
             value = "是" if f.get("场馆") == "普通" or f.get("画质要求") == "坚持原画" else "否"
         if name == "复杂表达":
@@ -204,18 +205,42 @@ def base_cost(f):
     return background, floor
 
 
-def solve(items, story, spec, quotas, coverage, bound):
+def solve(items, story, spec, quotas, coverage, bound, *, reserved_events=None):
     """Exact subset search for bounded grids; report truncation explicitly."""
     base, floor = base_cost(story)
+    if reserved_events is not None:
+        base |= Counter(reserved_events)
     used = coverage.get("tasks", {})
     pairs = coverage.get("pairs", {})
+    branch_used = Counter(coverage.get("branches", {}))
+    if not branch_used and used:
+        for task_id, cnt in used.items():
+            if task_id in TASK_META:
+                branch_used[task_branch(task_id)] += cnt
+
+    same_history_pairs = {}
+    for item in items:
+        code = item["id"]
+        if code in TASK_META:
+            partners = {
+                t
+                for p in paired_partners(code, same_history_only=True)
+                for t in p["tasks"]
+                if t != code
+            }
+            same_history_pairs[code] = partners
+        else:
+            same_history_pairs[code] = set()
 
     def order(item):
+        code = item["id"]
+        b_cnt = branch_used.get(task_branch(code), 0) if code in TASK_META else 0
         return (
-            used.get(item["id"], 0),
-            pairs.get(item["id"] + "@" + item["combo"], 0),
+            used.get(code, 0),
+            b_cnt,
+            pairs.get(code + "@" + item["combo"], 0),
             sum(item["packs"].values()),
-            item["id"],
+            code,
             item["combo"],
         )
 
@@ -236,12 +261,12 @@ def solve(items, story, spec, quotas, coverage, bound):
             return x["track"] + "题量已满"
         return ""
 
-    def visit(start, chosen, counts, locks, packs, occupied, ids, score):
+    def visit(start, chosen, counts, locks, packs, occupied, ids, branches, score):
         nonlocal best, visited
         visited += 1
         rank = (*score, -event_count(packs, floor))
         if best is None or rank > best[0]:
-            best = (rank, chosen, counts, locks, packs, occupied)
+            best = (rank, chosen, counts, locks, packs, occupied, branches)
         for pos in range(start, len(items)):
             if visited >= bound:
                 break
@@ -252,10 +277,17 @@ def solve(items, story, spec, quotas, coverage, bound):
             pair = code + "@" + x["combo"]
             req = x["track"] != "节点"
             new = code not in ids
+            b_id = task_branch(code) if code in TASK_META else code
+            new_uncovered_branch = int(b_id not in branches and not branch_used.get(b_id))
+            new_branch_in_batch = int(b_id not in branches)
+            pair_complete = int(bool(same_history_pairs.get(code, set()) & ids))
             gain = (
                 int(req),
                 int(new and not used.get(code)),
+                new_uncovered_branch,
+                pair_complete,
                 int(new),
+                new_branch_in_batch,
                 int(not pairs.get(pair)),
                 -used.get(code, 0) - pairs.get(pair, 0),
             )
@@ -267,11 +299,12 @@ def solve(items, story, spec, quotas, coverage, bound):
                 packs | Counter(x["packs"]),
                 occupied | ({x["combo"]} if req else set()),
                 ids | {code},
+                branches | {b_id},
                 tuple(a + b for a, b in zip(score, gain)),
             )
 
-    visit(0, [], Counter(), {}, base, set(), set(), (0, 0, 0, 0, 0))
-    rank, chosen, counts, locks, packs, occupied = best
+    visit(0, [], Counter(), {}, base, set(), set(), set(), (0, 0, 0, 0, 0, 0, 0, 0))
+    rank, chosen, counts, locks, packs, occupied, chosen_branches = best
     rejected = [
         dict(
             x,
@@ -291,16 +324,27 @@ def solve(items, story, spec, quotas, coverage, bound):
                 added_events=event_count(merged, floor) - event_count(current, floor),
                 prior_task_count=used.get(code, 0),
                 prior_pair_count=pairs.get(code + "@" + x["combo"], 0),
+                l2_branch=task_branch(code) if code in TASK_META else "",
             )
         )
         current = merged
+    total_events = event_count(packs, floor)
+    standalone_sum = sum(x["standalone_events"] for x in chosen)
+    reuse_saved = max(0, standalone_sum - total_events)
+    branch_delta = {
+        b: {"before": branch_used.get(b, 0), "after": branch_used.get(b, 0) + sum(1 for x in chosen if x["id"] in TASK_META and task_branch(x["id"]) == b)}
+        for b in sorted(chosen_branches)
+    }
     return dict(
         story=story,
         score=rank,
         selected=selected,
         rejected=rejected,
         initial_events=event_count(base, floor),
-        events=event_count(packs, floor),
+        events=total_events,
+        standalone_events_sum=standalone_sum,
+        reuse_saved_events=reuse_saved,
+        branch_coverage_delta=branch_delta,
         days=max([span_days(story)] + [x["days"] for x in chosen]),
         evidence=dict(packs),
         actual={k: counts[k] for k in ("节点", "独立", "依赖")},

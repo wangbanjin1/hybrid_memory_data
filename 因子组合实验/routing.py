@@ -143,9 +143,13 @@ def apply(z,skip=0,only=None):
   drop(9,'场所识别线索',field(z,'场所识别线索') not in ['无',allowed],'无')
  drop(10,'支线后续变化','存在支线' not in v)
  if v&{'逐步迁移','逐渐弃用'}:drop(11,'变更期限',True,'长期')
- drop(12,'业务分配','多业务' not in v);drop(13,'时段分配','多时间段' not in v)
+ if '多业务' not in v:
+  for k in ['业务类别','业务执行关系','业务优先级','业务×时间','业务×参数','业务×资源','业务×时间×参数']:drop(12,k)
+ if '多时间段' not in v:
+  for k in ['时间段关系','时间×参数','业务×时间×参数']:drop(13,k)
+ if '重复保障' not in v:drop(34,'周期例外')
  m=z&desc[by['参数类型']]
- drop(17,'指标取舍',len(m)<2)
+ drop(17,'多指标关系',len(m)<2)
  drop(27,'观察窗口','限期' not in vals(z))
  drop(29,'历史异常','曾经生效' not in v)
  drop(25,'会议用途','会议' not in v)
@@ -154,10 +158,9 @@ def apply(z,skip=0,only=None):
   u=field(z,'业务类型');role=field(z,'直播角色')
   if role not in {'开直播':['开播','上麦'],'看直播':['观看'],'视频通话':['对词']}[u]:drop(30,'直播角色',True,{'开直播':'开播','看直播':'观看','视频通话':'对词'}[u])
  if not m:
-  for k in ['参数约束形式','参数边界','参数调整方式','参数适用范围','画质要求','降档例外']:drop(32,k)
- if '分辨率' not in v:drop(32,'画质要求');drop(32,'降档例外')
+  for k in ['参数值类型','参数约束形式','参数边界','参数目标','参数调整方式','参数参考基准','多指标关系','降级容忍度','降档例外','业务×参数','时间×参数','业务×时间×参数']:drop(32,k)
+ if '分辨率' not in v:drop(32,'降级容忍度');drop(32,'降档例外')
  if '仅咨询' in v:drop(33,'配置选择方式')
- if '前后台分工' in v and v&{'相邻','间隔'}:drop(34,'运行分工',True,'同等运行')
  emo=sorted(z&{by[x] for x in ['显式负面情绪','显式正面情绪','中性无情绪色彩']})
  if len(emo)>1 and skip!=23 and only in (None,23):z.difference_update(emo[1:]);flags.add(23);trace.add(23)
  return z,flags,trace
@@ -213,8 +216,11 @@ def encoded(z,j):
  return opts[0] if opts else k+'_000'
 def units(z):return [N(i) for i in sorted(z) if i in desc[by['参数类型']]]
 def pair(u,k,z):
- return [(b,w) for b,w in catalog if (b==k)==('同应用' in vals(z)) and (w==u)==('同用途' in vals(z))]
-def plan(r,idx):
+ v=vals(z)
+ if '同应用多用途' in v:return [(b,w) for b,w in catalog if b==k and w!=u]
+ if '多应用同用途' in v:return [(b,w) for b,w in catalog if b!=k and w==u]
+ return [(b,w) for b,w in catalog if b==k and w==u]
+def plan(r,idx,*,guide=None,replay_archive=False):
  mode=modes[idx%len(modes)];mi=idx%21;act=r.choice(acts);lim=base[act]
  # 只按交互路径和输入语义分层，不看任务谓词
  forces=set()
@@ -228,7 +234,19 @@ def plan(r,idx):
  if mi not in (3,4,13,15) and r.random()<.68:forces.add(by[r.choice(['发起新建保障办理','修改或延长已有保障单','查询已有保障单状态或进度'])])
  if mi in (0,1,8) and r.random()<.7:forces.add(by['标准物理单位'])
  if mi==5:forces.add(by['仅缺体验参数'])
- z=full(r,forces)
+ selected=forces if guide is None else guide
+ if replay_archive:
+  z=full(r,selected)
+ else:
+  # Do not traverse the historical initial-state branch when planning new samples.
+  selected=selected-desc[by["初始状态"]]
+  z=set()
+  for root in roots:
+   i=root["id"]
+   if i==by["故事线"]:
+    for j in kids(i):
+     if j!=by["初始状态"]:z.update(route(j,r,selected))
+   else:z.update(route(i,r,selected))
  # 只用可解释的单轮动作序列替换无序的任意动作子集
  reset(z,'单轮交互行为')
  seq=tree['交互路径'][mi][2].split(' → ')
@@ -246,8 +264,9 @@ def plan(r,idx):
  if not explicit:
   z.difference_update(desc[by['参数类型']]);z.update(by[x] for x in r.sample(support(u),r.randint(1,len(support(u)))))
  if mi in (1,11):
-  reset(z,'业务时段关系',r.choice(['共用时段','部分重叠','包含']) if '多个并发任务' in vals(z) else r.choice(['间隔','相邻']))
+  reset(z,'业务执行关系','并行' if '多个并发任务' in vals(z) else r.choice(['独立','串行']))
  raw=z.copy();z,flag,tr=apply(z)
+ if not replay_archive:z.difference_update(desc[by["初始状态"]])
  v=vals(z);f={}
  for i in sorted(z):
   for j,k in zip(chain[i],chain[i][1:]):
@@ -260,14 +279,20 @@ def plan(r,idx):
  if '变化轨迹' in v:f['偏好变化方式']=field(z,'变化轨迹')
  if '重复间隔' in v:f['周期粒度']=field(z,'重复间隔')
  if '曾经生效' in v:f['事件执行状态']=field(z,'当前阶段')
- if '初始个人约定' not in f:f['初始个人约定']='无'
+ if replay_archive and '初始个人约定' not in f:f['初始个人约定']='无'
  if '已有' in v:
   old,new=r.randrange(3),r.randrange(3)
   f['变更对比']='不同' if old!=new else '相同';f['新旧档位']=[old,new]
   z.add(at('变更对比',f['变更对比']))
  if '高密' in v:f['场馆']='高密'
  elif '大型' not in v:f['场馆']='普通'
- if f.get('画质要求')=='不可降低':f['画质要求']='坚持原画'
+ if f.get('降级容忍度')=='不允许降级':f['画质要求']='坚持原画'
+ elif '降级容忍度' in f:f['画质要求']='可协商'
+ if f.get('业务执行关系')=='并行':f['运行分工']='前后台分工'
+ if '业务×时间' in f:f['业务时段关系']='共用时段' if f['业务×时间']=='多业务共享时间' else '间隔'
+ if '业务×参数' in f:f['业务分配']=f['业务×参数']
+ if '时间×参数' in f:f['时段分配']=f['时间×参数']
+ if '多指标关系' in f:f['指标取舍']='优先保底' if f['多指标关系']=='优先级取舍' else '同等保障'
  kqi=units(z);resolution=r.choice(limits(u,pack) or [None]) if '分辨率' in kqi else None
  if explicit and '分辨率' in kqi:resolution=max(svc[service[u]].get('resolutions') or [0])
  legal,param=business(z,app,u,pack,resolution,explicit and '参数上下限颠倒' in v)
@@ -303,7 +328,7 @@ def plan(r,idx):
  bind=[]
  for j,(b,w) in enumerate([(app,u)]+([second] if second else [])):
   if not w:continue
-  q=kqi if not j or '多业务共享' in v else r.sample(support(w),1)
+  q=kqi if not j or '多业务共享参数' in v else r.sample(support(w),1)
   for h in range(periods_n):
    bind.append([apps.get(b,{}).get('cn','无应用'),w,h+1,q,limits(w,pack),business({by[x] for x in q},b,w,pack)[1]])
  history=[] if '空白' in v else [sorted(z&desc[by['历史事件与证据']])]

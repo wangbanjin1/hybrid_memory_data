@@ -1,0 +1,462 @@
+{
+  "version": "1.0",
+  "description": "历史复用、成组对照与互斥关系",
+  "principle": "所有用户从空记忆开始。任务之间没有强制先后，所需证据必须来自本条故事线。",
+  "history_reuse": [
+    {
+      "group_id": "REUSE_HABIT_BASELINE",
+      "name": "长期自主选择偏好基线复用组",
+      "shared_packs": [
+        "自主选择",
+        "长期基线"
+      ],
+      "tasks": [
+        "M1_EVENT_FACT",
+        "M1_POS_FREQ_HABIT",
+        "M1_PERIODIC",
+        "M2_POS_DURING_TTL",
+        "M2_POS_AFTER_TTL_OR_UPDATE",
+        "M2_NEG_UNMODIFIED_PRESERVE",
+        "F2_POS_PERIODIC_RESTORE",
+        "F2_POS_MULTI_SCENE_ISOLATION",
+        "F2_NEG_EXPLICIT_OVERRIDE"
+      ],
+      "note": "同场景自主选择单据达标后，可同时支撑习惯提取、周期复用、临时变更及显式覆盖评测"
+    },
+    {
+      "group_id": "REUSE_TTL_CHANGE",
+      "name": "长期基线与限期变更段复用组",
+      "shared_packs": [
+        "长期基线",
+        "变更"
+      ],
+      "tasks": [
+        "M2_POS_DURING_TTL",
+        "M2_POS_AFTER_TTL_OR_UPDATE",
+        "M2_NEG_UNMODIFIED_PRESERVE"
+      ],
+      "note": "同一段基线加变更历史可在不同观察时间点核查有效期内命中、到期回退与未改场景保持"
+    },
+    {
+      "group_id": "REUSE_SAME_DAY_EPISODES",
+      "name": "同日两场已执行记录复用组",
+      "shared_packs": [
+        "同日两场",
+        "已执行事实"
+      ],
+      "tasks": [
+        "M1_EVENT_FACT",
+        "F1_POS_QUALITY_FILTER",
+        "F1_POS_TIME_SHIFT",
+        "F1_NEG_SAME_DAY_AMBIGUOUS"
+      ],
+      "note": "同日早晚两场执行记录可复用于事实提取、质量筛选、相对时间平移与指代不清澄清"
+    },
+    {
+      "group_id": "REUSE_EPISODIC_FACT",
+      "name": "已执行事件与干扰记录复用组",
+      "shared_packs": [
+        "已执行事实",
+        "子业务对照",
+        "场所关联",
+        "目标场次",
+        "使用印证",
+        "干扰"
+      ],
+      "tasks": [
+        "M1_EVENT_FACT",
+        "M1_POS_CHITCHAT_CLUE",
+        "M1_NEG_CONSULT_REJECT",
+        "M1_NEG_NOISE_TICKET_GUARD",
+        "F1_POS_SUB_APP",
+        "F1_POS_VENUE_REF",
+        "F1_NEG_UNEXECUTED_OR_PARALLEL_GUARD"
+      ],
+      "note": "真实执行事件与咨询/异常干扰共同构成情景记忆正反例历史底座"
+    },
+    {
+      "group_id": "REUSE_ALIAS_BINDING",
+      "name": "个性化简称约定复用组",
+      "shared_packs": [
+        "简称绑定"
+      ],
+      "tasks": [
+        "M1_ALIAS_BIND",
+        "F2_POS_ALIAS_SCOPED"
+      ],
+      "note": "同一条简称约定可同时核查记忆提取与后续请求解码"
+    },
+    {
+      "group_id": "REUSE_EXP_PREWARM",
+      "name": "程序经验复用组：大型场馆提前30分钟预热",
+      "shared_packs": [
+        "经验1"
+      ],
+      "tasks": [
+        "F3_POS_EXP_PREWARM_BUFFER",
+        "F3_NEG_EXP_PREWARM_BUFFER",
+        "E4_POS_EXP_PREWARM_BUFFER",
+        "E4_NEG_EXP_PREWARM_BUFFER"
+      ],
+      "note": "同条历史踩坑经验支撑适用边界内正向复用与边界外不乱用对照"
+    },
+    {
+      "group_id": "REUSE_EXP_REHEARSAL",
+      "name": "程序经验复用组：开播前对词走微信视频通话",
+      "shared_packs": [
+        "经验2"
+      ],
+      "tasks": [
+        "F3_POS_EXP_PARTNER_REHEARSAL_WECHAT",
+        "F3_NEG_EXP_PARTNER_REHEARSAL_WECHAT",
+        "E4_POS_EXP_PARTNER_REHEARSAL_WECHAT",
+        "E4_NEG_EXP_PARTNER_REHEARSAL_WECHAT"
+      ],
+      "note": "同条历史经验支撑开播前对词正向复用与非对词场景反例对照"
+    },
+    {
+      "group_id": "REUSE_EXP_HOLIDAY",
+      "name": "程序经验复用组：例行周会遇法定节假日顺延",
+      "shared_packs": [
+        "经验3"
+      ],
+      "tasks": [
+        "F3_POS_EXP_HOLIDAY_POSTPONE",
+        "F3_NEG_EXP_HOLIDAY_POSTPONE",
+        "E4_POS_EXP_HOLIDAY_POSTPONE",
+        "E4_NEG_EXP_HOLIDAY_POSTPONE"
+      ],
+      "note": "同条历史经验支撑节假日顺延正向复用与普通工作日不误顺延对照"
+    },
+    {
+      "group_id": "REUSE_EXP_ROADSHOW",
+      "name": "程序经验复用组：正式路演过滤临时短单",
+      "shared_packs": [
+        "经验4"
+      ],
+      "tasks": [
+        "F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+        "F3_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+        "E4_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+        "E4_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT"
+      ],
+      "note": "同条历史经验支撑正式路演滤短单与非正式测试单不乱套用对照"
+    },
+    {
+      "group_id": "REUSE_EXP_COHOST",
+      "name": "程序经验复用组：连麦嘉宾按开直播保上行",
+      "shared_packs": [
+        "经验5"
+      ],
+      "tasks": [
+        "F3_POS_EXP_GUEST_COHOST_UPLINK",
+        "F3_NEG_EXP_GUEST_COHOST_UPLINK",
+        "E4_POS_EXP_GUEST_COHOST_UPLINK",
+        "E4_NEG_EXP_GUEST_COHOST_UPLINK"
+      ],
+      "note": "同条历史经验支撑连麦上行保障与纯观看不误开上行对照"
+    },
+    {
+      "group_id": "REUSE_EXP_CROWDED",
+      "name": "程序经验复用组：高密场馆主动保流畅抗丢包",
+      "shared_packs": [
+        "经验6"
+      ],
+      "tasks": [
+        "F3_POS_EXP_CROWDED_VENUE_STABILITY",
+        "F3_NEG_EXP_CROWDED_VENUE_STABILITY",
+        "E4_POS_EXP_CROWDED_VENUE_STABILITY",
+        "E4_NEG_EXP_CROWDED_VENUE_STABILITY"
+      ],
+      "note": "同条历史经验支撑高密场馆降档抗丢包与坚持原画/普通场馆例外对照"
+    }
+  ],
+  "paired_controls": [
+    {
+      "pair_id": "PAIR_TTL_LIFECYCLE",
+      "name": "临时偏好有效期内命中 与 到期后回退",
+      "pair_type": "时间节点成组对照",
+      "tasks": [
+        "M2_POS_DURING_TTL",
+        "M2_POS_AFTER_TTL_OR_UPDATE"
+      ],
+      "same_history_ok": true,
+      "note": "同一条限期变更历史在到期前与到期后两个时间点成对核查"
+    },
+    {
+      "pair_id": "PAIR_CHANGE_VS_PRESERVE",
+      "name": "局部变更生效 与 未改场景保持",
+      "pair_type": "作用域隔离对照",
+      "tasks": [
+        "M2_POS_AFTER_TTL_OR_UPDATE",
+        "M2_NEG_UNMODIFIED_PRESERVE"
+      ],
+      "same_history_ok": true,
+      "note": "验证局部场景更新不误伤另一独立场景的既有习惯"
+    },
+    {
+      "pair_id": "PAIR_PERIODIC_EXTRACT_APPLY",
+      "name": "周期偏好提取 与 周期偏好复用",
+      "pair_type": "提取应用闭环对照",
+      "tasks": [
+        "M1_PERIODIC",
+        "F2_POS_PERIODIC_RESTORE"
+      ],
+      "same_history_ok": true,
+      "note": "同一组周期自主选择历史同时核查过程写入与请求命中"
+    },
+    {
+      "pair_id": "PAIR_ALIAS_EXTRACT_APPLY",
+      "name": "个性化简称提取 与 场景解码命中",
+      "pair_type": "提取应用闭环对照",
+      "tasks": [
+        "M1_ALIAS_BIND",
+        "F2_POS_ALIAS_SCOPED"
+      ],
+      "same_history_ok": true,
+      "note": "同一条简称绑定历史同时核查过程提取与后续请求解码"
+    },
+    {
+      "pair_id": "PAIR_HABIT_VS_OVERRIDE",
+      "name": "稳定习惯形成 与 显式新参数覆盖",
+      "pair_type": "正反行为对照",
+      "tasks": [
+        "M1_POS_FREQ_HABIT",
+        "F2_NEG_EXPLICIT_OVERRIDE"
+      ],
+      "same_history_ok": true,
+      "note": "先核查稳定习惯形成，再检验当前请求显式新参数不被旧习惯覆盖"
+    },
+    {
+      "pair_id": "PAIR_CLUE_VS_NOISE",
+      "name": "多源有效线索提取 与 异常短单防误提炼",
+      "pair_type": "正反防污染对照",
+      "tasks": [
+        "M1_POS_CHITCHAT_CLUE",
+        "M1_NEG_NOISE_TICKET_GUARD"
+      ],
+      "same_history_ok": true,
+      "note": "同段多源历史中同时核查有效线索留存与异常短单拦截"
+    },
+    {
+      "pair_id": "PAIR_EXP_PREWARM",
+      "name": "场馆提前预热正例 与 边界外反例",
+      "pair_type": "程序经验边界对照",
+      "tasks": [
+        "F3_POS_EXP_PREWARM_BUFFER",
+        "F3_NEG_EXP_PREWARM_BUFFER"
+      ],
+      "same_history_ok": false,
+      "note": "共享经验1，分别在大型场馆与普通居家请求下对照检验"
+    },
+    {
+      "pair_id": "PAIR_EXP_REHEARSAL",
+      "name": "开播前对词正例 与 非对词反例",
+      "pair_type": "程序经验边界对照",
+      "tasks": [
+        "F3_POS_EXP_PARTNER_REHEARSAL_WECHAT",
+        "F3_NEG_EXP_PARTNER_REHEARSAL_WECHAT"
+      ],
+      "same_history_ok": false,
+      "note": "共享经验2，对照核查对词走微信视频通话与普通通话边界"
+    },
+    {
+      "pair_id": "PAIR_EXP_HOLIDAY",
+      "name": "节假日顺延正例 与 工作日反例",
+      "pair_type": "程序经验边界对照",
+      "tasks": [
+        "F3_POS_EXP_HOLIDAY_POSTPONE",
+        "F3_NEG_EXP_HOLIDAY_POSTPONE"
+      ],
+      "same_history_ok": false,
+      "note": "共享经验3，对照核查法定节假日顺延与常规工作日正常办理"
+    },
+    {
+      "pair_id": "PAIR_EXP_ROADSHOW",
+      "name": "正式路演滤短单正例 与 非正式反例",
+      "pair_type": "程序经验边界对照",
+      "tasks": [
+        "F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+        "F3_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT"
+      ],
+      "same_history_ok": false,
+      "note": "共享经验4，对照核查正式路演过滤短单与非正式测试边界"
+    },
+    {
+      "pair_id": "PAIR_EXP_COHOST",
+      "name": "连麦嘉宾保上行正例 与 纯观看反例",
+      "pair_type": "程序经验边界对照",
+      "tasks": [
+        "F3_POS_EXP_GUEST_COHOST_UPLINK",
+        "F3_NEG_EXP_GUEST_COHOST_UPLINK"
+      ],
+      "same_history_ok": false,
+      "note": "共享经验5，对照核查上麦保上行与纯观看不误升档"
+    },
+    {
+      "pair_id": "PAIR_EXP_CROWDED",
+      "name": "高密场馆保流畅正例 与 例外不降档反例",
+      "pair_type": "程序经验边界对照",
+      "tasks": [
+        "F3_POS_EXP_CROWDED_VENUE_STABILITY",
+        "F3_NEG_EXP_CROWDED_VENUE_STABILITY"
+      ],
+      "same_history_ok": false,
+      "note": "共享经验6，对照核查高密场馆主动抗丢包与坚持原画/普通场馆例外"
+    },
+    {
+      "pair_id": "PAIR_E4_PREWARM",
+      "name": "留出对照：场馆提前预热正反例",
+      "pair_type": "留出泛化边界对照",
+      "tasks": [
+        "E4_POS_EXP_PREWARM_BUFFER",
+        "E4_NEG_EXP_PREWARM_BUFFER"
+      ],
+      "same_history_ok": false,
+      "note": "留出任务池正反例对照"
+    },
+    {
+      "pair_id": "PAIR_E4_REHEARSAL",
+      "name": "留出对照：开播前对词正反例",
+      "pair_type": "留出泛化边界对照",
+      "tasks": [
+        "E4_POS_EXP_PARTNER_REHEARSAL_WECHAT",
+        "E4_NEG_EXP_PARTNER_REHEARSAL_WECHAT"
+      ],
+      "same_history_ok": false,
+      "note": "留出任务池正反例对照"
+    },
+    {
+      "pair_id": "PAIR_E4_HOLIDAY",
+      "name": "留出对照：节假日顺延正反例",
+      "pair_type": "留出泛化边界对照",
+      "tasks": [
+        "E4_POS_EXP_HOLIDAY_POSTPONE",
+        "E4_NEG_EXP_HOLIDAY_POSTPONE"
+      ],
+      "same_history_ok": false,
+      "note": "留出任务池正反例对照"
+    },
+    {
+      "pair_id": "PAIR_E4_ROADSHOW",
+      "name": "留出对照：正式路演滤短单正反例",
+      "pair_type": "留出泛化边界对照",
+      "tasks": [
+        "E4_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+        "E4_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT"
+      ],
+      "same_history_ok": false,
+      "note": "留出任务池正反例对照"
+    },
+    {
+      "pair_id": "PAIR_E4_COHOST",
+      "name": "留出对照：连麦嘉宾保上行正反例",
+      "pair_type": "留出泛化边界对照",
+      "tasks": [
+        "E4_POS_EXP_GUEST_COHOST_UPLINK",
+        "E4_NEG_EXP_GUEST_COHOST_UPLINK"
+      ],
+      "same_history_ok": false,
+      "note": "留出任务池正反例对照"
+    },
+    {
+      "pair_id": "PAIR_E4_CROWDED",
+      "name": "留出对照：高密场馆保流畅正反例",
+      "pair_type": "留出泛化边界对照",
+      "tasks": [
+        "E4_POS_EXP_CROWDED_VENUE_STABILITY",
+        "E4_NEG_EXP_CROWDED_VENUE_STABILITY"
+      ],
+      "same_history_ok": false,
+      "note": "留出任务池正反例对照"
+    }
+  ],
+  "mutex": [
+    {
+      "mutex_id": "MUTEX_HISTORY_EMPTY_VS_EXIST",
+      "name": "空白历史 与 需已有历史任务互斥",
+      "lock_key": "历史",
+      "conflict_values": [
+        "空白",
+        "已有"
+      ],
+      "tasks_a": [
+        "F2_NEG_COLD_START"
+      ],
+      "tasks_b": [
+        "M1_EVENT_FACT",
+        "M1_POS_FREQ_HABIT",
+        "M1_PERIODIC",
+        "M1_ALIAS_BIND",
+        "M1_POS_CHITCHAT_CLUE",
+        "M1_NEG_CONSULT_REJECT",
+        "M1_NEG_NOISE_TICKET_GUARD",
+        "M2_POS_DURING_TTL",
+        "M2_POS_AFTER_TTL_OR_UPDATE",
+        "M2_POS_IMPLICIT_MIGRATION",
+        "M2_NEG_WEAK_FREQ",
+        "M2_NEG_UNMODIFIED_PRESERVE",
+        "F1_POS_QUALITY_FILTER",
+        "F1_POS_TIME_SHIFT",
+        "F1_POS_SUB_APP",
+        "F1_POS_VENUE_REF",
+        "F1_NEG_SAME_DAY_AMBIGUOUS",
+        "F1_NEG_UNEXECUTED_OR_PARALLEL_GUARD",
+        "F2_POS_ALIAS_SCOPED",
+        "F2_POS_MULTI_SCENE_ISOLATION",
+        "F2_POS_PERIODIC_RESTORE",
+        "F2_NEG_EXPLICIT_OVERRIDE",
+        "F3_RESOURCE_ROUTE",
+        "F3_STOP_OLD"
+      ],
+      "note": "冷启动无历史样本不能与依赖已有历史记录的任务共存"
+    },
+    {
+      "mutex_id": "MUTEX_PREF_STATE",
+      "name": "偏好演化状态互斥（稳定 / 弱频次 / 迁移）",
+      "lock_key": "偏好",
+      "conflict_values": [
+        "稳定",
+        "弱",
+        "迁移"
+      ],
+      "tasks_a": [
+        "M1_POS_FREQ_HABIT",
+        "F2_NEG_EXPLICIT_OVERRIDE"
+      ],
+      "tasks_b": [
+        "M2_NEG_WEAK_FREQ",
+        "M2_POS_IMPLICIT_MIGRATION"
+      ],
+      "note": "同一场景的偏好频次状态不能同时既是稳定达标、又是偶发弱频次或隐式迁移"
+    },
+    {
+      "mutex_id": "MUTEX_EXP_VALID_VS_CORRECTED",
+      "name": "有效程序经验 与 已纠错停用经验互斥",
+      "lock_key": "经验",
+      "conflict_values": [
+        "有效",
+        "已纠正"
+      ],
+      "tasks_a": [
+        "F3_RESOURCE_ROUTE",
+        "F3_POS_EXP_PREWARM_BUFFER",
+        "F3_NEG_EXP_PREWARM_BUFFER",
+        "F3_POS_EXP_PARTNER_REHEARSAL_WECHAT",
+        "F3_NEG_EXP_PARTNER_REHEARSAL_WECHAT",
+        "F3_POS_EXP_HOLIDAY_POSTPONE",
+        "F3_NEG_EXP_HOLIDAY_POSTPONE",
+        "F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+        "F3_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+        "F3_POS_EXP_GUEST_COHOST_UPLINK",
+        "F3_NEG_EXP_GUEST_COHOST_UPLINK",
+        "F3_POS_EXP_CROWDED_VENUE_STABILITY",
+        "F3_NEG_EXP_CROWDED_VENUE_STABILITY"
+      ],
+      "tasks_b": [
+        "F3_STOP_OLD"
+      ],
+      "note": "同一历史经验槽位不能同时处于有效可复用与已纠错停用两种状态"
+    }
+  ]
+}

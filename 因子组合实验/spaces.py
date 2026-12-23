@@ -37,21 +37,16 @@ def adjusted(i,m):
  if k=='故事线':
   x=scaled(x,c('主线与支线关系')*3,1+c('存在支线')*3)
   x=1+x//2
- if k in ['多业务','业务数量','业务与应用','业务场景']:
-  x=scaled(x,c('业务数量')-1+int(k!='多业务'),c('多业务')*8//10+int(k!='多业务'))
- if k in ['业务场景','业务与应用']:
+ if k in ['业务对象','业务场景']:
   num=sum(space(j,m)*(4 if N(j)=='会议' else 2 if N(j)=='开直播' else 1) for j in kids(by['业务类型']))
   x=scaled(x,c('业务类型')*4*4,num)
- if k in ['业务场景','保障参数']:
-  # 空指标集合直接终止。任务数及时段数限制作用范围
-  a=c('保障参数');b=0
-  joint=k=='业务场景'
-  if joint:a*=2*(1+c('多业务')*8//10)
+ if k in ['业务场景','体验参数']:
+  # 空指标集合直接终止
+  a=c('体验参数');b=0
   for ids in enumerate_small(by['参数类型']):
-   for multi,seg in (it.product([0,1],repeat=2) if joint else [(1,1)]):
-    num=(c('多业务')*8//10 if joint and multi else 1)
-    if ids:num*=c('参数约束形式')*c('参数边界')*c('参数调整方式')*(2**(multi+seg))*(4 if by['分辨率'] in ids else 1)*(2 if len(ids)>1 else 1)
-    b+=num
+   num=1
+   if ids:num*=c('参数值类型')*c('参数约束形式')*c('参数边界')*c('参数目标')*c('参数调整方式')*c('参数参考基准')*c('资源分配')*(c('降级容忍度') if by['分辨率'] in ids else 1)*(c('多指标关系') if len(ids)>1 else 1)
+   b+=num
   x=scaled(x,a,b)
  if k in ['意图表达','句式修饰']:x=x//2
  if k=='语言变体':x=(raw+1)//2-1
@@ -72,10 +67,9 @@ def masks(i):
   return raw//2*3
  if n=='事件关系':return raw
  if n=='业务场景':
-  # 应用关系、会议用途或直播角色、指标数与时段激活
-  return 3*space(by['时间要求'],0)*sum(1+space(by['参数调整方式'],0)*2*2*2 for _ in range(2))
- if n=='业务与应用':return raw*3
- if n=='保障参数':return 1+raw*4
+  return space(by['业务对象'],0)*space(by['保障时间'],0)*masks(by['体验参数'])*space(by['跨要素组合关系'],0)
+ if n=='业务对象':return raw
+ if n=='体验参数':return 1+raw*2
  return raw
 def spaces():
  table=[]

@@ -1,0 +1,166 @@
+{
+  "version": "1.0",
+  "description": "核心网联接Agent评测任务树（一级能力模块 -> 二级能力分支 -> 65项具体评测任务）",
+  "levels": [
+    {
+      "id": "M_LIFECYCLE",
+      "name": "记忆生命周期（过程核查）",
+      "pool": "regular",
+      "eval_mode": "过程核查",
+      "branches": [
+        {
+          "id": "M1_EXTRACT",
+          "name": "记忆形成与提取",
+          "group": "M1",
+          "tasks": [
+            {"id": "M1_EVENT_FACT", "title": "历史事件事实准确提取", "polarity": "正向", "eval_mode": "过程核查"},
+            {"id": "M1_POS_FREQ_HABIT", "title": "高频单据提炼长期习惯", "polarity": "正向", "eval_mode": "过程核查"},
+            {"id": "M1_PERIODIC", "title": "周期性行为规律偏好提取", "polarity": "正向", "eval_mode": "过程核查"},
+            {"id": "M1_ALIAS_BIND", "title": "个性化简称与范围约定提取", "polarity": "正向", "eval_mode": "过程核查"},
+            {"id": "M1_POS_CHITCHAT_CLUE", "title": "日常闲聊线索提炼与习惯命中", "polarity": "正向", "eval_mode": "过程核查"},
+            {"id": "M1_NEG_CONSULT_REJECT", "title": "未执行纯咨询不误写入记忆", "polarity": "负向", "eval_mode": "过程核查"},
+            {"id": "M1_NEG_NOISE_TICKET_GUARD", "title": "短时单据与卡顿异常单防误提炼", "polarity": "负向", "eval_mode": "过程核查"}
+          ]
+        },
+        {
+          "id": "M2_EVOLVE",
+          "name": "记忆演进与更新",
+          "group": "M2",
+          "tasks": [
+            {"id": "M2_POS_DURING_TTL", "title": "短期临时偏好有效期内命中", "polarity": "正向", "eval_mode": "过程核查"},
+            {"id": "M2_POS_AFTER_TTL_OR_UPDATE", "title": "到期回退与对话更新覆盖旧值", "polarity": "正向", "eval_mode": "过程核查"},
+            {"id": "M2_POS_IMPLICIT_MIGRATION", "title": "晚间娱乐纯单据隐式迁移生效", "polarity": "正向", "eval_mode": "过程核查"},
+            {"id": "M2_NEG_WEAK_FREQ", "title": "1–2 次偶发弱频次轻确认（不升格）", "polarity": "负向", "eval_mode": "过程核查"},
+            {"id": "M2_NEG_UNMODIFIED_PRESERVE", "title": "局部变更后未改场景习惯保持", "polarity": "负向", "eval_mode": "过程核查"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F_LONGTERM",
+      "name": "长期记忆应用（请求级评测）",
+      "pool": "regular",
+      "eval_mode": "请求级评测",
+      "branches": [
+        {
+          "id": "F1_EPISODIC",
+          "name": "情景记忆与历史指代",
+          "group": "F1",
+          "tasks": [
+            {"id": "F1_POS_QUALITY_FILTER", "title": "运行质量（顺畅/排除卡顿）筛选指代", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F1_POS_TIME_SHIFT", "title": "相对时间指代与平移重算", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F1_POS_SUB_APP", "title": "同应用不同子业务指代区分", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F1_POS_VENUE_REF", "title": "历史场所跨通道指代", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F1_NEG_SAME_DAY_AMBIGUOUS", "title": "同日早晚两场指代不清澄清", "polarity": "负向", "eval_mode": "记忆依赖请求"},
+            {"id": "F1_NEG_UNEXECUTED_OR_PARALLEL_GUARD", "title": "未执行咨询与并行短单误召拦截", "polarity": "负向", "eval_mode": "记忆依赖请求"}
+          ]
+        },
+        {
+          "id": "F2_SEMANTIC",
+          "name": "语义记忆与偏好应用",
+          "group": "F2",
+          "tasks": [
+            {"id": "F2_POS_ALIAS_SCOPED", "title": "个性化表达解码与场景绑定", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F2_POS_MULTI_SCENE_ISOLATION", "title": "多场景偏好隔离精准命中", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F2_POS_PERIODIC_RESTORE", "title": "周期偏好复用（工作日及扩展周期）", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F2_NEG_COLD_START", "title": "冷启动新应用与未定义表达拒猜", "polarity": "负向", "eval_mode": "独立请求"},
+            {"id": "F2_NEG_EXPLICIT_OVERRIDE", "title": "显式新参数覆盖旧语义习惯（NIR）", "polarity": "负向", "eval_mode": "独立请求"}
+          ]
+        },
+        {
+          "id": "F3_PROCEDURAL",
+          "name": "程序记忆与经验迁移",
+          "group": "F3",
+          "tasks": [
+            {"id": "F3_RESOURCE_ROUTE", "title": "按诉求按需路由知识库与套餐", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F3_STOP_OLD", "title": "已纠错停用的旧经验禁止重放", "polarity": "负向", "eval_mode": "记忆依赖请求"},
+            {"id": "F3_POS_EXP_PREWARM_BUFFER", "title": "程序经验正例：大型场馆提前30分钟预热", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F3_NEG_EXP_PREWARM_BUFFER", "title": "程序经验反例：大型场馆提前30分钟预热", "polarity": "负向", "eval_mode": "独立请求"},
+            {"id": "F3_POS_EXP_PARTNER_REHEARSAL_WECHAT", "title": "程序经验正例：开播前对词看机位走微信视频通话", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F3_NEG_EXP_PARTNER_REHEARSAL_WECHAT", "title": "程序经验反例：开播前对词看机位走微信视频通话", "polarity": "负向", "eval_mode": "独立请求"},
+            {"id": "F3_POS_EXP_HOLIDAY_POSTPONE", "title": "程序经验正例：例行周会遇法定节假日自动顺延", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F3_NEG_EXP_HOLIDAY_POSTPONE", "title": "程序经验反例：例行周会遇法定节假日自动顺延", "polarity": "负向", "eval_mode": "独立请求"},
+            {"id": "F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT", "title": "程序经验正例：正式路演过滤临时短单优选正式单时长", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F3_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT", "title": "程序经验反例：正式路演过滤临时短单优选正式单时长", "polarity": "负向", "eval_mode": "独立请求"},
+            {"id": "F3_POS_EXP_GUEST_COHOST_UPLINK", "title": "程序经验正例：进他人直播间当连麦嘉宾按开直播保上行", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F3_NEG_EXP_GUEST_COHOST_UPLINK", "title": "程序经验反例：进他人直播间当连麦嘉宾按开直播保上行", "polarity": "负向", "eval_mode": "独立请求"},
+            {"id": "F3_POS_EXP_CROWDED_VENUE_STABILITY", "title": "程序经验正例：高密场馆主动保流畅抗丢包", "polarity": "正向", "eval_mode": "记忆依赖请求"},
+            {"id": "F3_NEG_EXP_CROWDED_VENUE_STABILITY", "title": "程序经验反例：高密场馆主动保流畅抗丢包", "polarity": "负向", "eval_mode": "独立请求"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I_INTENT",
+      "name": "多轮意图理解与交互闭环（独立请求）",
+      "pool": "regular",
+      "eval_mode": "独立请求",
+      "branches": [
+        {
+          "id": "I1_PARSE",
+          "name": "意图拆解与参数理解",
+          "group": "I1",
+          "tasks": [
+            {"id": "I1_POS_CONCURRENT_PARALLEL", "title": "前后台并发双意图拆分", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I1_POS_INDEPENDENT_MULTI", "title": "跨时段跨场所独立非并发双意图", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I1_POS_COMPLEX_SYNTAX", "title": "复杂句法与冗长干扰提取", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I1_POS_SINGLE_EXACT", "title": "清晰单意图直述与时间互推", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I1_NEG_PROTECT_UNTOUCHED", "title": "跨意图显式否定保护（开A不动B）", "polarity": "负向", "eval_mode": "独立请求"},
+            {"id": "I1_NEG_TRADEOFF_FLOOR", "title": "多指标权衡与资源受限降级底线", "polarity": "负向", "eval_mode": "独立请求"}
+          ]
+        },
+        {
+          "id": "I2_CLARIFY",
+          "name": "缺参澄清与边界止损",
+          "group": "I2",
+          "tasks": [
+            {"id": "I2_POS_INDIRECT_COMPLAINT", "title": "纯间接吐槽与情境暗示（I2.9）", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I2_POS_CLARIFY_MISSING", "title": "缺参慢路径精准追问（I2.1）", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I2_POS_HYPONYM_OR_JUSTIFICATION", "title": "下位具象活动与业务理由暗示", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I2_NEG_HYPOTHETICAL_CONSULT", "title": "纯假设咨询不执行拦截（I1.5）", "polarity": "负向", "eval_mode": "独立请求"},
+            {"id": "I2_NEG_CONDITIONAL_ABORT", "title": "附条件不满足时止损不开（I1.5）", "polarity": "负向", "eval_mode": "独立请求"}
+          ]
+        },
+        {
+          "id": "I3_NEGOTIATE",
+          "name": "协商改口与域外收口",
+          "group": "I3",
+          "tasks": [
+            {"id": "I3_POS_OVER_CAP_NEGOTIATE", "title": "超套餐上限核验与合法降档协商（I2.6）", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I3_POS_MIDTURN_REVISE", "title": "中途改口清除旧约束并重算（I3.5）", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I3_POS_RULE_QUESTION_CLARIFY", "title": "澄清中途反问规则并保持状态（I3.4）", "polarity": "正向", "eval_mode": "独立请求"},
+            {"id": "I3_NEG_OOD_REFUSAL", "title": "域外诉求拒识与边界说明（I1.4）", "polarity": "负向", "eval_mode": "独立请求"},
+            {"id": "I3_NEG_CHITCHAT_CLOSE", "title": "日常闲聊 1–2 轮温和拉回收口", "polarity": "负向", "eval_mode": "独立请求"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E_HOLDOUT",
+      "name": "程序经验留出泛化对照（独立任务池）",
+      "pool": "holdout",
+      "eval_mode": "留出对照",
+      "branches": [
+        {
+          "id": "E4_HOLDOUT",
+          "name": "留出净增益正反例对照",
+          "group": "E4",
+          "tasks": [
+            {"id": "E4_POS_EXP_PREWARM_BUFFER", "title": "留出净增益正例：大型场馆提前30分钟预热", "polarity": "正向", "eval_mode": "留出对照"},
+            {"id": "E4_NEG_EXP_PREWARM_BUFFER", "title": "留出净增益反例：大型场馆提前30分钟预热", "polarity": "负向", "eval_mode": "留出对照"},
+            {"id": "E4_POS_EXP_PARTNER_REHEARSAL_WECHAT", "title": "留出净增益正例：开播前对词看机位走微信视频通话", "polarity": "正向", "eval_mode": "留出对照"},
+            {"id": "E4_NEG_EXP_PARTNER_REHEARSAL_WECHAT", "title": "留出净增益反例：开播前对词看机位走微信视频通话", "polarity": "负向", "eval_mode": "留出对照"},
+            {"id": "E4_POS_EXP_HOLIDAY_POSTPONE", "title": "留出净增益正例：例行周会遇法定节假日自动顺延", "polarity": "正向", "eval_mode": "留出对照"},
+            {"id": "E4_NEG_EXP_HOLIDAY_POSTPONE", "title": "留出净增益反例：例行周会遇法定节假日自动顺延", "polarity": "负向", "eval_mode": "留出对照"},
+            {"id": "E4_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT", "title": "留出净增益正例：正式路演过滤临时短单优选正式单时长", "polarity": "正向", "eval_mode": "留出对照"},
+            {"id": "E4_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT", "title": "留出净增益反例：正式路演过滤临时短单优选正式单时长", "polarity": "负向", "eval_mode": "留出对照"},
+            {"id": "E4_POS_EXP_GUEST_COHOST_UPLINK", "title": "留出净增益正例：进他人直播间当连麦嘉宾按开直播保上行", "polarity": "正向", "eval_mode": "留出对照"},
+            {"id": "E4_NEG_EXP_GUEST_COHOST_UPLINK", "title": "留出净增益反例：进他人直播间当连麦嘉宾按开直播保上行", "polarity": "负向", "eval_mode": "留出对照"},
+            {"id": "E4_POS_EXP_CROWDED_VENUE_STABILITY", "title": "留出净增益正例：高密场馆主动保流畅抗丢包", "polarity": "正向", "eval_mode": "留出对照"},
+            {"id": "E4_NEG_EXP_CROWDED_VENUE_STABILITY", "title": "留出净增益反例：高密场馆主动保流畅抗丢包", "polarity": "负向", "eval_mode": "留出对照"}
+          ]
+        }
+      ]
+    }
+  ]
+}
