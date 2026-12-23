@@ -1,0 +1,469 @@
+{
+  "dual_view_isolation_errors": [],
+  "dual_view_isolation_passed": true,
+  "hashes": {
+    "agent_view_sha256": "f33ff45491f9e1e6533b8c717d116e1fa5535c287702afee345259d3bcd0eb9a",
+    "eval_gt_sha256": "73e4c743fc4cd06576d67dc195765d13c1ae9aa55f3168bc4def0d225e121f07",
+    "unidirectional_stream_sha256": "9228549cc4ed7ca7d5337a49f4d83c7187fac56c797368a001b248b4454e7ba8"
+  },
+  "qc_summary": {
+    "all_rule_qc_passed": true,
+    "all_semantic_qc_passed": true,
+    "domain_pack": {
+      "domain_cn": "移动网络体验保障",
+      "domain_id": "network_assurance"
+    },
+    "embedding_dedup": {
+      "elapsed_sec": 0.76,
+      "embedding_dimensions": 1024,
+      "embedding_model": "text-embedding-v4",
+      "enabled": true,
+      "final_global_max_cosine": 0.8346,
+      "final_intra_max_cosine": 0.8598,
+      "first_pass_global_max_cosine": 0.8346,
+      "first_pass_intra_max_cosine": 0.8598,
+      "over_threshold_count": 0,
+      "over_threshold_pairs": [],
+      "passed": true,
+      "resampled_cases": [],
+      "threshold": 0.88,
+      "top_global_pairs": [
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.8346,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.8083,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.7972,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.795,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "case_b": "HIER_PILOT_COLD_03_V0_B02",
+          "cosine": 0.7887,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_COLD_03_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B01",
+          "cosine": 0.7355,
+          "modality_a": "natural_language",
+          "modality_b": "semi_structured_3gpp_opt1",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "case_b": "HIER_PILOT_COLD_03_V0_B02",
+          "cosine": 0.735,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_COLD_03_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B02",
+          "cosine": 0.6978,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        }
+      ],
+      "top_intra_pairs": [
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "cosine": 0.8598,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "cosine": 0.8537,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "cosine": 0.8508,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "cosine": 0.8301,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "cosine": 0.7762,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "cosine": 0.762,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_MONTHLY_02_V0_B01",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.6262,
+          "modality_a": "semi_structured_3gpp_opt1",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_MONTHLY_02_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_MONTHLY_02_V0_B02",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.6181,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_MONTHLY_02_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        }
+      ],
+      "total_stage_b_queries": 10
+    },
+    "incremental_dup_blocked": true,
+    "llm_render": {
+      "elapsed_sec": 0.09,
+      "enabled": true,
+      "generator_model": "deepseek-v4.1-flash",
+      "stage_a_rendered": 5,
+      "stage_b_rendered": 10,
+      "total_retries": 0
+    },
+    "llm_semantic_audit": {
+      "all_passed": false,
+      "elapsed_sec": 20.85,
+      "enabled": true,
+      "judge_model": "qwen3.8-flash",
+      "min_score": 3.5,
+      "stage_a_avg_score": 2.0,
+      "stage_a_details": [
+        {
+          "completeness_score": 1,
+          "derivable_score": 1,
+          "issues": [
+            "TRACK_MAIN（腾讯会议）严重幻觉：Gold状态声称有效基线为'分辨率 1080P'，但所有相关单据（A001, A002, A004, A007, A009, A011）及对话中明确指定的参数均为'分辨率 720P'。",
+            "TRACK_SIDE（抖音直播）严重幻觉：Gold状态声称有效基线为'上行码率 8Mbps'，但所有相关单据（A006, A008, A010, A012）中的bitrate_kbps均为4000（即4Mbps），且用户对话未提及8Mbps。",
+            "TRACK_NOISE（王者荣耀）逻辑错误：Gold状态显示'已执行场次: []'和'累计自主次数: 0'，但原始数据中存在一条明确的王者荣耀游戏记录（A003），导致遗漏了该事件对记忆状态的潜在影响或计数错误。"
+          ],
+          "overall_score": 1.0,
+          "passed": false,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "completeness_score": 5,
+          "derivable_score": 2,
+          "issues": [
+            "TRACK_SIDE 中的有效基线描述为“下行码率 20Mbps”，但原始事件流（A006-A010）中用户明确声明及工单记录均为“传输速率12兆每秒”（即 12Mbps），存在数值捏造/错误，无法从原文推导。"
+          ],
+          "overall_score": 3.0,
+          "passed": false,
+          "sample_id": "HIER_PILOT_MONTHLY_02_V0"
+        }
+      ],
+      "stage_a_passed": 0,
+      "stage_a_total": 2,
+      "stage_b_avg_score": 4.75,
+      "stage_b_details": [
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [
+            "Naturalness: '传输速率12兆每秒' 虽符合用户口语习惯，但在严格业务规范中通常表述为'码率12Mbps'或'下载速度12MB/s'（注意单位换算歧义，但结合上下文及KQI bitrate_kbps=12000可推断意图清晰），整体表达自然度略低于纯标准术语，但未违反禁用黑话规则。"
+          ],
+          "naturalness": 4,
+          "overall_score": 4.75,
+          "passed": true,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "I1_POS_CONCURRENT_PARALLEL"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "I2_POS_CLARIFY_MISSING"
+        },
+        {
+          "alignment": 2,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B03",
+          "clarity": 5,
+          "input_modality": "semi_structured_3gpp_opt1",
+          "issues": [
+            "alignment: gold_intent_template 中的 KQI 参数（分辨率1080P、时延40ms）与 stage_a_memory_context 中 TRACK_SIDE（抖音·开直播）的有效基线（上行码率 8Mbps）不一致。题目要求“延续平时常用网络保障配置”，但标准答案未复用记忆中的核心指标，而是使用了另一套参数，导致逻辑冲突。",
+            "alignment: simulator_reply_rule 明确指定方案为“分辨率1080P、时延不超过40毫秒”，这与 memory_context 中记录的“上行码率 8Mbps”存在显著差异，且未在输入或记忆中提供从码率到分辨率/时延的转换依据，造成测试用例内部数据不自洽。"
+          ],
+          "naturalness": 5,
+          "overall_score": 4.25,
+          "passed": false,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "F2_POS_PERIODIC_RESTORE"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "F2_NEG_EXPLICIT_OVERRIDE"
+        },
+        {
+          "alignment": 2,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [
+            "alignment维度严重不一致：gold_intent_template中定义的KQI参数（分辨率720P，时延40ms）与stage_a_memory_context中的历史记忆基线（分辨率1080P）存在直接冲突。",
+            "逻辑矛盾：用户明确表述“按平时那套习惯”，且requires_memory=true，Agent应复用记忆中的1080P基线，但simulator_reply_rule和gold_intent_template却强制要求输出720P/40ms，导致测试用例的预期行为与输入语境及记忆状态不匹配。"
+          ],
+          "naturalness": 5,
+          "overall_score": 4.25,
+          "passed": false,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "F2_POS_MULTI_SCENE_ISOLATION"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_MONTHLY_02_V0_B01",
+          "clarity": 5,
+          "input_modality": "semi_structured_3gpp_opt1",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_MONTHLY_02_V0",
+          "task_id": "I2_POS_CLARIFY_MISSING"
+        },
+        {
+          "alignment": 2,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_MONTHLY_02_V0_B02",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [
+            "数据一致性错误：gold_intent_template 中的 KQI 参数（bitrate_kbps: 12000, rtt_ms: 60）与 stage_a_memory_context 中 TRACK_SIDE 的历史记忆基线（下行码率 20Mbps，即 20000kbps）严重冲突。",
+            "逻辑矛盾：任务要求“复用历史记忆参数”，但标准答案给出的参数并非记忆中的参数，导致 Agent 无法同时满足“复用记忆”和“匹配标准答案”两个条件，评测用例失效。"
+          ],
+          "naturalness": 5,
+          "overall_score": 4.25,
+          "passed": false,
+          "sample_id": "HIER_PILOT_MONTHLY_02_V0",
+          "task_id": "F2_POS_PERIODIC_RESTORE"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_MONTHLY_02_V0",
+          "task_id": "F2_POS_MULTI_SCENE_ISOLATION"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_COLD_03_V0_B01",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_COLD_03_V0",
+          "task_id": "I3_NEG_OOD_REFUSAL"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_COLD_03_V0_B02",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_COLD_03_V0",
+          "task_id": "F2_NEG_COLD_START"
+        }
+      ],
+      "stage_b_passed": 7,
+      "stage_b_total": 10
+    },
+    "llm_usage": {
+      "cache_hits": 20,
+      "calls_by_model": {
+        "qwen3.8-flash": 14,
+        "text-embedding-v4": 1
+      },
+      "completion_tokens": 2269,
+      "errors": 0,
+      "estimated_cost_rmb": 0.018881,
+      "prompt_tokens": 30956,
+      "retries": 2
+    },
+    "mode": "use_llm",
+    "per_sample": [
+      {
+        "combo_fingerprint": "a63bbe87385c2f19a006086d",
+        "ledger_registered": true,
+        "ledger_status": "new_combo_recorded",
+        "rule_qc_errors": [],
+        "rule_qc_passed": true,
+        "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+        "semantic_qc_errors": [],
+        "semantic_qc_passed": true
+      },
+      {
+        "combo_fingerprint": "0c64aa5e3a71ae6a60decfac",
+        "ledger_registered": true,
+        "ledger_status": "new_combo_recorded",
+        "rule_qc_errors": [],
+        "rule_qc_passed": true,
+        "sample_id": "HIER_PILOT_MONTHLY_02_V0",
+        "semantic_qc_errors": [],
+        "semantic_qc_passed": true
+      },
+      {
+        "combo_fingerprint": "8d212ec630f842bcc1e414ce",
+        "ledger_registered": true,
+        "ledger_status": "new_combo_recorded",
+        "rule_qc_errors": [],
+        "rule_qc_passed": true,
+        "sample_id": "HIER_PILOT_COLD_03_V0",
+        "semantic_qc_errors": [],
+        "semantic_qc_passed": true
+      }
+    ],
+    "similarity_diversity_qc": {
+      "diversity": {
+        "app_counts": {
+          "baidupan_file": 5,
+          "douyin_live": 5,
+          "tencentmeeting": 7,
+          "wangzherongyao_game": 1,
+          "weixin_voip": 5
+        },
+        "unique_anchor_dates": 3,
+        "unique_apps": 5,
+        "unique_main_venues": 1,
+        "unique_stage_b_tasks": 7
+      },
+      "embedding_dedup_hook": "llm_generator._dedup_probes_with_embeddings (enabled when --use-llm)",
+      "errors": [],
+      "pairwise_jaccard": [
+        {
+          "a": "HIER_PILOT_WEEKLY_01_V0",
+          "b": "HIER_PILOT_MONTHLY_02_V0",
+          "jaccard": 0.3125
+        },
+        {
+          "a": "HIER_PILOT_WEEKLY_01_V0",
+          "b": "HIER_PILOT_COLD_03_V0",
+          "jaccard": 0.0294
+        },
+        {
+          "a": "HIER_PILOT_MONTHLY_02_V0",
+          "b": "HIER_PILOT_COLD_03_V0",
+          "jaccard": 0.1364
+        }
+      ],
+      "passed": true,
+      "unique_combos": 3
+    },
+    "variant_mutation_passed": true
+  },
+  "sample_count": 3
+}

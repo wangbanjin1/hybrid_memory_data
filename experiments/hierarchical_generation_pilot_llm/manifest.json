@@ -1,0 +1,449 @@
+{
+  "dual_view_isolation_errors": [],
+  "dual_view_isolation_passed": true,
+  "hashes": {
+    "agent_view_sha256": "f33ff45491f9e1e6533b8c717d116e1fa5535c287702afee345259d3bcd0eb9a",
+    "eval_gt_sha256": "54eaf2a3a108a5a0ad55ac0df8fa186eee6fb49a5bac1584a04c985c659d52ff",
+    "unidirectional_stream_sha256": "9228549cc4ed7ca7d5337a49f4d83c7187fac56c797368a001b248b4454e7ba8"
+  },
+  "qc_summary": {
+    "all_rule_qc_passed": true,
+    "all_semantic_qc_passed": true,
+    "domain_pack": {
+      "domain_cn": "移动网络体验保障",
+      "domain_id": "network_assurance"
+    },
+    "embedding_dedup": {
+      "elapsed_sec": 0.08,
+      "embedding_dimensions": 1024,
+      "embedding_model": "text-embedding-v4",
+      "enabled": true,
+      "final_global_max_cosine": 0.8346,
+      "final_intra_max_cosine": 0.8598,
+      "first_pass_global_max_cosine": 0.8346,
+      "first_pass_intra_max_cosine": 0.8598,
+      "over_threshold_count": 0,
+      "over_threshold_pairs": [],
+      "passed": true,
+      "resampled_cases": [],
+      "threshold": 0.88,
+      "top_global_pairs": [
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.8346,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.8083,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.7972,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.795,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "case_b": "HIER_PILOT_COLD_03_V0_B02",
+          "cosine": 0.7887,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_COLD_03_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B01",
+          "cosine": 0.7355,
+          "modality_a": "natural_language",
+          "modality_b": "semi_structured_3gpp_opt1",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "case_b": "HIER_PILOT_COLD_03_V0_B02",
+          "cosine": 0.735,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_COLD_03_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B02",
+          "cosine": 0.6978,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        }
+      ],
+      "top_intra_pairs": [
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "cosine": 0.8598,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "cosine": 0.8537,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "cosine": 0.8508,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "cosine": 0.8301,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "cosine": 0.7762,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "case_b": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "cosine": 0.762,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_WEEKLY_01_V0",
+          "sample_b": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_MONTHLY_02_V0_B01",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.6262,
+          "modality_a": "semi_structured_3gpp_opt1",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_MONTHLY_02_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        },
+        {
+          "case_a": "HIER_PILOT_MONTHLY_02_V0_B02",
+          "case_b": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "cosine": 0.6181,
+          "modality_a": "natural_language",
+          "modality_b": "natural_language",
+          "over_threshold": false,
+          "sample_a": "HIER_PILOT_MONTHLY_02_V0",
+          "sample_b": "HIER_PILOT_MONTHLY_02_V0"
+        }
+      ],
+      "total_stage_b_queries": 10
+    },
+    "incremental_dup_blocked": true,
+    "llm_render": {
+      "elapsed_sec": 0.0,
+      "enabled": true,
+      "generator_model": "deepseek-v4.1-flash",
+      "stage_a_rendered": 5,
+      "stage_b_rendered": 10,
+      "total_retries": 0
+    },
+    "llm_semantic_audit": {
+      "all_passed": true,
+      "elapsed_sec": 0.08,
+      "enabled": true,
+      "judge_model": "qwen3.8-flash",
+      "min_score": 3.5,
+      "stage_a_avg_score": 5.0,
+      "stage_a_details": [
+        {
+          "completeness_score": 5,
+          "derivable_score": 5,
+          "issues": [],
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0"
+        },
+        {
+          "completeness_score": 5,
+          "derivable_score": 5,
+          "issues": [],
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_MONTHLY_02_V0"
+        }
+      ],
+      "stage_a_passed": 2,
+      "stage_a_total": 2,
+      "stage_b_avg_score": 5.0,
+      "stage_b_details": [
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B01",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "I1_POS_CONCURRENT_PARALLEL"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B02",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "I2_POS_CLARIFY_MISSING"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B03",
+          "clarity": 5,
+          "input_modality": "semi_structured_3gpp_opt1",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "F2_POS_PERIODIC_RESTORE"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B04",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "F2_NEG_EXPLICIT_OVERRIDE"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_WEEKLY_01_V0_B05",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+          "task_id": "F2_POS_MULTI_SCENE_ISOLATION"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_MONTHLY_02_V0_B01",
+          "clarity": 5,
+          "input_modality": "semi_structured_3gpp_opt1",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_MONTHLY_02_V0",
+          "task_id": "I2_POS_CLARIFY_MISSING"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_MONTHLY_02_V0_B02",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_MONTHLY_02_V0",
+          "task_id": "F2_POS_PERIODIC_RESTORE"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_MONTHLY_02_V0_B03",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_MONTHLY_02_V0",
+          "task_id": "F2_POS_MULTI_SCENE_ISOLATION"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_COLD_03_V0_B01",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_COLD_03_V0",
+          "task_id": "I3_NEG_OOD_REFUSAL"
+        },
+        {
+          "alignment": 5,
+          "anti_leakage": 5,
+          "case_id": "HIER_PILOT_COLD_03_V0_B02",
+          "clarity": 5,
+          "input_modality": "natural_language",
+          "issues": [],
+          "naturalness": 5,
+          "overall_score": 5.0,
+          "passed": true,
+          "sample_id": "HIER_PILOT_COLD_03_V0",
+          "task_id": "F2_NEG_COLD_START"
+        }
+      ],
+      "stage_b_passed": 10,
+      "stage_b_total": 10
+    },
+    "llm_usage": {
+      "cache_hits": 42,
+      "calls_by_model": {},
+      "completion_tokens": 0,
+      "errors": 0,
+      "estimated_cost_rmb": 0.0,
+      "prompt_tokens": 0,
+      "retries": 0
+    },
+    "mode": "use_llm",
+    "per_sample": [
+      {
+        "combo_fingerprint": "a63bbe87385c2f19a006086d",
+        "ledger_registered": true,
+        "ledger_status": "new_combo_recorded",
+        "rule_qc_errors": [],
+        "rule_qc_passed": true,
+        "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+        "semantic_qc_errors": [],
+        "semantic_qc_passed": true
+      },
+      {
+        "combo_fingerprint": "0c64aa5e3a71ae6a60decfac",
+        "ledger_registered": true,
+        "ledger_status": "new_combo_recorded",
+        "rule_qc_errors": [],
+        "rule_qc_passed": true,
+        "sample_id": "HIER_PILOT_MONTHLY_02_V0",
+        "semantic_qc_errors": [],
+        "semantic_qc_passed": true
+      },
+      {
+        "combo_fingerprint": "8d212ec630f842bcc1e414ce",
+        "ledger_registered": true,
+        "ledger_status": "new_combo_recorded",
+        "rule_qc_errors": [],
+        "rule_qc_passed": true,
+        "sample_id": "HIER_PILOT_COLD_03_V0",
+        "semantic_qc_errors": [],
+        "semantic_qc_passed": true
+      }
+    ],
+    "similarity_diversity_qc": {
+      "diversity": {
+        "app_counts": {
+          "baidupan_file": 5,
+          "douyin_live": 5,
+          "tencentmeeting": 7,
+          "wangzherongyao_game": 1,
+          "weixin_voip": 5
+        },
+        "unique_anchor_dates": 3,
+        "unique_apps": 5,
+        "unique_main_venues": 1,
+        "unique_stage_b_tasks": 7
+      },
+      "embedding_dedup_hook": "llm_generator._dedup_probes_with_embeddings (enabled when --use-llm)",
+      "errors": [],
+      "pairwise_jaccard": [
+        {
+          "a": "HIER_PILOT_WEEKLY_01_V0",
+          "b": "HIER_PILOT_MONTHLY_02_V0",
+          "jaccard": 0.3125
+        },
+        {
+          "a": "HIER_PILOT_WEEKLY_01_V0",
+          "b": "HIER_PILOT_COLD_03_V0",
+          "jaccard": 0.0294
+        },
+        {
+          "a": "HIER_PILOT_MONTHLY_02_V0",
+          "b": "HIER_PILOT_COLD_03_V0",
+          "jaccard": 0.1364
+        }
+      ],
+      "passed": true,
+      "unique_combos": 3
+    },
+    "variant_mutation_passed": true
+  },
+  "sample_count": 3
+}

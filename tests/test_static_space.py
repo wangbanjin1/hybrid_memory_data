@@ -8,6 +8,12 @@ from src.assessment_plan.hierarchical_planner import plan_hierarchical_sample
 def test_static_factors_and_live_cases():
     factors = catalogue()
     assert [len(d["children"]) for d in factors] == [4, 4, 2, 5]
+    assert [c["name"] for c in factors[1]["children"]] == [
+        "业务与应用",
+        "时间",
+        "任务/工具参数",
+        "业务约束",
+    ]
     assert all(x["name"] != "初始状态" for x in factors[0]["children"])
     sample = plan_hierarchical_sample(FLAGSHIP_SPEC)
     cases = experiment(FLAGSHIP_SPEC, sample)

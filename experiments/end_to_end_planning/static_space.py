@@ -28,6 +28,7 @@ def catalogue():
             max=min(node["上限"],len(children)),
             why=node.get("依据", ""),
             condition=node.get("条件", ""),
+            status=node.get("状态", ""),
             children=children,
         )
 

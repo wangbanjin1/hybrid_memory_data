@@ -35,6 +35,8 @@ def under(i,s):return by[s] in chain[i]
 def scope(i):return set(desc[i])
 desc=[{j for j,c in enumerate(chain) if i in c} for i in range(len(nodes))]
 review={i for i in leaves if nodes[i].get('状态')=='待审核'}
+reserved={i for i in leaves if nodes[i].get('状态')=='预留扩展'}
+inactive=review|reserved
 derived={i for i,c in enumerate(chain) if any(nodes[j].get('角色') for j in c)}
 names=[n['名称'] for n in nodes]
 def at(p,v):
@@ -48,7 +50,11 @@ def limits(u,p):
  k=service[u];b=svc[k];cap=pkg[p]['max_resolution_by_business'].get(k)
  return [v for v in b.get('resolutions',[]) if cap is not None and v<=cap]
 def support(u):
- b=svc[service[u]];return [k for k,v in metrics.items() if v in b['required_kqi']+b['optional_kqi']]
+ b=svc[service[u]];return [k for k,v in metrics.items() if v in b['required_kqi']+b['optional_kqi'] and not (u=='语音通话' and v=='resolution')]
+def required_kqi_cn(u):
+ b=svc[service[u]];return [k for k,v in metrics.items() if v in b['required_kqi'] and not (u=='语音通话' and v=='resolution')]
+def optional_kqi_cn(u):
+ b=svc[service[u]];return [k for k,v in metrics.items() if v in b['optional_kqi'] and not (u=='语音通话' and v=='resolution')]
 def tiers(i):
  k=mid(i);v=N(i)
  if v=='无干扰':k='干扰事件数量'
@@ -66,12 +72,9 @@ def describe(i):
  elif p=='业务类型':
   kind='业务目录';src='默认配置 · 应用目录';opts=[apps[k]['cn'] for k,u in catalog if u==v];weight=len(opts)
   val='、'.join(opts) or '无应用绑定，保留异常分支';how='限定子业务，再与应用白名单取交集'
- elif p=='参数类型':
-  kind='指标范围';src='业务指标与套餐配置';how='按用途取支持集，再校验上下界及权益'
-  if v=='分辨率':val='、'.join(str(x) for x in sorted({x for u in service for k in pkg for x in limits(u,k)}))+' 像素档，详见业务目录'
-  else:
-   fld={'往返时延':'latency_ms_bounds','码率':'bitrate_max_kbps'}.get(v,metrics[v]+'_bounds')
-   val='；'.join(b['cn']+str(b[fld]) for b in svc.values() if fld in b) or '按业务核对，数值范围待配置'
+ elif p=='指标覆盖档位':
+  kind='指标范围';src='业务指标与套餐配置';how='按所选业务类型的必选/可选目录自动展开具体物理指标与离散/连续形态'
+  val='按业务目录自动绑定（会议/直播含离散分辨率+连续时延，游戏/传输仅连续指标）'
  elif v=='等价单位换算':kind='单位映射';val='秒、分钟、小时';weight=3;how='先转秒，倍率依次为一、六十、三千六百，时长不变'
  elif d=='意图表达':kind='语言素材';val=n['示例'];src='原表达表例句或类别';how='只保留素材索引，不生成话语'
  elif v in ['历史实测值','历史申请值','历史事件','当前配置','已有任务'] or e in ['初始状态','事件关系']:kind='历史状态';how='按场次或适用范围索引，缺证据则保留未决状态'
@@ -79,20 +82,20 @@ def describe(i):
  elif p in ['时间跨度','时间调整方式','参数调整方式','运算','时间要素组合','参数边界','参数约束形式','时间段数量','保障周期','重复保障']:kind='待细分';how='保留关系，时刻、步长及重复上限待配置'
  elif p in ['目标应用','子业务类型','业务数量','应用关系','用途关系']:kind='业务目录';src='业务目录及任务关系';how='按应用与用途的相等关系筛选候选对'
  ids=[j+1 for j,r in enumerate(rules) if paths[r['作用于']] in chain[i] or paths[r['前项']] in chain[i]]
- return dict(路径=n['路径'],类型=kind,候选=val,依据=n['依据'],来源=src,依赖='；'.join(dict.fromkeys(nodes[j]['条件'] for j in chain[i][1:])),选取=' → '.join(nodes[j]['类型'] for j in chain[i][:-1]),规则=ids,校验='、'.join(str(j) for j in ids) or '父项激活且满足选取上下限',计数='待审停用' if i in review else '派生不计' if i in derived else '参与',实例化=how,权重=weight)
+ return dict(路径=n['路径'],类型=kind,候选=val,依据=n['依据'],来源=src,依赖='；'.join(dict.fromkeys(nodes[j]['条件'] for j in chain[i][1:])),选取=' → '.join(nodes[j]['类型'] for j in chain[i][:-1]),规则=ids,校验='、'.join(str(j) for j in ids) or '父项激活且满足选取上下限',计数='待审停用' if i in review else '预留扩展' if i in reserved else '派生不计' if i in derived else '参与',实例化=how,权重=weight)
 meta={i:describe(i) for i in leaves}
-empty={i for i in range(len(nodes)) if kids(i) and (desc[i]&set(leaves))<=review}
+empty={i for i in range(len(nodes)) if kids(i) and (desc[i]&set(leaves))<=inactive}
 # 选择修改必须至少改变一项，关闭空子集重复路径
 nodes[by['修改需求']]['下限']=1
 def count(i,m=1):
  n=nodes[i]
- if i in review or i in derived or i in empty:return 0
+ if i in inactive or i in derived or i in empty:return 0
  if not kids(i):return meta[i]['权重'] if m==2 else 1
- a=[count(j,m) for j in kids(i) if j not in review|derived|empty]
+ a=[count(j,m) for j in kids(i) if j not in inactive|derived|empty]
  if n['类型']=='组合':return math.prod(a)
  if m==0:
   a=[count(j,0) for j in kids(i) if kids(j) and j not in derived|empty]
-  if any(not kids(j) and j not in review for j in kids(i)) and n['下限'] and n["类型"]!="多选":a.append(1)
+  if any(not kids(j) and j not in inactive for j in kids(i)) and n['下限'] and n["类型"]!="多选":a.append(1)
   if not a:return 1
   if n["类型"]=="多选":return 2**len(a)
  dp=[1]
@@ -101,16 +104,16 @@ def count(i,m=1):
 def enumerate_small(i):
  n=nodes[i]
  if not kids(i):yield (i,);return
- a=[j for j in kids(i) if j not in review|derived|empty]
+ a=[j for j in kids(i) if j not in inactive|derived|empty]
  for k in ([len(a)] if n['类型']=='组合' else range(n['下限'],min(n['上限'],len(a))+1)):
   for combo in it.combinations(a,k):
    for row in it.product(*(enumerate_small(j) for j in combo)):yield sum(row,())
 # 路由时支持指定任意多个祖先或叶子，冲突显式报错
 def route(i,rng,force=frozenset()):
  n=nodes[i]
- if i in review or i in derived:raise ValueError(n['路径'])
+ if i in inactive or i in derived:raise ValueError(n['路径'])
  if not kids(i):return {i}
- a=[j for j in kids(i) if j not in derived and j not in review and j not in empty]
+ a=[j for j in kids(i) if j not in derived and j not in inactive and j not in empty]
  must=[j for j in a if force & desc[j]]
  if n['类型']!='组合':
   lo=max(n['下限'],len(must));hi=min(len(a),n['上限'])
@@ -141,6 +144,7 @@ def apply(z,skip=0,only=None):
  if src in ['仅对话','仅单据']:
   allowed='仅场所名' if src=='仅对话' else '仅基站'
   drop(9,'场所识别线索',field(z,'场所识别线索') not in ['无',allowed],'无')
+ drop(38,'历史输入形态',src=='仅单据')
  drop(10,'支线后续变化','存在支线' not in v)
  if v&{'逐步迁移','逐渐弃用'}:drop(11,'变更期限',True,'长期')
  if '多业务' not in v:
@@ -148,8 +152,10 @@ def apply(z,skip=0,only=None):
  if '多时间段' not in v:
   for k in ['时间段关系','时间×参数','业务×时间×参数']:drop(13,k)
  if '重复保障' not in v:drop(34,'周期例外')
- m=z&desc[by['参数类型']]
- drop(17,'多指标关系',len(m)<2)
+ u_biz=field(z,'业务类型')
+ spec_param='已指定参数' in v
+ kqi_now=units(z,u_biz) if spec_param and u_biz else []
+ drop(17,'多指标关系',spec_param and len(kqi_now)<2)
  drop(27,'观察窗口','限期' not in vals(z))
  drop(29,'历史异常','曾经生效' not in v)
  drop(25,'会议用途','会议' not in v)
@@ -157,9 +163,9 @@ def apply(z,skip=0,only=None):
  if only in (None,30) and skip!=30 and '直播角色' in vals(z):
   u=field(z,'业务类型');role=field(z,'直播角色')
   if role not in {'开直播':['开播','上麦'],'看直播':['观看'],'视频通话':['对词']}[u]:drop(30,'直播角色',True,{'开直播':'开播','看直播':'观看','视频通话':'对词'}[u])
- if not m:
-  for k in ['参数值类型','参数约束形式','参数边界','参数目标','参数调整方式','参数参考基准','多指标关系','降级容忍度','降档例外','业务×参数','时间×参数','业务×时间×参数']:drop(32,k)
- if '分辨率' not in v:drop(32,'降级容忍度');drop(32,'降档例外')
+ if not spec_param:
+  for k in ['业务×参数','时间×参数','业务×时间×参数']:drop(32,k)
+ if spec_param and '分辨率' not in kqi_now:drop(32,'降级容忍度');drop(32,'降档例外')
  if '仅咨询' in v:drop(33,'配置选择方式')
  emo=sorted(z&{by[x] for x in ['显式负面情绪','显式正面情绪','中性无情绪色彩']})
  if len(emo)>1 and skip!=23 and only in (None,23):z.difference_update(emo[1:]);flags.add(23);trace.add(23)
@@ -177,8 +183,7 @@ def full(r,force=()):
  return set.union(*(route(d['id'],r,set(force)) for d in roots))
 def business(z,app,u,pack,res=None,invalid=False):
  bad='白名单外' if app not in apps else '应用与用途不匹配' if (app,u) not in catalog else '白名单内'
- wrong=bool({N(j) for j in z&desc[by['参数类型']]}-set(support(u)))
- p='业务不支持' if wrong else '约束冲突' if invalid else '合法'
+ p='约束冲突' if invalid else '合法'
  if res and res not in limits(u,pack):p='套餐超限' if res in svc[service[u]].get('resolutions',[]) else '业务不支持'
  return bad,p
 def timing(start,end,dur=None):
@@ -214,11 +219,18 @@ exp={v.replace('MOS','主观体验评分'):k for s in ['P1','P2','P3','P4','P5']
 def encoded(z,j):
  k='P'+str(j);opts=[exp[N(i)] for i in sorted(z) if exp.get(N(i),'').startswith(k)]
  return opts[0] if opts else k+'_000'
-def units(z):return [N(i) for i in sorted(z) if i in desc[by['参数类型']]]
+def units(z,u=None):
+ v=vals(z)
+ if '已指定参数' not in v or not u:return []
+ cov=field(z,'指标覆盖档位')
+ if cov=='仅核心必选指标':return required_kqi_cn(u)
+ if cov=='仅可选扩展指标':return optional_kqi_cn(u) or required_kqi_cn(u)
+ return support(u)
 def pair(u,k,z):
  v=vals(z)
  if '同应用多用途' in v:return [(b,w) for b,w in catalog if b==k and w!=u]
  if '多应用同用途' in v:return [(b,w) for b,w in catalog if b!=k and w==u]
+ if '多应用不同用途' in v:return [(b,w) for b,w in catalog if b!=k and w!=u]
  return [(b,w) for b,w in catalog if b==k and w==u]
 def plan(r,idx,*,guide=None,replay_archive=False):
  mode=modes[idx%len(modes)];mi=idx%21;act=r.choice(acts);lim=base[act]
@@ -261,8 +273,6 @@ def plan(r,idx,*,guide=None,replay_archive=False):
  u=field(z,'业务类型');choices=[k for k,w in catalog if w==u]
  app=r.choice(choices) if choices else ''
  pack=r.choice(list(pkg));explicit=r.random()<.18
- if not explicit:
-  z.difference_update(desc[by['参数类型']]);z.update(by[x] for x in r.sample(support(u),r.randint(1,len(support(u)))))
  if mi in (1,11):
   reset(z,'业务执行关系','并行' if '多个并发任务' in vals(z) else r.choice(['独立','串行']))
  raw=z.copy();z,flag,tr=apply(z)
@@ -293,7 +303,7 @@ def plan(r,idx,*,guide=None,replay_archive=False):
  if '业务×参数' in f:f['业务分配']=f['业务×参数']
  if '时间×参数' in f:f['时段分配']=f['时间×参数']
  if '多指标关系' in f:f['指标取舍']='优先保底' if f['多指标关系']=='优先级取舍' else '同等保障'
- kqi=units(z);resolution=r.choice(limits(u,pack) or [None]) if '分辨率' in kqi else None
+ kqi=units(z,u);resolution=r.choice(limits(u,pack) or [None]) if '分辨率' in kqi else None
  if explicit and '分辨率' in kqi:resolution=max(svc[service[u]].get('resolutions') or [0])
  legal,param=business(z,app,u,pack,resolution,explicit and '参数上下限颠倒' in v)
  t=timing(30,20) if explicit and '起止顺序矛盾' in v else timing(30,60,20) if explicit and '时长与起止差不符' in v and '三项齐全' in v else timing(-1,60) if explicit and '时间格式无效' in v else '有效'
@@ -306,9 +316,9 @@ def plan(r,idx,*,guide=None,replay_archive=False):
  else:second=None
  if mi!=3 and '仅咨询' in v:f.pop('配置选择方式',None)
  if mi==3:
-  z.difference_update(desc[by['业务场景']]);z.difference_update(desc[by['信息呈现']]);second=None;app='';u='';kqi=[];resolution=None
+  z.difference_update(desc[by['场景任务']]);z.difference_update(desc[by['信息呈现']]);second=None;app='';u='';kqi=[];resolution=None
   for key in list(f):
-   if key in by and under(by[key],'业务场景'):f.pop(key)
+   if key in by and under(by[key],'场景任务'):f.pop(key)
   f.update(业务合法性='白名单外' if '通用域外请求' in v else '白名单内',时间合法性='有效',参数合法性='合法',P3='P3_000')
  ex,tags=derive(z,f)
  if '降档例外' in v:
@@ -330,7 +340,7 @@ def plan(r,idx,*,guide=None,replay_archive=False):
   if not w:continue
   q=kqi if not j or '多业务共享参数' in v else r.sample(support(w),1)
   for h in range(periods_n):
-   bind.append([apps.get(b,{}).get('cn','无应用'),w,h+1,q,limits(w,pack),business({by[x] for x in q},b,w,pack)[1]])
+   bind.append([apps.get(b,{}).get('cn','无应用'),w,h+1,q,limits(w,pack),business(set(),b,w,pack)[1]])
  history=[] if '空白' in v else [sorted(z&desc[by['历史事件与证据']])]
  if history and ('跨时段' in v or n>=2):
   extra,_,_=apply(route(by['历史事件与证据'],r));history.append(sorted(extra))

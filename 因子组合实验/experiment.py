@@ -7,6 +7,7 @@ def witness():
  r=random.Random(89);res={}
  for i in leaves:
   if i in review:res[i]='待审核';continue
+  if i in reserved:res[i]='预留扩展';continue
   if i in derived:
    res[i]={'相同':'原值与新值相等','不同':'原值与新值不同','白名单内且用途匹配':'腾讯会议办理会议','白名单外':'未登记应用','应用与用途不匹配':'腾讯会议办理游戏','有效':'时间有效','时长矛盾':'起止与时长同时给出但差值不等','无效时刻':'超出时钟范围','起止倒置':'同日起点晚于终点','合法':'参数合法','业务不支持':'游戏指定分辨率','套餐超限':'标准会议要求超上限档位','约束冲突':'上下界倒置','单指标':'单体验指标','多指标':'多体验指标','是':'触发降档例外','否':'不触发降档例外'}.get(N(i),N(i))
    continue
@@ -58,7 +59,7 @@ sensitive=[(i,t) for i,t in enumerate(tasks.values()) if '有效重复次数' in
 def exp_run():
  sub,joint=spaces();wit=witness()
  guided=[]
- print('路由',collections.Counter(x if x in ['待审核','待排查'] else '已定位' for x in wit.values()))
+ print('路由',collections.Counter(x if x in ['待审核','预留扩展','待排查'] else '已定位' for x in wit.values()))
  trials=[];plans=[];effects=[];denoms=[];add=[];first=[];freq=[];duplicates=[];ablation=[];defects=[]
  for seed in P['随机种子']:
   r=random.Random(seed);pool=[];j=0
@@ -67,7 +68,7 @@ def exp_run():
    if not p:continue
    p['tasks']=match(p);pool.append(p)
   feats=list(map(features,pool));union=[set.union(*xs) for xs in zip(*feats)]
-  den=[len(x) for x in union];den[0]=len(leaves)-len(review);den[3]=21;den[4]=65
+  den=[len(x) for x in union];den[0]=len(leaves)-len(inactive);den[3]=21;den[4]=65
   denoms.append([seed,*den])
   for k,strat in enumerate(strategies):
    rr=random.Random(seed);order=ordered(feats,k,rr)

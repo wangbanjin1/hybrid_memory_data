@@ -1,0 +1,27 @@
+{
+  "anchor_date_diff": [
+    "2026-07-24",
+    "2026-09-18"
+  ],
+  "base_sample_id": "HIER_PILOT_WEEKLY_01_V0",
+  "base_variant_seed": 0,
+  "combo_fingerprint": "a63bbe87385c2f19a006086d",
+  "ledger_registered": true,
+  "ledger_status": "variant_recorded",
+  "main_venue_diff": [
+    "陆家嘴金融中心会议室",
+    "国贸写字楼会议室"
+  ],
+  "new_variant_seed": 7,
+  "query_diff_first_reuse": [
+    "{\"Intent ID\": \"INT-HIER_PILOT_WEEKLY_01_V0_B03\", \"Issuer/Owner\": \"个人用户\", \"Intent Priority\": \"常规\", \"Intent type\": \"常规习惯保障\", \"Intent Description\": \"今晚在南山科技园公寓客厅使用抖音开展清晰推流档，延续平时常用网络保障配置\", \"Object\": \"抖音（开直播）@南山科技园公寓客厅\", \"Constraint\": \"2026-07-24 20:00-21:00（时长60分钟）\", \"target\": \"按用户既有习惯规格保障\"}",
+    "{\"Intent ID\": \"INT-HIER_PILOT_WEEKLY_01_V7_B03\", \"Issuer/Owner\": \"个人用户\", \"Intent Priority\": \"常规\", \"Intent type\": \"常规习惯保障\", \"Intent Description\": \"今晚在西湖区住宅卧室使用抖音开展高清开播档，延续平时常用网络保障配置\", \"Object\": \"抖音（开直播）@西湖区住宅卧室\", \"Constraint\": \"2026-09-18 20:00-21:00（时长60分钟）\", \"target\": \"按用户既有习惯规格保障\"}"
+  ],
+  "same_combo_fingerprint": true,
+  "tone_diff": [
+    "礼貌协商",
+    "简洁直白"
+  ],
+  "variant_qc_passed": true,
+  "variant_sample_id": "HIER_PILOT_WEEKLY_01_V7"
+}

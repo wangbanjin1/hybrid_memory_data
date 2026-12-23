@@ -12,7 +12,7 @@ class Routing(unittest.TestCase):
     total+=1
   print('小树计数交叉验证',total)
  def test_basics(self):
-  self.assertEqual((len(nodes),len(meta),len(rules)),(685,506,37))
+  self.assertEqual((len(nodes),len(meta),len(rules)),(709,515,38))
   self.assertEqual(len(periods()),127)
   self.assertEqual(relative(5)['临界未达'],4)
   self.assertNotIn('偶发',relative(2))
@@ -28,7 +28,7 @@ class Routing(unittest.TestCase):
   with self.assertRaises(ValueError):route(by['业务数量'],r,{by['单业务'],by['多业务']})
   for _ in range(100):
    z,_,_=apply(full(r,[by['空白'],by['单业务'],by['单时间段'],by['单次']]))
-   self.assertFalse(z&(desc[by['事件关系']]|desc[by['业务×参数']]|desc[by['业务×时间']]|desc[by['时间段关系']]|desc[by['周期例外']]|review))
+   self.assertFalse(z&(desc[by['事件关系']]|desc[by['业务×参数']]|desc[by['业务×时间']]|desc[by['时间段关系']]|desc[by['周期例外']]|inactive))
    self.assertEqual(z,apply(z)[0])
  def test_zero_start(self):
   rng=random.Random(411)
@@ -41,17 +41,18 @@ class Routing(unittest.TestCase):
   cfg=json.loads((OUT/'因子路由与取值配置.json').read_text('utf8'))
   for s,x in cfg['路径见证'].items():
    i=int(s)
-   if i not in review|derived:self.assertIn(i,x)
+   if i not in inactive|derived:self.assertIn(i,x)
   rows=json.loads((OUT/'规划记录.json').read_text('utf8'))
   self.assertEqual(len(rows),policies()['每组规划']*len(policies()['随机种子']))
   for p in rows:
    self.assertEqual(match(p),p['tasks'])
-   self.assertFalse(review.intersection(p['z']))
+   self.assertFalse(inactive.intersection(p['z']))
   for s in policies()['随机种子']:
    r=random.Random(s);j=0
    for p in [x for x in rows if x['seed']==s][:10]:
+    use_archive=bool(set(p['z'])&desc[by['初始状态']])
     while True:
-     t=plan(r,j,replay_archive=True);j+=1
+     t=plan(r,j,replay_archive=use_archive);j+=1
      if t:break
     self.assertEqual(t['z'],p['z'])
 if __name__=='__main__':unittest.main(verbosity=2)

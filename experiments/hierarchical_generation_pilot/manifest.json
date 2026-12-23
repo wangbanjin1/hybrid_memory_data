@@ -1,0 +1,99 @@
+{
+  "dual_view_isolation_errors": [],
+  "dual_view_isolation_passed": true,
+  "hashes": {
+    "agent_view_sha256": "b3be1979fb1bea2da298c41074f7986a8534d601d59526fd40fde7beb2db9ba4",
+    "eval_gt_sha256": "8e15980d09d70b9421bed6cfb3a0169852a1dd7d177e93dc4843e326c1fa0b76",
+    "unidirectional_stream_sha256": "4ee469ef4f3297a6677c891b4025ce8e81d6d926c98cc3ac609d40fb818821a3"
+  },
+  "qc_summary": {
+    "all_rule_qc_passed": true,
+    "all_semantic_qc_passed": true,
+    "domain_pack": {
+      "domain_cn": "移动网络体验保障",
+      "domain_id": "network_assurance"
+    },
+    "embedding_dedup": {
+      "enabled": false
+    },
+    "incremental_dup_blocked": true,
+    "llm_render": {
+      "enabled": false
+    },
+    "llm_semantic_audit": {
+      "enabled": false
+    },
+    "llm_usage": {},
+    "mode": "dry_run",
+    "per_sample": [
+      {
+        "combo_fingerprint": "a63bbe87385c2f19a006086d",
+        "ledger_registered": true,
+        "ledger_status": "new_combo_recorded",
+        "rule_qc_errors": [],
+        "rule_qc_passed": true,
+        "sample_id": "HIER_PILOT_WEEKLY_01_V0",
+        "semantic_qc_errors": [],
+        "semantic_qc_passed": true
+      },
+      {
+        "combo_fingerprint": "0c64aa5e3a71ae6a60decfac",
+        "ledger_registered": true,
+        "ledger_status": "new_combo_recorded",
+        "rule_qc_errors": [],
+        "rule_qc_passed": true,
+        "sample_id": "HIER_PILOT_MONTHLY_02_V0",
+        "semantic_qc_errors": [],
+        "semantic_qc_passed": true
+      },
+      {
+        "combo_fingerprint": "8d212ec630f842bcc1e414ce",
+        "ledger_registered": true,
+        "ledger_status": "new_combo_recorded",
+        "rule_qc_errors": [],
+        "rule_qc_passed": true,
+        "sample_id": "HIER_PILOT_COLD_03_V0",
+        "semantic_qc_errors": [],
+        "semantic_qc_passed": true
+      }
+    ],
+    "similarity_diversity_qc": {
+      "diversity": {
+        "app_counts": {
+          "baidupan_file": 5,
+          "douyin_live": 5,
+          "tencentmeeting": 7,
+          "wangzherongyao_game": 1,
+          "weixin_voip": 5
+        },
+        "unique_anchor_dates": 3,
+        "unique_apps": 5,
+        "unique_main_venues": 1,
+        "unique_stage_b_tasks": 7
+      },
+      "embedding_dedup_hook": "llm_generator._dedup_probes_with_embeddings (enabled when --use-llm)",
+      "errors": [],
+      "pairwise_jaccard": [
+        {
+          "a": "HIER_PILOT_WEEKLY_01_V0",
+          "b": "HIER_PILOT_MONTHLY_02_V0",
+          "jaccard": 0.3125
+        },
+        {
+          "a": "HIER_PILOT_WEEKLY_01_V0",
+          "b": "HIER_PILOT_COLD_03_V0",
+          "jaccard": 0.0294
+        },
+        {
+          "a": "HIER_PILOT_MONTHLY_02_V0",
+          "b": "HIER_PILOT_COLD_03_V0",
+          "jaccard": 0.1364
+        }
+      ],
+      "passed": true,
+      "unique_combos": 3
+    },
+    "variant_mutation_passed": true
+  },
+  "sample_count": 3
+}
