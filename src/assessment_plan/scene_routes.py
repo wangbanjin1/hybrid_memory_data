@@ -33,7 +33,7 @@ def domains():
     tree = json.loads((root / "因子树/因子树.json").read_text(encoding="utf-8-sig"))
     task = next(d for d in tree["维度"] if d["名称"] == "场景任务")
     app = next(e for e in task["子项"] if e["名称"] == "业务与应用")
-    return {d["名称"]: d.get("状态") != "预留扩展" for d in app["子项"]}
+    return {d["名称"]: bool(d["子项"]) for d in app["子项"]}
 
 
 def compose(items, *, preview=False):

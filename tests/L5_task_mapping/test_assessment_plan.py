@@ -75,7 +75,7 @@ def test_registry():
 
 
 def test_workbook_coverage():
-    folder = Path(__file__).resolve().parents[1] / "因子表"
+    folder = Path(__file__).resolve().parents[2] / "因子表"
 
     def rows(name, index=0):
         path = next(folder.glob(name + "*.xlsx"))
@@ -86,7 +86,7 @@ def test_workbook_coverage():
             book.close()
 
     assert set(CONFIG["story"]) == {r[1] for r in rows("故事线")}
-    for name, i in (("业务场景", 1), ("交互过程", 0)):
+    for name, i in (("场景任务", 1), ("交互过程", 0)):
         assert {r[1] for r in rows(name, i)} <= set(DOMAINS) | {"业务类型"}
     assert set(DOMAINS["交互模式"]) == {r[1] for r in rows("交互过程", 1)}
     assert {r[4] for r in rows("意图表达")} == set().union(*(DOMAINS[f"P{i}"] for i in range(1, 6)))

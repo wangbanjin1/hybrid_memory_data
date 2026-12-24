@@ -1,0 +1,151 @@
+"""L2 Factor Tree Structure contracts: 16 subtrees, totals, source refs, 39 rule refs, and corruption injection."""
+
+from __future__ import annotations
+
+import importlib
+import json
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+TREE = json.loads((ROOT / "因子树/因子树.json").read_text(encoding="utf-8-sig"))
+ROUTER = importlib.import_module("因子组合实验.routing")
+ELEMENTS = {
+    "故事线": "时间轴 初始状态 历史事件与证据 事件关系 状态演进",
+    "场景任务": "业务与应用 时间 任务/工具参数 业务约束",
+    "交互过程": "交互轮数 单轮交互行为",
+    "意图表达": "话语铺垫 诉求主干 信息呈现 句式修饰 节奏噪声",
+}
+ROOTS = {d["名称"]: d for d in TREE["维度"]}
+TERMINALS = {"叶子", "取值"}
+
+
+def walk(node):
+    yield node
+    for child in node["子项"]:
+        yield from walk(child)
+
+
+NODES = [n for d in TREE["维度"] for n in walk(d)]
+INDEX = {n["路径"]: n for n in NODES}
+
+
+def cases(rows):
+    return pytest.mark.parametrize("case", [
+        pytest.param(row, id=str(i)) for i, row in enumerate(rows, 1)
+    ])
+
+
+def check_node(node, parent):
+    name, kind = node["名称"], node["类型"]
+    assert name.strip() and node["路径"] == " / ".join([*parent, name]), "父子路径不符"
+    assert node["依据"].strip() and node["条件"].strip(), "缺少依据或激活条件"
+    children = node["子项"]
+    size = len(children)
+    assert size == len({c["名称"] for c in children}), "同级重名"
+    lo, hi = node["下限"], node["上限"]
+    assert type(lo) is type(hi) is int and 0 <= lo <= hi <= size, "数量越界"
+    if kind in TERMINALS:
+        assert not children, "叶子仍有子项"
+    else:
+        assert children and hi > 0, "空分支"
+        bounds = {"组合": (size, size), "单选": (1, 1), "互斥选择": (1, 1), "可选": (0, 1)}
+        assert kind in bounds or kind == "多选", "未知类型"
+        if kind in bounds:
+            assert (lo, hi) == bounds[kind], "选取规则错误"
+    for child in children:
+        check_node(child, [*parent, name])
+
+
+@cases([(d, e) for d, names in ELEMENTS.items() for e in names.split()])
+def test_subtree(case):
+    d, e = case
+    node = INDEX[d + " / " + e]
+    check_node(node, [d])
+    for n in walk(node):
+        i = ROUTER.paths[n["路径"]]
+        assert [ROUTER.N(k) for k in ROUTER.chain[i]] == n["路径"].split(" / ")
+        assert (i in ROUTER.leaves) == (n["类型"] in TERMINALS)
+        if i in ROUTER.leaves:
+            assert (i in ROUTER.inactive) == (n.get("状态") in ("预留扩展", "待审核"))
+
+
+@cases(ELEMENTS)
+def test_tree_totals(case):
+    assert len(INDEX) == len(NODES) == len(ROUTER.nodes) == 766
+    assert len(ROUTER.leaves) == 534
+    check_node(ROOTS[case], [])
+    items = list(walk(ROOTS[case]))
+    assert (len(items), sum(not n["子项"] for n in items)) == {
+        "故事线": (257, 178), "场景任务": (211, 147), "交互过程": (75, 54), "意图表达": (223, 155)
+    }[case]
+
+
+SOURCE_DIM_ROOT = {
+    "故事线": "故事线",
+    "场景任务": "场景任务",
+    "交互过程": "交互过程",
+    "意图表达": "意图表达",
+}
+
+
+def validate_source_ref_row(row: dict) -> None:
+    targets = row["目标"] if isinstance(row["目标"], list) else [row["目标"]]
+    assert targets, f"空映射 原行{row['原行']}"
+    expected_root = SOURCE_DIM_ROOT[row["维度"]]
+    for target in targets:
+        assert target in INDEX, f"失效映射 原行{row['原行']} {target}"
+        assert target.startswith(expected_root + " / "), (
+            f"合法路径错绑（跨维度）：原表维度={row['维度']} 要求根维度={expected_root}，实际目标={target}"
+        )
+
+
+@cases(["故事线", "场景任务", "交互过程", "意图表达"])
+def test_source_refs(case):
+    rows = [r for r in TREE["原表映射"] if r["维度"] == case]
+    assert len(TREE["原表映射"]) == 205
+    assert len(rows) == {"故事线": 38, "场景任务": 20, "交互过程": 18, "意图表达": 129}[case]
+    for r in rows:
+        validate_source_ref_row(r)
+
+
+def test_source_ref_valid_path_misbinding_negative():
+    """合法路径错绑反例：将意图表达原表映射错绑到合法的故事线路径，必须被跨维度绑定校验拦截。"""
+    row = dict(next(r for r in TREE["原表映射"] if r["维度"] == "意图表达"))
+    valid_other_dim_path = "故事线 / 时间轴 / 历史范围"
+    assert valid_other_dim_path in INDEX
+    row["目标"] = valid_other_dim_path
+    with pytest.raises(AssertionError, match="合法路径错绑"):
+        validate_source_ref_row(row)
+
+
+@cases(TREE["约束"])
+def test_rule_refs(case):
+    assert len(TREE["约束"]) == 53
+    source = INDEX[case["前项"]]
+    assert case["作用于"] in INDEX and case["说明"].strip()
+    assert case["操作"] in {"跳过", "校验", "仅此激活", "状态更新", "限定", "派生", "按数量", "互斥"}
+    keys = case["命中任一"]
+    assert keys and len(set(keys)) == len(keys)
+    missing = set(keys) - {c["名称"] for c in source["子项"]}
+    assert not missing, "前项无此直接选项，需明确外部取值绑定或改用实际路径 " + "、".join(sorted(missing))
+
+
+@cases(["父子路径不符", "同级重名", "数量越界", "空分支", "未知类型", "选取规则错误",
+        "缺少依据或激活条件", "叶子仍有子项"])
+def test_corruption(case):
+    node = deepcopy(INDEX["故事线 / 时间轴 / 历史范围"])
+    node.update({
+        "父子路径不符": {"路径": "错位"},
+        "同级重名": {"子项": node["子项"][:1] * 2},
+        "数量越界": {"上限": 3},
+        "空分支": {"子项": [], "下限": 0, "上限": 0},
+        "未知类型": {"类型": "未知"},
+        "选取规则错误": {"下限": 0},
+        "缺少依据或激活条件": {"条件": " "},
+        "叶子仍有子项": {"类型": "叶子"},
+    }[case])
+    with pytest.raises(AssertionError, match=case):
+        check_node(node, ["故事线", "时间轴"])

@@ -1,0 +1,650 @@
+[
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "意图生成体验保障 → 意图生成体验保障",
+    "通过标准": "同大场景，可正式路由",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u610f\\u56fe\\u751f\\u6210\\u4f53\\u9a8c\\u4fdd\\u969c-\\u610f\\u56fe\\u751f\\u6210\\u4f53\\u9a8c\\u4fdd\\u969c]",
+    "输入摘要": "688a35f450c50438819f17bb0e9ee5d38d897108e2a68dfcf21480a870ad15b0",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "意图生成体验保障 → 算网助端(toC)",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u610f\\u56fe\\u751f\\u6210\\u4f53\\u9a8c\\u4fdd\\u969c-\\u7b97\\u7f51\\u52a9\\u7aef(toC)]",
+    "输入摘要": "cd2b1813e1dbb22f2dbd1510bd047f3f02c145b8a3d36c8f282ea0e4ec4b6f23",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "意图生成体验保障 → 端网意图节能",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u610f\\u56fe\\u751f\\u6210\\u4f53\\u9a8c\\u4fdd\\u969c-\\u7aef\\u7f51\\u610f\\u56fe\\u8282\\u80fd]",
+    "输入摘要": "613a2b9b26e6db136c2b44f72206b822760eeb909485771293d6ef29fc5b4f18",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "意图生成体验保障 → 网内意图",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u610f\\u56fe\\u751f\\u6210\\u4f53\\u9a8c\\u4fdd\\u969c-\\u7f51\\u5185\\u610f\\u56fe]",
+    "输入摘要": "b39905fa2846cc5277e34746f65156fa176289113e478c90f9d18d503bfbbdf6",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "算网助端(toC) → 意图生成体验保障",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7b97\\u7f51\\u52a9\\u7aef(toC)-\\u610f\\u56fe\\u751f\\u6210\\u4f53\\u9a8c\\u4fdd\\u969c]",
+    "输入摘要": "87300ef400db93742c0faed6258e0e48ecc326187bc7acf55636cb4f4e7b6b13",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "算网助端(toC) → 算网助端(toC)",
+    "通过标准": "同大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7b97\\u7f51\\u52a9\\u7aef(toC)-\\u7b97\\u7f51\\u52a9\\u7aef(toC)]",
+    "输入摘要": "9fdc1e2b8d8abf67bb6b4a4355b1cbc1d94c1f349efe14918b0aa8a4ffdd74cf",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "算网助端(toC) → 端网意图节能",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7b97\\u7f51\\u52a9\\u7aef(toC)-\\u7aef\\u7f51\\u610f\\u56fe\\u8282\\u80fd]",
+    "输入摘要": "70634ca3d490552cbd54fcfc847e43b0ae479a70f1b5a6cbee72c753fad2fe43",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "算网助端(toC) → 网内意图",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7b97\\u7f51\\u52a9\\u7aef(toC)-\\u7f51\\u5185\\u610f\\u56fe]",
+    "输入摘要": "5fbbdb4509be9d8ba2acae3c08a9e7c67fb761ccb313e4f100b6121961f619af",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "端网意图节能 → 意图生成体验保障",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7aef\\u7f51\\u610f\\u56fe\\u8282\\u80fd-\\u610f\\u56fe\\u751f\\u6210\\u4f53\\u9a8c\\u4fdd\\u969c]",
+    "输入摘要": "6bfd763f34d574d497f863b5be3f4f99ea4771a794e655ee2eb8212a09b0cf57",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "端网意图节能 → 算网助端(toC)",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7aef\\u7f51\\u610f\\u56fe\\u8282\\u80fd-\\u7b97\\u7f51\\u52a9\\u7aef(toC)]",
+    "输入摘要": "6aa667214aa0fcc12dee59ca0c9dc2ec79b922bb05ba39a6b4d281a8f0d71f68",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "端网意图节能 → 端网意图节能",
+    "通过标准": "同大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7aef\\u7f51\\u610f\\u56fe\\u8282\\u80fd-\\u7aef\\u7f51\\u610f\\u56fe\\u8282\\u80fd]",
+    "输入摘要": "5107b509b62914413bd362f05ecaa711efc0ed46cf8cb3793c34526723e91316",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "端网意图节能 → 网内意图",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7aef\\u7f51\\u610f\\u56fe\\u8282\\u80fd-\\u7f51\\u5185\\u610f\\u56fe]",
+    "输入摘要": "a342cb40c9a11f7bcf7bc89eceea5a91dcb5d7404769948105c5b9432d58f53f",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "网内意图 → 意图生成体验保障",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7f51\\u5185\\u610f\\u56fe-\\u610f\\u56fe\\u751f\\u6210\\u4f53\\u9a8c\\u4fdd\\u969c]",
+    "输入摘要": "195ea8ac828b8cf1b3a313241df5a0badbb2fa9dc3544555697b94405f87b317",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "网内意图 → 算网助端(toC)",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7f51\\u5185\\u610f\\u56fe-\\u7b97\\u7f51\\u52a9\\u7aef(toC)]",
+    "输入摘要": "680781df457acf5ba45113a4004e4024516d68f0216f378f9ac54f9ae3c6d05d",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "网内意图 → 端网意图节能",
+    "通过标准": "跨大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7f51\\u5185\\u610f\\u56fe-\\u7aef\\u7f51\\u610f\\u56fe\\u8282\\u80fd]",
+    "输入摘要": "aa26ce8bf4727fffa2f28b167f9d5d820cdeeaece8e03db7ba9d52d5c7168ff6",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "大场景跨度",
+    "条件": "网内意图 → 网内意图",
+    "通过标准": "同大场景，仅预览，正式路由拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_domain_pairs[\\u7f51\\u5185\\u610f\\u56fe-\\u7f51\\u5185\\u610f\\u56fe]",
+    "输入摘要": "eb13ae0b2224860f9ecea57a1f0db4f6b7100e3cc10d5f87f47bdd7e657a0ce8",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 未指定 · 0个指标",
+    "通过标准": "三个受测字段均关闭",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u672a\\u6307\\u5b9a-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "b2760382f5b6f57fdb37be25f51b9b1bd73b13a10f7cbbe70a5523ec63d0aafe",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 未指定 · 0个指标",
+    "通过标准": "应启用时间调整方式",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u672a\\u6307\\u5b9a-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "44764858cb35fe9655ddab9b5cf0244547ef6e80c30da652cac6fe53d9bc1a7d",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 绝对赋值 · 0个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u7edd\\u5bf9\\u8d4b\\u503c-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "e050f7f2951d9aabab75e5b0573fada60c354e12f43ae5d29e4a5ad78755955d",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 绝对赋值 · 0个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u7edd\\u5bf9\\u8d4b\\u503c-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "ed4aacd8942d46052ea842959288480c8bab1c21811f071552519deb680e5d07",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 增量调整 · 0个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u589e\\u91cf\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "d2bc66e512b3990a849368edf70f8278ac72350353a527a8cbaee821f207bf72",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 增量调整 · 0个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u589e\\u91cf\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "22620f148d047161b864287253112fc575044b76c7963088d91caeb9e1825640",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 相对比例调整 · 0个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u76f8\\u5bf9\\u6bd4\\u4f8b\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "efccff4e3b08b353a968b05207d0ee01de9d5197990210eafd5bfabdd25cfe00",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 相对比例调整 · 0个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u76f8\\u5bf9\\u6bd4\\u4f8b\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "90812cc2d9fc4e79a09cd004a5a91ff03a822f5587640b95e4520e812ea2b085",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 档位调整 · 0个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u6863\\u4f4d\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "ebb5c0b2de2a6be75b50c0384b003bc5abebb748a96fe4fc3abcec94862d84f4",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 档位调整 · 0个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[0-\\u6863\\u4f4d\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "d2cc4255068090065631d5de84ee20c5325e33973afa6245a8eaeff4d924e2b0",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 未指定 · 1个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u672a\\u6307\\u5b9a-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "98f76c8ca9a16ce01364873ece9be6bd08c720ca653c896ea708284819f2e30f",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 未指定 · 1个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u672a\\u6307\\u5b9a-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "1695d138c000f52518b2a57c6fffb9b8981f953e8a291ff4149603aaa99a4ca5",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 绝对赋值 · 1个指标",
+    "通过标准": "三个受测字段均关闭",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u7edd\\u5bf9\\u8d4b\\u503c-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "40a83ad91baa25a457ca4b08c80c016ce02639133c78933413db9991797d987f",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 绝对赋值 · 1个指标",
+    "通过标准": "应启用时间调整方式",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u7edd\\u5bf9\\u8d4b\\u503c-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "319efe905b59ab282ab2de0b48f299c4d9853c8923e17361f6e1995a4b235ebc",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 增量调整 · 1个指标",
+    "通过标准": "应启用参数参考基准",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u589e\\u91cf\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "a2af64b37a35281c7ce11f8be371670680fbd12a64a9e94b7d57cfafefda8cfd",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 增量调整 · 1个指标",
+    "通过标准": "应启用时间调整方式、参数参考基准",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u589e\\u91cf\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "7a522181d9755743d225cd73a3d6f53fbbc1e10c3c5eefde7573ec640837f576",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 相对比例调整 · 1个指标",
+    "通过标准": "应启用参数参考基准",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u76f8\\u5bf9\\u6bd4\\u4f8b\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "d1c7a147939683671f0acc60a326637cccc9d8317273454683e968d79ea32c8e",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 相对比例调整 · 1个指标",
+    "通过标准": "应启用时间调整方式、参数参考基准",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u76f8\\u5bf9\\u6bd4\\u4f8b\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "3b4d16fce4e8574b29ba48a3ce3f1e05b4195ad7be2011fccb2137c3e7100be2",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 档位调整 · 1个指标",
+    "通过标准": "应启用参数参考基准",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u6863\\u4f4d\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "a168869fca51452990ef20a57ac53d9192e7ad8bb991adff9a38ad074a69d88a",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 档位调整 · 1个指标",
+    "通过标准": "应启用时间调整方式、参数参考基准",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[1-\\u6863\\u4f4d\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "af05e0893a996fcabae5ad2f77920d896fe03bab10f0dcca76473b61d589d010",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 未指定 · 2个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u672a\\u6307\\u5b9a-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "852c8d72f871ecb6dddb9002f895f555852f2649eb9693a674ae59110ae3aa31",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 未指定 · 2个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u672a\\u6307\\u5b9a-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "9f87e4916fbc5a625e2e34ecd3fa84cbcd43da8d6c5f61c47350e3fab2add228",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 绝对赋值 · 2个指标",
+    "通过标准": "应启用多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u7edd\\u5bf9\\u8d4b\\u503c-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "a6d24fdc4f495680a8579fe944ad2dcac7ddc8ddd47c0e07f80feca2cc19d964",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 绝对赋值 · 2个指标",
+    "通过标准": "应启用时间调整方式、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u7edd\\u5bf9\\u8d4b\\u503c-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "3eb6b0d64264610091d709f1f3ca536c6e631dd5f9d390e12062a8c0e9dd1933",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 增量调整 · 2个指标",
+    "通过标准": "应启用参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u589e\\u91cf\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "d4854f3c860c76fb8a3531ccaab575bf36b0797dc21c14147b16437b9eb8e636",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 增量调整 · 2个指标",
+    "通过标准": "应启用时间调整方式、参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u589e\\u91cf\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "89a26173db87665d73fb34f2ae43abc116146be489b3578d73977484d09d2f05",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 相对比例调整 · 2个指标",
+    "通过标准": "应启用参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u76f8\\u5bf9\\u6bd4\\u4f8b\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "6f1a1fff483b165475ad9489bb6be24e23ed6c4af976488cf0b0bfcb6a410b74",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 相对比例调整 · 2个指标",
+    "通过标准": "应启用时间调整方式、参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u76f8\\u5bf9\\u6bd4\\u4f8b\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "f2e7a71c5bcd0cee5c797b3cab2d27d3032bb52cf3229e81b009c0287d0c423c",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 档位调整 · 2个指标",
+    "通过标准": "应启用参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u6863\\u4f4d\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "faeabcb8b6143133e4420542b23d97041caf93a9572428c2a283e46657e4fbf5",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 档位调整 · 2个指标",
+    "通过标准": "应启用时间调整方式、参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[2-\\u6863\\u4f4d\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "e04665581398ece60f2c3d33c3674da29377c06b498d1939a8c7fed462364413",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 未指定 · 5个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u672a\\u6307\\u5b9a-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "34dafe98b46234adf1f3c1ad3e72ac14d51171222ac108d553d42a7690a5a75c",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 未指定 · 5个指标",
+    "通过标准": "拒绝指标数量冲突",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u672a\\u6307\\u5b9a-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "c47f5701a91c83e2d0a84cf4dd9c2f3b4afc842f95bc18352b17229f3ed817ea",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 绝对赋值 · 5个指标",
+    "通过标准": "应启用多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u7edd\\u5bf9\\u8d4b\\u503c-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "72f983035fb43d9aff867d79bafdace25effc354c7d0ad3f6f7aab1c3ee3bf67",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 绝对赋值 · 5个指标",
+    "通过标准": "应启用时间调整方式、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u7edd\\u5bf9\\u8d4b\\u503c-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "9b35c752fa6c65feaa5a72414ac6f84272622cdeb953726e00fb0bdb5ca80ba2",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 增量调整 · 5个指标",
+    "通过标准": "应启用参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u589e\\u91cf\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "f023755abbf6e3adca6d207908244d4c7b3e3a392d3c493eed49befd236984d5",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 增量调整 · 5个指标",
+    "通过标准": "应启用时间调整方式、参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u589e\\u91cf\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "f5913109559b6869666691d2504ff5cafef7c737594dc51359377e66a18a5d5c",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 相对比例调整 · 5个指标",
+    "通过标准": "应启用参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u76f8\\u5bf9\\u6bd4\\u4f8b\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "c4a4977b6b37c704e0ffd849412d59af018b7dcf23529eb6d37ac3810a5596db",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 相对比例调整 · 5个指标",
+    "通过标准": "应启用时间调整方式、参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u76f8\\u5bf9\\u6bd4\\u4f8b\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "c73ed4a6084adf012867f8dd7dad24b0a5ffd20476ee1c129919d586510b7558",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "直接指定 · 档位调整 · 5个指标",
+    "通过标准": "应启用参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u6863\\u4f4d\\u8c03\\u6574-\\u76f4\\u63a5\\u6307\\u5b9a]",
+    "输入摘要": "9eb83d38247aa00be02f4471688a95dd9660a6b35befe53dea17d88b1b479472",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "字段激活",
+    "条件": "相对调整 · 档位调整 · 5个指标",
+    "通过标准": "应启用时间调整方式、参数参考基准、多指标关系",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_gates[5-\\u6863\\u4f4d\\u8c03\\u6574-\\u76f8\\u5bf9\\u8c03\\u6574]",
+    "输入摘要": "8e987714011ff4ae1c84358c1630b7c982c468b86249553d6905be4d4a3eb543",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "绑定分组",
+    "条件": "参数相等、共享、部分共享与冲突",
+    "通过标准": "相等不自动共享，按组推导，组内冲突拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_share[\\u53c2\\u6570]",
+    "输入摘要": "84b1e697033d25f21f62add9d9df2506fef781966a23896c2e57f52697b6eed0",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "绑定分组",
+    "条件": "时间相等、共享、部分共享与冲突",
+    "通过标准": "相等不自动共享，按组推导，组内冲突拒绝",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_share[\\u65f6\\u95f4]",
+    "输入摘要": "f984d3b63d7e64be32a8e5a0f74512f6d97cc1a5387637a7b8c9a134e767dbe8",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "非法任务输入",
+    "条件": "空任务列表",
+    "通过标准": "路由器必须抛出输入错误",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_malformed[bad0]",
+    "输入摘要": "9fe264873cd0627b43c55c0a218013bcfeec27dd4e823ab103792624ed761d78",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "非法任务输入",
+    "条件": "未知大场景",
+    "通过标准": "路由器必须抛出输入错误",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_malformed[bad1]",
+    "输入摘要": "9fb796a5d6c313c011b8801f189fdc57f3263878468d255e7423f385ab43a273",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "非法任务输入",
+    "条件": "应用为空",
+    "通过标准": "路由器必须抛出输入错误",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_malformed[bad2]",
+    "输入摘要": "a88dabbee98f2bfac86279c9a773ca4be1287268b0f98dd2025e5357b151b865",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "非法任务输入",
+    "条件": "参数组为空",
+    "通过标准": "路由器必须抛出输入错误",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_malformed[bad3]",
+    "输入摘要": "4f16230d16d89480b0f70ad3b32d9cfe871296ca0eb1836dda111d6f8f5a9aa5",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "非法任务输入",
+    "条件": "未激活时间调整方式却赋值",
+    "通过标准": "路由器必须抛出输入错误",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_malformed[bad4]",
+    "输入摘要": "c04adc90a01ae28e790164cee321ab6f2f3cc7166ce09316754fd95e8ae9ff5e",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "非法任务输入",
+    "条件": "未激活参数基准却赋值",
+    "通过标准": "路由器必须抛出输入错误",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_malformed[bad5]",
+    "输入摘要": "f206c8a19b6e3fdf06abd3441a4cabc7a092ac4fc7d8cd177130d16cfee7da55",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "相对时间隔离",
+    "条件": "第一项直接指定，第二项相对调整",
+    "通过标准": "仅第二项启用基准与调整方式，修改副本不影响第一项",
+    "定位": "tests/L3_combination/test_scene_routes.py::test_relative_time_is_local",
+    "输入摘要": "",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "因子树结构审核",
+    "检查项": "静态树投影",
+    "条件": "排除初态后的四维规划树",
+    "通过标准": "各维度可选要素数依次为4、4、2、5，24种局部组合完整",
+    "定位": "tests/L3_combination/test_static_space.py::test_static_factors_and_live_cases",
+    "输入摘要": "",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "局部组合边界",
+    "条件": "展开432种局部组合",
+    "通过标准": "组合唯一，不可行项记录原因，可行项的周期、跨度和选题可追溯",
+    "定位": "tests/L3_combination/test_static_space.py::test_expanded_cases_and_boundary",
+    "输入摘要": "",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "逐轮表达隔离",
+    "条件": "主支线分别改变交互和表达",
+    "通过标准": "各轮独立，记忆真值不变，拒绝纯单据附加交互",
+    "定位": "tests/L3_combination/test_static_space.py::test_session_scopes_and_turn_independence",
+    "输入摘要": "",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "基准节点一致性",
+    "条件": "递归筛选有效因子",
+    "通过标准": "147 路径与三类计数一致",
+    "定位": "tests/L3_combination/test_sampling_scheduler.py::test_baseline_inventory",
+    "输入摘要": "",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "多选数量限制",
+    "条件": "普通与专项调度",
+    "通过标准": "16 项上下限合法且拒绝超限",
+    "定位": "tests/L3_combination/test_sampling_scheduler.py::test_multi_limits",
+    "输入摘要": "",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "非基准变化计数",
+    "条件": "父子条件与集合取值",
+    "通过标准": "排除未激活、平权及派生字段",
+    "定位": "tests/L3_combination/test_sampling_scheduler.py::test_conditional_k",
+    "输入摘要": "",
+    "层级": "L3_combination"
+  },
+  {
+    "阶段": "递归路由与组合",
+    "检查项": "增量前缀覆盖",
+    "条件": "固定种子调度与随机对照",
+    "通过标准": "逐桶均衡、去重、确定性复跑与覆盖改善",
+    "定位": "tests/L3_combination/test_sampling_scheduler.py::test_pilot_prefixes",
+    "输入摘要": "",
+    "层级": "L3_combination"
+  }
+]

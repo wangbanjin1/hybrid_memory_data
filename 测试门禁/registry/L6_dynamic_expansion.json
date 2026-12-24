@@ -1,0 +1,218 @@
+[
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "历史预算核算",
+    "条件": "共享证据与预算不足",
+    "通过标准": "实排与计划均为11个事件，独立请求3项、依赖请求2项，超预算不排历史",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_evidence.py::test_costs_and_counts",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "无请求的记忆核查",
+    "条件": "关闭评测请求",
+    "通过标准": "保留7次状态核查，未生成请求",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_evidence.py::test_no_requests_still_checks_history",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "自然月跨月末",
+    "条件": "月末重复办理",
+    "通过标准": "相邻间隔29、31、30天，命中周期但未命中高频",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_evidence.py::test_natural_month_end",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "经验复用",
+    "条件": "比较缺少反馈与有可验证反馈的历史",
+    "通过标准": "缺证时不生成跨会话请求，有证时按历史重建预热或时间窗",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_evidence.py::test_experience_only_uses_observed_feedback",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "回放防篡改",
+    "条件": "逐项修改已验证记录",
+    "通过标准": "每种篡改均须被反向校验拦截",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_evidence.py::test_replay_tampering",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量去重",
+    "条件": "再次预约已用组合",
+    "通过标准": "报告缺额1且不重复占用",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_evidence.py::test_incremental_review",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "场景冲突",
+    "条件": "主支线同应用及空白历史冲突",
+    "通过标准": "两次规划均未通过",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_evidence.py::test_scene_constraints",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "初态隔离",
+    "条件": "空记忆起步并尝试注入初始信息",
+    "通过标准": "初态为空，候选无初态条件，注入被检出",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_evidence.py::test_start_is_not_a_feature_and_cannot_leak",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "场馆指代",
+    "条件": "匹配、篡改和缺失场馆证据",
+    "通过标准": "匹配时入选，篡改被拒，缺证时无跨会话请求",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_evidence.py::test_venue_reference_needs_matching_evidence",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "五阶段联调",
+    "条件": "默认主支线规划",
+    "通过标准": "自动匹配与周期排布、统一门槛及反向验证符合断言",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_planner.py::test_flagship_5stage_auto_matching_cadence_and_unified_thresholds",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "不可行周期",
+    "条件": "一天内规划按月重复",
+    "通过标准": "预检拒绝不可行规划",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_planner.py::test_infeasible_1day_monthly_cycle_strictly_rejected",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "反向校验负例",
+    "条件": "信息呈现错配、空基线、单业务冒充多业务",
+    "通过标准": "逐项拒绝篡改记录",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_planner.py::test_backvalidation_catches_p3_mismatch_empty_baseline_and_single_biz",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "冷启动",
+    "条件": "没有历史事件",
+    "通过标准": "跳过历史排布并匹配冷启动任务",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_planner.py::test_zero_history_skips_history_and_matches_cold_start",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "归档兼容",
+    "条件": "读取既有分层轨迹",
+    "通过标准": "不改写旧记录也能通过反向校验",
+    "定位": "tests/L6_dynamic_expansion/test_hierarchical_planner.py::test_flagship_trace_artifact_passes_backvalidation",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "分层规划确定性与追踪产物",
+    "条件": "重复运行分层规划追踪",
+    "通过标准": "两次规划输出确定一致",
+    "定位": "tests/L6_dynamic_expansion/test_end_to_end_planning.py::test_determinism_and_trace_artifact",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "无上游探测仍支持历史更新",
+    "条件": "仅靠历史事件支撑偏好更新",
+    "通过标准": "历史更新路径有效闭合",
+    "定位": "tests/L6_dynamic_expansion/test_end_to_end_planning.py::test_history_can_support_update_without_an_upstream_test",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "因子树结构审核",
+    "检查项": "任务树与关系合法性",
+    "条件": "校验端到端任务树父子与关系",
+    "通过标准": "任务树结构与业务关系均合法",
+    "定位": "tests/L6_dynamic_expansion/test_end_to_end_planning.py::test_task_tree_and_relations_valid",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "统一匹配器与配对选择",
+    "条件": "校验正负配对任务筛选逻辑",
+    "通过标准": "匹配结果与配对选择契约一致",
+    "定位": "tests/L6_dynamic_expansion/test_end_to_end_planning.py::test_unified_matcher_and_paired_selection",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "记忆更新独立预期验证",
+    "条件": "手工独立预期对照8步事件演进",
+    "通过标准": "冷启动、绑定合并、噪声零副作用、高频跃迁与TTL过期逐字段吻合",
+    "定位": "tests/L6_dynamic_expansion/test_independent_expectations.py::test_independent_expected_memory_updates",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "数据驱动隐式迁移",
+    "条件": "连续4次切换同作用域新应用",
+    "通过标准": "新偏好生效且旧偏好进入superseded",
+    "定位": "tests/L6_dynamic_expansion/test_memory_state_machine.py::test_data_driven_implicit_migration_without_hint_flag",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "频次档位分类",
+    "条件": "0/1/2/4次出现频次分档",
+    "通过标准": "准确映射冷启动、弱确认与高频快路径",
+    "定位": "tests/L6_dynamic_expansion/test_memory_state_machine.py::test_frequency_band_classification",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "TTL过期与噪声不变性",
+    "条件": "注入咨询与短单噪声并跨越过期时间",
+    "通过标准": "噪声零副作用，过期偏好移入expired",
+    "定位": "tests/L6_dynamic_expansion/test_memory_state_machine.py::test_ttl_expiry_and_noise_invariance",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "记忆不变量重复键拦截",
+    "条件": "注入分裂重复键对比干净快照",
+    "通过标准": "重复键报MEM_SPLIT_DUPLICATE_KEY，干净快照0错",
+    "定位": "tests/L6_dynamic_expansion/test_memory_state_machine.py::test_validate_memory_invariants_catches_duplicates_and_passes_clean",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "对话绑定前零场所泄露与合并",
+    "条件": "纯单据先到后对话绑定小区场所",
+    "通过标准": "绑定前仅保留cell作用域，绑定后无重复合并",
+    "定位": "tests/L6_dynamic_expansion/test_memory_state_machine.py::test_zero_venue_leakage_before_dialogue_binding",
+    "输入摘要": "",
+    "层级": "L6_dynamic_expansion"
+  }
+]

@@ -151,6 +151,7 @@ pre{background:var(--tint);padding:14px;border-radius:6px;white-space:pre-wrap;o
 .session{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--edge);font-size:13px}
 .session b{width:100%}.session button{color:var(--red)}
 .session select{font:inherit;background:white;border:1px solid #cad2db;border-radius:5px;padding:5px}
+.flow-svg{width:100%;max-width:960px;height:auto;display:block;margin:10px auto 4px;border:1px solid var(--edge);border-radius:8px;background:#fff}
 </style>
 <header><div class="wrap bar"><div class="title"><h1>评测集建模</h1><span class="brand muted">核心网联接 Agent</span></div>
 <div class="tools"><button id="combo">静态建模</button><button id="home">动态建模</button></div></div></header>
@@ -267,7 +268,7 @@ function eventPage(e){
  return title('#'+e.seq+'　'+e.time_label+' · '+e.event_type,e.target_biz+'　/　'+e.channel)+note(e.summary)+
  h('记忆变化 · '+t.action)+dl({'自主选择次数':(prev?.累计自主次数??0)+' → '+after.累计自主次数,'有效基线':(prev?.有效基线||'空')+' → '+after.有效基线,'临时覆盖':(prev?.临时覆盖||'无')+' → '+after.临时覆盖})+
  (used.length?h('关联检查与请求')+taskList(used):'')+
- (e.is_checkpoint?'':h('业务场景')+scene(e.business_scene)+(e.interaction?interaction(e.interaction):note('仅网元单据，不构造对话和意图表达。')))+
+ (e.is_checkpoint?'':h('场景任务')+scene(e.business_scene)+(e.interaction?interaction(e.interaction):note('仅网元单据，不构造对话和意图表达。')))+
  h('该时点的全部记忆')+snapshot(t.snapshot)+more('查看原始记录',json(e))
 }
 function taskPage(r){
@@ -286,7 +287,7 @@ function add(id,parent,name,render,{prefix='',count='',role='',type='',open=fals
  nodes.set(id,item);if(parent)nodes.get(parent).children.push(item);if(open)openSet.add(id);return item
 }
 function children(id,r){
- if(r.business_scene&&!r.is_checkpoint)add(id+'biz',id,'业务场景',()=>title('业务场景',r.business_scene.业务对象.目标业务)+scene(r.business_scene));
+ if(r.business_scene&&!r.is_checkpoint)add(id+'biz',id,'场景任务',()=>title('场景任务',r.business_scene.业务对象.目标业务)+scene(r.business_scene));
  const a=r.interaction;
  if(a){
   add(id+'talk',id,'交互过程',()=>title('交互过程',a.交互模式)+interaction(a),{count:a.交互轮数});
@@ -299,7 +300,7 @@ function children(id,r){
   })
  }
 }
-const axes=['故事线','业务场景','交互过程','意图表达'];
+const axes=['故事线','场景任务','交互过程','意图表达'];
 
 const scopes=['每个用户的历史整体','每个业务事件或请求','每次会话','每轮用户发言'];
 const domain=(cases[0]?.values||[]).map((_,i)=>[...new Set(cases.map(x=>x.values[i]))]);
@@ -332,7 +333,7 @@ function factorNode(d,id,parent,level=0){
 }
 const labels=['有效重复次数','主线应用','主线请求模式','信息呈现','偏好变化','重复间隔','支线应用'];
 const groups=[[5,0,4],[1,6],[2],[3]];
-const editable={'故事线/事件关系/周期粒度/固定周期/重复间隔':5,'故事线/事件关系/有效重复次数':0,'故事线/状态演进/偏好变化方式':4,'业务场景/业务对象/目标应用':1,'交互过程/单轮交互行为':2,'意图表达/信息呈现':3};
+const editable={'故事线/事件关系/周期粒度/固定周期/重复间隔':5,'故事线/事件关系/有效重复次数':0,'故事线/状态演进/偏好变化方式':4,'场景任务/业务与应用/意图生成体验保障/目标应用':1,'交互过程/单轮交互行为':2,'意图表达/信息呈现':3};
 function controls(){
  return groups.map((list,i)=>'<div class="groupbox"><b>'+axes[i]+'</b>'+list.map(j=>'<div class="setting" id="setting'+j+'"><span>'+labels[j]+'</span><div class="dates">'+domain[j].map((x,k)=>'<button data-pick="'+j+'" data-value="'+k+'" aria-pressed="'+(x===example.values[j])+'">'+esc(x)+'</button>').join('')+'</div></div>').join('')+'</div>').join('')+
  '<small>干扰线固定为游戏短单。历史窗口 '+(example.values[5]==='月'?180:35)+' 天，初始记忆为空。请求模式仅作用于本次观察的主线请求。</small>'
@@ -367,9 +368,103 @@ function switchPlan(c){
  rebuild();
  select('static',false)
 }
+const buildFlowHtml=`<svg class="flow-svg" viewBox="0 0 920 850" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="静态到动态分层构建流程图">
+<defs>
+ <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#596678"/></marker>
+ <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#b01b27"/></marker>
+</defs>
+<style>
+ .bx{fill:#fff;stroke:#c4cdd8;stroke-width:1.4}
+ .bxR{fill:#fff5f5;stroke:#b01b27;stroke-width:1.7}
+ .dm{fill:#fff5f5;stroke:#b01b27;stroke-width:1.6}
+ .lp{fill:#f8fafc;stroke:#8fa4ba;stroke-width:1.4;stroke-dasharray:6 4}
+ .lpR{fill:#fff9f9;stroke:#b01b27;stroke-width:1.5;stroke-dasharray:6 4}
+ .t{font:13px "Segoe UI","Microsoft YaHei",sans-serif;fill:#19212b;text-anchor:middle}
+ .tb{font:600 13.5px "Segoe UI","Microsoft YaHei",sans-serif;fill:#19212b;text-anchor:middle}
+ .tr{font:600 13px "Segoe UI","Microsoft YaHei",sans-serif;fill:#b01b27;text-anchor:middle}
+ .ts{font:12px "Segoe UI","Microsoft YaHei",sans-serif;fill:#596678;text-anchor:middle}
+ .tsR{font:600 12px "Segoe UI","Microsoft YaHei",sans-serif;fill:#b01b27;text-anchor:middle}
+ .ln{fill:none;stroke:#596678;stroke-width:1.4;marker-end:url(#arr)}
+ .lnR{fill:none;stroke:#b01b27;stroke-width:1.5;marker-end:url(#arrR)}
+</style>
+<!-- 1. 静态采样与指纹查重 -->
+<rect class="bxR" x="250" y="18" width="420" height="44" rx="8"/>
+<text class="tr" x="460" y="38">按覆盖缺口采样静态四维组合 · 生成结构指纹</text>
+<text class="ts" x="460" y="54">指纹已在账本且非变异模式 → 跳过重采</text>
+<path class="ln" d="M460,62 L460,84"/>
+
+<!-- 2. 阶段1 故事线骨架 -->
+<rect class="bx" x="220" y="84" width="480" height="46" rx="8"/>
+<text class="tb" x="460" y="104">阶段 1：故事线骨架（全局 1 次 · 初始记忆固定为空）</text>
+<text class="ts" x="460" y="121">定历史范围 / 跨度 / 主·支·干扰线结构 / 周期粒度 / 演进轨迹</text>
+<path class="ln" d="M460,130 L460,150"/>
+
+<!-- 判断1：最低构建约束 -->
+<polygon class="dm" points="460,150 585,180 460,210 335,180"/>
+<text class="tr" x="460" y="184">满足跨度与重复最低约束？</text>
+<path class="lnR" d="M335,180 L70,180 L70,40 L250,40"/>
+<text class="tsR" x="195" y="173">否：直接拒绝，绝不静默放宽</text>
+<path class="ln" d="M460,210 L460,232"/>
+<text class="ts" x="476" y="225">是</text>
+
+<!-- 判断2：历史范围是否为空 -->
+<polygon class="dm" points="460,232 565,260 460,288 355,260"/>
+<text class="tr" x="460" y="264">历史范围 = 空白？</text>
+<path class="lnR" d="M565,260 L850,260 L850,602 L726,602"/>
+<text class="tsR" x="715" y="252">是：记忆置空，直跳阶段 5</text>
+<path class="ln" d="M460,288 L460,310"/>
+<text class="ts" x="498" y="303">否（已有历史）</text>
+
+<!-- 3. 阶段2 业务线循环 -->
+<rect class="lp" x="155" y="310" width="610" height="58" rx="8"/>
+<text class="tb" x="460" y="332">阶段 2 · 循环：遍历主线 / 支线 / 干扰线</text>
+<text class="ts" x="460" y="352">各业务线独立绑定场景任务（大场景 / 应用 / 用途 / 参数）· 校验白名单与跨事件关系</text>
+<path class="ln" d="M460,368 L460,390"/>
+
+<!-- 4. 阶段3 任务匹配与组合 -->
+<rect class="bxR" x="155" y="390" width="610" height="54" rx="8"/>
+<text class="tr" x="460" y="411">阶段 3：评测任务匹配、同请求多任务组合与选取</text>
+<text class="ts" x="460" y="431">任务映射表 + 容量上限 + 同历史复用 + 互斥约束 + 覆盖缺口（无可行任务则回退重采）</text>
+<path class="ln" d="M460,444 L460,466"/>
+
+<!-- 5. 阶段4 历史事件循环（含自然语言对话意图表达高亮） -->
+<rect class="lpR" x="115" y="466" width="690" height="114" rx="8"/>
+<text class="tr" x="460" y="486">阶段 4 · 循环：按时间顺序遍历历史事件 1..N（周期保真 + 穿插变更/异常/干扰）</text>
+<rect class="bx" x="135" y="497" width="285" height="46" rx="6"/>
+<text class="tb" x="277" y="516">① 仅网元单据事件</text>
+<text class="ts" x="277" y="534">只生单据与运行结果（无交互、无表达）</text>
+<rect class="bxR" x="440" y="497" width="345" height="46" rx="6"/>
+<text class="tr" x="612" y="516">② 含自然语言对话 / 半结构化表单事件</text>
+<text class="tsR" x="612" y="534">内循环（轮次 1..T）：单轮交互 → 五槽位意图表达与形态</text>
+<text class="ts" x="460" y="566">确定性推演事件后标准记忆状态 · 关键节点直接产出【记忆形成与更新检查样本】</text>
+<path class="ln" d="M460,580 L460,602"/>
+
+<!-- 6. 阶段5 评测请求循环 -->
+<rect class="lpR" x="155" y="602" width="570" height="84" rx="8"/>
+<text class="tr" x="460" y="622">阶段 5 · 循环：构建评测请求 1..M（共享同一历史底座）</text>
+<text class="t" x="460" y="643">按记忆需求形态分四路：无需记忆 ｜ 单类记忆 ｜ 多类记忆协同（缺一不可） ｜ 多类均衡配比</text>
+<text class="tsR" x="460" y="665">内循环（轮次 1..T）取交互与五槽位表达 → 反向校验全部必要条件（不满足拦截修正）</text>
+<path class="ln" d="M460,686 L460,708"/>
+
+<!-- 判断3：三道质检 -->
+<polygon class="dm" points="460,708 610,740 460,772 310,740"/>
+<text class="tr" x="460" y="738">三道质检全部通过？</text>
+<text class="ts" x="460" y="754">规则隔离 / 语义一致 / 多样性去重</text>
+<path class="lnR" d="M310,740 L45,740 L45,40 L250,40"/>
+<text class="tsR" x="175" y="732">否：记归因丢弃并重采</text>
+<path class="ln" d="M460,772 L460,794"/>
+<text class="ts" x="476" y="787">是</text>
+
+<!-- 7. 落盘与闭环 -->
+<rect class="bx" x="200" y="794" width="520" height="42" rx="8"/>
+<text class="tb" x="460" y="814">落盘评测集（无真值输入 + 标准答案与检索分级真值）</text>
+<text class="ts" x="460" y="829">更新因子组合账本与覆盖缺口 → 未达目标题量继续下一轮采样</text>
+</svg>`;
 function comboView(){
- return title('选择样本条件','先定故事线，再为主支线分别选业务。进入动态样本后，可逐次调整历史会话与每轮表达。')+
- controls()+'<div>'+(example.valid?link('root','展开动态样本 →','go'):candidates())+
+ return title('选择样本条件','先定故事线骨架，再按层级逐层展开业务线、评测任务、历史事件与评测请求。')+
+ note('静态建模定义四维可选空间；动态构建并非四维一次平铺，而是按作用域逐层展开：故事线（全局 1 次）→ 各业务线场景任务（按线）→ 评测任务匹配与选取 → 历史事件排布（仅单据无交互，含自然语言对话/表单逐轮取交互与五槽位表达）与记忆推演 → 评测请求构建与三道质检。')+
+ more('查看静态到动态的构建框图与作用域',dl({'故事线':'整个用户（全局 1 次，先搭骨架）','场景任务':'每条历史业务线各 1 次 + 每条评测请求各 1 次','交互过程':'每次含对话或表单的历史事件/评测请求各 1 次（纯单据 0 次）','意图表达':'历史会话与评测请求内每轮用户发言各 1 次（纯单据 0 次）'})+buildFlowHtml)+
+ more('场景任务的范围','业务与应用、时间、任务/工具参数、业务约束共同描述每个任务。当前仅生成意图生成体验保障样本。算网助端(toC)、端网意图节能、网内意图仅供预览。目录有 10 类业务，看直播单列为用途，沿用视频指标。动态样本展示选定的体验参数，不代表完整开通参数。')+controls()+'<div>'+(example.valid?link('root','展开动态样本 →','go'):candidates())+
  '　<button data-reset>恢复默认</button></div>'+
  '<p class="legend">浏览器按所选条件读取预先计算的 432 组结果。变更条件会重置历史会话。</p>'
 }
@@ -379,7 +474,7 @@ function binding(r){
  const ref=example?.slot===r.slot_no?example:null;
  return title('请求 '+r.request_no+' · 四维组合',r.task_title)+(ref?'<button class="entry" data-replay="'+cases.indexOf(ref)+'">返回静态建模</button>':'')+
  h('故事线')+(t?entry(t.track_id,t.role,t.business_scene.业务对象.目标业务,t.repeats+' 次 · '+t.period):note('该请求不绑定历史业务线。'))+
- h('业务场景')+scene(r.business_scene)+h('交互过程')+dl({'交互轮数':r.interaction.交互轮数,'交互模式':r.interaction.交互模式,'逐轮行为':r.interaction.轮次明细.map(t=>t.单轮交互行为).join(' → ')})+
+ h('场景任务')+scene(r.business_scene)+h('交互过程')+dl({'交互轮数':r.interaction.交互轮数,'交互模式':r.interaction.交互模式,'逐轮行为':r.interaction.轮次明细.map(t=>t.单轮交互行为).join(' → ')})+
  h('意图表达')+r.interaction.轮次明细.map(turn).join('')+
  h('任务选取')+dl({'可选任务':sel.slot_matches.find(x=>x.slot_no===r.slot_no).feasible_ids.map(taskName).join('、'),'入选任务':r.task_title})+
  entry(qid(r),'追踪','查看实际请求与历史证据','动态样本')+more('查看请求匹配使用的全部字段',dl(f))

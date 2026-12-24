@@ -1,0 +1,227 @@
+[
+  {
+    "阶段": "审查结果对比",
+    "检查项": "规则与盲审比对",
+    "条件": "规则通过 · 模拟证据充分",
+    "通过标准": "仅调用主审，不泄漏原判且原判不变",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_blind[True-True]",
+    "输入摘要": "8d213873707000b6a42e6aa5cdf89f96d74ea7c4d34cca07156c7843131210dd",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "规则与盲审比对",
+    "条件": "规则通过 · 模拟证据不足",
+    "通过标准": "分歧转不同模型复核，不泄漏原判且原判不变",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_blind[True-False]",
+    "输入摘要": "bcd9e46a9a0142967b7f797fd2f9bbc44e80bed80260b2b927537c254292b4ed",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "规则与盲审比对",
+    "条件": "规则拒绝 · 模拟证据充分",
+    "通过标准": "分歧转不同模型复核，不泄漏原判且原判不变",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_blind[False-True]",
+    "输入摘要": "a1b0e091655ff1c3e5e78cf4e31141d5ba522ed002ac51199cf85f43c339e1bc",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "规则与盲审比对",
+    "条件": "规则拒绝 · 模拟证据不足",
+    "通过标准": "仅调用主审，不泄漏原判且原判不变",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_blind[False-False]",
+    "输入摘要": "eb89bf217570aaddeab0d7bdc001b4b31f3cc53d347198c1f78065580bc76670",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "大模型独立语义审查",
+    "检查项": "异常响应处理",
+    "条件": "空对象",
+    "通过标准": "标记审核失败并转人工复核",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_no_silent_pass[bad0]",
+    "输入摘要": "816b56a7841681cde7a87a33e6e95f2fd66963b12ecf04ca858304aa4f3040c5",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "大模型独立语义审查",
+    "检查项": "异常响应处理",
+    "条件": "无响应",
+    "通过标准": "标记审核失败并转人工复核",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_no_silent_pass[None]",
+    "输入摘要": "533ede3ff1cdd04c2e2c9b0544045ccd2bcc67462407e01576ab8952e8ed1a17",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "大模型独立语义审查",
+    "检查项": "异常响应处理",
+    "条件": "内容为列表",
+    "通过标准": "标记审核失败并转人工复核",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_no_silent_pass[bad2]",
+    "输入摘要": "af760b331dedfeb41ebfffda4e35751398f8862ddd54cd43904918b5343b20f6",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "大模型独立语义审查",
+    "检查项": "异常响应处理",
+    "条件": "判断字段类型错误",
+    "通过标准": "标记审核失败并转人工复核",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_no_silent_pass[bad3]",
+    "输入摘要": "141751f2be0165e47ed913e191ec622e86cef22eba41a4c13280a7efeb3c5925",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "大模型独立语义审查",
+    "检查项": "异常响应处理",
+    "条件": "请求超时",
+    "通过标准": "标记审核失败并转人工复核",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_no_silent_pass[bad4]",
+    "输入摘要": "958c69804aded4a964582157ba59f4598e2f70b1e0a5797ec8925f9fe63c0f9b",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "大模型独立语义审查",
+    "检查项": "盲审隔离",
+    "条件": "混入编号、答案与原判，并指定同一复核模型",
+    "通过标准": "提示不泄漏额外信息，拒绝同模型复核",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_no_model_leakage",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "矛盾结论",
+    "条件": "模拟场景不合理但证据充分",
+    "通过标准": "进入复核，保留原拒绝结果",
+    "定位": "tests/L7_sample_semantics/test_differential_review.py::test_conflicting_review_does_not_release",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "端到端回放",
+    "条件": "三条试点记录重复执行",
+    "通过标准": "摘要一致、双视图隔离，规则、语义和多样性检查通过，重复写入被拦截",
+    "定位": "tests/L7_sample_semantics/test_hierarchical_adapter.py::test_pilot_end_to_end_replay_isolation_and_three_qc",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "单据格式与业务包",
+    "条件": "标准八字段、缺失、多余、空值及业务包切换",
+    "通过标准": "正确单据通过，异常单据被识别，切换业务包后应用符合配置",
+    "定位": "tests/L7_sample_semantics/test_hierarchical_adapter.py::test_3gpp_opt1_8field_qc_and_pluggable_domain_pack",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "质检负例",
+    "条件": "注入单据、对话、噪声、泄漏和重复问题",
+    "通过标准": "对应质检项必须识别异常",
+    "定位": "tests/L7_sample_semantics/test_hierarchical_adapter.py::test_negative_qc_catches_ticket_dialogue_noise_leak_and_duplicate_combo",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "端到端临时生成与分区视图隔离",
+    "条件": "临时目录跑minimal_20并核验三分区与禁用真值键",
+    "通过标准": "三分区严格互斥、Agent零真值泄露、注入真值键被拦截",
+    "定位": "tests/L7_sample_semantics/test_e2e_isolation_and_negatives.py::test_e2e_generation_and_export_split_isolation",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "业务错配负例拦截",
+    "条件": "晚间娱乐错配、语音配分辨率、应用错配子业务、未知能力域",
+    "通过标准": "四类业务错配负例全部被拦截",
+    "定位": "tests/L7_sample_semantics/test_e2e_isolation_and_negatives.py::test_negative_business_mismatches",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "空值负例拦截",
+    "条件": "空对话轮次、3GPP空白字段、空场景/空应用标识",
+    "通过标准": "四类空值负例全部被校验器真实拦截",
+    "定位": "tests/L7_sample_semantics/test_e2e_isolation_and_negatives.py::test_negative_null_and_empty_inputs",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "时序负例拦截",
+    "条件": "事件时间倒流、同应用单据重叠、1天排月周期",
+    "通过标准": "三类时序负例全部被确定性检查拦截",
+    "定位": "tests/L7_sample_semantics/test_e2e_isolation_and_negatives.py::test_negative_temporal_violations",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "类型负例拦截",
+    "条件": "非布尔盲审字段、非对象3GPP、浮点上下限、越界比例",
+    "通过标准": "四类类型负例全部被对应校验器拦截",
+    "定位": "tests/L7_sample_semantics/test_e2e_isolation_and_negatives.py::test_negative_type_errors",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "minimal_20端到端干跑",
+    "条件": "临时目录执行20用户全流水线干跑",
+    "通过标准": "零确定性错误、零隔离错误、覆盖21种模式",
+    "定位": "tests/L7_sample_semantics/test_pipeline_e2e.py::test_minimal_20_dry_run_end_to_end",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "流水线代码禁print规范",
+    "条件": "扫描src/pipeline源码",
+    "通过标准": "零print调用",
+    "定位": "tests/L7_sample_semantics/test_pipeline_e2e.py::test_no_print_statements_in_pipeline_code",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "Git拉取与Webhook同步校验",
+    "条件": "模拟Webhook签名与同步触发",
+    "通过标准": "非法签名拦截、合法触发状态正确",
+    "定位": "tests/L7_sample_semantics/test_web_api.py::test_git_pull_and_webhook_sync",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "Web代码禁print规范",
+    "条件": "扫描src/web源码",
+    "通过标准": "零print调用",
+    "定位": "tests/L7_sample_semantics/test_web_api.py::test_no_print_statements_in_web_code",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "访客与管理员权限隔离",
+    "条件": "验证鉴权边界、缓存下载与Issue接口",
+    "通过标准": "未授权写操作被拦截，只读视图正常隔离",
+    "定位": "tests/L7_sample_semantics/test_web_api.py::test_visitor_admin_isolation_download_cache_and_github_issues",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "Web接口全生命周期",
+    "条件": "临时环境测试任务创建查询与状态流转",
+    "通过标准": "核心API状态码与响应结构正确",
+    "定位": "tests/L7_sample_semantics/test_web_api.py::test_web_api_full_lifecycle",
+    "输入摘要": "",
+    "层级": "L7_sample_semantics"
+  }
+]

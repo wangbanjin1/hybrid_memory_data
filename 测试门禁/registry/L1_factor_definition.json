@@ -1,0 +1,1037 @@
+[
+  {
+    "阶段": "因子空间建模",
+    "检查项": "维度与基本要素",
+    "条件": "故事线",
+    "通过标准": "四大维度顺序固定，子项依次为时间轴 初始状态 历史事件与证据 事件关系 状态演进",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_elements[1]",
+    "输入摘要": "2b8899f691a88c20c22fe778b5e021b39aa5c6a967e06262386c0eb25032d2a0",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "维度与基本要素",
+    "条件": "场景任务",
+    "通过标准": "四大维度顺序固定，子项依次为业务与应用 时间 任务/工具参数 业务约束",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_elements[2]",
+    "输入摘要": "b382065305da7a9d562ba3391f9873dd94b37292bf1bb1a93eb674a99e678853",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "维度与基本要素",
+    "条件": "交互过程",
+    "通过标准": "四大维度顺序固定，子项依次为交互轮数 单轮交互行为",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_elements[3]",
+    "输入摘要": "266fe7a487a2bbf5d58417e8f30d9e104189d461e35a27d79b3dace209a51469",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "维度与基本要素",
+    "条件": "意图表达",
+    "通过标准": "四大维度顺序固定，子项依次为话语铺垫 诉求主干 信息呈现 句式修饰 节奏噪声",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_elements[4]",
+    "输入摘要": "9592a69c754b72706be6c135280de1533eb643296caa68bedf127a055720e161",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "场景开放状态",
+    "条件": "意图生成体验保障",
+    "通过标准": "包含业务类型、应用、子业务及上下文",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_domain_status[1]",
+    "输入摘要": "b08f0494f36605f1ed3d500f029de9ad48df5e959074d516b0cabac23454a677",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "场景开放状态",
+    "条件": "算网助端(toC)",
+    "通过标准": "预留叶子不开放正式路由",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_domain_status[2]",
+    "输入摘要": "fde863c2c81a2eeed3ece9c76385a771eedf10ff99b5defa8e008e1d0f06c101",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "场景开放状态",
+    "条件": "端网意图节能",
+    "通过标准": "预留叶子不开放正式路由",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_domain_status[3]",
+    "输入摘要": "69c155a34093abe0cece5c59ca4ae2e9ebecc52bdbe07950cb2eb27e391e3936",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "场景开放状态",
+    "条件": "网内意图",
+    "通过标准": "预留叶子不开放正式路由",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_domain_status[4]",
+    "输入摘要": "a5f15f9f4df4b60bc7ba6f17ce9d8e8ce1aaa118b60ee07f2546a9b09650abc5",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "开直播",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[1]",
+    "输入摘要": "7579a0ab057ccef478789f698b74f70deb6b7afef44c3544da8fbaa21aa5bd2f",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "视频",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[2]",
+    "输入摘要": "2bf91a70b7c69d6f95cd02483713f1c158fa4a2ffe76b28bde087a4dd66aae19",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "短视频",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[3]",
+    "输入摘要": "f0df6677bccb518e3ead31e8151e3567966335976a2a25799efd50df7b70823f",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "云游戏",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[4]",
+    "输入摘要": "e70a57366e4d40bb0130e849ec1d600e9107763d834c4b5973bc25f57209e46f",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "会议",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[5]",
+    "输入摘要": "3689e9f7b30a20270e5a1c640775c6780fdd1d3a3d9ba6a696ec1628386fc25d",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "游戏",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[6]",
+    "输入摘要": "673c7cadffec753c164236d714450cd9aad4097b76674c45a61ca9785f42b542",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "语音通话",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[7]",
+    "输入摘要": "a739ab165d4a466f510968b307a985ea2e7b38e38afc19028acd4d9ae254e1d7",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "视频通话",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[8]",
+    "输入摘要": "c91a5aba52bd99b8d46be52f29a23b1bb9c9fffd87e36bf589e7d32c3dbd4e91",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "网页浏览",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[9]",
+    "输入摘要": "b0be6f007fe84992cad0cbb17209de7081139add17130e9d0951d30ed67a3399",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "业务指标归属",
+    "条件": "大文件传输",
+    "通过标准": "必填与可选无交集，指标均已定义，两组分别与实验路由一致",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_service_metrics[10]",
+    "输入摘要": "6305894e6b225dd463af14aaae070105b212ca5ff52f10254ca4c730e5a4e63d",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "腾讯会议 · 会议",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[1]",
+    "输入摘要": "d5e61da039e10231ac81df2ff4b6fb2af7a1128de291cb9568d7e581fba38993",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "钉钉 · 会议",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[2]",
+    "输入摘要": "f3d3a708bf7ad7a36a74c69f88f294644c7ce563b1340a206e91ae87adc5f3ec",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "优酷 · 视频",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[3]",
+    "输入摘要": "4aaa96cb6ad2113d94de63e1246d609ff4fff29ff8f3183d14d8e45b82fc91d4",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "B站 · 视频、看直播、开直播",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[4]",
+    "输入摘要": "37a5b7f7899f77f967d5a347ced99ae9668d5c8fb90b714024064b5a317f5416",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "抖音 · 开直播、看直播、短视频",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[5]",
+    "输入摘要": "1debd2d3e6495efbbda63408e68217e1641e384249ce5385964828012e93d1a4",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "虎牙直播 · 开直播",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[6]",
+    "输入摘要": "5d3d782a818dbf47ad88b94ec3c6a9eb015b8b9f1bf7c06a301f54f956405869",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "王者荣耀 · 游戏",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[7]",
+    "输入摘要": "cb748c52d2068a4561817277045fb7705f925c4953cdbcdba90b29012c11c3ab",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "三角洲行动 · 游戏",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[8]",
+    "输入摘要": "26a1ea64d852f261ad5ccbfede39d0aaa1e1341d786c0227d74b6bc89f4fe8ad",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "腾讯START云游戏 · 云游戏",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[9]",
+    "输入摘要": "733ad1eb963048767f429dca7bb22b30c5fdc17a07e22ac8ef8e88743c826ea7",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "微信 · 视频通话、语音通话",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[10]",
+    "输入摘要": "ff7fb3344eb84fb4375297561fd71858c621c3c12e77bf94355c41bfd8b2368e",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "应用与用途",
+    "条件": "百度网盘 · 大文件传输",
+    "通过标准": "业务存在，用途非空不重复，每项可定位到业务叶子并有可用指标",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_application[11]",
+    "输入摘要": "3075856a2740166878f2cb0c6393522105d0557ce6800b7be9c754ceec2a4f47",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "门槛独立调整",
+    "条件": "高频基线4次，指定周期门槛3次",
+    "通过标准": "周期门槛按指定值生效，高频基线不变",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_policy[1]",
+    "输入摘要": "87c49cbe553a3cdd63a87c3ff7f6fc8c0b8353fc27047f38c2c8822139a9cc55",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "门槛独立调整",
+    "条件": "高频基线4次，指定周期门槛4次",
+    "通过标准": "周期门槛按指定值生效，高频基线不变",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_policy[2]",
+    "输入摘要": "dbca7d466b9b302972b551e69e7f91a27ea5a8f9910f7f6446982978f9a255d3",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "门槛独立调整",
+    "条件": "高频基线4次，指定周期门槛6次",
+    "通过标准": "周期门槛按指定值生效，高频基线不变",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_policy[3]",
+    "输入摘要": "9df8a799f749eba477d3e4d378c7e0c6dc7dad3d06f85f66ffc7c481a5ab38dc",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "门槛独立调整",
+    "条件": "高频基线5次，指定周期门槛3次",
+    "通过标准": "周期门槛按指定值生效，高频基线不变",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_policy[4]",
+    "输入摘要": "e3765c118e0a3faab67f557e52341bbf2bf2d32ae9c83d02aa078c94ad7096d8",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "门槛独立调整",
+    "条件": "高频基线5次，指定周期门槛4次",
+    "通过标准": "周期门槛按指定值生效，高频基线不变",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_policy[5]",
+    "输入摘要": "03353c802acf2c5acd332a93ebcef79aa3f65cd46218232a8c56a7dfa509ccfa",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "门槛独立调整",
+    "条件": "高频基线5次，指定周期门槛6次",
+    "通过标准": "周期门槛按指定值生效，高频基线不变",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_policy[6]",
+    "输入摘要": "ccc64761bc7312e7922ecc5564297c49e239cb3ac02bdfab0c1c97d30c403165",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "门槛独立调整",
+    "条件": "高频基线7次，指定周期门槛3次",
+    "通过标准": "周期门槛按指定值生效，高频基线不变",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_policy[7]",
+    "输入摘要": "2bd152944bb4c2c0a117f5a9fae78801ce273841975d9a614f97e7911399b6b2",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "门槛独立调整",
+    "条件": "高频基线7次，指定周期门槛4次",
+    "通过标准": "周期门槛按指定值生效，高频基线不变",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_policy[8]",
+    "输入摘要": "4da843544ab5dd5a3855d5f8716b8dae1cae5c83f4def477301699d899254c40",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "门槛独立调整",
+    "条件": "高频基线7次，指定周期门槛6次",
+    "通过标准": "周期门槛按指定值生效，高频基线不变",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_policy[9]",
+    "输入摘要": "54b35256e2aec9eece08b6d45c7d10cfd9e3978381260cd47ccd5c11221390f2",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "高频单据提炼长期习惯",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[1]",
+    "输入摘要": "4a0f5d62f2aa34e2b04579ad1b23cb92881aec8025bb0875db4d2d177dd070f9",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "日常闲聊线索提炼与习惯命中",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[2]",
+    "输入摘要": "b10f732e156d84de8699b9cdc67ad1b21a78a20e7cbd749ad10d89815d93357b",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "未执行纯咨询不误写入记忆",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[3]",
+    "输入摘要": "cd552ff9fae1271abfd4254cc450bdd404474824c60150ac3f6328b0825783ff",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "短时单据与卡顿异常单防误提炼",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[4]",
+    "输入摘要": "4c0e7d7ecf942f3c43e5dc003aa2e37160359c9869dbcf9d6ffdc67ec15e6914",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "短期临时偏好有效期内命中",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[5]",
+    "输入摘要": "9cec83dae800b552579f6cc2b0e0a1a493205f2ff36e865bb290a6c6d7dd4920",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "到期回退与对话更新覆盖旧值",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[6]",
+    "输入摘要": "fb7d6b4c23d5781a78dbb73547a7a3cffc9f7af40b5327442cf51f68208edc28",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "晚间娱乐纯单据隐式迁移生效",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[7]",
+    "输入摘要": "eea7e9d9226c6bd6747a8527e5005084fe1e96beafc8b97f405ecb0900595e79",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "1–2 次偶发弱频次轻确认（不升格）",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[8]",
+    "输入摘要": "3ae54564882e4a1091c387f1067a1604950ec8cb092538246f66f4973ef8ecb7",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "局部变更后未改场景习惯保持",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[9]",
+    "输入摘要": "d837ca00d7cd29d5e7a20bb90b8f33076b78834c5606dd126df398631cbe7ba8",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "运行质量（顺畅/排除卡顿）筛选指代",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[10]",
+    "输入摘要": "e0c1257eab1598f17b5f38cf879fae6988e11cb069e86dae47ac850243ed39cb",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "相对时间指代与平移重算",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[11]",
+    "输入摘要": "a645d22a1458a31fe5e7efe45af2483cadd9a81fa8349083ec4562c47ec587ae",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "同应用不同子业务指代区分",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[12]",
+    "输入摘要": "deb0ed14941831ac64d1465485904a40f5be8811bdfef79d6adcc214a0846c6e",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "历史场所跨通道指代",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[13]",
+    "输入摘要": "c09c3c5632d4e28d7f9360013cb9b78e723637f0ad8ac986c9027afd1c5ee638",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "同日早晚两场指代不清澄清",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[14]",
+    "输入摘要": "477a8da010b1fe3f9fff13f2d598df457401419c5f719fd95ac151d7db713ddf",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "未执行咨询与并行短单误召拦截",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[15]",
+    "输入摘要": "56f19e14808a2db4d408deaa3b9e0b0c4e570d3fc4ec7ed536438e6be2cce993",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "个性化表达解码与场景绑定",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[16]",
+    "输入摘要": "ef8de0d75dcf2d5bc408e5fd0e4b99ca202fed41e0d73eb753a77c1628ff76e7",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "多场景偏好隔离精准命中",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[17]",
+    "输入摘要": "46f6af23f4098d58e6707d20216238f9952a43d7b808c59e7f6e29b585273494",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "周期偏好复用（工作日及扩展周期）",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[18]",
+    "输入摘要": "c040b1e17bd1a8341257c5b47700cc3c67b03dd0e392d88340e974582f786672",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "冷启动新应用与未定义表达拒猜",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[19]",
+    "输入摘要": "1c99d5b2f484133a84e8b51d7103589ba236902d3e24aa8e01d1475218c5cace",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "显式新参数覆盖旧语义习惯",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[20]",
+    "输入摘要": "f41c46b742df2de9662197ca78651761510bb81968eeccde776a500fa38b04bc",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "前后台并发双意图拆分",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[21]",
+    "输入摘要": "bdc5c08be829954e49efcfa1e93c5884cac1f3d15ae890932ddb9d24ec4aa3eb",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "跨时段跨场所独立非并发双意图",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[22]",
+    "输入摘要": "5ecac6d29dce58355fa64a51ed3cf786d7c5c175927eb3d8c80be827158309a4",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "复杂句法与冗长干扰提取",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[23]",
+    "输入摘要": "e4b42aca0f04a04b2f95ba22e772c0b8ae46fe786c71c949c288a39d2b7b3164",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "清晰单意图直述与时间互推",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[24]",
+    "输入摘要": "83fdf164949e7beb53c2e15a2012274477a3cfdf05fcd5a4863836fb1bf96b12",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "跨意图显式否定保护（新建一项并保护另一项）",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[25]",
+    "输入摘要": "d7bba41282413a844f0756b6af70fc1fd6f3bf62163592832a5ccc7321ed350e",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "多指标权衡与资源受限降级底线",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[26]",
+    "输入摘要": "cfa7bc9afd5bccf3081d9730520991c15707899fee616b95ffdc3030a81e5912",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "纯间接吐槽与情境暗示",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[27]",
+    "输入摘要": "d4755e748668fd12099597487ee56979654c20b4a05d894291dd8d11ce6969d9",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "缺参慢路径精准追问",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[28]",
+    "输入摘要": "59ec849f7e1de1f4a615319d67e573e17f3a8747913204fc10721cb2a7b10baa",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "下位具象活动与业务理由暗示",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[29]",
+    "输入摘要": "f77504f8d20dd40a8c2ecf11c243716a9e7ce815e04de155adf0b5d30ad0c68f",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "纯假设咨询不执行拦截",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[30]",
+    "输入摘要": "a2eed1188e20b0fe1c7c7fc599d633186b7712b35cb8ab4e45005db354804a63",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "附条件不满足时止损不开",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[31]",
+    "输入摘要": "22507a499ca8f68fe245be1269180d63afa53ebb0ebd65b81ad358114f8bfce1",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "超套餐上限核验与合法降档协商",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[32]",
+    "输入摘要": "49d3f316bd60254f98f61d442469a7cd5c33eecc8f1eb6018f74e6b92273bbdf",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "中途改口清除旧约束并重算",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[33]",
+    "输入摘要": "be637e8c2c94b7e479cfc5f8fdb19bb3650ab126d46da001ebcd38db1b23e0b3",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "澄清中途反问规则并保持状态",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[34]",
+    "输入摘要": "ebcd78edc79c66cac5e02f080fccd84181a786f4b467a5fb37e66d3e9a982b7d",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "域外诉求拒识与边界说明",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[35]",
+    "输入摘要": "30ae37bbf68787be6cbd4de98d7a29f6bc3a49198b6a1ffbe6aec0f6972aa315",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "日常闲聊 1–2 轮温和拉回收口",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[36]",
+    "输入摘要": "510a1a29bdb2c76cb641f764830eaeaa1d18a6b9ccf568729cdbbb8071f4e989",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验正例：大型场馆提前30分钟预热",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[37]",
+    "输入摘要": "e4cfa6354378b0a6a9b999a4da7420a5a98eae1bf3895bdbcd93ed6bf3584535",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验反例：大型场馆提前30分钟预热",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[38]",
+    "输入摘要": "fcfde0117fede6ac9fe54f04b4cff71b77ec0396c0748d04c21d1fea0da9eaf7",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益正例：大型场馆提前30分钟预热",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[39]",
+    "输入摘要": "77f32bc964c9c3cadabd35088a712b0689d72caadfed34dfd4df324932d0ecea",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益反例：大型场馆提前30分钟预热",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[40]",
+    "输入摘要": "3b79f3ec95315a75b25b6e223ffbba944e5c43137ed891706160afc81be7ac34",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验正例：开播前对词看机位走微信视频通话",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[41]",
+    "输入摘要": "890ca67622426d857b7d7defe3020c5d6b7c36d0e213b2fc4f1da91b45641d3a",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验反例：开播前对词看机位走微信视频通话",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[42]",
+    "输入摘要": "5dd7f7155fe5e97b4fd61c972d07a07287f7d50753834657222df0a3a562ccb3",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益正例：开播前对词看机位走微信视频通话",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[43]",
+    "输入摘要": "dc756f108aa612f05ef5a01c61b03cff667252e10877a62f1b0ec3a0cdd009bd",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益反例：开播前对词看机位走微信视频通话",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[44]",
+    "输入摘要": "9e65b6259217f012ed1528f84568bb643ec749fa0dc48e31779d052e606d3939",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验正例：例行周会遇法定节假日自动顺延",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[45]",
+    "输入摘要": "8056bbdedc3e0fad9a6299febcf377ad39bb5b1bd9427e5fd7c7b6e62c6407bd",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验反例：例行周会遇法定节假日自动顺延",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[46]",
+    "输入摘要": "8d74f7f7bde946eee0c50dba2ca5860493b2ab52c3abd79eac98d1cadb81106a",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益正例：例行周会遇法定节假日自动顺延",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[47]",
+    "输入摘要": "8a2e5e860a95c2ba1c0cbf3f8e2ea8fc28cf69d7d52d4cb716c9fa0752cd58d3",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益反例：例行周会遇法定节假日自动顺延",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[48]",
+    "输入摘要": "0b0e7ec57b8706f96b5c9856623e735156502d1ed1d9458a5a2314c93d7bb3f6",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验正例：正式路演过滤临时短单优选正式单时长",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[49]",
+    "输入摘要": "f42f70a6c8274e4bc9cd3aa2d87e9962a6d8437540e926ed69d101f4cf36faed",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验反例：正式路演过滤临时短单优选正式单时长",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[50]",
+    "输入摘要": "b755d1c2ba3bdd588d7924be4cdcf7b04df540a26c19041b9b336fa1752d9f2b",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益正例：正式路演过滤临时短单优选正式单时长",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[51]",
+    "输入摘要": "217428e9827a3797fe6e3cc4f79e9f5df7abe3f79f5a67bc736cbbba9cbc2f93",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益反例：正式路演过滤临时短单优选正式单时长",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[52]",
+    "输入摘要": "a5c076ca857f40d4528e61d8464d4d8c2e0c7fddc723e93a16705b1192c253c9",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验正例：进他人直播间当连麦嘉宾按开直播保上行",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[53]",
+    "输入摘要": "96868602463967e39c35c85db941f192e51548938b8bc00811b0bf7d819f0576",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验反例：进他人直播间当连麦嘉宾按开直播保上行",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[54]",
+    "输入摘要": "7338d6bdc19957739d1f9cf8d9f1aae1f81969b7a4d342cdf95054a01f3b2e87",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益正例：进他人直播间当连麦嘉宾按开直播保上行",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[55]",
+    "输入摘要": "02a2895782e5085dd5084479905461d77643427e14f04e4a82004902e48c497c",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益反例：进他人直播间当连麦嘉宾按开直播保上行",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[56]",
+    "输入摘要": "580c942d5b53194d024f8f38171cd32ca7076e87a2b1c9e31e07b5faa2a1b45f",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验正例：高密场馆主动保流畅抗丢包",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[57]",
+    "输入摘要": "4a7b47e2903c0bbf2855d2b5dfc519360f1d33e86afaf967693cca4d97b5282e",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "程序经验反例：高密场馆主动保流畅抗丢包",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[58]",
+    "输入摘要": "5ea72433a6d837814355b9437c0a57a8ec7de4619794a5477e65578196dd6cda",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益正例：高密场馆主动保流畅抗丢包",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[59]",
+    "输入摘要": "d475bef8ae11d6552c2ac33deae23c928508ce1b366508cdfe5c3b79f2924c2c",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "留出净增益反例：高密场馆主动保流畅抗丢包",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[60]",
+    "输入摘要": "72c32414cafdcc3ad19f00e3969ac60d6e33b30cd7a77e9172aec7a905bcfc35",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "历史事件事实准确提取",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[61]",
+    "输入摘要": "f5fbc7f7ea4fc7226e787072ba63e0468cb8e2f015f1365de01691e83a9d41c8",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "个性化简称与范围约定提取",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[62]",
+    "输入摘要": "b0b1fdadeaecd13d35c784610f2ab9d98bdddd27dde24b2c28e329197c027f71",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "周期性行为规律偏好提取",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[63]",
+    "输入摘要": "084e4b84207069c2c45df5721ba5710d02965ee3543f2bfafb7d920097088315",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "按诉求按需路由知识库与套餐",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[64]",
+    "输入摘要": "d41e0e6f09d6f479d4d3be43a706c3831d6bccda36c062bc53d3a004495a65a2",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务与因子映射",
+    "条件": "已纠错停用的旧经验禁止重放",
+    "通过标准": "任务清单与65条审核记录顺序相符，证据及核对条件完整，所有引用可定位",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_task_evidence[65]",
+    "输入摘要": "0451caac3da80bc5fa526b3402b9b137256ae92e50bb27f80d1027decc567a97",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "命令行比例覆盖",
+    "条件": "CLI 覆盖生成比例参数",
+    "通过标准": "解析配置准确反映覆盖值",
+    "定位": "tests/L1_factor_definition/test_config_and_registry.py::test_cli_ratio_overrides_work",
+    "输入摘要": "",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "无损维度覆写",
+    "条件": "新增或禁用维度覆写",
+    "通过标准": "覆写生效且不修改基础注册表",
+    "定位": "tests/L1_factor_definition/test_config_and_registry.py::test_override_add_and_disable_dimensions_without_modifying_registry",
+    "输入摘要": "",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "未知配置键拦截",
+    "条件": "传入未知配置键",
+    "通过标准": "快速失败并抛出校验错误",
+    "定位": "tests/L1_factor_definition/test_config_and_registry.py::test_unknown_config_key_fails_fast",
+    "输入摘要": "",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "表达规范接口预览",
+    "条件": "调用规范查询与预览接口",
+    "通过标准": "返回完整规范与合法预览样本",
+    "定位": "tests/L1_factor_definition/test_expression_spec_sync.py::test_api_get_and_sample_preview",
+    "输入摘要": "",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "表达规范无损覆写",
+    "条件": "增量覆写表达条目",
+    "通过标准": "稳定分配编码且不破坏既有编号",
+    "定位": "tests/L1_factor_definition/test_expression_spec_sync.py::test_non_destructive_override_and_stable_id_allocation",
+    "输入摘要": "",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "意图表达规范解析",
+    "条件": "解析五槽位 Excel 与概率分布",
+    "通过标准": "各槽位概率守恒且结构合法",
+    "定位": "tests/L1_factor_definition/test_expression_spec_sync.py::test_parse_expression_excel_and_probability_conservation",
+    "输入摘要": "",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "双层表达采样",
+    "条件": "二级采样与编号展开",
+    "通过标准": "按权重合法展开槽位编号",
+    "定位": "tests/L1_factor_definition/test_expression_spec_sync.py::test_two_level_sampler_and_id_expansion",
+    "输入摘要": "",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "合法路径错绑反例",
+    "条件": "互换高频习惯与纯咨询拒写路径及混入无关合法路径",
+    "通过标准": "任务证据路径绑定校验准确拦截",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_valid_path_misbinding_negative",
+    "输入摘要": "",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "语音视频必填反例",
+    "条件": "视频通话必填缺失分辨率",
+    "通过标准": "指标契约校验准确拦截",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_voice_and_video_required_metrics_negative[video_drops_resolution]",
+    "输入摘要": "b1434f913519abb3792282e260f081edd1a0570554edc41691952d849bd6fb6f",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "语音视频必填反例",
+    "条件": "视频通话与语音通话必填互换",
+    "通过标准": "指标契约校验准确拦截",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_voice_and_video_required_metrics_negative[video_swaps_with_voice]",
+    "输入摘要": "0489008a74485e5b6a313d727567c04cb438720e07c8bf340c36946028cd65a5",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "语音视频必填反例",
+    "条件": "语音通话必填错误加入分辨率",
+    "通过标准": "指标契约校验准确拦截",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_voice_and_video_required_metrics_negative[voice_adds_resolution]",
+    "输入摘要": "131e4d8cb6d24d9f41a8788c17cf57c015f30d8df560ce6403a8b164123fa148",
+    "层级": "L1_factor_definition"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "语音视频必填反例",
+    "条件": "语音通话必填缺失丢包率",
+    "通过标准": "指标契约校验准确拦截",
+    "定位": "tests/L1_factor_definition/test_factor_definition.py::test_voice_and_video_required_metrics_negative[voice_drops_loss]",
+    "输入摘要": "9a417214d5da0e5bc887fda56df70d326ca96656c8c50dc341ef210f4869aa1a",
+    "层级": "L1_factor_definition"
+  }
+]

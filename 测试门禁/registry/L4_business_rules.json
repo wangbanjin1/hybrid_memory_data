@@ -1,0 +1,2054 @@
+[
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-1]",
+    "输入摘要": "e8fe54df1c62804085af4b6dc4ca9952a46c7ae89a20a7303325c3df91645820",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-2]",
+    "输入摘要": "bc700459402532549c6947503a58161daa4c4e4146139887b799c113c7d0df40",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-3]",
+    "输入摘要": "e0edfef5938133ec96befec24f4e4f23698557af3c0af757f53f00770ec3f51c",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-4]",
+    "输入摘要": "db24e3adbf560c0ce00df9479a392467eeeba76ca2bf8e8f7bbc09985ca658dd",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-5]",
+    "输入摘要": "36747c01e0674a82c269359c6a5e83692069005ae479fc221c1748597e1d04e6",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-6]",
+    "输入摘要": "2e4a7863a60a14a5ab2ea10310893c44f6f2165a56380018acb45b68145c6208",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-7]",
+    "输入摘要": "806baba9ca2549405ab9bd147510dfb2a5677db3566f3fafe1cc896a3388e3a3",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-8]",
+    "输入摘要": "52ef8e6d6c327054644f5433db51306622459663387bf594f14f7bd247302eb5",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-9]",
+    "输入摘要": "647e39f3108b6dff95380cd64e8a47075f277c5bb78fa1ab7584a5cfeb5c7102",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-10]",
+    "输入摘要": "dacdb98707bc8e5c4360e52424c985942db6949bb70e3b50db906621b4b7c07a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-11]",
+    "输入摘要": "0172ba21bcac17fbc6aa556ad48332ce2b88279956fc43816e80f6fed88a5290",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 1次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-12]",
+    "输入摘要": "df0d58227e6b674163856abbc8eec63f6cdc3dd8a9ffac92a74ec68e5883fe18",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-13]",
+    "输入摘要": "b814012d864ce9e2bfd6d0e71d349af4a2cd1e366cd15d5df4b03dc3499b24bc",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-14]",
+    "输入摘要": "e21fb10f025341a49fcbdadecbd15173a7cd410c04af63fdbf43a27c5a18e2f1",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-15]",
+    "输入摘要": "96087a0642e18118eb6aaccfb4f5e6346b06ac86b14cd765c5c97ba0b4a24881",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-16]",
+    "输入摘要": "6db994e367a8ca4c47b7cb094c50d44cb95139a01e1946cd3cf18a64a5b3e1f1",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-17]",
+    "输入摘要": "ff54b67742e23024a72e0c4be130a3d3e614d5588ba8fd192c8af373591ca35a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-18]",
+    "输入摘要": "bb6ffe231f0a97c57108151df4e1bf5b4421b29b7f50b3a9c3093054e125be52",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-19]",
+    "输入摘要": "66f8f1547f29bfe11a280b765bdb3fddd816bea1583ecc8030abf958457586d9",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-20]",
+    "输入摘要": "76dd3e32940fa22ddb1f85cf9e777126e9a7b7a5c6b80d604ad65cdc59c84de7",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-21]",
+    "输入摘要": "0abf4decac4752ad49e0fd716e382b7f4e0004a823692d64b21b60e460272b17",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-22]",
+    "输入摘要": "bad303d278af1908b6b03feaf4b0f50a4d1867a1189422a96ad5867b1f5ad46d",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-23]",
+    "输入摘要": "188ed7518e82e66ab96ed38f9d9b6588935935f0b89dfeaf31ca761cbd63a77f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 4次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-24]",
+    "输入摘要": "a55f0a72f630afa03c8ea3b277f676d0fa5fbd913f3e980e76077ea054832e3b",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-25]",
+    "输入摘要": "4ea6636d102fb344cde84cd89827e9deb3efcc86b50a3f2e008145c84917321e",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-26]",
+    "输入摘要": "9025ad85465ced974fbf1a944eb5cd07ae8fb17f26067a7b40c017dd21b6d0b8",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-27]",
+    "输入摘要": "44d083181c8c74da8d9a5fd12e215ddee41454ebff3b7875131367a8bd49cf25",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-28]",
+    "输入摘要": "0495f4e4c7c34a133fa51db73045616531b90f1969f1db9b61d6ca343653b07d",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-29]",
+    "输入摘要": "d0478d2b13d5889ba931d27c91e68e7827f3fc505f530d1582e41030e12d0332",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-30]",
+    "输入摘要": "fa936abd1c335b7279e2eac8d2e5247c315272ba49b9046493bb516efd12da94",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-31]",
+    "输入摘要": "bae433668ed106669ea4d515273bc2bc68a2594470e23257ff1c4c1c60f8d47f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-32]",
+    "输入摘要": "8b13aa3673b4301f41dc4836880d450cd1b1fbe8d50128e40efe60b2fd647f75",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-33]",
+    "输入摘要": "fa9e5b8505396a4d99526f965c5cf22972c7d4b817547499cc6fcaef8655a3d5",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-34]",
+    "输入摘要": "320e7cd0a00292f30b76a24e21b6377316915273f18bfe1fa64d0378c3e9aaa4",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-35]",
+    "输入摘要": "645d0ae1f6836ab8a4fb4c277f006b191c5fdf6588033247c9ee87bcec72b919",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "日 · 5次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-36]",
+    "输入摘要": "fd47725cc5f025fcdece5555dec61dbcc87d1dcec16eedc97ed544b876c00c0a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-37]",
+    "输入摘要": "2f3e41643347a72dcfbdafb41be5fcfb1192b7c344b5a34ee7e731ca5a8ad902",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-38]",
+    "输入摘要": "0ae2651f658745dc427e20253bef8f51d9e05430d5380833d715a0611df4b48a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-39]",
+    "输入摘要": "77fa4edde25d0cd4f35bde7bb7be43a96e4884663f1de77e5b58f6cae4f39bb7",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-40]",
+    "输入摘要": "61fd7569569855ff8bf1b2112882ddc7f75916df215d5e393349119336230def",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-41]",
+    "输入摘要": "f3c0dad285e2646cdc517e5f1fe1dc05e8b65fa8724604cf8de82df088fb0319",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-42]",
+    "输入摘要": "5d24711892fca8f0a37eb2da9dbb6b734e11a4c6cdd744efb6983c24b40911a9",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-43]",
+    "输入摘要": "dc61fe6787435b5f000068ff0c1a4b7edf7fdc316e5ad8bebebc866216b203d2",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-44]",
+    "输入摘要": "be703d39364ab6579890f939032a087c463a93cc532a50729de37d7c302c5bef",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-45]",
+    "输入摘要": "d34c31415268f3795bad41bbc680a6cc47800f8a08f19fa09e0323dd078decd4",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-46]",
+    "输入摘要": "7147b8c491264dc5cdd7cece52abcd75258dc11da8a1db4d1694d764814c734a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-47]",
+    "输入摘要": "fda0b8ba89b59b068add63edf4dc56b6128272105af16bf96d9defde9cbff174",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 1次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-48]",
+    "输入摘要": "761f01e149e291e4bcf10eb41e9aa554f8e080e9d6048ae9309a59ed5b775730",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-49]",
+    "输入摘要": "76c760e388d97148129628dd76ebf625733ce290427937974c453903bfe1a082",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-50]",
+    "输入摘要": "9c3839431d410f3896327cd5b681f94979011621b44cf04a82a285dcbd123d0f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-51]",
+    "输入摘要": "dc2268804af60cfc8fe1c22260f2095dad4ae8387ffc0278d6d7052496662d19",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-52]",
+    "输入摘要": "dbb34dbd84cbac65aad03415a3806b16f031714b7f94916beca9b6582f605424",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-53]",
+    "输入摘要": "b3488b99b61cb5f45e8d27c4c12ac8178deabc8bd472805bfb9f821c7a33a692",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-54]",
+    "输入摘要": "0d9b363d0d1903e57997cc807d27278598722d86cf4d18a5c84a26cf9ecbac8c",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-55]",
+    "输入摘要": "fbd5c9bc25e57d6d8c47df3ce0b66ce13b8fa5e43df029513567daa8d495a0b7",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-56]",
+    "输入摘要": "e5f92c5688a0a90a0bd6cb0b5153f4b7e66d498c2b1197373ac1bb074475a222",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-57]",
+    "输入摘要": "bd8bad54eed9f84338ed0dc789a06758d157ba6787c7c2fcfca249c157f796d8",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-58]",
+    "输入摘要": "3c672423f0c8e13ab374d295dc6dc96387db8f3d8b7ad6473b0f2d36a10add37",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-59]",
+    "输入摘要": "b245e32ca82aa6e55daf0432abfc02d34137358395d9f42a5a44abaf4e882ec8",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 4次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-60]",
+    "输入摘要": "5b7c943f4c38b36b525899a5c594f00dae4208e1f50e181f60d0c0a47ecd5c77",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-61]",
+    "输入摘要": "d3a1d8e49ab1f8d45c6ed8e11b230d796b60f1abd59bfec609355526601b647b",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-62]",
+    "输入摘要": "8660fd491bf3cddae7a662cbd8c1b5662580b3bec0d226f5adb79f18f1ae5bdb",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-63]",
+    "输入摘要": "c41797472987b9778d9947dd6ea17dd1c1221fb81997e55097add971c26b9e46",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-64]",
+    "输入摘要": "bfa570fb0981d6918a7e6d6e7e280c7ad80e8c79d46c73b497e6486fabf4eb6a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-65]",
+    "输入摘要": "cf0e99be91e24bb71513373c9f1da474bf034a4d071dcae05cb462aee701cbd1",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-66]",
+    "输入摘要": "0e8924c51d4518c180498ba0b6ae9cd3bf7ac68d78a53df999b43eeeb6e81db6",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-67]",
+    "输入摘要": "ad24e774e603aeb5be3cba38fe1c09d4887a270f55354ba653c1591b60128c52",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-68]",
+    "输入摘要": "c7ee905312d3306f7d8b387601c396b429266b1bf96965f605e2a0d4bc6c1bf9",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-69]",
+    "输入摘要": "8b761e3b69a0e025cca57934e54f34d3172886d11627b5b8c8336f2b7c771fdb",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-70]",
+    "输入摘要": "2bd523faf3b4475ffa35d8eb93130a404617db42e9ad042f52f133b05a41b969",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-71]",
+    "输入摘要": "53d8e56f49581749f1e531ecabd96d88d7ea621368815fc5f5a6b523f99cff8d",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "周 · 5次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-72]",
+    "输入摘要": "5025bf85b497378173e1cac1f34b1cb9e82da18a6a5608d7371bbec311b13801",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-73]",
+    "输入摘要": "20fdab46ed23adcd0371ace8a8d6bd60caef982e6b607ed2d9cf3c23bb6a563e",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-74]",
+    "输入摘要": "99eb53963872233b9243c85d97a29a0f99bc60030e14781a81bdae12f50385e6",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-75]",
+    "输入摘要": "bbadea668b6a1405504ae4d84937eafc6036f2d9b0a1fc14b5c57c0ed8be52fb",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-76]",
+    "输入摘要": "279d174d2ab7bffb06f3a4331720c14e05a9e6e7098b4100a0af413c5c2a7055",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-77]",
+    "输入摘要": "9f1bea01ba9cb06eccd7aa00095fc2fee7235cd6f16da11f049d1d92cee49e0c",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-78]",
+    "输入摘要": "788c2e88069f7e1678d5b3a9aa6b764fba995f59e1b40a517b3bf220bb6971ea",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-79]",
+    "输入摘要": "a09288d4463e30efa06d5741d77468dddac54376ffce301ac98c20b22ba9eae7",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-80]",
+    "输入摘要": "ac1c7e355b8152dbf8a4f8aa9b0e3204956d0474f4624d4a187c91d06fa097fb",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-81]",
+    "输入摘要": "6a4b4be594719e87016b350eab05ee6ed6c294ddaff3840a7bcdf56e7e62403a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-82]",
+    "输入摘要": "838d9ddb13fcf6e903e5f4b159c638bb931c0d20a555ac069eff1fab4d8e2ba1",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-83]",
+    "输入摘要": "ccb5b39c6ee34f5b1466b0a49e0508ab988ba6ca3efbf1b8313a8f559a992958",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 1次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-84]",
+    "输入摘要": "e063cf121684e9966ce06a33d979bf8e59f00b9b26fc7d6f34c5e88d4961611f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-85]",
+    "输入摘要": "95a82e826ecb5c0a2c22f44e350274c677bf35c24e4195a9d775c8c237352012",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-86]",
+    "输入摘要": "0fe3d6324da1845b732accab56f4486d41b5834225ce8c4fcf48ab47f7d096bc",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-87]",
+    "输入摘要": "e36a4c94bcf51b3cb55b1dd62d89c30ffe182a23e1ed729663e6bd59c26b054e",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-88]",
+    "输入摘要": "6845c6893a61aa17292375bd0713ed16e3f5b4d0bbdc528cb8a167364176a6b4",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-89]",
+    "输入摘要": "ddf5508f4b2fd57a4e26b9093f85e2f2510d35560fb4f78d1f0ef9a28f8e53b4",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-90]",
+    "输入摘要": "9259048b4218c451f078e30b93a7edb02036471870715460cec3dec62849097f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-91]",
+    "输入摘要": "3647f889a3954c002bb1c2435125710282f09f39828b6aeb6958912a84a4b5b4",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-92]",
+    "输入摘要": "e501bf62b6610986199b0e8ffb1b9ab3ecbb44d35962a73bbb510c347cc804a4",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-93]",
+    "输入摘要": "10486bf8d7ebfa07e0b595c182539de22ffffc655184f14e29fb0cb52af9f1b4",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-94]",
+    "输入摘要": "23f131d8abb30c7ac150be5c418b5f7567aa5bccf2ea7daf64abbf70d35a97ff",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-95]",
+    "输入摘要": "ee4f2aa18af2b6cc5827d5d4870e623bde4e8d952ac315902499ce1aa3fb7386",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 4次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-96]",
+    "输入摘要": "6e8aadfd41975bf5b02aa2b5cd512ee12a151fce678f03c89fde01b9e0576d12",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-97]",
+    "输入摘要": "03a532dfae9ae788185f3137815c3379132d7f2892891e6feba2cd922bdca9e3",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-98]",
+    "输入摘要": "25afc10bc334188b9b7b617f48eade9cedfd9dde856ba062a4a6e73615160173",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-99]",
+    "输入摘要": "2690d05a25ecc0759b2ecc3b7e9e96f419e050e1cf03ce3cd0ed6f19fda88645",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-100]",
+    "输入摘要": "74982e4edecb89c24096e96d80f037a9b82e2d5f0ddebbdc1c2285bdd703c303",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-101]",
+    "输入摘要": "434a9ed5f064d525ad6a37e2b67323639af2f6157cebc58a75fe9b1d110f5a0c",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-102]",
+    "输入摘要": "adf519c05d8391cb0ec1f512921abf6be0ea102d381a89518cfddf79844e3ba7",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-103]",
+    "输入摘要": "0e554f3e03a8fb5288f735c5faa2c101aea588d69a33bac6a2411f861c0bd341",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-104]",
+    "输入摘要": "42ece595556228811a3504cb091fab7201fef74f06039eec9569530c1c2cf743",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-105]",
+    "输入摘要": "ca2863845e3f53bc843a76dcb8a4987ffbac0bb43ab050704a04f1734d223c94",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-106]",
+    "输入摘要": "00893d77e05091da3df0cb96c1ecf9e825ff2c03ccc79c83f3469e2c2668373e",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-107]",
+    "输入摘要": "3d6b57022a1a2046f7d01685eb3a8ba1392991ea58de2bb25ff202ef6e477bbb",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "月 · 5次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-108]",
+    "输入摘要": "4e8826cd0065eb95651d1c6e6a80e4d1a9ee17a04b3733a920278eec7f5995c5",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-109]",
+    "输入摘要": "00a29034b24d08a6518bb337060629814de3175b7855170aa51b712b458dc393",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-110]",
+    "输入摘要": "ed20b018c16739338962a9ab5ca269e83064e7f03f015a6bef70b01334250bee",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-111]",
+    "输入摘要": "2fa9419a5984a4374b6ce170c82cb98ebd21463ae90e066d64d361dde168b10f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-112]",
+    "输入摘要": "cb79b89f7a23ff579a9087af47f72727299d87cb88548c052723666053fb7629",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-113]",
+    "输入摘要": "ac879bceab1a5b2c7001ae8dd4aca21accffd99b0bf9ce0190944fbbe8a3684d",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-114]",
+    "输入摘要": "23d8c49ab67e7b46b3b821f7758948643d4148dedb8ccd9352ad18a6a0d6c7ae",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-115]",
+    "输入摘要": "2a9a8e00ef3dcf37cd4ab6fc3afeb53417b8d5368bc5cc260f58b02032e3d821",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-116]",
+    "输入摘要": "dc9332eb4cab1bdd4e19cc9b0b93f090c97b86305fc8e40d2237a5c507aaa844",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-117]",
+    "输入摘要": "018d01db70bf3fb59bbd053ae481bc4e38d6cdace2ccb2d9df83eac40e8fd602",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-118]",
+    "输入摘要": "00f2e738905493b528d4f91e9b3977f54594646f8e967601106e1003eba2044f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-119]",
+    "输入摘要": "6df49ba262559e864d1024be77c68f3457b64a6253d17aef20498160d506d145",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 1次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-120]",
+    "输入摘要": "4d6139e345cb7d9d4e97a4ec6e8c16d6188a6f94e84c20a2160ff35189c3e804",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-121]",
+    "输入摘要": "adb0142de1827f681e8bc50ce5e6f3cde0e51e34e8794e917ebc48e61848e214",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-122]",
+    "输入摘要": "3086dde82f218f66ad13fa62ce77ef5a885faf891f327ae123aa8b3b7af1a188",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-123]",
+    "输入摘要": "d98dac54972ab6941cb0c78a08b5a555e638e6982818fc27ea6901663bc90280",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-124]",
+    "输入摘要": "23c8a999ad59be027e82e4436268a203100e1453597566fb84f34710c978de7c",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-125]",
+    "输入摘要": "3bf5d58a04a37a6135092b79978dad98b3da99dd4e1e3915640fcc090e8662ea",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-126]",
+    "输入摘要": "ba328f27131d5b6e08d887875b9da83ec9ccffbf6e1643cb32e0cab3c50a5e35",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-127]",
+    "输入摘要": "e166bff66d937ee73eb06e581105bfd158cefd052c0b7677df53cc2c374fb40d",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-128]",
+    "输入摘要": "03ab6765e373c10796267471bc265aee38c284e7cc226b92bc2149217b7f54a5",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-129]",
+    "输入摘要": "6673c140f000bb072bb4b9833e5b85b0e3fa7b833baafb308e2b3d2861128d06",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-130]",
+    "输入摘要": "14647d15b4018fdc142da3d2c8ef97a5cb1d73bc1763ce223aed9d2129a7e88a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态、缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-131]",
+    "输入摘要": "4db5eaecb2063f7cf37555a73994b8f25de769f1646ba817597e5b0d2e702ce1",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 4次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "拒绝原目标（缺偏好基线），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-132]",
+    "输入摘要": "c225255f6017a8e1513634b1da7164febe0cb261d591b11b7b4b4e9328f9d812",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 无支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-133]",
+    "输入摘要": "252d1d7619d2977c64ea487eb20cce4505c2b26041fc84ca1186e18eb6c08e79",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 无支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-134]",
+    "输入摘要": "1a2d0b2b1487f480cbb687766f8d4d083269e76f4fc289736737e3d37a27bd00",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 无支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-135]",
+    "输入摘要": "1cfebf62bbd3e079d94bb0bf5aea2491cfdf562725cddd81becb17678b3e13d7",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 无支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-136]",
+    "输入摘要": "9f4428535a2e06c610c83744f075bde5bf7af3140f1e0dc3396eadc07ee1787d",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 无支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额1，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-137]",
+    "输入摘要": "769aace2ecaab2607005d5a9334a332950d90df3d05f51253fb215c15356e404",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 无支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-138]",
+    "输入摘要": "b29b24f3e05fb799febac16b82b1e591dd1c4f92071ad20486ce56cd66faad4c",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 有支线 · 保持 · 仅单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-139]",
+    "输入摘要": "7cef594446b239e100b650aff0214e94793ffb9baa5309c92a4c393061bf8170",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 有支线 · 保持 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-140]",
+    "输入摘要": "79cf4462ea3b5d28970a365c51fbbab59e8f4ce9ea8a8d178b8e050bd22756e0",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 有支线 · 限期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-141]",
+    "输入摘要": "8d8c1259929f7b51bba1fdf45ae21b9038e5529f80ff5dd7f4bddeb21824617f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 有支线 · 限期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-142]",
+    "输入摘要": "967cecd709b2e1b920e8164ae8a87e37cff90eeffdfcdb30c9d35b3a54cfb579",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 有支线 · 长期 · 仅单据",
+    "通过标准": "拒绝原目标（缺明确表态），对照可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-143]",
+    "输入摘要": "128ce68001cac349d982afac15a1a830bb58b30075589d326d6a444a78a776d8",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好变更证据",
+    "条件": "无固定周期 · 5次 · 有支线 · 长期 · 对话与单据",
+    "通过标准": "原目标通过并可选题，缺额0，输入不变",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_grid[grid-144]",
+    "输入摘要": "20ff673ddac842d028a8e65181fcbd3cf54650612f19166fad900e690e256183",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 日 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u65e5-short-4]",
+    "输入摘要": "e1e8639f35bf2fa642cb74be4cfdf751a10eb6e0347bef88fad8605daff0e804",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 日 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u65e5-medium-5]",
+    "输入摘要": "f93f4d939250e63cee25e8255cfd12eced9ff2ea886761ed1885bc5b1746fc78",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 日 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u65e5-long-7]",
+    "输入摘要": "1f520b1b7a489c08d01e003ca0282600cfab8ec9fafe7d4b9a46a859eb326ff6",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 周 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u5468-short-4]",
+    "输入摘要": "0b79322d4a143e133f0e834e454d0bcddf97e6f0d2cdf28ddcdcc59bda1c5c75",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 周 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u5468-medium-5]",
+    "输入摘要": "0e658566893a7824fc73baaa3ba13636c4ff122662d3362efd697e89101ab796",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 周 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u5468-long-7]",
+    "输入摘要": "6d62ae32ff075b661a863918971eb47363a38cefe1ba208f303835312a9ce778",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 月 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u6708-short-4]",
+    "输入摘要": "bb44a9c8b9ca512322061e93d18e8e7f658080500848bc930182b51bb03cce32",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 月 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u6708-medium-5]",
+    "输入摘要": "23f8eff1016ea0845f216240000f1b213d82d279c6074f8b0d307d065c390afd",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 月 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u6708-long-7]",
+    "输入摘要": "2b5d89c0ee1306799fd0f885774821078c6d8c8e60138306a138454886201693",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 无固定周期 · 3次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-short-4]",
+    "输入摘要": "2a436886bf62fc573cf39e9d52d47f76f73ab9a3a8231089d8b9b28cd1470647",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 无固定周期 · 4次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-medium-5]",
+    "输入摘要": "3ec90c7964d21ce5ba6200061026bab06f6b132a385e2f65dd8dd9d5d13627fe",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 无固定周期 · 6次 · 仅单据",
+    "通过标准": "检出2项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e--1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-long-7]",
+    "输入摘要": "1c5a570a0f77a4080828ee0335d5687909252494e0d1565a19fb23f00f8f8e51",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 日 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u65e5-short-4]",
+    "输入摘要": "effa80a6ae7170dd7e4c3ab9770cbf60d734829c0e63c049194152cc38ebdc21",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 日 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u65e5-medium-5]",
+    "输入摘要": "544abad2aac6e2ed3d77a1266b2abca5433d6b2c80972e770ad5a7f25de0bf4a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 日 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u65e5-long-7]",
+    "输入摘要": "7e18fb9e15f14e556223a22ba74d7011ca37363a05337b5e19be6db2b07cda10",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 周 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u5468-short-4]",
+    "输入摘要": "e64d2a6bf2c4308beb6aba13c279992abc7e75fe772bd98526990126097dc865",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 周 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u5468-medium-5]",
+    "输入摘要": "92b69aab9ff612caadb8f4469d3efcd8e684b8d2257f558d844083126a9517df",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 周 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u5468-long-7]",
+    "输入摘要": "21f6a173f4d8f087cfac3f5fb4bea5bfd2634a702e1e0107d999e76e3fc4d5ac",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 月 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u6708-short-4]",
+    "输入摘要": "acaae4f794c7b8212b94498bfc6e238834cd8808b23242528718188d7d36365e",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 月 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u6708-medium-5]",
+    "输入摘要": "79f0537ac88827f4637181c45b68e2c438f0ae93259dd2149f8c8ec6ae65c655",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 月 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u6708-long-7]",
+    "输入摘要": "b6b309cd95bb1bffe76eac7c7ad9a115f9edfd7f28fc7e08575cd87268782bb1",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 无固定周期 · 4次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-short-4]",
+    "输入摘要": "66f66171723ab38d4d65c027fff5c5695037a3fe257ed09e48ce0efcffc88c0b",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 无固定周期 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-medium-5]",
+    "输入摘要": "eed74965efbdac2a00cf44de61a445b29879093ce0eb8a9419bbdcb0f49480ea",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 无固定周期 · 7次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-0-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-long-7]",
+    "输入摘要": "8fb353442ca63315518dbffc401c81de7c2640d1bf677ef52aa20eeda2935eeb",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 日 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u65e5-short-4]",
+    "输入摘要": "201ed9159fb4e7c385b31773a25d8d98c52287592aa10c6d706c715ebdcf4509",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 日 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u65e5-medium-5]",
+    "输入摘要": "ba4224ad0e1e835f70812f949575a8943c35704d5f867a439e66324af36a4d01",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 日 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u65e5-long-7]",
+    "输入摘要": "ba755ffdfb0bfef4dc55d07b3131dd73c963133865c6934c52e0bb29f2f0a5c5",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 周 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u5468-short-4]",
+    "输入摘要": "cd7caa00c10a5de95ce1328ff206e44b5074ff368976c30d1b1e38af0f21aef0",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 周 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u5468-medium-5]",
+    "输入摘要": "7d61455c50a7c6a26988c85adfd7f1b9dcc9cb7959cd56ff41660439db8d709b",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 周 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u5468-long-7]",
+    "输入摘要": "1a1ca3fc703e5159f9563a8c3b794c9909aac23241005953e656d20277f34709",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 月 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u6708-short-4]",
+    "输入摘要": "64bcf09bb951f59ffda27636669fba6194f0a2ae6744c0adce4a71ea90285543",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 月 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u6708-medium-5]",
+    "输入摘要": "187eac591b449709d4dbf373067c1bda536b181e684b9b860a06a26d08793403",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 月 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u6708-long-7]",
+    "输入摘要": "eb158ec015f32daf7abe45d3a9af98b67f6f4ba40dff3c6e7ca1e85cb5f22437",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 无固定周期 · 5次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-short-4]",
+    "输入摘要": "0bc2857b0ce5e822fc97b75f780196119da0ca52c959270b3b061e3d95ffc8b6",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 无固定周期 · 6次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-medium-5]",
+    "输入摘要": "3a1db6c4ace3f6e9491eb943a4e391bc1868e247120a7e382976d2bd740281ba",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 无固定周期 · 8次 · 仅单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u4ec5\\u5355\\u636e-1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-long-7]",
+    "输入摘要": "9338ad883a706ae00d0251296cb7d74afd771745204ff6344599e9ff58476004",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 日 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u65e5-short-4]",
+    "输入摘要": "cab79e4c44c594afdc137c3c7b8b8d4b06c43f2f048d3b4b94c86477dafa587f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 日 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u65e5-medium-5]",
+    "输入摘要": "3a22b4d37543fa670ed43e15df9ac6ddba94fd0f058f423186f0fc3a21e7fc8b",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 日 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u65e5-long-7]",
+    "输入摘要": "12d93dfa8af4699a83916ee5e2947ed5f610d9fe7370112309f66f0897ad119e",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 周 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u5468-short-4]",
+    "输入摘要": "3fc41ee5e3d68617ca38ea97213581976c6353b56da8c59e875b88ff75bd991d",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 周 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u5468-medium-5]",
+    "输入摘要": "e049090d554411b4f4a256bb19e1ea162dcc46e80af2c8a996a5710af8fbe7fa",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 周 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u5468-long-7]",
+    "输入摘要": "89cedd2073d658b9d221a61d6d84c0f0b3a42739e9553ba41a23910ce64a3847",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 月 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u6708-short-4]",
+    "输入摘要": "aaca94a4f77d7c349bc0df76528c9dd4410d6557a42c159a1558e2f340e13564",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 月 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u6708-medium-5]",
+    "输入摘要": "63b740e7644cab1f5d33dae8e2149e0f38a0562bda6ffdbd43e1a526ef980e4c",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 月 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u6708-long-7]",
+    "输入摘要": "4f9fe6db37307edd4a1e185c29920e071992dd558528b869433a10a384d18f69",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 无固定周期 · 3次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-short-4]",
+    "输入摘要": "753ce116540bf9356c109c226cf575dc1b480235428574bff51fb084c3b11bc7",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 无固定周期 · 4次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-medium-5]",
+    "输入摘要": "a9d72ea09352da3a75750535c7f9309b3171ba9f78211391fea61e667286e6fb",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 无固定周期 · 6次 · 对话与单据",
+    "通过标准": "检出1项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e--1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-long-7]",
+    "输入摘要": "e677c1d597180383cb9e7c7c3678e4792445dc63e1479134c18562a0bc31b1f2",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 日 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u65e5-short-4]",
+    "输入摘要": "5de0343cc1b2b315cadbabe2cc6b8442c14da1a69db6c1b139c5548e4bf07345",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 日 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u65e5-medium-5]",
+    "输入摘要": "673c27828cb663e620c301a279e86420f49fc18392fcd292630ef2cd9794b490",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 日 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u65e5-long-7]",
+    "输入摘要": "2a69d5b909de46e1b8076d4073538668352ac1b4bb8ffafe10c41afc04eb0fdb",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 周 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u5468-short-4]",
+    "输入摘要": "8fce94b1ba2f73343a1ad95c1923efdbef71416c8d23c5df40fc49d62b7ea791",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 周 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u5468-medium-5]",
+    "输入摘要": "f719bc7d9d358bf83313028dfa4631595229b89c2dd75d88b64a9f0ed4d234b1",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 周 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u5468-long-7]",
+    "输入摘要": "5ea7f24ee1ce0d7726a54c437e8ddc9889226b277cfaa4538a9336f8ad1d9832",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 月 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u6708-short-4]",
+    "输入摘要": "6dcaa801f9ee8c29fffe76b7c5b5acd70a3039762ad3b06d447b839ef1647647",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 月 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u6708-medium-5]",
+    "输入摘要": "5bc87f7ed5459e3cfe66f968beb85a55fac1bd2bf0be2d3766076f9f2b525813",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 月 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u6708-long-7]",
+    "输入摘要": "4f219c4494affd9ff02badbbc8d175958294307593a487120480328316feb267",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 无固定周期 · 4次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-short-4]",
+    "输入摘要": "10a05b7badecc8adceaebf416fd9acf417dc9ece9edfae257b89114b0339a84d",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 无固定周期 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-medium-5]",
+    "输入摘要": "80c97e0edbe567e85f005e668718ae12bbed39d4b5b2f1919f659255ed812098",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 无固定周期 · 7次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-0-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-long-7]",
+    "输入摘要": "a58be944127c39cade8bd06746f3800560c92e2d842460be632c2854d090fa00",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 日 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u65e5-short-4]",
+    "输入摘要": "fe569f5532e1280a20645939f2c36e6bdb015156f97818cf9d8a89036d54df94",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 日 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u65e5-medium-5]",
+    "输入摘要": "d95319acfa61089b6be29c5ffd9e767b1f009b8c374e01bf3d5f948c907fd931",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 日 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u65e5-long-7]",
+    "输入摘要": "4885499b00676071caf48c0cd290aed0d34c67f177287f6f7d66ca89204d165f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 周 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u5468-short-4]",
+    "输入摘要": "d2c0c7dd7bc8bc584c6415f42f91afa583892592735e6e5e1093f29fc37b96e8",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 周 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u5468-medium-5]",
+    "输入摘要": "0ed50e755b24f0f5c5ea2bc7391462b57bf128d7a631b82aa589c348b7bfb1f6",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 周 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u5468-long-7]",
+    "输入摘要": "03aa4e39113cbe16cc90e8bacd664835f225214459c829d84cde7bff06264320",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 月 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u6708-short-4]",
+    "输入摘要": "2c9b6169ab2f112ca8310b67e6f4395fb28d4e8a5eadd33157de8bd6696e155b",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 月 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u6708-medium-5]",
+    "输入摘要": "d46004939551b12d233a6c35130d5449a7bbd66ecddbdbb3eb529ac512e5e49b",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 月 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u6708-long-7]",
+    "输入摘要": "f172b4303e55da3f657be19d499031c2b034f11528d98b474000c68d5363096c",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛4 · 周期门槛4 · 无固定周期 · 5次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-short-4]",
+    "输入摘要": "42576ef75cf065c04d570300c5bf72fa2817f1383027dd36dd95046451820eac",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛5 · 周期门槛4 · 无固定周期 · 6次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-medium-5]",
+    "输入摘要": "105c21bf16ba4b98c1a6ca0b54fbd7a35a416db5b686ef4d2258553c9588a13b",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "偏好形成门槛",
+    "条件": "高频门槛7 · 周期门槛4 · 无固定周期 · 8次 · 对话与单据",
+    "通过标准": "检出0项缺口，预检与独立复算一致",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_thresholds[\\u5bf9\\u8bdd\\u4e0e\\u5355\\u636e-1-\\u65e0\\u56fa\\u5b9a\\u5468\\u671f-long-7]",
+    "输入摘要": "3f97e55385232c031a19b505cc7b2b763893b683c91a66d46834ac098b8cdf8e",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "绑定防篡改",
+    "条件": "破坏任务规划中的任务数",
+    "通过标准": "原绑定时间共享、参数独立，篡改后校验失败",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_tamper[\\u4efb\\u52a1\\u6570]",
+    "输入摘要": "a06e3fb111ba99ecbebefbe3eef234b21409d6d82955504e10e91e025cb2451b",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "绑定防篡改",
+    "条件": "破坏任务规划中的关系",
+    "通过标准": "原绑定时间共享、参数独立，篡改后校验失败",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_tamper[\\u5173\\u7cfb]",
+    "输入摘要": "fd51a1e1e54da76a3a99cf38698559ddbdb120f7050d821728926251a294ef6a",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "绑定防篡改",
+    "条件": "破坏任务规划中的任务实例",
+    "通过标准": "原绑定时间共享、参数独立，篡改后校验失败",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_tamper[\\u4efb\\u52a1\\u5b9e\\u4f8b]",
+    "输入摘要": "c17e929164b9cfbab39d429a7ab9980d8a7fc4f9d10b433b1341da146419d3c0",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "绑定防篡改",
+    "条件": "破坏任务规划中的涉及场景",
+    "通过标准": "原绑定时间共享、参数独立，篡改后校验失败",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_tamper[\\u6d89\\u53ca\\u573a\\u666f]",
+    "输入摘要": "b164f3184a50ecaad7fbd4c0454feb6d343024715912a9ab8dfc718424a3b3e4",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "绑定防篡改",
+    "条件": "破坏任务规划中的含预留场景",
+    "通过标准": "原绑定时间共享、参数独立，篡改后校验失败",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_tamper[\\u542b\\u9884\\u7559\\u573a\\u666f]",
+    "输入摘要": "b1ed0eb7d60c1a98c830417bfec6399bc7d155f4c13fe6875d52b7a370ef6b6f",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "绑定防篡改",
+    "条件": "破坏任务规划中的全部",
+    "通过标准": "原绑定时间共享、参数独立，篡改后校验失败",
+    "定位": "tests/L4_business_rules/test_rule_grid_and_thresholds.py::test_tamper[\\u5168\\u90e8]",
+    "输入摘要": "00c4857742779135680d3029f3ea61f5381f7207a24ffd32b61fd1589bb48be0",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "应用白名单对齐",
+    "条件": "核对应用目录与子业务白名单",
+    "通过标准": "全部应用子业务均在合法白名单内",
+    "定位": "tests/L4_business_rules/test_rule_engine.py::test_app_catalog_sub_services_aligned_with_whitelist",
+    "输入摘要": "",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "游戏业务禁分辨率与MOS",
+    "条件": "游戏类业务参数与MOS核算",
+    "通过标准": "禁止分辨率且按P5公式准确计算MOS",
+    "定位": "tests/L4_business_rules/test_rule_engine.py::test_game_business_forbids_resolution_and_computes_p5_mos",
+    "输入摘要": "",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "非关键业务MOS边界",
+    "条件": "非关键保障业务计算MOS",
+    "通过标准": "返回None不伪造评分",
+    "定位": "tests/L4_business_rules/test_rule_engine.py::test_mos_non_key_business_returns_none",
+    "输入摘要": "",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "画质降档与3GPP构造",
+    "条件": "查询次低分辨率并构造Option2",
+    "通过标准": "降档结果与结构化意图字段一致",
+    "定位": "tests/L4_business_rules/test_rule_engine.py::test_next_lower_resolution_and_3gpp_option2_builder",
+    "输入摘要": "",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "普通套餐超档协商替代",
+    "条件": "普通套餐请求超档参数",
+    "通过标准": "给出满足基线的合法替代方案",
+    "定位": "tests/L4_business_rules/test_rule_engine.py::test_normal_package_over_tier_request_gets_legal_alternative_meeting_baseline",
+    "输入摘要": "",
+    "层级": "L4_business_rules"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "短视频与语音必填KQI",
+    "条件": "按业务类型核对必填KQI",
+    "通过标准": "短视频与语音通话各自命中对应必填集合",
+    "定位": "tests/L4_business_rules/test_rule_engine.py::test_short_video_and_voice_voip_per_category_required_kqi",
+    "输入摘要": "",
+    "层级": "L4_business_rules"
+  }
+]

@@ -12,7 +12,7 @@ class Routing(unittest.TestCase):
     total+=1
   print('小树计数交叉验证',total)
  def test_basics(self):
-  self.assertEqual((len(nodes),len(meta),len(rules)),(709,515,38))
+  self.assertEqual((len(nodes),len(meta),len(rules)),(766,534,53))
   self.assertEqual(len(periods()),127)
   self.assertEqual(relative(5)['临界未达'],4)
   self.assertNotIn('偶发',relative(2))
@@ -28,7 +28,7 @@ class Routing(unittest.TestCase):
   with self.assertRaises(ValueError):route(by['业务数量'],r,{by['单业务'],by['多业务']})
   for _ in range(100):
    z,_,_=apply(full(r,[by['空白'],by['单业务'],by['单时间段'],by['单次']]))
-   self.assertFalse(z&(desc[by['事件关系']]|desc[by['业务×参数']]|desc[by['业务×时间']]|desc[by['时间段关系']]|desc[by['周期例外']]|inactive))
+   self.assertFalse(z&(desc[by['事件关系']]|desc[by['业务×参数']]|desc[by['业务×时间']]|desc[by['时间段关系']]|desc[by['周期例外']]|excluded))
    self.assertEqual(z,apply(z)[0])
  def test_zero_start(self):
   rng=random.Random(411)
@@ -37,23 +37,94 @@ class Routing(unittest.TestCase):
    if t:
     self.assertFalse(set(t["z"])&desc[by["初始状态"]])
     self.assertFalse({"初始偏好","初始个人约定","初始处理经验","初始业务状态"}&t["f"].keys())
+ def test_catalog_and_counts(self):
+  cfg=read('因子组合实验/因子路由与取值配置.json')
+  self.assertEqual(cfg['节点'],nodes)
+  self.assertEqual(cfg['规则'],rules)
+  self.assertEqual((len(review),len(reserved),len(fixed)),(3,1,12))
+  self.assertEqual(len(set(leaves)-review-fixed-derived),498)
+  denominator=set(leaves)-excluded
+  self.assertEqual(len(denominator),518)
+  self.assertEqual(len(denominator-derived),497)
+  for row in read('因子组合实验/实验记录.json')['分母']:
+   self.assertEqual(row[1],len(denominator))
+  for entry in tree['业务目录']:
+   u=entry['业务类型']
+   self.assertEqual(set(entry['必填指标'].split('、')),set(required_kqi_cn(u)))
+   self.assertEqual(set(entry['可选指标'].split('、')),set(optional_kqi_cn(u)))
+  for pack in pkg:self.assertEqual(limits('语音通话',pack),[])
+  for filename in ['规划记录','引导补充']:
+   for plan_row in read('因子组合实验/'+filename+'.json'):
+    self.assertTrue(set(plan_row['z'])<=denominator)
+    if plan_row['bind'] and '业务类别' in plan_row['f']:
+     same=len({service[b[1]] for b in plan_row['bind']})==1
+     self.assertEqual(plan_row['f']['业务类别'],'同类业务' if same else '不同类别业务')
+    for _,u,_,q,_,_ in plan_row['bind']:
+     self.assertTrue(set(q)<=set(support(u)),(u,q))
  def test_outputs(self):
   cfg=json.loads((OUT/'因子路由与取值配置.json').read_text('utf8'))
   for s,x in cfg['路径见证'].items():
    i=int(s)
-   if i not in inactive|derived:self.assertIn(i,x)
+   if i not in excluded|derived:self.assertIn(i,x)
   rows=json.loads((OUT/'规划记录.json').read_text('utf8'))
   self.assertEqual(len(rows),policies()['每组规划']*len(policies()['随机种子']))
   for p in rows:
    self.assertEqual(match(p),p['tasks'])
-   self.assertFalse(inactive.intersection(p['z']))
+   self.assertFalse(excluded.intersection(p['z']))
   for s in policies()['随机种子']:
    r=random.Random(s);j=0
    for p in [x for x in rows if x['seed']==s][:10]:
-    use_archive=bool(set(p['z'])&desc[by['初始状态']])
     while True:
-     t=plan(r,j,replay_archive=use_archive);j+=1
+     t=plan(r,j);j+=1
      if t:break
     self.assertEqual(t['z'],p['z'])
+ def test_memory_split_and_cross_scene_guards(self):
+  r=random.Random(2026)
+  single_types=['仅情景记忆','仅语义记忆','仅程序记忆']
+  cross2=['情景与语义','情景与程序','语义与程序']
+  ratios=['仅要求各类覆盖','要求各类数量配比均衡']
+  # 1. Verify all 20 legal (qty, type, ratio) combinations survive apply(z) intact
+  legal_cnt=0
+  for qty,types,need_ratio in [
+   ('单条记忆（1条）',single_types,False),
+   ('双条记忆（2条）',single_types+cross2,False),
+   ('多条记忆（≥3条）',single_types,False),
+   ('多条记忆（≥3条）',cross2+['三类记忆协同'],True),
+  ]:
+   for mt in types:
+    for rt_val in (ratios if need_ratio else [None]):
+     force={by['已有'],by['意图生成体验保障'],by['单业务'],at('记忆需求数量',qty),at('记忆类型组合',mt)}
+     if rt_val:force.add(at('召回配比要求',rt_val))
+     z,_,_=apply(full(r,force))
+     self.assertEqual(field(z,'记忆需求数量'),qty)
+     self.assertEqual(field(z,'记忆类型组合'),mt)
+     self.assertEqual(field(z,'召回配比要求'),rt_val)
+     legal_cnt+=1
+  self.assertEqual(legal_cnt,20)
+  # 2. Verify illegal combinations are deterministically repaired
+  z1,_,_=apply(full(r,{by['已有'],by['意图生成体验保障'],by['单业务'],at('记忆需求数量','单条记忆（1条）'),at('记忆类型组合','情景与语义')}))
+  self.assertIn(field(z1,'记忆类型组合'),single_types)
+  self.assertIsNone(field(z1,'召回配比要求'))
+  z2,_,_=apply(full(r,{by['已有'],by['意图生成体验保障'],by['单业务'],at('记忆需求数量','双条记忆（2条）'),at('记忆类型组合','三类记忆协同')}))
+  self.assertNotEqual(field(z2,'记忆类型组合'),'三类记忆协同')
+  self.assertIsNone(field(z2,'召回配比要求'))
+  # 3. Verify all 10 cross-scene intent placeholder leaves enforce 无需记忆 & zero history
+  for dom in ['算网助端(toC)','端网意图节能','网内意图']:
+   z,_,_=apply(full(r,{by['已有'],by[dom],at('记忆需求数量','双条记忆（2条）')}))
+   self.assertEqual(field(z,'记忆需求形态'),'无需记忆')
+   self.assertEqual(field(z,'任务/工具参数'),'未指定参数')
+   p=plan(r,0,guide={by['已有'],by[dom],at('记忆需求数量','双条记忆（2条）')})
+   self.assertIsNotNone(p)
+   self.assertEqual(p['history'],[])
+   self.assertTrue(p['f']['是否跨场景占位'])
+   self.assertFalse(any(list(tasks.values())[tid].get('group','')[:1] in ('M','F') for tid in match(p)))
+  for leaf_name in ['体验保障与算网助端','体验保障与端网节能','体验保障与网内意图','多大场景联合协同','集中与分工顺序衔接','多域并行协同','条件触发联动']:
+   z,_,_=apply(full(r,{by['已有'],by['多业务'],by['跨大场景多业务'],by[leaf_name],at('记忆需求数量','多条记忆（≥3条）')}))
+   self.assertEqual(field(z,'记忆需求形态'),'无需记忆')
+  # 4. Verify mi==3 cleans 信息呈现 fields from f without stale leakage
+  p3=plan(r,3)
+  self.assertIsNotNone(p3)
+  for stale_k in ('记忆需求形态','记忆需求数量','记忆类型组合','召回配比要求'):
+   self.assertNotIn(stale_k,p3['f'])
 if __name__=='__main__':unittest.main(verbosity=2)
 

@@ -91,7 +91,7 @@ def test_3gpp_opt1_8field_qc_and_pluggable_domain_pack(tmp_path: Path):
     assert a2 not in {"weixin_voip", "baidupan_file", a1}
 
     # 4. Stage A & Stage B 3GPP validation and exact factor-tree path matching (0 invalid paths)
-    tree = json.loads((Path(__file__).resolve().parents[1] / "因子树" / "因子树.json").read_text("utf-8-sig"))
+    tree = json.loads((Path(__file__).resolve().parents[2] / "因子树" / "因子树.json").read_text("utf-8-sig"))
     valid_paths: set[str] = set()
 
     def _walk(node: dict) -> None:

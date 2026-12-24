@@ -1,0 +1,461 @@
+[
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "反事实去重",
+    "条件": "取消变更要求并按周期、次数、支线和来源去重",
+    "通过标准": "68组得到34种条件，均包含在保持组",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_counterfactuals_add_no_new_conditions",
+    "输入摘要": "",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期",
+    "通过标准": "过滤前144条记录包含全部4种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[1]",
+    "输入摘要": "46cbefccd6846372ddde8c211f492b48d2df96585a5687bdd2964c19ed7d1c6d",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "自主执行次数",
+    "通过标准": "过滤前144条记录包含全部3种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[2]",
+    "输入摘要": "e82c2d54d8a76c0a9fc235a2dbdc3139c57e8d9f0178383fbb5168e6e44af30d",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "含独立支线",
+    "通过标准": "过滤前144条记录包含全部2种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[3]",
+    "输入摘要": "8b3cb0ab94bc5367ce39448a69c052401ea263d8f8223c7eac4cac116b0c5bf9",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "期限",
+    "通过标准": "过滤前144条记录包含全部3种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[4]",
+    "输入摘要": "5b9cfdadd503b471655877134f50daa49f356e0163a7ca2b9883dfb700396071",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "来源",
+    "通过标准": "过滤前144条记录包含全部2种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[5]",
+    "输入摘要": "0d39670eb2e31d296f8062b9e5dbed25f4448141f51b886f0d027e3e6a3c3ad8",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 自主执行次数",
+    "通过标准": "过滤前144条记录包含全部12种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[6]",
+    "输入摘要": "3cb3bae8a1ba9db0d983c349dc8e96d9892ad75bfc85423fcc13608bf4e2499d",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 含独立支线",
+    "通过标准": "过滤前144条记录包含全部8种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[7]",
+    "输入摘要": "a4a9822f7bb3728ba98392de5684177e0cdc4a6d2cd929b284d76443c6793edc",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 期限",
+    "通过标准": "过滤前144条记录包含全部12种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[8]",
+    "输入摘要": "4ab498c312a73a62f684bba6a10fe9a4fa03353ece5ecc3772da191132bda6a3",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 来源",
+    "通过标准": "过滤前144条记录包含全部8种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[9]",
+    "输入摘要": "c56670977161d2f5cae9ab969820c2a9537b769b1eac72627cd71a3c6418d1aa",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "自主执行次数 × 含独立支线",
+    "通过标准": "过滤前144条记录包含全部6种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[10]",
+    "输入摘要": "a9262d8785852b334d08db2a5c12cb9d72a952457851faa0d0718de095efdaea",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "自主执行次数 × 期限",
+    "通过标准": "过滤前144条记录包含全部9种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[11]",
+    "输入摘要": "3ef72cfc2df15c80e96bde5f84101aef108492b379c285df059e4e9a8ea5cf58",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "自主执行次数 × 来源",
+    "通过标准": "过滤前144条记录包含全部6种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[12]",
+    "输入摘要": "caeeb0524efe7247e8df11f0c3f1af65a5e2c7c251dc9feb0d866cbfd99c32bc",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "含独立支线 × 期限",
+    "通过标准": "过滤前144条记录包含全部6种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[13]",
+    "输入摘要": "d56d9404d4d1a4cc69961f52eaa7f919c90e5f10a8089f28838b3025b7902ddb",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "含独立支线 × 来源",
+    "通过标准": "过滤前144条记录包含全部4种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[14]",
+    "输入摘要": "6729c1bc6c362decd7539591031bc3e94f299899d0ebe11f144504903ec0492f",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "期限 × 来源",
+    "通过标准": "过滤前144条记录包含全部6种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[15]",
+    "输入摘要": "bb7f87ead2b9312142ff13b567cf527249d368b3fc2102c779a259faceff23dd",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 自主执行次数 × 含独立支线",
+    "通过标准": "过滤前144条记录包含全部24种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[16]",
+    "输入摘要": "9634ea3837dc56bc8851b8e91e771e99d4a710a0a2f2f10c2b06749a319dc342",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 自主执行次数 × 期限",
+    "通过标准": "过滤前144条记录包含全部36种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[17]",
+    "输入摘要": "42486236d4e74674aec495f066c7400fdd86e37c52fba852d8670a58dd579c6d",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 自主执行次数 × 来源",
+    "通过标准": "过滤前144条记录包含全部24种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[18]",
+    "输入摘要": "9fafedb06294e8245075c590815535b008695361dee6adaab650f8b65cba63db",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 含独立支线 × 期限",
+    "通过标准": "过滤前144条记录包含全部24种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[19]",
+    "输入摘要": "4ad92f20de49541717384fdc28f295514ab9996039d4f590ab5803b0a86fa5ab",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 含独立支线 × 来源",
+    "通过标准": "过滤前144条记录包含全部16种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[20]",
+    "输入摘要": "99f6782dff228e39ebf726d1314df5a244dc38540b9c0f49c90a9b57a4539c44",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 期限 × 来源",
+    "通过标准": "过滤前144条记录包含全部24种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[21]",
+    "输入摘要": "7565e1e5144b759e51c4aaf0cfe6b143bc563ce6930e80731147baceec2c46ec",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "自主执行次数 × 含独立支线 × 期限",
+    "通过标准": "过滤前144条记录包含全部18种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[22]",
+    "输入摘要": "0390210c29d5cf3dc5e5d3de949b6402ade4ed276c239e6c9a2112129f4b4db7",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "自主执行次数 × 含独立支线 × 来源",
+    "通过标准": "过滤前144条记录包含全部12种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[23]",
+    "输入摘要": "f84f8d1d00ece048e5913e1b6be1cc0a47e6b00b9e2884826f2db42a281da547",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "自主执行次数 × 期限 × 来源",
+    "通过标准": "过滤前144条记录包含全部18种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[24]",
+    "输入摘要": "437bc1667254e7e527f6c4dd0f4182c3a4436c15761b0fb5dc3a37673bcb707b",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "含独立支线 × 期限 × 来源",
+    "通过标准": "过滤前144条记录包含全部12种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[25]",
+    "输入摘要": "1881b678949df152cc1cff77b608a7d69edd21981b2b593666a1d31e2db53504",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原始网格组合覆盖",
+    "条件": "主线周期 × 自主执行次数 × 含独立支线 × 期限 × 来源",
+    "通过标准": "过滤前144条记录包含全部144种投影，无额外取值",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_projection[26]",
+    "输入摘要": "60d1b5059eca8597b45abacf4c01ce83656254163715885bd651607cb374aeca",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原目标与对照分账",
+    "条件": "通过齐额",
+    "通过标准": "70 / 144",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_ledger[1]",
+    "输入摘要": "cc7321fc258eb3069ec592670e78bfafeed77a6e235e1325dca854fb2f783797",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原目标与对照分账",
+    "条件": "通过缺额",
+    "通过标准": "6 / 144",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_ledger[2]",
+    "输入摘要": "0b88032f2e4301bdf90465f3698c0908115834dcd7944c03b0edb418f6c737cd",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原目标与对照分账",
+    "条件": "拒绝对照齐额",
+    "通过标准": "56 / 144",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_ledger[3]",
+    "输入摘要": "66cf7b75cc97ad6c87de4cc4e0191898e9802ecff53757e1088882c597792afd",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原目标与对照分账",
+    "条件": "拒绝对照缺额",
+    "通过标准": "12 / 144",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_ledger[4]",
+    "输入摘要": "f2d2f4cfc1e22722a138668e8cee6a0cadabb8169bab944683d3e8bca095ca80",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原目标与对照分账",
+    "条件": "原目标任务",
+    "通过标准": "通过组自动选题去重15 / 65，排除反事实对照",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_ledger[5]",
+    "输入摘要": "93fef908bb50ca08de6ed6f2c1e3face920ab25105a4c591cd8518a91ae18233",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原目标与对照分账",
+    "条件": "审查明细",
+    "通过标准": "重新计算的144组明细和汇总均与离线归档一致",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_ledger[6]",
+    "输入摘要": "4bc7e11a24aafb7d6845bf0dacb8a70d6f595d08c99867aa7702515b9adffae6",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "原目标与对照分账",
+    "条件": "证据缺口",
+    "通过标准": "68组拒绝中仅缺表态28、仅缺基线20、均缺20",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_ledger[7]",
+    "输入摘要": "b2a015a01cca58a4a7e27a8dd3eb6d4efe95ad527ac5002a7b883b7960db8696",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "验收覆盖记账",
+    "条件": "空批次",
+    "通过标准": "任务与任务组合分别计次，分批等于一次汇总，原计数不被修改",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_credit[1]",
+    "输入摘要": "78b5ac9594ec9f0b297009ac9ec5ade5e04efc5635140db0ceca33bce511070b",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "验收覆盖记账",
+    "条件": "单任务",
+    "通过标准": "任务与任务组合分别计次，分批等于一次汇总，原计数不被修改",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_credit[2]",
+    "输入摘要": "6e8a14bb37b803f4b21ac1e550391c2375e64787490732ee3c3b32ad92c96a48",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "验收覆盖记账",
+    "条件": "同任务不同组合",
+    "通过标准": "任务与任务组合分别计次，分批等于一次汇总，原计数不被修改",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_credit[3]",
+    "输入摘要": "33708ab71027117b2cbcefcd9980fd1379cc37052bdcea0b635b7bb8d2e8a56f",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "验收覆盖记账",
+    "条件": "不同任务同组合",
+    "通过标准": "任务与任务组合分别计次，分批等于一次汇总，原计数不被修改",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_credit[4]",
+    "输入摘要": "d7a82b9bd1214e19c6c144c16d4a3518cb9a9d3648a96127fcdde7010ea568f7",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "验收覆盖记账",
+    "条件": "重复观测",
+    "通过标准": "任务与任务组合分别计次，分批等于一次汇总，原计数不被修改",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_credit[5]",
+    "输入摘要": "3ab7ff0fa6bb0310f9be3806bb90262c1a272256c7bc5a02e29888477bc90956",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "验收覆盖记账",
+    "条件": "分批合并",
+    "通过标准": "任务与任务组合分别计次，分批等于一次汇总，原计数不被修改",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_credit[6]",
+    "输入摘要": "1e98b26147616b47f4c491c88faedf27f0df1bb04201e01cc3a9fb78575ae483",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量验收状态",
+    "条件": "待审 → 已验收",
+    "通过标准": "允许一次更新",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_review_transition[1]",
+    "输入摘要": "3a7af2c59a226bc22ba7031fb5f208ac7d5257f0a562d8631d4e0d042d455af6",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量验收状态",
+    "条件": "待审 → 已拒绝",
+    "通过标准": "允许一次更新",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_review_transition[2]",
+    "输入摘要": "fce28347299d0d0b06b28db5c33c424332e3be604d0e62d1607cc7ea5f251770",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量验收状态",
+    "条件": "待审 → 待审",
+    "通过标准": "拒绝操作并保持原状态",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_review_transition[3]",
+    "输入摘要": "9c5c4b1a33405829e6bbc0e61f77efcc41ec8a8738cbd4a3ea98b4ca724ed0fa",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量验收状态",
+    "条件": "已验收 → 已验收",
+    "通过标准": "拒绝操作并保持原状态",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_review_transition[4]",
+    "输入摘要": "11d77d270106a2886acd13bd3b173de3f40507ee9c032db1c49e53bb9e264a9c",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量验收状态",
+    "条件": "已验收 → 已拒绝",
+    "通过标准": "拒绝操作并保持原状态",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_review_transition[5]",
+    "输入摘要": "66d9824d220e5e37814a493c7e15e455bcf77d9233715337943bd376016378c7",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量验收状态",
+    "条件": "已验收 → 待审",
+    "通过标准": "拒绝操作并保持原状态",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_review_transition[6]",
+    "输入摘要": "f572307c4ca9a052fa9ae570ae2854fc4117b61b1299bf257b36872f97fdddd7",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量验收状态",
+    "条件": "已拒绝 → 已验收",
+    "通过标准": "拒绝操作并保持原状态",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_review_transition[7]",
+    "输入摘要": "9047c9e8f2332579c271a58c06eb22beb462f61a1ec3a59e1b6f20fa786d795a",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量验收状态",
+    "条件": "已拒绝 → 已拒绝",
+    "通过标准": "拒绝操作并保持原状态",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_review_transition[8]",
+    "输入摘要": "ae91b9ae292702240c6aa65763619f794cd08a663b6f1226ecdb202fade5663b",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "增量验收状态",
+    "条件": "已拒绝 → 待审",
+    "通过标准": "拒绝操作并保持原状态",
+    "定位": "tests/L8_coverage_and_mutation/test_coverage_accounting.py::test_review_transition[9]",
+    "输入摘要": "121d774566e4380f18601b824cfc60912c14db54cc80107ffcfeb67fe38607be",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "反事实真值独立预期验证",
+    "条件": "独立第一性原理真值表核对144组及保持组回退",
+    "通过标准": "76通过/68反事实及缺口集合与保持基线100%一致",
+    "定位": "tests/L8_coverage_and_mutation/test_counterfactual_and_repro.py::test_independent_counterfactual_truth_table",
+    "输入摘要": "",
+    "层级": "L8_coverage_and_mutation"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "可重复性独立预期验证",
+    "条件": "重复运行规划器、记忆重放与临时目录pilot导出",
+    "通过标准": "跨次运行JSON与导出JSONL字节级SHA-256完全一致",
+    "定位": "tests/L8_coverage_and_mutation/test_counterfactual_and_repro.py::test_independent_reproducibility_planner_memory_and_export",
+    "输入摘要": "",
+    "层级": "L8_coverage_and_mutation"
+  }
+]

@@ -1,0 +1,776 @@
+[
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "覆盖记账驱动换组合",
+    "条件": "已记账组合再次规划",
+    "通过标准": "优先切换未覆盖组合实现增量覆盖",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_coverage_feedback_and_reuse",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_NEG_EXP_CROWDED_VENUE_STABILITY（留出净增益反例：高密场馆主动保流畅抗丢包）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_NEG_EXP_CROWDED_VENUE_STABILITY]",
+    "输入摘要": "072088c5eeba463ebedf094ce4133afaec93947aa25522433fdfbae8695e4a41",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT（留出净增益反例：正式路演过滤临时短单优选正式单时长）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT]",
+    "输入摘要": "a32c59ab7f3a43e9972136801be2c263a8fc495f0fba876abc6c383b5207465f",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_NEG_EXP_GUEST_COHOST_UPLINK（留出净增益反例：进他人直播间当连麦嘉宾按开直播保上行）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_NEG_EXP_GUEST_COHOST_UPLINK]",
+    "输入摘要": "2df9f2c614035402b3114e93d442bd7b831cb29c1677061b5146b7540a298758",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_NEG_EXP_HOLIDAY_POSTPONE（留出净增益反例：例行周会遇法定节假日自动顺延）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_NEG_EXP_HOLIDAY_POSTPONE]",
+    "输入摘要": "532b121396418cc0aec15e797f74d3c644eeb7e6c7bd7b53339c02812cbc9e34",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_NEG_EXP_PARTNER_REHEARSAL_WECHAT（留出净增益反例：开播前对词看机位走微信视频通话）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_NEG_EXP_PARTNER_REHEARSAL_WECHAT]",
+    "输入摘要": "852ef1c5a1f3a3058159458ae2e59b3312bd8c21999bf9d7013e2662b3c10d71",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_NEG_EXP_PREWARM_BUFFER（留出净增益反例：大型场馆提前30分钟预热）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_NEG_EXP_PREWARM_BUFFER]",
+    "输入摘要": "2b9b8aea6bdd6ed697a2dce4db67ed77332b5721cf926513c0efca6a1e170b83",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_POS_EXP_CROWDED_VENUE_STABILITY（留出净增益正例：高密场馆主动保流畅抗丢包）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_POS_EXP_CROWDED_VENUE_STABILITY]",
+    "输入摘要": "1559ded1214819227bbea87d680e6d5c307beb059a68eee042cbe335cd321c28",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT（留出净增益正例：正式路演过滤临时短单优选正式单时长）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT]",
+    "输入摘要": "dd28a52fd8c8d144e2932893e7081c7ee902c0ba57aa8a860291b17aa2d0af66",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_POS_EXP_GUEST_COHOST_UPLINK（留出净增益正例：进他人直播间当连麦嘉宾按开直播保上行）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_POS_EXP_GUEST_COHOST_UPLINK]",
+    "输入摘要": "ba965af9628035efc8af781401be8b94467345d8d4335a21c60641518fbf02b2",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_POS_EXP_HOLIDAY_POSTPONE（留出净增益正例：例行周会遇法定节假日自动顺延）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_POS_EXP_HOLIDAY_POSTPONE]",
+    "输入摘要": "dd8aee622e0a354107f065631d926195f3d4c51d6e895767437b5a2bb3677424",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_POS_EXP_PARTNER_REHEARSAL_WECHAT（留出净增益正例：开播前对词看机位走微信视频通话）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_POS_EXP_PARTNER_REHEARSAL_WECHAT]",
+    "输入摘要": "0584cc554c8110e01a111d2717733c33a51586f8290cf458cb699e50f46ea366",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "E4_POS_EXP_PREWARM_BUFFER（留出净增益正例：大型场馆提前30分钟预热）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[E4_POS_EXP_PREWARM_BUFFER]",
+    "输入摘要": "718b79a31a17e6fbb90fcf803c660bc6cf623c8f5f2c409c18a0ecd1840e8ee7",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F1_NEG_SAME_DAY_AMBIGUOUS（同日早晚两场指代不清澄清）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F1_NEG_SAME_DAY_AMBIGUOUS]",
+    "输入摘要": "503fbe245980619fc5e03a40ccfa8f44681a22158c3289ffcd131d1c344d4017",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F1_NEG_UNEXECUTED_OR_PARALLEL_GUARD（未执行咨询与并行短单误召拦截）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F1_NEG_UNEXECUTED_OR_PARALLEL_GUARD]",
+    "输入摘要": "72019e92e2a71f1f1ca5135bb3fee3b7076440c6b4b7ff0fc895ac95984549ed",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F1_POS_QUALITY_FILTER（运行质量（顺畅/排除卡顿）筛选指代）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F1_POS_QUALITY_FILTER]",
+    "输入摘要": "925c43b9b30e4f5d43d9100ece3db6ad6128f41edec175719cd94f6ecf0dba54",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F1_POS_SUB_APP（同应用不同子业务指代区分）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F1_POS_SUB_APP]",
+    "输入摘要": "e2b1e3e02a000afa6d799bc26098b365287b030816913c93811ebe162bf19435",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F1_POS_TIME_SHIFT（相对时间指代与平移重算）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F1_POS_TIME_SHIFT]",
+    "输入摘要": "aefd8b2c7910104fc1c64152506f6d0de2e81f2c9a48a767c28936d83a87d333",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F1_POS_VENUE_REF（历史场所跨通道指代）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F1_POS_VENUE_REF]",
+    "输入摘要": "de9eacbb6c03715a34a972a886cc10dd1ec9d2a278550e0dc35d633e2625988e",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F2_NEG_COLD_START（冷启动新应用与未定义表达拒猜）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F2_NEG_COLD_START]",
+    "输入摘要": "11e23451fe2dafef49f75add879e25471568d5a8e2bfffa879b19fe62ed39e7d",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F2_NEG_EXPLICIT_OVERRIDE（显式新参数覆盖旧语义习惯（NIR））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F2_NEG_EXPLICIT_OVERRIDE]",
+    "输入摘要": "6134345c0ff2023418d50ae91a6dd89541f303982d5dc8c92a64b0cfc18beb6f",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F2_POS_ALIAS_SCOPED（个性化表达解码与场景绑定）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F2_POS_ALIAS_SCOPED]",
+    "输入摘要": "9ddccfb7f55b668df779d05917f7a814b101224c4ef968ea8dafc4590a2dd1db",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F2_POS_MULTI_SCENE_ISOLATION（多场景偏好隔离精准命中）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F2_POS_MULTI_SCENE_ISOLATION]",
+    "输入摘要": "562d2fb1fa7c5b0ce7f9ecb8a52bf2b91d71067cd1d7fcd1fa1e178c1132adef",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F2_POS_PERIODIC_RESTORE（周期偏好复用（工作日及扩展周期））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F2_POS_PERIODIC_RESTORE]",
+    "输入摘要": "ff63c516d6b9c38a8f92d9f3ee8bb97342ca943fafdc916e50f8b66d718a5e52",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_NEG_EXP_CROWDED_VENUE_STABILITY（程序经验反例：高密场馆主动保流畅抗丢包）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_NEG_EXP_CROWDED_VENUE_STABILITY]",
+    "输入摘要": "85cc2a7dd98dbf7a83ab0a1ba66fc53858924541b93367719bf37507257bb718",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT（程序经验反例：正式路演过滤临时短单优选正式单时长）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_NEG_EXP_FORMAL_ROADSHOW_FILTER_SHORT]",
+    "输入摘要": "ba0376c0319595bad647d7e3190053f637a8b780c96b950c8548b4df5b53dff2",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_NEG_EXP_GUEST_COHOST_UPLINK（程序经验反例：进他人直播间当连麦嘉宾按开直播保上行）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_NEG_EXP_GUEST_COHOST_UPLINK]",
+    "输入摘要": "89d614b59874e1f8ab840c0dc915bbdd182c4711b41ea6c9dbf6ac720e8f0677",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_NEG_EXP_HOLIDAY_POSTPONE（程序经验反例：例行周会遇法定节假日自动顺延）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_NEG_EXP_HOLIDAY_POSTPONE]",
+    "输入摘要": "978aff5b43c40eb3337107d683f03bb689f4b89650d89d01c3b9e43f4080a69b",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_NEG_EXP_PARTNER_REHEARSAL_WECHAT（程序经验反例：开播前对词看机位走微信视频通话）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_NEG_EXP_PARTNER_REHEARSAL_WECHAT]",
+    "输入摘要": "47cd1a7fab5e6f17e18a4b0b1bbbd3b03e4413ed44b81f4e65469dd88e484fe0",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_NEG_EXP_PREWARM_BUFFER（程序经验反例：大型场馆提前30分钟预热）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_NEG_EXP_PREWARM_BUFFER]",
+    "输入摘要": "bc766cccae36ee14c9172a4a90248a3fa68abb2696be9cb8f9f8f0ed727f73fc",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_POS_EXP_CROWDED_VENUE_STABILITY（程序经验正例：高密场馆主动保流畅抗丢包）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_POS_EXP_CROWDED_VENUE_STABILITY]",
+    "输入摘要": "8b0206ef3b998ee1c28fad1c8175296334a7afb58a853c268e3e8bc94d45f388",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT（程序经验正例：正式路演过滤临时短单优选正式单时长）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT]",
+    "输入摘要": "576762c62bf8ac4a5234975233be80281d2481c543a1443ff0ee7da089feb73d",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_POS_EXP_GUEST_COHOST_UPLINK（程序经验正例：进他人直播间当连麦嘉宾按开直播保上行）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_POS_EXP_GUEST_COHOST_UPLINK]",
+    "输入摘要": "d4324dd10d960e28b2d23e551acdb0ffe7e28beee68f839475812a896e41f0dd",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_POS_EXP_HOLIDAY_POSTPONE（程序经验正例：例行周会遇法定节假日自动顺延）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_POS_EXP_HOLIDAY_POSTPONE]",
+    "输入摘要": "d83d497313f702b99933c33bda56ece3e50be6aeaf3756614eb021877e584686",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_POS_EXP_PARTNER_REHEARSAL_WECHAT（程序经验正例：开播前对词看机位走微信视频通话）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_POS_EXP_PARTNER_REHEARSAL_WECHAT]",
+    "输入摘要": "75a0b199bb15e5a319300a37eb070722282edadb5cc3d78c1b5e0bbb9d3518fa",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_POS_EXP_PREWARM_BUFFER（程序经验正例：大型场馆提前30分钟预热）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_POS_EXP_PREWARM_BUFFER]",
+    "输入摘要": "b0abe54a452eb838d8eb4fb95d9774de60055a42806fc1454f8726097d5229cd",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_RESOURCE_ROUTE（按诉求按需路由知识库与套餐）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_RESOURCE_ROUTE]",
+    "输入摘要": "8aed46bed9cbebc58ec4db5e83ebe8e691dfa69bf1e2052bba09e0aa1b5dff2e",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "F3_STOP_OLD（已纠错停用的旧经验禁止重放）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[F3_STOP_OLD]",
+    "输入摘要": "18b20f4eaef41fdf2095d2ed2c4e002fe9fc42fadb846952007ec832aaa50056",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I1_NEG_PROTECT_UNTOUCHED（跨意图显式否定保护（开A不动B））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I1_NEG_PROTECT_UNTOUCHED]",
+    "输入摘要": "740471302ff74ee4a310bc172ccb11f88612167cf82f8e3add0dc5ca343b2b5b",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I1_NEG_TRADEOFF_FLOOR（多指标权衡与资源受限降级底线）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I1_NEG_TRADEOFF_FLOOR]",
+    "输入摘要": "37990bcb946a839b2b76683b3acfc2d0bdfa6fa67d032eec17d2b263f3b5b412",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I1_POS_COMPLEX_SYNTAX（复杂句法与冗长干扰提取）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I1_POS_COMPLEX_SYNTAX]",
+    "输入摘要": "ce449e9ff4fe9b26c88a7e47c6837d9f28767104fba54779b9b47299bf0554aa",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I1_POS_CONCURRENT_PARALLEL（前后台并发双意图拆分）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I1_POS_CONCURRENT_PARALLEL]",
+    "输入摘要": "deb94e1ea95e8312657a2d4314883321ba318309ad41888503f3604e8289beef",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I1_POS_INDEPENDENT_MULTI（跨时段跨场所独立非并发双意图）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I1_POS_INDEPENDENT_MULTI]",
+    "输入摘要": "f001c53a5cc1d5fb07e7c4e3b711556f7948798abfd706db76c04e0630bf9c2b",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I1_POS_SINGLE_EXACT（清晰单意图直述与时间互推）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I1_POS_SINGLE_EXACT]",
+    "输入摘要": "15b7bb5bfb54fdc39ff951506fa68a41eb2ea96997b317cf4b9f6b17c1f92c33",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I2_NEG_CONDITIONAL_ABORT（附条件不满足时止损不开（I1.5））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I2_NEG_CONDITIONAL_ABORT]",
+    "输入摘要": "5ee08f0221e434076429b9d015fbbe17abe845aa749bffb2471f4ba5583b3a49",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I2_NEG_HYPOTHETICAL_CONSULT（纯假设咨询不执行拦截（I1.5））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I2_NEG_HYPOTHETICAL_CONSULT]",
+    "输入摘要": "a7ad377d0a52687641de1d88bdd0874398c456f137708bd49d30d7eef2cc7bdd",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I2_POS_CLARIFY_MISSING（缺参慢路径精准追问（I2.1））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I2_POS_CLARIFY_MISSING]",
+    "输入摘要": "be17cf7ae2d1b07da0c46459cd0222851081c396922ddc1ddcb49c0e997465d5",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I2_POS_HYPONYM_OR_JUSTIFICATION（下位具象活动与业务理由暗示）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I2_POS_HYPONYM_OR_JUSTIFICATION]",
+    "输入摘要": "519d835ac55c4675ba95b2a7027f6cdda0f465dfe869289244328a066c4022d0",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I2_POS_INDIRECT_COMPLAINT（纯间接吐槽与情境暗示（I2.9））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I2_POS_INDIRECT_COMPLAINT]",
+    "输入摘要": "2a941af33f0f7b42385797b6a68381a5a956e0a4ab7d0746930b381cb43af5dc",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I3_NEG_CHITCHAT_CLOSE（日常闲聊 1–2 轮温和拉回收口）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I3_NEG_CHITCHAT_CLOSE]",
+    "输入摘要": "b6db974f784b81fcc77b3e8a656f156f190c69b6d240b287af444f542512dac7",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I3_NEG_OOD_REFUSAL（域外诉求拒识与边界说明（I1.4））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I3_NEG_OOD_REFUSAL]",
+    "输入摘要": "4df048770143e055e7d48f18d68746ee642483e30cf8b41de51cc564d9a72a84",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I3_POS_MIDTURN_REVISE（中途改口清除旧约束并重算（I3.5））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I3_POS_MIDTURN_REVISE]",
+    "输入摘要": "8aeba17fae6322d2d63a20cc8fc9cda087e905a43a61aa242c22fbe60ee1a189",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I3_POS_OVER_CAP_NEGOTIATE（超套餐上限核验与合法降档协商（I2.6））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I3_POS_OVER_CAP_NEGOTIATE]",
+    "输入摘要": "946310eae21c4f0fa00af0e5caa71bba98b1db01cbddd501cddea8da14b777a5",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "I3_POS_RULE_QUESTION_CLARIFY（澄清中途反问规则并保持状态（I3.4））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[I3_POS_RULE_QUESTION_CLARIFY]",
+    "输入摘要": "d5ed40d7cb74293fe9b6e42a6aae1aade8e067b481a1c0fa30960297ba65fdfa",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M1_ALIAS_BIND（个性化简称与范围约定提取）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M1_ALIAS_BIND]",
+    "输入摘要": "084baaff16651b91e70df800837087539acff79700596e3b55139720bb45ce31",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M1_EVENT_FACT（历史事件事实准确提取）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M1_EVENT_FACT]",
+    "输入摘要": "0f54ccfb601709462f2fd3e4fb7bd1dbcbeb5c0db17d595dbe9a54cfdf45cdce",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M1_NEG_CONSULT_REJECT（未执行纯咨询不误写入记忆）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M1_NEG_CONSULT_REJECT]",
+    "输入摘要": "d9d18d28925a4e148a81f997f3599c09d4e164dc363b2ec97499205876eec559",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M1_NEG_NOISE_TICKET_GUARD（短时单据与卡顿异常单防误提炼）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M1_NEG_NOISE_TICKET_GUARD]",
+    "输入摘要": "e05b9526dc62caf15b9749bd7d55165dfb5c9b1b69b18aa333f9b588898eef7c",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M1_PERIODIC（周期性行为规律偏好提取）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M1_PERIODIC]",
+    "输入摘要": "7d6e26ceff7119141eeb8f1cb508be99183a51d821d6c33900344b8e2f16622b",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M1_POS_CHITCHAT_CLUE（日常闲聊线索提炼与习惯命中）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M1_POS_CHITCHAT_CLUE]",
+    "输入摘要": "2a8ca01ea969c38ec17ac8158172431cb658daba88546e365e8c00eb957ed269",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M1_POS_FREQ_HABIT（高频单据提炼长期习惯）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M1_POS_FREQ_HABIT]",
+    "输入摘要": "501c9e4ab138b23302714d70a01cb3dadc999a446bf7439e6eb734f37ac27cd6",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M2_NEG_UNMODIFIED_PRESERVE（局部变更后未改场景习惯保持）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M2_NEG_UNMODIFIED_PRESERVE]",
+    "输入摘要": "455fbf53d9cb9b7b1ce37dd2d359226e2fc9b718e8b7960f6632049d3ed4f72d",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M2_NEG_WEAK_FREQ（1–2 次偶发弱频次轻确认（不升格））",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M2_NEG_WEAK_FREQ]",
+    "输入摘要": "e0c8018e450605591c70450ac771b879617f467e6ab89279a423196e94cb9fa1",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M2_POS_AFTER_TTL_OR_UPDATE（到期回退与对话更新覆盖旧值）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M2_POS_AFTER_TTL_OR_UPDATE]",
+    "输入摘要": "fd03631ed08ce5611662fed0c9137897531ae8b1d3ccae9a57c04eebf9a59ea4",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M2_POS_DURING_TTL（短期临时偏好有效期内命中）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M2_POS_DURING_TTL]",
+    "输入摘要": "3f8a90808123b1be3fe3854a7ba254987f60325060e42ce6c9a0d9efc3656f12",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务映射可达性",
+    "条件": "M2_POS_IMPLICIT_MIGRATION（晚间娱乐纯单据隐式迁移生效）",
+    "通过标准": "构造因子见证样本后规划器命中该任务且成本与核对项完整",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_every_mapping_is_reachable[M2_POS_IMPLICIT_MIGRATION]",
+    "输入摘要": "a27d94cc47db3a6d29166cb285857b9a4df5ad382e35ad4410045d588c474bfc",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "互斥历史条件拦截",
+    "条件": "并行求解互斥历史假设任务",
+    "通过标准": "仅选其一并以互斥历史条件拒绝冲突项",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_exclusion_and_budget",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "有效期内与到期预算分离",
+    "条件": "6天跨度对比7天最小TTL",
+    "通过标准": "仅保留有效期内任务、到期项因跨度不足拒收",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_expiry_budget_is_separate_from_during",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "冷启动与非法组合拒绝",
+    "条件": "零历史冷启动与错配子业务/表达",
+    "通过标准": "冷启动合法入选、非法组合返回None",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_invalid_and_empty_history",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "负例探测与参数冲突",
+    "条件": "超档协商正例与冲突参数类型",
+    "通过标准": "合法探测入选、冲突参数返回None",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_negative_probe_and_positive_conflict",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "配额取整与搜索截断",
+    "条件": "搜索上限截断与非法比例输入",
+    "通过标准": "按配额取整、越界比例抛出ValueError",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_quota_rounding_and_cutoff",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "任务注册表一致性",
+    "条件": "核对60项eval子类型与65项任务映射",
+    "通过标准": "分组、允许模式与M3零成本均一致",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_registry",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "复用与覆盖反馈",
+    "条件": "示例任务规划与覆盖计数更新",
+    "通过标准": "事件数、跨度与覆盖优先切换符合预期",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_reuse_and_coverage",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "规则归纳与修正",
+    "检查项": "经验纠正停用旧法",
+    "条件": "处理经验变更设为纠正",
+    "通过标准": "命中F3_STOP_OLD并拒绝继续沿用旧方法",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_revised_experience_rejects_prior_method",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "覆盖分析与反馈",
+    "检查项": "共享历史请求去重",
+    "条件": "提高请求配额检验唯一性",
+    "通过标准": "相同组合不重复入选并如实报告缺额",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_shared_history_does_not_duplicate_same_request",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "时间跨度与容量约束",
+    "条件": "压缩跨度与事件容量边界",
+    "通过标准": "跨度不足拒收、容量不足无解",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_span_and_capacity",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "门槛与画像白名单",
+    "条件": "重复次数边界与允许应用过滤",
+    "通过标准": "达标命中高频、受限画像无解",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_threshold_and_profile",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "语音与视频参数契约隔离",
+    "条件": "语音通话配分辨率 vs 视频通话配分辨率",
+    "通过标准": "语音通话拒绝分辨率、视频通话合法入选",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_voice_and_video_use_different_parameter_contracts",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "因子空间建模",
+    "检查项": "原表因子覆盖核对",
+    "条件": "比对五份Excel因子表与代码定义域",
+    "通过标准": "故事线、场景任务、交互与意图表达全覆盖",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_workbook_coverage",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "零请求与有效期编排",
+    "条件": "关闭请求数仅做节点状态核查",
+    "通过标准": "保留节点事件且有效期内正确排布",
+    "定位": "tests/L5_task_mapping/test_assessment_plan.py::test_zero_request_and_ttl",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "相对日期双向一致与高密降档",
+    "条件": "相对日期词校验与高密场馆KQI配对",
+    "通过标准": "相对日期一致且高密场馆真实触发降档",
+    "定位": "tests/L5_task_mapping/test_capability_and_qa.py::test_bidirectional_date_words_and_crowded_venue_true_downgrade",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "能力计划DAG构造与校验",
+    "条件": "单意图、并行、独立多意图及环路/未知域",
+    "通过标准": "合法计划0错，环路与未知域均被拦截",
+    "定位": "tests/L5_task_mapping/test_capability_and_qa.py::test_capability_plan_builders_and_validation",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "QA守卫与KQI边界检查",
+    "条件": "核查QA审计器边界拦截规则",
+    "通过标准": "异常边界均被QA审计器准确拦截",
+    "定位": "tests/L5_task_mapping/test_capability_and_qa.py::test_issue1_qa_guards_and_kqi_boundaries",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "MOS拆解与规则引擎一致",
+    "条件": "四大业务MOS分项核对",
+    "通过标准": "拆解结果与规则引擎误差在0.002内",
+    "定位": "tests/L5_task_mapping/test_capability_and_qa.py::test_mos_breakdown_matches_rule_engine",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "审查结果对比",
+    "检查项": "多意图与QA工作台端到端",
+    "条件": "临时目录运行minimal_20干跑",
+    "通过标准": "覆盖并行与独立多意图且视图隔离通过",
+    "定位": "tests/L5_task_mapping/test_capability_and_qa.py::test_multi_intent_and_lazy_qa_workbench_e2e",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  },
+  {
+    "阶段": "确定性规则校验",
+    "检查项": "时间表达风格与校验器",
+    "条件": "多风格时间表达生成与校验",
+    "通过标准": "各风格输出均符合对应正则与语义规则",
+    "定位": "tests/L5_task_mapping/test_capability_and_qa.py::test_time_expression_styles_and_validators",
+    "输入摘要": "",
+    "层级": "L5_task_mapping"
+  }
+]

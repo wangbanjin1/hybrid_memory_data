@@ -17,6 +17,18 @@ dev = ["pytest>=8.0.0", "ruff>=0.8.0"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "L1: L1 因子定义测试",
+    "L2: L2 因子树结构测试",
+    "L3: L3 因子组合与路由测试",
+    "L4: L4 业务规则与边界测试",
+    "L5: L5 评测任务映射测试",
+    "L6: L6 动态展开与状态演进测试",
+    "L7: L7 样本语义与差分隔离测试",
+    "L8: L8 整体覆盖与变异测试",
+    "meta_gate: 门禁引擎自身防误放行测试",
+    "live_llm: 真实在线大模型验收（需显式触发）",
+]
 
 [tool.ruff]
 line-length = 100

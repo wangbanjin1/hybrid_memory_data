@@ -55,9 +55,7 @@ def replay():
  f=[set(p['raw']) for p in rows];cols=[];overlaps=[]
  # 独立作用通过隔离其他规则计算。标记类只观察，不删除。
  allsets=[]
- for num in range(1,35):
-  if num not in [1,2,3,4,5,6,7,8,9,10,11,12,13,17,23,25,27,29,30,32,33,34]:
-   allsets.append(set());continue
+ for num in range(1,len(rules)+1):
   allsets.append({i for i,z in enumerate(f) if num in apply(z,only=num)[1]})
  union=set()
  for j,s in enumerate(allsets,1):

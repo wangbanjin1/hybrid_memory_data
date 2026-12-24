@@ -33,7 +33,7 @@ const data=__DATA__, $=id=>document.getElementById(id), rows=data.用例, stages
 const passed=rows.filter(r=>r.结果==='通过').length;
 $('result').className=data.通过?'good':'bad';
 $('result').textContent=(data.通过?'专项通过':'专项阻断')+'　'+passed+' / '+rows.length;
-$('meta').textContent='运行完成于 '+data.完成时间+'　｜　通过表示断言符合预期，包括正确拒绝负例。模型相关测试使用模拟响应。';
+$('meta').textContent=data.范围+'　｜　运行完成于 '+data.完成时间+'　｜　通过表示断言符合预期，包括正确拒绝负例。模型相关测试使用模拟响应。';
 for(const id of ['flow','list'])$(id+'Btn').onclick=()=>{ $('panel').hidden=id==='flow';$('flow').hidden=id!=='flow';for(const key of ['flow','list'])$(key+'Btn').classList.toggle('active',key===id)};
 function add(parent,tag,text,cls=''){const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e}
 const summary=$('summary');

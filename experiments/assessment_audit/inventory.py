@@ -20,11 +20,11 @@ def inventory():
         p=next((ROOT/"因子表").glob(name+"*.xlsx"))
         sources[p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
         w=openpyxl.load_workbook(p,read_only=True,data_only=True)
-        tabs=[list(t.values)[1:] for t in w]
+        tabs=[list(t.values)[1:] for t in w if t.title!="静态建模"]
         w.close()
         return tabs
     story,other=book("故事线")
-    biz,variants=book("业务场景")
+    biz,variants,_=book("场景任务")
     actions,modes=book("交互过程")
     ex,=book("意图表达")
     notes=Path("D:/coding/notes/评测集构建.txt")

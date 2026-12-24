@@ -4,8 +4,8 @@ from functools import lru_cache
 @lru_cache(None)
 def space(i,m=1):
  # 返回 结构签名（分支路径的集合）或具体选择数
- n=nodes[i];ch=[j for j in kids(i) if j not in inactive|derived|empty]
- if i in inactive|derived|empty:return 0
+ n=nodes[i];ch=[j for j in kids(i) if j not in excluded|derived|empty]
+ if i in excluded|derived|empty:return 0
  if not kids(i):return meta[i]['权重'] if m==2 else 1
  if m==0:
   sub=[j for j in ch if kids(j)]
@@ -38,15 +38,19 @@ def adjusted(i,m):
  if k=='故事线':
   x=scaled(x,c('主线与支线关系')*3,1+c('存在支线')*3)
   x=1+x//2
- if k in ['业务与应用','意图生成体验保障','场景任务']:
+ if k=='意图生成体验保障':
   num=sum(space(j,m)*(4 if N(j)=='会议' else 2 if N(j)=='开直播' else 1) for j in kids(by['业务类型']))
   x=scaled(x,c('业务类型')*4*4,num)
+ if k=='业务与应用':
+  x=adjusted(by['意图生成体验保障'],m)+(c('业务与应用')-c('意图生成体验保障'))
  if k=='场景任务':
-  # 按“业务类型 × 任务/工具参数”联合消元（降级容忍度取决于业务含分辨率，多指标关系取决于生效指标数>=2）
+  # 体验保障展开业务类型×参数条件；3个非体验保障大场景仅作意图占位（任务参数限定为未指定参数）
   a=c('任务/工具参数')
   base_spec=c('参数约束形式')*c('参数边界')*c('参数目标')*c('参数调整方式')*c('参数参考基准')*c('资源分配')
-  # 已指定参数下按三档指标覆盖保守取平均上界或精确按业务加权（精确按业务类型权重已在上一步折算，此处保留条件结构计数）
-  x=scaled(x,a,1+3*base_spec*c('降级容忍度')*c('多指标关系'))
+  assure_param=1+3*base_spec*c('降级容忍度')*c('多指标关系')
+  placeholder_cnt=c('业务与应用')-c('意图生成体验保障')
+  rest=scaled(x,c('业务与应用')*a,1)
+  x=rest*(adjusted(by['意图生成体验保障'],m)*assure_param+placeholder_cnt)
  if k in ['意图表达','句式修饰']:x=x//2
  if k=='语言变体':x=(raw+1)//2-1
  return x
@@ -59,8 +63,8 @@ def masks(i):
  n=N(i);raw=space(i,0)
  if not raw:return 0
  if n=='故事线':
-  # 空历史只保留时间轴和初始状态。双源可激活跨源关系；支线、变化、执行等按实际激活子树决定。
-  return 1+space(by['初始状态'],0)*space(by['时间轴'],0)*masks(by['历史事件与证据'])*(masks(by['事件关系'])//space(by['跨源事件关联'],0))*masks(by['状态演进'])*3
+  # 空历史只保留时间轴。双源可激活跨源关系；支线、变化、执行等按实际激活子树决定。
+  return 1+space(by['时间轴'],0)*masks(by['历史事件与证据'])*(masks(by['事件关系'])//space(by['跨源事件关联'],0))*masks(by['状态演进'])*3
  if n=='历史事件与证据':
   # 仅咨询无配置、待执行或撤销有配置、曾生效有结果及异常
   return raw//2*3

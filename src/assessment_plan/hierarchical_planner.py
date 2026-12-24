@@ -37,14 +37,14 @@ _TRACK_TEMPLATES: list[dict[str, str]] = [
         "app": "tencentmeeting",
         "app_cn": "腾讯会议",
         "sub": "会议",
-        "param": "分辨率 1080P",
-        "alt_param": "分辨率 720P",
+        "param": "分辨率 720P",
+        "alt_param": "分辨率 360P",
     },
     {
         "app": "douyin",
         "app_cn": "抖音",
         "sub": "开直播",
-        "param": "上行码率 8Mbps",
+        "param": "上行码率 6Mbps",
         "alt_param": "上行码率 4Mbps",
     },
     {
@@ -59,7 +59,7 @@ _TRACK_TEMPLATES: list[dict[str, str]] = [
         "app_cn": "微信",
         "sub": "视频通话",
         "param": "分辨率 720P",
-        "alt_param": "分辨率 480P",
+        "alt_param": "分辨率 360P",
     },
     {
         "app": "bilibili",
@@ -408,7 +408,7 @@ def stage1_storyline_skeleton(
         "事件关系": {
             "跨事件业务关系": cfg.get("cross_biz_rel", "不同业务") if has_history else "无",
             "场景排布方式": cfg.get("layout_mode", "交替出现") if has_history else "无",
-            "业务场景关联": cfg.get("scene_link", "独立") if has_history else "无",
+            "场景任务关联": cfg.get("scene_link", "独立") if has_history else "无",
             "主线周期粒度": period,
             "主线有效重复次数": main_repeats,
             "支线周期粒度": side_period,

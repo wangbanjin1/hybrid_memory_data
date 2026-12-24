@@ -21,14 +21,14 @@ for root in roots:
   if root['id'] not in chain[i]:continue
   hit=cfg['路径见证'][str(i)]
   a[root['名称']].append([N(chain[i][1]),N(i),w['路径'],w['类型'],w['候选'],w['依据'],w['来源'],w['依赖'],w['选取'],w['校验'],w['计数'],w['实例化'],'有路径见证' if isinstance(hit,list) else hit])
-a['目录绑定']=[['业务','可用应用','支持指标','套餐','支持画质档位']]+[[u,'、'.join(apps[k]['cn'] for k,v in catalog if v==u) or '无绑定','、'.join(support(u)),p['cn'],'、'.join(map(str,limits(u,kp))) or '不适用'] for u in service if u!='实时音视频通话' for kp,p in pkg.items()]
+a['目录绑定']=[['业务用途','可用应用','支持指标','套餐','支持画质档位']]+[[u,'、'.join(apps[k]['cn'] for k,v in catalog if v==u) or '无绑定','、'.join(support(u)),p['cn'],'、'.join(map(str,limits(u,kp))) or '不适用'] for u in service if u!='实时音视频通话' for kp,p in pkg.items()]
 a['约束']=[['序号','输入','命中条件','目标','操作','说明']]+[[j,r['前项'],'、'.join(r['命中任一']),r['作用于'],r['操作'],r['说明']] for j,r in enumerate(rules,1)]
 tot={i for p in pool for i in p['tasks']};ext={i for p in extra for i in p['tasks']};zero=sum(not p['tasks'] for p in pool)
 taskrows=[x+[sum(i in p['tasks'] for p in extra),'补充新增' if i in ext-tot else '自然命中' if i in tot else '尚未命中'] for i,x in enumerate(d['任务'])]
 scales=['范围','结构签名','激活后签名','定性原数','静态剪枝后','离散展开前置','离散剪枝后','定性保留率％','离散保留率％']
 def counts(rows):
  return [scales]+[x+[round(100*int(x[4])/int(x[3]),7) if int(x[3]) else '关闭',round(100*int(x[6])/int(x[5]),7) if int(x[5]) else '关闭'] for x in rows]
-b['结论']=[['指标','实测','范围'],['原表叶子',459,'含待审与派生'],['待审',len(review),'不参与正式路由'],['自然规划',len(pool),'五组独立种子，含结构化负例'],['自然任务',len(tot),'分母为全部六十五项'],['含引导补充',len(tot|ext),'独立补充流，仅保留对本组有新增的记录'],['无候选',zero,'主池记录'],['多候选',sum(len(p['tasks'])>1 for p in pool),'同一规划支持多项任务']]
+b['结论']=[['指标','实测','范围'],['完整树节点',len(nodes),'包含四个维度根节点'],['跨树规则',len(rules),'全部规则'],['静态页面叶子',len(meta)-len(review|fixed|derived.intersection(leaves)),'含预留项'],['完整树叶子',len(meta),'含预留、待审与派生'],['实验叶子分母',d['分母'][0][1],'不计停用项，含派生结果'],['待审',len(review),'不参与正式路由'],['自然规划',len(pool),'五组独立种子，含结构化负例'],['自然任务',len(tot),'分母为全部六十五项'],['含引导补充',len(tot|ext),'独立补充流，仅保留对本组有新增的记录'],['无候选',zero,'主池记录'],['多候选',sum(len(p['tasks'])>1 for p in pool),'同一规划支持多项任务']]
 b['联合空间']=counts(d['空间']);b['分支规模']=counts(d['子树'])
 b['约束消融']=[['序号','操作','规则','触发或改写','移除后结果变化','多规则交叠','释放的叶子种类','改写实例']]+d['消融']
 b['策略汇总']=strength
@@ -51,7 +51,7 @@ b['小空间全枚举']=[['种子','策略','规划数','单值','二元','三�
 b['目录配对']=[['应用','用途','有序对','交换去重','套餐内共享分辨率组合']]+control['绑定']
 b['逐项加入']=[['序号','说明','单独改写','首次改写','前序已改','独有改写']]+control['独立作用']
 b['约束交叠']=[['规则一','规则二','同一规划被两者改写']]+control['重复作用']
-b['未覆盖与停用']=[['路径','状态','建议']]+[[w['路径'],w['计数'] if w['计数']=='待审停用' else '映射待完善',w['实例化']] for i,w in meta.items() if i in review or w['类型']=='待细分' or '待配置' in w['候选'] or not w['权重']]
+b['未覆盖与停用']=[['路径','状态','建议']]+[[w['路径'],w['计数'] if i in excluded else '映射待完善',w['实例化']] for i,w in meta.items() if i in excluded or w['类型']=='待细分' or '待配置' in w['候选'] or not w['权重']]
 b['主池逐条']=[['种子','记录','匹配任务数','交互路径','激活叶数']]+[[p['seed'],p['index'],len(p['tasks']),tree['交互路径'][p['mode']][0],len(p['z'])] for p in pool]
 b['小空间统计']=[['策略','预算','三元均值％','标准差','最小％','最大％']]+[[k,n,*summarize([x[11] for x in control['统计'] if x[1]==k and x[2]==n])] for k in strategies for n in (16,32,64,128,256,3072)]
 def report():
@@ -61,11 +61,13 @@ def report():
  small=[['维度','定性原数','静态约束后','离散代表展开后']]+[[r[0],*[scientific(r[t]) for t in (3,4,6)]] for r in d['空间'][:4]+[allrow]]
  result=f"""# 联接智能体 · 因子组合实验
 
-五组共 {n:,} 条自然规划，候选任务覆盖 **{len(tot)}/65**。从独立随机流中保留 {len(extra)} 条对各自种子有新增的规划，合并后 **{len(tot|ext)}/65**。自然流里 {zero} 条没有候选，{sum(len(x['tasks'])>1 for x in pool)} 条有多个候选。这里只核查规划条件，不生成证据，不代表模型能力或最终样本通过率。
+五组共 {n:,} 条自然规划，候选任务覆盖 **{len(tot)}/{len(tasks)}**。从独立随机流中保留 {len(extra)} 条对各自种子有新增的规划，合并后 **{len(tot|ext)}/{len(tasks)}**。自然流里 {zero} 条没有候选，{sum(len(x['tasks'])>1 for x in pool)} 条有多个候选。这里只核查规划条件，不生成证据，不代表模型能力或最终样本通过率。
 
 ## 一　路由与具体取值
 
-627 个节点中，{len(nodes)-len(empty)-len(review)} 个有结构入口或派生来源。459 个叶子中 {len(leaves)-len(review)-len(derived&set(leaves))} 个有激活路径见证，{len(derived&set(leaves))} 个由校验回填，11 个待审停用。三个仅含待审取值的分支为目的与逻辑、表达组织、纠正来源。结构见证只检查分支可达，不能保证具体对象可用。{len(unmapped)} 个叶子需补粒度或实例配置，另有网页浏览无应用绑定。详见取值表。业务白名单与应用不匹配、超套餐、引用无依据分别保留为识别、协商和澄清条件。
+四个维度为故事线、场景任务、交互过程、意图表达。完整树有 {len(nodes)} 个节点、{len(meta)} 个叶子、{len(rules)} 条规则。页面展示 {len(meta)-len(review|fixed|derived.intersection(leaves))} 个叶子，含 {len(reserved)} 个预留项。实验排除 {len(fixed)} 个固定初态、{len(review)} 个待审项和 {len(reserved)} 个预留项，分母为 {len(meta)-len(excluded)}。{sum(isinstance(v,list) for v in cfg['路径见证'].values())} 个叶子有结构路径见证，{len(derived.intersection(leaves))} 个为派生校验。路径可达不保证可生成。静态页面将初始状态固定为空，并隐藏待审与派生项，不能直接用页面叶子数作为实验分母。
+
+场景任务由业务与应用、时间、任务/工具参数、业务约束组成。仅意图生成体验保障进入当前业务规划，算网助端(toC)、端网意图节能、网内意图仅预览。业务目录有 {len(tree['业务目录'])} 类业务，看直播沿用视频指标，单列为用途。网页浏览暂无应用绑定。详见取值表。业务白名单与应用不匹配、超套餐、引用无依据分别保留为识别、协商和澄清条件。
 
 **门槛与历史分离。** 高频试验值为 {P['高频门槛']}，周期试验值为 {P['周期门槛']}，来自实验参数，可单独修改。周期两侧的试验值用于敏感性分析。生产高频门槛按短、中、长分别为 4、5、7，周期为 4。原档位映射为 3、4、5，保留作旧值对照。对同一批中活跃历史条件，固定重复次数横向变门槛，再固定门槛纵向改变次数。下表最后一列是六项敏感任务的条件匹配次数，重复命中可累计。其余字段锁定，未重建历史。
 
@@ -85,7 +87,7 @@ def report():
 
 {table([b['小空间统计'][0]]+[r for r in b['小空间统计'][1:] if r[1]==128])}
 
-另对 16 对应用用途绑定做有序配对。共享分辨率计数为每个业务对逐套餐取共同画质档位后求和。业务顺序承担优先级时不能做交换去重。
+另对 {len(catalog)} 对应用用途绑定做有序配对。共享分辨率计数为每个业务对逐套餐取共同画质档位后求和。业务顺序承担优先级时不能做交换去重。
 
 {table(b['目录配对'])}
 
@@ -101,7 +103,7 @@ def report():
 
 {table(b['正交与冗余'])}
 
-同一应用可以对应多个用途，受目录限制，不宜自由相乘。工作日与浮动幅度可独立；偏好迁移只允许长期。原修改行为允许空子集，与不修改重合，实验层已把选取下限从零改为一。停用空分支，修正将“发生变化”“固定周期”错传给旧规划器的情况，改为具体轨迹与粒度。原树未修改。业务投影按应用、用途、时段序号、指标、时间跨度及交互模式归并，候选集合只比较非空结果，两者均不自动删样。
+同一应用可以对应多个用途，受目录限制，不宜自由相乘。工作日与浮动幅度可独立；偏好迁移只允许长期。修改需求至少改变一项。偏好变化和固定周期按具体轨迹与粒度取值。业务投影按应用、用途、时段序号、指标、时间跨度及交互模式归并，候选集合只比较非空结果，两者均不自动删样。
 
 ## 五　策略对比
 
@@ -109,7 +111,7 @@ def report():
 
 {table(lines)}
 
-二元和三元投影取历史范围、周期、干扰、偏好变化、证据来源、执行状态、业务数量、时段数、会话长度与诉求主干，关闭是单独的状态。分母为同种子全池实际出现的不同投影，叶子为448（含派生），交互为21条原路径，任务为65，完整路径为池中不同主记录叶集。规划采用交互路径分层和随机递归选值，非均匀抽样。高阶覆盖数不可直接跨池比较。
+二元和三元投影取历史范围、周期、干扰、偏好变化、证据来源、执行状态、业务数量、时段数、会话长度与诉求主干，关闭是单独的状态。分母为同种子全池实际出现的不同投影，叶子为{d['分母'][0][1]}（含派生），交互为21条原路径，任务为65，完整路径为池中不同主记录叶集。规划采用交互路径分层和随机递归选值，非均匀抽样。高阶覆盖数不可直接跨池比较。
 
 ## 六　任务条件
 
@@ -117,7 +119,7 @@ def report():
 
 调用原规划器匹配谓词和证据需求函数，并核对历史、经验方法及允许交互路径。留出与常规分开标识，未执行容量分配。多选转旧单值字段按固定顺序取代表，存在漏判可能。逐项失败条件列为各项独立不满足次数，可重叠。自然流不命中不证明不可达。程序经验要求特定历史方法、适用场景、请求和交互同时成立，应优先扩大这些分支的独立候选流。未覆盖任务如下。
 
-{'、'.join(labels[i] for i in range(65) if i not in tot|ext)}
+{'、'.join(labels[i] for i in range(len(tasks)) if i not in tot|ext)}
 
 ## 七　增长与建议
 
@@ -156,6 +158,6 @@ def excel():
    (OUT/f.name).write_bytes(f.read_bytes())
 if '--xlsx' in sys.argv:excel()
 
-payload=dict(nodes=nodes,seeds=P['随机种子'],meta=meta,rules=rules,pool=[[p['z'],p['tasks'],p['hits'],p['seed']] for p in pool],tasks=labels,space=d['空间'],summary=summary,methods=strategies,metrics=metrics2,budgets=P['记录点'],param=d['参数'],sensitive=d['敏感'],missing=[[r[0],r[-4]] for r in taskrows if r[-1]=='尚未命中'])
+payload=dict(denominator=len(meta)-len(excluded),nodes=nodes,seeds=P['随机种子'],meta=meta,rules=rules,pool=[[p['z'],p['tasks'],p['hits'],p['seed']] for p in pool],tasks=labels,space=d['空间'],summary=summary,methods=strategies,metrics=metrics2,budgets=P['记录点'],param=d['参数'],sensitive=d['敏感'],missing=[[r[0],r[-4]] for r in taskrows if r[-1]=='尚未命中'])
 (OUT/'因子组合实验全景图.html').write_text((OUT/'dashboard.tpl').read_text('utf-8-sig').replace('INJECT',json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')),'utf8')
 

@@ -95,7 +95,11 @@ def matches(f, task, limits):
             lo, hi = limits["weak"]
             ok = value is not None and lo <= value <= hi
         else:
-            ok = value is not None and str(value) in rule.split("|")
+            allowed = set(rule.split("|"))
+            if isinstance(value, (list, set, tuple)):
+                ok = any(str(v) in allowed for v in value)
+            else:
+                ok = value is not None and str(value) in allowed
         if not ok:
             yield f"{name}需{rule}，当前{value if value is not None else '未选'}"
 
@@ -107,7 +111,11 @@ def requirements(f, task, limits):
         N=n,
         B=int(f.get("初始偏好", "无") == "无"),
         D=f.get("干扰事件数量", 0),
-        T=int(f.get("干扰事件类型") == "无关业务"),
+        T=int(
+            "无关业务" in f.get("干扰事件类型")
+            if isinstance(f.get("干扰事件类型"), (list, set, tuple))
+            else f.get("干扰事件类型") == "无关业务"
+        ),
     )
     packs = {k: int(costs.get(v, v)) for k, v in task["history"].items()}
     if "变更" in packs and f.get("临时变更叠加", "无叠加") != "无叠加":

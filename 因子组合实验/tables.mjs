@@ -29,6 +29,7 @@ for(let [name,book] of Object.entries(data)){
  }
  s.freezePanes.freezeRows(2)
  }
+ wb.recalculate()
  const tmp=path.resolve(name+'.xlsx')
  await (await SpreadsheetFile.exportXlsx(wb)).save(tmp)
  console.log(name)

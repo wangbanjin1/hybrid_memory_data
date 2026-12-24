@@ -6,10 +6,11 @@ labels=[t['任务'] for t in tree['任务审核']]
 def witness():
  r=random.Random(89);res={}
  for i in leaves:
+  if i in fixed:res[i]='固定为空';continue
   if i in review:res[i]='待审核';continue
   if i in reserved:res[i]='预留扩展';continue
   if i in derived:
-   res[i]={'相同':'原值与新值相等','不同':'原值与新值不同','白名单内且用途匹配':'腾讯会议办理会议','白名单外':'未登记应用','应用与用途不匹配':'腾讯会议办理游戏','有效':'时间有效','时长矛盾':'起止与时长同时给出但差值不等','无效时刻':'超出时钟范围','起止倒置':'同日起点晚于终点','合法':'参数合法','业务不支持':'游戏指定分辨率','套餐超限':'标准会议要求超上限档位','约束冲突':'上下界倒置','单指标':'单体验指标','多指标':'多体验指标','是':'触发降档例外','否':'不触发降档例外'}.get(N(i),N(i))
+   res[i]={'相同':'原值与新值相等','不同':'原值与新值不同','白名单内且用途匹配':'腾讯会议办理会议','白名单外':'未登记应用','应用与用途不匹配':'腾讯会议办理游戏','有效':'时间有效','时长矛盾':'起止与时长同时给出但差值不等','无效时刻':'超出时钟范围','起止倒置':'同日起点晚于终点','合法':'参数合法','业务不支持':'游戏指定分辨率','套餐超限':'标准档开直播要求1080P','约束冲突':'上下界倒置','单指标':'单体验指标','多指标':'多体验指标','是':'触发降档例外','否':'不触发降档例外'}.get(N(i),N(i))
    continue
   for _ in range(350):
    z=apply(full(r,[i]))[0]
@@ -59,7 +60,7 @@ sensitive=[(i,t) for i,t in enumerate(tasks.values()) if '有效重复次数' in
 def exp_run():
  sub,joint=spaces();wit=witness()
  guided=[]
- print('路由',collections.Counter(x if x in ['待审核','预留扩展','待排查'] else '已定位' for x in wit.values()))
+ print('路由',collections.Counter(x if x in ['待审核','预留扩展','固定为空','待排查'] else '已定位' for x in wit.values()))
  trials=[];plans=[];effects=[];denoms=[];add=[];first=[];freq=[];duplicates=[];ablation=[];defects=[]
  for seed in P['随机种子']:
   r=random.Random(seed);pool=[];j=0
@@ -68,7 +69,7 @@ def exp_run():
    if not p:continue
    p['tasks']=match(p);pool.append(p)
   feats=list(map(features,pool));union=[set.union(*xs) for xs in zip(*feats)]
-  den=[len(x) for x in union];den[0]=len(leaves)-len(inactive);den[3]=21;den[4]=65
+  den=[len(x) for x in union];den[0]=len(leaves)-len(excluded);den[3]=len(tree['交互路径']);den[4]=len(tasks)
   denoms.append([seed,*den])
   for k,strat in enumerate(strategies):
    rr=random.Random(seed);order=ordered(feats,k,rr)
@@ -133,7 +134,7 @@ def exp_run():
   ablation.append([q,t['操作'],t['说明'],len(rows),len(mod),sum(x[3] for x in mod),len({i for x in mod for i in x[4]}),('、'.join(map(N,mod[0][4]))+' → '+('、'.join(map(N,mod[0][5])) or '关闭')) if mod else '只标记或未改变结构'])
  save('规划记录.json',plans)
  save('引导补充.json',guided)
- save('因子路由与取值配置.json',dict(实验目标='四维十五要素之外，门槛作为独立实验参数，历史次数与规则分开改变。',参数=P,基础规则=base,节点=nodes,叶子=meta,规则=rules,周集合=periods(),路径见证=wit,任务=tasks,档位=bands,业务=biz,执行入口='routing.py'))
+ save('因子路由与取值配置.json',dict(实验目标='四维十六要素中初始状态固定为空，门槛作为独立实验参数，历史次数与规则分开改变。',参数=P,基础规则=base,节点=nodes,叶子=meta,规则=rules,周集合=periods(),路径见证=wit,任务=tasks,档位=bands,业务=biz,执行入口='routing.py'))
  out=dict(子树=sub,空间=joint,分母=denoms,轨迹=trials,首次=first,补充=add,任务=bytask,消融=ablation,冗余=duplicates,参数=param,敏感=[labels[i] for i,_ in sensitive],异常=defects)
  save('实验记录.json',out)
  print('命中',len(counts),len(freq))

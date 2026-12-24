@@ -4,7 +4,7 @@
 
 ## 一、实验范围与资料依据
 
-- **特征因子来源**：`因子表/故事线因子表_五要素.xlsx`、`因子表/业务场景因子表.xlsx`、`因子表/意图表达因子表.xlsx`、`因子表/交互过程因子表.xlsx` 及 `因子表/评测任务映射.md`。
+- **特征因子来源**：`因子表/故事线因子表_五要素.xlsx`、`因子表/场景任务因子表.xlsx`、`因子表/意图表达因子表_五槽位.xlsx`、`因子表/交互过程因子表.xlsx` 及 `因子表/评测任务映射.md`。
 - **AISF 能力基线**：`D:\coding\sharing\slides\storyline_methodology\minimal_eval_alignment_with_aisf.xlsx`。
 - **被测配置与代码**：`configs/assessment_plan/`、`src/assessment_plan/factors.py`、`src/assessment_plan/planner.py`、`tests/test_assessment_plan.py`。
 - **实验快照与对照**：
