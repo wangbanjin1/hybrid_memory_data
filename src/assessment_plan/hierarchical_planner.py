@@ -24,6 +24,7 @@ from .factors import CONFIG, TASKS
 from .planner import budget, key_for, matches, solve, thresholds
 from .task_registry import TASK_META, relations_for
 from .unified_matcher import match_features
+from .scene_routes import ASSURANCE, bind_scene, validate_scene
 
 logger = logging.getLogger(__name__)
 
@@ -169,6 +170,7 @@ def _make_business_objects(
     return [
         {
             "应用标识": tpl["app"],
+            "大场景": tpl.get("大场景", ASSURANCE),
             "目标业务": f"{tpl['app_cn']} · {tpl['sub']}",
             "子业务类型": tpl["sub"],
             "体验参数": param,
@@ -185,9 +187,16 @@ def _make_business_scene(
     period_desc: str = "单次",
     venue: str = "常规场所",
     cross_combo: str = "单业务单时段",
+    time_shift: str | None = None,
 ) -> dict[str, Any]:
     objs = _make_business_objects(tpls, venue=venue)
+    if time_shift:
+        for obj in objs:
+            obj["路由条件"] = {"时间方式": "相对调整", "时间参考基准": "历史事件", "时间调整方式": time_shift}
+    window = {"时段与跨度": time_desc, "保障周期": period_desc}
+    planned = bind_scene(objs, window, "多业务共享时间" in cross_combo)
     return {
+        "任务规划": planned,
         "业务对象": {
             "业务数量": "多业务" if len(objs) >= 2 else "单业务",
             "业务对象列表": objs,
@@ -196,7 +205,7 @@ def _make_business_scene(
             "子业务类型": objs[0]["子业务类型"],
             "场景上下文": venue,
         },
-        "保障时间": {"时段与跨度": time_desc, "保障周期": period_desc},
+        "保障时间": window,
         "体验参数": {
             "目标配置": "；".join(f"{o['目标业务']}={o['体验参数']}" for o in objs)
             if len(objs) >= 2
@@ -653,6 +662,7 @@ def stage2_build_track_scenes_and_candidates(
                         else tpl["param"],
                     )
                 ],
+                time_shift=f.get("时间调整方式"),
                 venue="新大型场馆"
                 if kind == "reuse_prewarm"
                 else tr["business_scene"]["业务对象"]["场景上下文"],
@@ -978,6 +988,11 @@ def stage4_expand_history_and_truth(
             period_desc=track["period"],
             venue=track["business_scene"]["业务对象"]["场景上下文"],
         )
+        # Preserve byte-equivalent event content when replaying pre-binding archives.
+        if "任务规划" not in track["business_scene"]:
+            scene.pop("任务规划")
+            for obj in scene["业务对象"]["业务对象列表"]:
+                obj.pop("大场景")
         scheduled.append(
             {
                 "day_offset": day_off,
@@ -1406,6 +1421,9 @@ def validate_hierarchical_sample(sample: dict[str, Any]) -> dict[str, Any]:
     checks = sample["eval_samples"]["memory_state_checks"]
     ind_reqs = sample["eval_samples"]["independent_requests"]
     cross_reqs = sample["eval_samples"]["cross_session_requests"]
+    for entry in tracks + events + ind_reqs + cross_reqs:
+        if "business_scene" in entry:
+            errors.extend(validate_scene(entry["business_scene"]))
     cap = sample["capacity"]
     limits = thresholds(sample["profile"])
 
