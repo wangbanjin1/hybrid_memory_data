@@ -1,9 +1,31 @@
 """边界明确的小空间全枚举，独立核对策略和规则效果。"""
-from experiment import *
+import collections
+import itertools as it
+import json
+import math
+import random
+
+from experiment import P, strategies
+from routing import (
+ OUT,
+ N,
+ apply,
+ by,
+ catalog,
+ kids,
+ limits,
+ options_by_name,
+ pkg,
+ rule_by_id,
+ save,
+)
+
+
 def exhaustive():
  # 来源、位置、执行、周期、业务数量、时段、轮数、干扰。执行按是否曾生效分组。
  axes=['事件证据来源','场所识别线索','事件执行状态','重复间隔','业务数量','时间段数量','会话长度','干扰结构']
  domains=[[N(j) for j in kids(by[k])] for k in axes]
+ domains[1]=list(dict.fromkeys(map(N,options_by_name['场所识别线索'])))
  domains[3]=['无固定周期']+domains[3]
  allrows=list(it.product(*domains))
  valid=[row for row in allrows if row[0]=='对话与单据' or row[1] in ('无','仅基站' if row[0]=='仅单据' else '仅场所名')]
@@ -54,14 +76,14 @@ def replay():
  rows=json.loads((OUT/'规划记录.json').read_text('utf8'))
  f=[set(p['raw']) for p in rows];cols=[];overlaps=[]
  # 独立作用通过隔离其他规则计算。标记类只观察，不删除。
- allsets=[]
- for num in range(1,len(rules)+1):
-  allsets.append({i for i,z in enumerate(f) if num in apply(z,only=num)[1]})
+ allsets={num:{i for i,z in enumerate(f) if num in apply(z,only=num)[1]} for num in rule_by_id}
  union=set()
- for j,s in enumerate(allsets,1):
-  cols.append([j,rules[j-1]['说明'],len(s),len(s-union),len(s&union),len(s-set().union(*(v for k,v in enumerate(allsets,1) if k!=j)))])
-  for k in range(j-1):
-   if len(s&allsets[k]):overlaps.append([k+1,j,len(s&allsets[k])])
+ for j,s in allsets.items():
+  others=set().union(*(v for k,v in allsets.items() if k!=j))
+  cols.append([j,rule_by_id[j]['说明'],len(s),len(s-union),len(s&union),len(s-others)])
+  for k in allsets:
+   if k<j and s&allsets[k]:
+    overlaps.append([k,j,len(s&allsets[k])])
   union.update(s)
  return dict(独立作用=cols,重复作用=overlaps,至少一次改写=len(union),原始=len(rows))
 if __name__=='__main__':

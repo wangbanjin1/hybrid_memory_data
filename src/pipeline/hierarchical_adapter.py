@@ -21,7 +21,6 @@ from typing import Any
 from src.pipeline.exporter import (
     build_clean_agent_input_record,
     build_unidirectional_eval_stream,
-    export_run_artifacts,
 )
 from src.pipeline.llm_generator import check_clean_text, check_relative_date_consistency
 from src.pipeline.material_pool import (
@@ -264,7 +263,7 @@ def _single_biz_atom_paths(
         return p
 
     has_opt = any(
-        bool(k) and (
+        k is not None and (
             (k.get("resolution") is not None and k.get("bitrate_kbps") is not None)
             or k.get("jitter_ms") is not None
         )
@@ -302,33 +301,42 @@ def _extract_scoped_tree_paths(
     # 1. Global storyline scope (1 copy per user sample)
     story_paths: set[str] = {f"故事线 / 时间轴 / 历史范围 / {hist_scope}"}
     if hist_scope == "已有":
+        timeline = "故事线 / 时间轴 / 历史范围 / 已有"
         dist = axis.get("背景事件分布", "均匀").replace("分布", "")
-        story_paths.add(f"故事线 / 时间轴 / 背景事件分布 / {dist}")
+        story_paths.add(f"{timeline} / 背景事件分布 / {dist}")
         span = int(axis.get("规划跨度天数", 0))
         dist_tier = "远距回溯" if span >= 60 else ("中距回溯" if span >= 14 else "近距回溯")
-        story_paths.add(f"故事线 / 时间轴 / 历史回溯距离 / {dist_tier}")
+        story_paths.add(f"{timeline} / 历史回溯距离 / {dist_tier}")
         has_side = st1["历史业务线结构"]["包含支线"]
-        story_paths.add(f"故事线 / 时间轴 / 目标时段覆盖 / {'跨时段' if has_side else '单一时段'}")
+        story_paths.add(f"{timeline} / 目标时段覆盖 / {'跨时段' if has_side else '单一时段'}")
 
-        ev_src = evo.get("事件证据来源", "对话与单据")
-        story_paths.add(f"故事线 / 历史事件与证据 / 事件证据来源 / {ev_src}")
         carriers = {e["carrier"] for e in stage_a_events}
-        loc_clue = "两者都有" if {"ticket", "dialogue"} <= carriers else ("仅基站" if "ticket" in carriers else "仅场所名")
-        story_paths.add(f"故事线 / 历史事件与证据 / 场所识别线索 / {loc_clue}")
+        if {"ticket", "dialogue"} <= carriers:
+            ev_src, loc_clue = "对话与单据", "两者都有"
+        elif "ticket" in carriers:
+            ev_src, loc_clue = "仅单据", "仅基站"
+        elif "dialogue" in carriers:
+            ev_src, loc_clue = "仅对话", "仅场所名"
+        else:
+            ev_src, loc_clue = evo.get("事件证据来源", "对话与单据"), "无"
+        evidence = f"故事线 / 历史事件与证据 / 事件证据来源 / {ev_src}"
+        story_paths.add(evidence)
+        story_paths.add(f"{evidence} / 场所识别线索 / {loc_clue}")
         dialogue_modalities = {
             e.get("input_modality", "natural_language") for e in stage_a_events if e["carrier"] == "dialogue"
         }
         if "natural_language" in dialogue_modalities:
-            story_paths.add("故事线 / 历史事件与证据 / 历史输入形态 / 自然语言")
+            story_paths.add(f"{evidence} / 历史输入形态 / 自然语言")
         if "semi_structured_3gpp_opt1" in dialogue_modalities:
-            story_paths.add("故事线 / 历史事件与证据 / 历史输入形态 / 半结构化表单")
-        story_paths.add("故事线 / 历史事件与证据 / 网络限制 / 网络状态是否已核实 / 是")
-        story_paths.add("故事线 / 历史事件与证据 / 网络限制 / 是否资源不足 / 否")
-        story_paths.add("故事线 / 历史事件与证据 / 网络限制 / 是否覆盖不稳 / 否")
-        story_paths.add("故事线 / 历史事件与证据 / 事件执行状态 / 曾经生效 / 当前阶段 / 已结束")
-        story_paths.add("故事线 / 历史事件与证据 / 事件执行状态 / 曾经生效 / 实际运行结果 / 顺畅")
+            story_paths.add(f"{evidence} / 历史输入形态 / 半结构化表单")
+        story_paths.add("故事线 / 历史事件与证据 / 网络限制 / 网络状态已核实")
+        story_paths.add("故事线 / 历史事件与证据 / 网络限制 / 网络状态已核实 / 是否资源不足 / 否")
+        story_paths.add("故事线 / 历史事件与证据 / 网络限制 / 网络状态已核实 / 是否覆盖不稳 / 否")
+        executed = "故事线 / 历史事件与证据 / 事件执行状态 / 曾经生效"
+        story_paths.add(f"{executed} / 当前阶段 / 已结束")
+        story_paths.add(f"{executed} / 实际运行结果 / 顺畅")
         story_paths.add("故事线 / 历史事件与证据 / 配置选择方式 / 用户自主选择")
-        story_paths.add("故事线 / 历史事件与证据 / 处理反馈 / 是否有反馈 / 否")
+        story_paths.add(f"{executed} / 处理反馈 / 无反馈")
         story_paths.add("故事线 / 历史事件与证据 / 事件身份 / 新场次")
         story_paths.add("故事线 / 历史事件与证据 / 发生时段 / 白天")
         if has_side:
@@ -337,12 +345,15 @@ def _extract_scoped_tree_paths(
             story_paths.add("故事线 / 历史事件与证据 / 干扰结构 / 有干扰 / 干扰事件类型 / 无关业务")
             story_paths.add("故事线 / 历史事件与证据 / 干扰结构 / 有干扰 / 干扰事件数量 / 少量")
             if evo.get("历史异常") in ("短单", "被动降质"):
-                story_paths.add(f"故事线 / 历史事件与证据 / 历史异常 / {evo['历史异常']}")
+                story_paths.add(f"{executed} / 历史异常 / {evo['历史异常']}")
         else:
             story_paths.add("故事线 / 历史事件与证据 / 干扰结构 / 无干扰")
 
         if has_side:
-            story_paths.add("故事线 / 事件关系 / 主线与支线关系 / 存在支线")
+            side = "故事线 / 事件关系 / 主线与支线关系 / 存在支线"
+            story_paths.add(side)
+            if rel.get("场景任务关联") not in (None, "无"):
+                story_paths.add(f"{side} / 场景任务关联 / {rel['场景任务关联']}")
             story_paths.add("故事线 / 状态演进 / 支线后续变化 / 结束后回归主线")
         else:
             story_paths.add("故事线 / 事件关系 / 主线与支线关系 / 仅主线")
@@ -354,14 +365,18 @@ def _extract_scoped_tree_paths(
             story_paths.add("故事线 / 事件关系 / 周期粒度 / 固定周期 / 周期缺失 / 无缺失")
         else:
             story_paths.add("故事线 / 事件关系 / 周期粒度 / 无固定周期")
-        story_paths.add("故事线 / 事件关系 / 重复关系 / 同配置")
         h_thresh = int(st1["达标门槛"]["稳定高频门槛H"])
         m_rep = int(rel.get("主线有效重复次数", 0))
-        rep_tier = "稳定高频" if m_rep >= h_thresh else "刚达门槛"
-        story_paths.add(f"故事线 / 事件关系 / 有效重复次数 / {rep_tier}")
+        rep_tier = "零次" if not m_rep else "偶发未达门槛"
+        if m_rep >= h_thresh:
+            rep_tier = "刚达门槛" if m_rep == h_thresh else "稳定高频"
+        repeat = f"故事线 / 事件关系 / 有效重复次数 / {rep_tier}"
+        story_paths.add(repeat)
+        if m_rep:
+            story_paths.add(f"{repeat} / 重复关系 / 同配置")
         if evo.get("偏好适用范围") and evo["偏好适用范围"] != "无":
             story_paths.add(f"故事线 / 事件关系 / 偏好适用范围 / {evo['偏好适用范围']}")
-        for k in ("跨事件业务关系", "场景排布方式", "场景任务关联"):
+        for k in ("跨事件业务关系", "场景排布方式"):
             v = rel.get(k)
             if v and v != "无":
                 story_paths.add(f"故事线 / 事件关系 / {k} / {v}")
@@ -370,14 +385,16 @@ def _extract_scoped_tree_paths(
         if chg_mode == "保持":
             story_paths.add("故事线 / 状态演进 / 偏好变化方式 / 保持")
         else:
-            story_paths.add(f"故事线 / 状态演进 / 偏好变化方式 / 发生变化 / 变化轨迹 / {chg_mode}")
+            track = f"故事线 / 状态演进 / 偏好变化方式 / 发生变化 / 变化轨迹 / {chg_mode}"
+            story_paths.add(track)
             term = evo.get("变更期限", "限期")
             if term == "限期":
-                story_paths.add("故事线 / 状态演进 / 偏好变化方式 / 发生变化 / 变更期限 / 限期 / 临时变更叠加 / 无叠加")
-                story_paths.add("故事线 / 状态演进 / 观察窗口 / 有效期内")
-                story_paths.add("故事线 / 状态演进 / 观察窗口 / 到期之后")
+                limited = f"{track} / 变更期限 / 限期"
+                story_paths.add(f"{limited} / 临时变更叠加 / 无叠加")
+                story_paths.add(f"{limited} / 观察窗口 / 有效期内")
+                story_paths.add(f"{limited} / 观察窗口 / 到期之后")
             elif term in ("仅本次", "长期"):
-                story_paths.add(f"故事线 / 状态演进 / 偏好变化方式 / 发生变化 / 变更期限 / {term}")
+                story_paths.add(f"{track} / 变更期限 / {term}")
             scope = evo.get("变更影响范围", "单一场景")
             if scope != "无":
                 story_paths.add(f"故事线 / 状态演进 / 偏好变化方式 / 发生变化 / 变更影响范围 / {scope}")

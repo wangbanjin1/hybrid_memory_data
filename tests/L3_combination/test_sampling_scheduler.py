@@ -34,13 +34,14 @@ def test_baseline_inventory():
     for node in tree["维度"]:
         visit(node)
     rows = scheduler.ROWS
-    assert len(rows) == len(expected) == 176
+    assert len(rows) == len(expected) == 197
     assert set(expected) == {r["路径"] for r in rows}
-    assert Counter(r["类别"] for r in rows) == dict(顶层基准=49, 条件次级基准=43, 平权因子=84)
-    assert len(scheduler.LEAVES) == 497
+    assert Counter(r["类别"] for r in rows) == dict(顶层基准=49, 条件次级基准=49, 平权因子=99)
+    assert len(scheduler.LEAVES) == 517
     assert len(set(scheduler.TASKS)) == 65
     assert len(set(scheduler.PAIRS)) == len(scheduler.PAIRS)
-    assert all({a, b} <= scheduler.LEAVES for a, b in scheduler.PAIRS)
+    for pair in scheduler.PAIRS:
+        assert all(scheduler.rt.desc[i] & scheduler.LEAVES for i in pair)
     for r in rows:
         name = r["路径"].split(" / ")[-1]
         if name in ("历史回溯距离", "背景事件分布", "生效方式"):
@@ -93,7 +94,7 @@ def test_conditional_k():
     with pytest.raises(ValueError):
         k(selection, ["已有"])
     assert k(selection, ["已有"], special=True) == 2
-    branch = {"故事线 / 事件关系 / 场景任务关联": "相互依赖"}
+    branch = {"故事线 / 事件关系 / 主线与支线关系 / 存在支线 / 场景任务关联": "相互依赖"}
     assert k(branch) == 0
     assert k(branch, ["存在支线"]) == 1
     assert k({"意图表达 / 句式修饰": ["语言变体", "复杂表达"]}) == 1

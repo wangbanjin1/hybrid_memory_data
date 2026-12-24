@@ -1,14 +1,22 @@
 """只处理结构化条件。维度按事件、业务、轮次重复绑定。"""
+import collections
+import itertools as it
+import json
+import math
+import sys
 from pathlib import Path
-import json,itertools as it,math,sys,random,collections
+
 OUT=Path(__file__).resolve().parent
 ROOT=OUT.parent
 sys.path.insert(0,str(ROOT))
 from src.assessment_plan import planner
+
+
 def read(x):return json.loads((ROOT/x).read_text('utf-8-sig'))
 def save(x,obj): (OUT/x).write_text(json.dumps(obj,ensure_ascii=False,indent=1),'utf8')
 tree=read('因子树/因子树.json')
 roots=tree['维度'];rules=tree['约束']
+rule_by_id={r['编号']:r for r in rules}
 tasks=read('configs/assessment_plan/tasks.json')
 config=read('configs/assessment_plan/factors.json')
 domain=config['domains']
@@ -87,7 +95,8 @@ def describe(i):
  elif e in ['单轮交互行为','交互轮数','状态演进']:kind='状态转移';how='按顺序应用变化，保留未修改字段'
  elif p in ['时间跨度','时间调整方式','参数调整方式','运算','时间要素组合','参数边界','参数约束形式','时间段数量','保障周期','重复保障']:kind='待细分';how='保留关系，时刻、步长及重复上限待配置'
  elif p in ['目标应用','子业务类型','业务数量','应用关系','用途关系']:kind='业务目录';src='业务目录及任务关系';how='按应用与用途的相等关系筛选候选对'
- ids=[j+1 for j,r in enumerate(rules) if paths[r['作用于']] in chain[i] or paths[r['前项']] in chain[i]]
+ ids=[j for j,r in rule_by_id.items()
+      if paths[r['作用于']] in chain[i] or paths[r['前项']] in chain[i]]
  return dict(路径=n['路径'],类型=kind,候选=val,依据=n['依据'],来源=src,依赖='；'.join(dict.fromkeys(nodes[j]['条件'] for j in chain[i][1:])),选取=' → '.join(nodes[j]['类型'] for j in chain[i][:-1]),规则=ids,校验='、'.join(str(j) for j in ids) or '父项激活且满足选取上下限',计数='固定为空' if i in fixed else '待审停用' if i in review else '预留扩展' if i in reserved else '派生不计' if i in derived else '参与',实例化=how,权重=weight)
 meta={i:describe(i) for i in leaves}
 empty={i for i in range(len(nodes)) if kids(i) and (desc[i]&set(leaves))<=excluded}
@@ -129,7 +138,12 @@ def route(i,rng,force=frozenset()):
  return set().union(*(route(j,rng,force) for j in a))
 PLACEHOLDER_DOMAINS=('算网助端(toC)','端网意图节能','网内意图')
 def vals(z):return {N(j) for i in z for j in chain[i]}
-def field(z,s,default=None):return next((N(j) for j in kids(by[s]) if z & desc[j]),default)
+# 同名决策按实际选中的完整分支读取，不能用首个同名节点代替。
+options_by_name=collections.defaultdict(list)
+for node in nodes:
+ options_by_name[node['名称']].extend(node['子'])
+def field(z,s,default=None):
+ return next((N(j) for j in options_by_name[s] if z & desc[j]),default)
 def reset(z,s,v=None):
  z.difference_update(desc[by[s]])
  if v is not None:z.add(at(s,v))
@@ -142,7 +156,8 @@ def apply(z,skip=0,only=None):
   b=z&desc[by[k]];reset(z,k,repl)
   if b!=z&desc[by[k]]:flags.add(j)
  cold='空白' in v
- for j,k in enumerate('事件关系 历史事件与证据 状态演进 背景事件分布 历史回溯距离 目标时段覆盖'.split(),1):drop(j,k,cold)
+ for j,k in enumerate('事件关系 历史事件与证据 状态演进'.split(),1):
+  drop(j,k,cold)
  drop(7,'初始状态',cold)
  drop(39,'记忆需求形态',cold,'无需记忆')
  placeholder_dom=field(z,'业务与应用') in PLACEHOLDER_DOMAINS
@@ -157,45 +172,13 @@ def apply(z,skip=0,only=None):
   if field(z,'时间参考基准')=='历史事件':reset(z,'时间参考基准','当前时刻')
   if field(z,'参数参考基准') in ('历史申请值','历史实测值'):reset(z,'参数参考基准','当前配置值')
  drop(8,'跨源事件关联','对话与单据' not in v)
- src=field(z,'事件证据来源')
- if src in ['仅对话','仅单据']:
-  allowed='仅场所名' if src=='仅对话' else '仅基站'
-  drop(9,'场所识别线索',field(z,'场所识别线索') not in ['无',allowed],'无')
- drop(38,'历史输入形态',src=='仅单据')
  drop(10,'支线后续变化','存在支线' not in v)
- drop(40,'场景任务关联','仅主线' in v)
- drop(41,'重复关系','零次' in v)
- drop(42,'处理反馈','仅咨询' in v)
  drop(43,'多意图归属清晰度','单业务' in v)
- if field(z,'网络状态是否已核实')=='否':
-  drop(44,'是否资源不足');drop(44,'是否覆盖不稳')
- if field(z,'是否有反馈')=='否':
-  drop(45,'能否归因到该方法');drop(45,'是否明确有效')
- if field(z,'能否归因到该方法')=='否':
-  drop(46,'是否明确有效')
- qty=field(z,'记忆需求数量')
- mtype=field(z,'记忆类型组合')
- if qty=='单条记忆（1条）' and mtype not in (None,'仅情景记忆','仅语义记忆','仅程序记忆'):
-  repl={'情景与语义':'仅情景记忆','语义与程序':'仅语义记忆','情景与程序':'仅程序记忆'}.get(mtype,'仅情景记忆')
-  drop(51,'记忆类型组合',True,repl)
- elif qty=='双条记忆（2条）' and mtype=='三类记忆协同':
-  drop(52,'记忆类型组合',True,'情景与语义')
- if field(z,'记忆类型组合') in ('仅情景记忆','仅语义记忆','仅程序记忆') or field(z,'记忆需求数量') in ('单条记忆（1条）','双条记忆（2条）'):
-  drop(53,'召回配比要求')
- if v&{'逐步迁移','逐渐弃用'}:drop(11,'变更期限',True,'长期')
- if '多业务' not in v:
-  drop(12,'业务×参数')
-  for k in ['业务类别','业务执行关系','业务优先级','业务×时间','业务×资源','业务×时间×参数']:drop(35,k)
- if '多时间段' not in v:
-  drop(13,'时间×参数')
-  for k in ['时间段关系','业务×时间×参数']:drop(36,k)
- if '重复保障' not in v:drop(37,'周期例外')
+ drop(36,'业务×时间×参数','多时间段' not in v)
  u_biz=field(z,'业务类型')
  spec_param='已指定参数' in v
  kqi_now=units(z,u_biz) if spec_param and u_biz else []
  drop(17,'多指标关系',spec_param and len(kqi_now)<2)
- drop(27,'观察窗口','限期' not in vals(z))
- drop(29,'历史异常','曾经生效' not in v)
  drop(25,'会议用途','会议' not in v)
  drop(30,'直播角色',not v&{'开直播','看直播','视频通话'})
  if only in (None,30) and skip!=30 and '直播角色' in vals(z):
@@ -342,6 +325,8 @@ def plan(r,idx,*,guide=None,sampler=None):
     if N(k) not in multi_fields[N(j)]:multi_fields[N(j)].append(N(k))
    elif nodes[j]['类型']!='组合':f[N(j)]=N(k)
   if tiers(i) and act in tiers(i):f[mid(i)]=tiers(i)[act]
+ if '有效重复次数' in v:
+  f['有效重复次数']=tiers(by[field(z,'有效重复次数')])[act]
  for mk,mv in multi_fields.items():
   f[mk]=mv[0] if len(mv)==1 else mv
   f[mk+'集合']=mv

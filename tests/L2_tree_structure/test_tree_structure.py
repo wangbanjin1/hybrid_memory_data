@@ -1,4 +1,4 @@
-"""L2 Factor Tree Structure contracts: 16 subtrees, totals, source refs, 39 rule refs, and corruption injection."""
+"""Factor tree structure, routing, source references and corruption tests."""
 
 from __future__ import annotations
 
@@ -74,12 +74,12 @@ def test_subtree(case):
 
 @cases(ELEMENTS)
 def test_tree_totals(case):
-    assert len(INDEX) == len(NODES) == len(ROUTER.nodes) == 766
-    assert len(ROUTER.leaves) == 534
+    assert len(INDEX) == len(NODES) == len(ROUTER.nodes) == 830
+    assert len(ROUTER.leaves) == 554
     check_node(ROOTS[case], [])
     items = list(walk(ROOTS[case]))
     assert (len(items), sum(not n["子项"] for n in items)) == {
-        "故事线": (257, 178), "场景任务": (211, 147), "交互过程": (75, 54), "意图表达": (223, 155)
+        "故事线": (301, 190), "场景任务": (211, 147), "交互过程": (75, 54), "意图表达": (243, 163)
     }[case]
 
 
@@ -121,9 +121,9 @@ def test_source_ref_valid_path_misbinding_negative():
         validate_source_ref_row(row)
 
 
-@cases(TREE["约束"])
+@pytest.mark.parametrize("case", TREE["约束"], ids=lambda r: str(r["编号"]))
 def test_rule_refs(case):
-    assert len(TREE["约束"]) == 53
+    assert len(TREE["约束"]) == 32
     source = INDEX[case["前项"]]
     assert case["作用于"] in INDEX and case["说明"].strip()
     assert case["操作"] in {"跳过", "校验", "仅此激活", "状态更新", "限定", "派生", "按数量", "互斥"}
@@ -149,3 +149,63 @@ def test_corruption(case):
     }[case])
     with pytest.raises(AssertionError, match=case):
         check_node(node, ["故事线", "时间轴"])
+
+def test_dependency_topology():
+    def children(node):
+        return {item["名称"]: item for item in node["子项"]}
+
+    def branch(name):
+        return children(INDEX[ROUTER.nodes[ROUTER.by[name]]["路径"]])
+
+    assert len(TREE["任务审核"]) == len(ROUTER.tasks) == 65
+    for task in TREE["任务审核"]:
+        paths = ROUTER.tasks[task["任务标识"]]["检查路径"]
+        assert paths == task["路径"]
+        assert paths and set(paths) <= INDEX.keys()
+    assert set(branch("时间轴")) == {"历史范围"}
+    assert not children(branch("历史范围")["空白"])
+    assert set(branch("已有")) == {"背景事件分布", "历史回溯距离", "目标时段覆盖"}
+    assert set(branch("网络限制")) == {"网络状态未知", "网络状态已核实"}
+    assert not branch("网络状态未知")
+    assert set(branch("网络状态已核实")) == {"是否资源不足", "是否覆盖不稳"}
+    for status, node in branch("事件执行状态").items():
+        fields = children(node)
+        assert ("历史异常" in fields) == (status == "曾经生效")
+        assert ("处理反馈" in fields) == (status != "仅咨询")
+        if "处理反馈" in fields:
+            feedback = children(fields["处理反馈"])
+            assert not children(feedback["无反馈"])
+            attribution = children(feedback["有反馈"])
+            assert not children(attribution["无法归因到该方法"])
+            assert set(children(attribution["可归因到该方法"])) == {"是否明确有效"}
+    for source, node in branch("事件证据来源").items():
+        fields = children(node)
+        assert ("历史输入形态" in fields) == (source != "仅单据")
+        assert set(children(fields["场所识别线索"])) == {
+            "仅单据": {"无", "仅基站"},
+            "仅对话": {"无", "仅场所名"},
+            "对话与单据": {"无", "仅基站", "仅场所名", "两者都有"},
+        }[source]
+    for count, node in branch("有效重复次数").items():
+        assert ("重复关系" in children(node)) == (count != "零次")
+    assert "场景任务关联" in branch("存在支线")
+    for track, node in branch("变化轨迹").items():
+        terms = children(children(node)["变更期限"])
+        if track in {"逐步迁移", "逐渐弃用"}:
+            assert set(terms) == {"长期"}
+        else:
+            assert set(terms) == {"长期", "仅本次", "限期"}
+            assert "观察窗口" in children(terms["限期"])
+    assert set(branch("需要记忆")) == {"记忆需求数量"}
+    single = {"仅情景记忆", "仅语义记忆", "仅程序记忆"}
+    double = single | {"情景与语义", "情景与程序", "语义与程序"}
+    for count, node in branch("记忆需求数量").items():
+        types = children(children(node)["记忆类型组合"])
+        assert set(types) == {
+            "单条记忆（1条）": single,
+            "双条记忆（2条）": double,
+            "多条记忆（≥3条）": double | {"三类记忆协同"},
+        }[count]
+        for name, item in types.items():
+            ratio = count == "多条记忆（≥3条）" and name not in single
+            assert set(children(item)) == ({"召回配比要求"} if ratio else set())

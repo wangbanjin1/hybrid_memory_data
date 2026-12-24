@@ -1,6 +1,23 @@
 """静态条件计数。剪枝后分别保留每个前提类别的重数。"""
-from routing import *
+import itertools as it
+import math
 from functools import lru_cache
+
+from routing import (
+ N,
+ by,
+ chain,
+ count,
+ derived,
+ empty,
+ excluded,
+ kids,
+ meta,
+ nodes,
+ roots,
+)
+
+
 @lru_cache(None)
 def space(i,m=1):
  # 返回 结构签名（分支路径的集合）或具体选择数
@@ -26,18 +43,16 @@ def adjusted(i,m):
   return masks(i)
  x=raw
  if k in ['故事线','历史事件与证据']:
-  dual=c('跨源事件关联') if k=='故事线' else 1
-  mod=c('历史输入形态')
-  x=scaled(x,3*4*mod*dual,2*mod+2+4*mod*dual)
-  x=scaled(x,c('事件执行状态')*4*4,1+2*4+c('曾经生效')*4*4)
- if k in ['故事线','状态演进','偏好变化方式','发生变化']:
-  window=c('观察窗口') if k in ['故事线','状态演进'] else 1
-  a=(12*c('变更期限')+(0 if k=='发生变化' else 1))*window
-  b=(0 if k=='发生变化' else 1)+3*(2+2*(2+3*window))
-  x=scaled(x,a,b)
+  # 仅咨询不绑定配置。其余执行状态已包含各自的反馈和异常。
+  cfg=c('配置选择方式')
+  x=scaled(x,c('事件执行状态')*cfg,1+(c('事件执行状态')-1)*cfg)
  if k=='故事线':
-  x=scaled(x,c('主线与支线关系')*3,1+c('存在支线')*3)
-  x=1+x//2
+  dual=c('跨源事件关联')
+  sources=c('事件证据来源')
+  x=scaled(x,sources*dual,sources+c('对话与单据')*(dual-1))
+  side=c('支线后续变化')
+  x=scaled(x,c('主线与支线关系')*side,1+c('存在支线')*side)
+  x=1+scaled(x,c('历史范围'),c('已有'))
  if k=='意图生成体验保障':
   num=sum(space(j,m)*(4 if N(j)=='会议' else 2 if N(j)=='开直播' else 1) for j in kids(by['业务类型']))
   x=scaled(x,c('业务类型')*4*4,num)
@@ -64,10 +79,9 @@ def masks(i):
  if not raw:return 0
  if n=='故事线':
   # 空历史只保留时间轴。双源可激活跨源关系；支线、变化、执行等按实际激活子树决定。
-  return 1+space(by['时间轴'],0)*masks(by['历史事件与证据'])*(masks(by['事件关系'])//space(by['跨源事件关联'],0))*masks(by['状态演进'])*3
- if n=='历史事件与证据':
-  # 仅咨询无配置、待执行或撤销有配置、曾生效有结果及异常
-  return raw//2*3
+  sources=space(by['事件证据来源'],0)
+  dual=space(by['跨源事件关联'],0)
+  return 1+raw//(space(by['历史范围'],0)*sources*dual)*(sources-1+dual)
  if n=='事件关系':return raw
  if n=='场景任务':
   return space(by['业务与应用'],0)*space(by['时间'],0)*space(by['任务/工具参数'],0)*space(by['业务约束'],0)

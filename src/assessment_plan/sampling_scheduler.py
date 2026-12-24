@@ -45,7 +45,7 @@ def validate_config():
     if (
         len(ROWS) != len(RULES)
         or RULES.keys() != DECISIONS
-        or Counter(row["类别"] for row in ROWS) != dict(顶层基准=49, 条件次级基准=43, 平权因子=84)
+        or Counter(row["类别"] for row in ROWS) != dict(顶层基准=49, 条件次级基准=49, 平权因子=99)
     ):
         raise ValueError("决策路径或分类不一致")
     if len(MULTI) != 16 or {i for i, r in RULES.items() if "调度范围" in r} != MULTI:
@@ -135,9 +135,6 @@ def changed(choices, facts=(), *, special=False):
         context.add("存在历史或参照语境")
     if context & {"多业务", "并列提出需求", "同时表达互不依赖的多个任务"}:
         context.add("存在多个意图")
-    net_verify_id = rt.paths.get("故事线 / 历史事件与证据 / 网络限制 / 网络状态是否已核实")
-    if net_verify_id in choices and "是" in choices[net_verify_id]:
-        context.add("网络状态已核实")
     ref_ext_id = rt.paths.get("意图表达 / 信息呈现 / 上下文指代 / 是否引用外部或历史信息")
     if ref_ext_id in choices and "是" in choices[ref_ext_id]:
         context.add("引用外部或历史信息")
@@ -270,7 +267,8 @@ def measure(plan):
         layout.append(mask(turn))
         diffs.update(instance(turn, facts, counts))
         z.update(turn)
-    pairs = mask(i for i, (a, b) in enumerate(PAIRS) if a in z and b in z)
+    active = {j for leaf in z for j in rt.chain[leaf]}
+    pairs = mask(i for i, (a, b) in enumerate(PAIRS) if a in active and b in active)
     # 每个实例已经通过 check_multi，失败会中止，禁止将不合规样本写入序列。
     return Sample(
         mask(z),

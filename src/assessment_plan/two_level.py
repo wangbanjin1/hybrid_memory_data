@@ -14,8 +14,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from .factors import DOMAINS, METRICS, RULES, business_constraints, invalid
-from .orthogonal import approved_values, derive_session_length, repair_for_orthogonality
+from .factors import DOMAINS, METRICS, RULES, business_constraints
+from .orthogonal import approved_values, derive_session_length
 
 logger = logging.getLogger(__name__)
 
@@ -120,7 +120,6 @@ def all_legal_outer_pairs() -> set[tuple[str, str, str, str]]:
 
 def generate_outer_covering_array(seed: int = 411) -> list[dict[str, str]]:
     """Deterministically build a compact covering array achieving 100% legal outer pairwise coverage."""
-    rng = random.Random(seed)
     keys = list(OUTER_MAIN_TIERS.keys())
     uncovered = set(all_legal_outer_pairs())
     # Enumerate all legal full outer skeletons (tiny space: 2*4*2*4*3*3*4*3 = 6,912 -> instant!)
@@ -197,7 +196,10 @@ def fill_inner_qualitative(
     if chg_tier == "保持":
         q["偏好变化方式"] = "保持"
     else:
-        q["偏好变化方式"] = _pick_least_used("偏好变化方式", INNER_QUALITATIVE_ELEMENTS["偏好变化方式"], usage)
+        tracks = INNER_QUALITATIVE_ELEMENTS["偏好变化方式"]
+        if chg_tier != "长期修改":
+            tracks = [name for name in tracks if name not in ("逐步迁移", "逐渐弃用")]
+        q["偏好变化方式"] = _pick_least_used("偏好变化方式", tracks, usage)
         q["变更期限"] = {"仅本次例外": "仅本次", "限期临时": "限期", "长期修改": "长期"}[chg_tier]
         q["变更影响范围"] = _pick_least_used("变更影响范围", INNER_QUALITATIVE_ELEMENTS["变更影响范围"], usage)
         usage[("偏好变化方式", q["偏好变化方式"])] += 1
@@ -232,19 +234,20 @@ def fill_inner_qualitative(
         st_pool = ["待执行"] if src == "仅单据" else ["仅咨询", "待执行"]
         q["事件执行状态"] = rng.choice(st_pool)
         q["重复频率档位"] = "零次"
-        q["历史异常"] = _pick_least_used("历史异常", INNER_QUALITATIVE_ELEMENTS["历史异常"], usage)
     else:
         q["事件执行状态"] = "已撤销" if ex_tier == "已撤销" else rng.choice(["生效中", "已结束"])
         q["实际运行结果"] = _pick_least_used("实际运行结果", INNER_QUALITATIVE_ELEMENTS["实际运行结果"], usage)
         usage[("实际运行结果", q["实际运行结果"])] += 1
-        q["历史异常"] = _pick_least_used("历史异常", INNER_QUALITATIVE_ELEMENTS["历史异常"], usage)
         if blank:
             q["重复频率档位"] = "零次"
         else:
             q["重复频率档位"] = _pick_least_used("重复频率档位", INNER_QUALITATIVE_ELEMENTS["重复频率档位"], usage)
             usage[("重复频率档位", q["重复频率档位"])] += 1
-    usage[("历史异常", q["历史异常"])] += 1
-    if q["历史异常"] == "被动降质":
+    if not blank and ex_tier != "未执行":
+        anomalies = INNER_QUALITATIVE_ELEMENTS["历史异常"]
+        q["历史异常"] = _pick_least_used("历史异常", anomalies, usage)
+        usage[("历史异常", q["历史异常"])] += 1
+    if q.get("历史异常") == "被动降质":
         q["配置选择方式"] = "被动调整"
     else:
         q["配置选择方式"] = _pick_least_used("配置选择方式", INNER_QUALITATIVE_ELEMENTS["配置选择方式"], usage)
@@ -354,7 +357,9 @@ def qualitative_to_numeric(q: dict[str, Any], activity: str = "medium") -> dict[
     f["历史范围"] = q["历史记录有无"]
     f["有效重复次数"] = TIER_MAP["有效重复次数"]["tiers"][q["重复频率档位"]][activity]
     f["干扰事件数量"] = TIER_MAP["干扰事件数量"]["tiers"][q["干扰密度档位"]][activity]
-    f["历史回溯距离"] = TIER_MAP["历史回溯距离"]["tiers"][q["回溯远近档位"]][activity]
+    if f["历史范围"] == "已有":
+        tiers = TIER_MAP["历史回溯距离"]["tiers"]
+        f["历史回溯距离"] = tiers[q["回溯远近档位"]][activity]
     f["简称对应对象数"] = TIER_MAP["简称对应对象数"]["tiers"][q["简称指向清晰度"]][activity]
     return f
 
@@ -381,7 +386,9 @@ def generate_complete_two_level_plans(seed: int = 411) -> tuple[list[dict[str, s
             extra_sk["周期规律主档"] = "按日"
         elif elem in ("干扰事件类型", "干扰密度档位"):
             extra_sk["干扰噪声主档"] = "有干扰"
-        elif elem in ("偏好变化方式", "临时变更叠加", "变更影响范围"):
+        elif elem == "偏好变化方式":
+            extra_sk["偏好变更主档"] = "长期修改"
+        elif elem in ("临时变更叠加", "变更影响范围"):
             extra_sk["偏好变更主档"] = "限期临时"
         elif elem in ("跨源事件关联", "多源证据关系"):
             extra_sk["证据来源主档"] = "对话与单据"

@@ -1,5 +1,51 @@
-from spaces import *
+import json
+import math
+import random
 import unittest
+
+from routing import (
+ OUT,
+ N,
+ apply,
+ at,
+ business,
+ by,
+ derived,
+ desc,
+ enumerate_small,
+ excluded,
+ field,
+ fixed,
+ full,
+ kids,
+ leaves,
+ limits,
+ match,
+ meta,
+ nodes,
+ optional_kqi_cn,
+ paths,
+ periods,
+ pkg,
+ plan,
+ policies,
+ read,
+ relative,
+ required_kqi_cn,
+ reserved,
+ review,
+ route,
+ rules,
+ service,
+ support,
+ tasks,
+ timing,
+ transition,
+ tree,
+)
+from spaces import space
+
+
 class Routing(unittest.TestCase):
  def test_small(self):
   total=0
@@ -12,7 +58,7 @@ class Routing(unittest.TestCase):
     total+=1
   print('小树计数交叉验证',total)
  def test_basics(self):
-  self.assertEqual((len(nodes),len(meta),len(rules)),(766,534,53))
+  self.assertEqual((len(nodes),len(meta),len(rules)),(830,554,32))
   self.assertEqual(len(periods()),127)
   self.assertEqual(relative(5)['临界未达'],4)
   self.assertNotIn('偶发',relative(2))
@@ -41,11 +87,12 @@ class Routing(unittest.TestCase):
   cfg=read('因子组合实验/因子路由与取值配置.json')
   self.assertEqual(cfg['节点'],nodes)
   self.assertEqual(cfg['规则'],rules)
+  self.assertEqual(cfg['任务'],tasks)
   self.assertEqual((len(review),len(reserved),len(fixed)),(3,1,12))
-  self.assertEqual(len(set(leaves)-review-fixed-derived),498)
+  self.assertEqual(len(set(leaves)-review-fixed-derived),518)
   denominator=set(leaves)-excluded
-  self.assertEqual(len(denominator),518)
-  self.assertEqual(len(denominator-derived),497)
+  self.assertEqual(len(denominator),538)
+  self.assertEqual(len(denominator-derived),517)
   for row in read('因子组合实验/实验记录.json')['分母']:
    self.assertEqual(row[1],len(denominator))
   for entry in tree['业务目录']:
@@ -93,21 +140,20 @@ class Routing(unittest.TestCase):
   ]:
    for mt in types:
     for rt_val in (ratios if need_ratio else [None]):
-     force={by['已有'],by['意图生成体验保障'],by['单业务'],at('记忆需求数量',qty),at('记忆类型组合',mt)}
-     if rt_val:force.add(at('召回配比要求',rt_val))
+     branch=nodes[by[qty]]['路径']+' / 记忆类型组合 / '+mt
+     if rt_val:
+      branch+=' / 召回配比要求 / '+rt_val
+     force={by['已有'],by['意图生成体验保障'],by['单业务'],paths[branch]}
      z,_,_=apply(full(r,force))
      self.assertEqual(field(z,'记忆需求数量'),qty)
      self.assertEqual(field(z,'记忆类型组合'),mt)
      self.assertEqual(field(z,'召回配比要求'),rt_val)
      legal_cnt+=1
   self.assertEqual(legal_cnt,20)
-  # 2. Verify illegal combinations are deterministically repaired
-  z1,_,_=apply(full(r,{by['已有'],by['意图生成体验保障'],by['单业务'],at('记忆需求数量','单条记忆（1条）'),at('记忆类型组合','情景与语义')}))
-  self.assertIn(field(z1,'记忆类型组合'),single_types)
-  self.assertIsNone(field(z1,'召回配比要求'))
-  z2,_,_=apply(full(r,{by['已有'],by['意图生成体验保障'],by['单业务'],at('记忆需求数量','双条记忆（2条）'),at('记忆类型组合','三类记忆协同')}))
-  self.assertNotEqual(field(z2,'记忆类型组合'),'三类记忆协同')
-  self.assertIsNone(field(z2,'召回配比要求'))
+  self.assertEqual(space(by['需要记忆']),20)
+  for qty,mt in [('单条记忆（1条）','情景与语义'),('双条记忆（2条）','三类记忆协同')]:
+   with self.assertRaises(ValueError):
+    route(by['需要记忆'],r,{by[qty],by[mt]})
   # 3. Verify all 10 cross-scene intent placeholder leaves enforce 无需记忆 & zero history
   for dom in ['算网助端(toC)','端网意图节能','网内意图']:
    z,_,_=apply(full(r,{by['已有'],by[dom],at('记忆需求数量','双条记忆（2条）')}))

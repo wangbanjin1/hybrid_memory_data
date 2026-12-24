@@ -615,7 +615,7 @@
     "阶段": "递归路由与组合",
     "检查项": "基准节点一致性",
     "条件": "递归筛选有效因子",
-    "通过标准": "147 路径与三类计数一致",
+    "通过标准": "197 路径与三类计数一致",
     "定位": "tests/L3_combination/test_sampling_scheduler.py::test_baseline_inventory",
     "输入摘要": "",
     "层级": "L3_combination"

@@ -288,18 +288,19 @@ def sample_bundles(rng: random.Random, blank_history: bool = False) -> dict[str,
         exec_pool = ["待执行", "已撤销"] if src == "仅单据" else ["仅咨询", "待执行", "已撤销"]
         f["事件执行状态"] = rng.choice(exec_pool)
         f["有效重复次数"] = 0
-        f["历史异常"] = rng.choice(DOMAINS["历史异常"])
-        f["配置选择方式"] = "被动调整" if f["历史异常"] == "被动降质" else rng.choice(DOMAINS["配置选择方式"])
+        f["配置选择方式"] = rng.choice(DOMAINS["配置选择方式"])
     else:
         f["历史范围"] = "已有"
         exec_pool = [s for s in DOMAINS["事件执行状态"] if not (src == "仅单据" and s == "仅咨询")]
         st = rng.choice(exec_pool)
         f["事件执行状态"] = st
-        f["历史异常"] = rng.choice(DOMAINS["历史异常"])
-        f["配置选择方式"] = "被动调整" if f["历史异常"] == "被动降质" else rng.choice(DOMAINS["配置选择方式"])
+        f["配置选择方式"] = rng.choice(DOMAINS["配置选择方式"])
         if st in ("仅咨询", "待执行"):
             f["有效重复次数"] = 0
         else:
+            f["历史异常"] = rng.choice(DOMAINS["历史异常"])
+            if f["历史异常"] == "被动降质":
+                f["配置选择方式"] = "被动调整"
             f["实际运行结果"] = rng.choice(DOMAINS["实际运行结果"])
             f["有效重复次数"] = rng.choice(DOMAINS["有效重复次数"])
 
@@ -326,7 +327,7 @@ def sample_bundles(rng: random.Random, blank_history: bool = False) -> dict[str,
         chg = rng.choices(DOMAINS["偏好变化方式"], weights=[0.45, 0.15, 0.15, 0.12, 0.13])[0]
         f["偏好变化方式"] = chg
         if chg != "保持":
-            term = rng.choice(DOMAINS["变更期限"])
+            term = "长期" if chg in ("逐步迁移", "逐渐弃用") else rng.choice(DOMAINS["变更期限"])
             f["变更期限"] = term
             f["变更影响范围"] = rng.choice(DOMAINS["变更影响范围"])
             f["临时变更叠加"] = rng.choice(DOMAINS["临时变更叠加"]) if term == "限期" else "无叠加"
@@ -396,6 +397,12 @@ def sample_orthogonal_candidate(rng: random.Random, dense: bool = False) -> dict
     for key in core_keys:
         if key == "历史范围":
             continue
+        if blank and key in ("历史回溯距离", "目标时段覆盖", "处理反馈"):
+            continue
+        if key == "重复关系" and not f["有效重复次数"]:
+            continue
+        if key == "处理反馈" and f["事件执行状态"] == "仅咨询":
+            continue
         if blank and key in blank_locked:
             f[key] = 0 if key == "简称对应对象数" else "无"
             continue
@@ -431,6 +438,8 @@ def repair_for_orthogonality(f: dict[str, Any], rng: random.Random) -> dict[str,
             out["干扰事件数量"] = rng.choice([1, 2, 3])
 
     # B3: 变更束
+    if out.get("偏好变化方式") in ("逐步迁移", "逐渐弃用"):
+        out["变更期限"] = "长期"
     if out.get("偏好变化方式") == "保持":
         out.pop("变更期限", None)
         out.pop("临时变更叠加", None)
@@ -455,6 +464,15 @@ def repair_for_orthogonality(f: dict[str, Any], rng: random.Random) -> dict[str,
         out["有效重复次数"] = 0
     if src == "仅单据" and out.get("事件执行状态") == "仅咨询":
         out["事件执行状态"] = "待执行"
+    if out.get("历史范围") == "空白":
+        for key in ("历史回溯距离", "目标时段覆盖", "处理反馈", "历史异常"):
+            out.pop(key, None)
+    if out.get("事件执行状态") in ("仅咨询", "待执行", "未生效即撤销"):
+        out.pop("历史异常", None)
+    if out.get("事件执行状态") == "仅咨询":
+        out.pop("处理反馈", None)
+    if not out.get("有效重复次数"):
+        out.pop("重复关系", None)
     if out.get("历史异常") == "被动降质":
         out["配置选择方式"] = "被动调整"
 

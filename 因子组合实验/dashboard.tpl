@@ -24,7 +24,7 @@ $('budget').value='128';$('metric').value='任务'
 function render(){
  let pool=D.pool.map((_,i)=>i).filter(i=>(!$('seed').value||D.pool[i][3]==+$('seed').value)&&[...selected].every(j=>bank[j].has(i)))
  let count=N.map((_,j)=>pool.reduce((s,i)=>s+bank[j].has(i),0)),tasks=D.tasks.map((_,j)=>pool.filter(i=>D.pool[i][1].includes(j)).length)
- let rule=D.rules.map((_,j)=>pool.filter(i=>D.pool[i][2].includes(j+1)).length)
+ let rule=D.rules.map((_,j)=>pool.filter(i=>D.pool[i][2].includes(D.rules[j].编号)).length)
  $('cards').innerHTML=[['剩余规划',pool.length],['选中条件',selected.size],['候选任务',tasks.filter(Boolean).length+' / '+D.tasks.length],['涉及规则',rule.filter(Boolean).length+' / '+D.rules.length]].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')
  $('tabs').innerHTML=[-1,...roots].map(i=>'<button data-tab="'+i+'" class="'+(i==tab?'on':'')+'">'+(i==-1?'全部':N[i].名称)+'</button>').join('')
  $('picked').innerHTML=[...selected].map(i=>'<button class=pill data-i="'+i+'">'+N[i].名称+' ×</button>').join('')

@@ -1,5 +1,37 @@
-from spaces import *
-import statistics as st,hashlib
+import collections
+import itertools as it
+import random
+
+from routing import (
+ N,
+ apply,
+ bands,
+ base,
+ biz,
+ derived,
+ excluded,
+ field,
+ fixed,
+ full,
+ leaves,
+ match,
+ meta,
+ nodes,
+ periods,
+ plan,
+ planner,
+ policies,
+ relative,
+ reserved,
+ review,
+ rule_by_id,
+ rules,
+ save,
+ tasks,
+ tree,
+)
+from spaces import spaces
+
 P=policies()
 strategies='随机合法 单值优先 两两优先 三因子优先 分层递归 缺口优先 池内全遍历'.split()
 labels=[t['任务'] for t in tree['任务审核']]
@@ -18,7 +50,7 @@ def witness():
   if i not in res:res[i]='待排查'
  return res
 def features(p):
- f=p['f'];s=set(p['z'])
+ s=set(p['z'])
  groups=['历史范围','周期粒度','干扰结构','偏好变化方式','事件证据来源','事件执行状态','业务数量','时间段数量','会话长度','诉求主干']
  a=[(k,field(s,k,'关闭')) for k in groups]
  return (s,set(it.combinations(a,2)),set(it.combinations(a,3)),{p['mode']},set(p['tasks']),{tuple(sorted(s))})
@@ -129,7 +161,7 @@ def exp_run():
     if t['modes'] and f['交互模式'] not in t['modes']:reasons['交互路径']+=1
    if not reasons:reasons['历史证据或附加约束']=len(plans)
   bytask.append([labels[i],cat,polarity,counts[i],*[freq.count((s,i)) for s in P['随机种子']],'；'.join(k+'缺'+str(n) for k,n in reasons.most_common(3)) or '存在候选',tree['任务审核'][i]['条件']])
- for q,t in enumerate(rules,1):
+ for q,t in rule_by_id.items():
   rows=[x for x in effects if x[0]==q];mod=[x for x in rows if x[2]]
   ablation.append([q,t['操作'],t['说明'],len(rows),len(mod),sum(x[3] for x in mod),len({i for x in mod for i in x[4]}),('、'.join(map(N,mod[0][4]))+' → '+('、'.join(map(N,mod[0][5])) or '关闭')) if mod else '只标记或未改变结构'])
  save('规划记录.json',plans)

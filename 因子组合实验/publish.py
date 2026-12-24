@@ -1,4 +1,35 @@
-from experiment import *
+import json
+import statistics as st
+import sys
+from pathlib import Path
+
+from experiment import P, labels, strategies
+from routing import (
+ OUT,
+ N,
+ apps,
+ catalog,
+ chain,
+ derived,
+ excluded,
+ fixed,
+ leaves,
+ limits,
+ meta,
+ nodes,
+ pkg,
+ reserved,
+ review,
+ roots,
+ rule_by_id,
+ rules,
+ service,
+ support,
+ tasks,
+ tree,
+)
+
+
 def load(s):return json.loads((OUT/(s+'.json')).read_text(encoding='utf8'))
 d=load('实验记录');pool=load('规划记录');extra=load('引导补充');cfg=load('因子路由与取值配置')
 def summarize(a):return [round(x,3) for x in [st.mean(a),st.pstdev(a),min(a),max(a)]]
@@ -22,7 +53,9 @@ for root in roots:
   hit=cfg['路径见证'][str(i)]
   a[root['名称']].append([N(chain[i][1]),N(i),w['路径'],w['类型'],w['候选'],w['依据'],w['来源'],w['依赖'],w['选取'],w['校验'],w['计数'],w['实例化'],'有路径见证' if isinstance(hit,list) else hit])
 a['目录绑定']=[['业务用途','可用应用','支持指标','套餐','支持画质档位']]+[[u,'、'.join(apps[k]['cn'] for k,v in catalog if v==u) or '无绑定','、'.join(support(u)),p['cn'],'、'.join(map(str,limits(u,kp))) or '不适用'] for u in service if u!='实时音视频通话' for kp,p in pkg.items()]
-a['约束']=[['序号','输入','命中条件','目标','操作','说明']]+[[j,r['前项'],'、'.join(r['命中任一']),r['作用于'],r['操作'],r['说明']] for j,r in enumerate(rules,1)]
+a['约束']=[['序号','输入','命中条件','目标','操作','说明']]+[
+ [j,r['前项'],'、'.join(r['命中任一']),r['作用于'],r['操作'],r['说明']]
+ for j,r in rule_by_id.items()]
 tot={i for p in pool for i in p['tasks']};ext={i for p in extra for i in p['tasks']};zero=sum(not p['tasks'] for p in pool)
 taskrows=[x+[sum(i in p['tasks'] for p in extra),'补充新增' if i in ext-tot else '自然命中' if i in tot else '尚未命中'] for i,x in enumerate(d['任务'])]
 scales=['范围','结构签名','激活后签名','定性原数','静态剪枝后','离散展开前置','离散剪枝后','定性保留率％','离散保留率％']
@@ -55,7 +88,8 @@ b['未覆盖与停用']=[['路径','状态','建议']]+[[w['路径'],w['计数']
 b['主池逐条']=[['种子','记录','匹配任务数','交互路径','激活叶数']]+[[p['seed'],p['index'],len(p['tasks']),tree['交互路径'][p['mode']][0],len(p['z'])] for p in pool]
 b['小空间统计']=[['策略','预算','三元均值％','标准差','最小％','最大％']]+[[k,n,*summarize([x[11] for x in control['统计'] if x[1]==k and x[2]==n])] for k in strategies for n in (16,32,64,128,256,3072)]
 def report():
- n=len(pool);allrow=d['空间'][-1];unmapped=[x for x in meta.values() if '待配置' in x['候选'] or x['类型']=='待细分']
+ n=len(pool)
+ allrow=d['空间'][-1]
  best=max([x for x in summary if x[1]==128],key=lambda r:r[6])
  lines=[['策略','叶子％','二元％','三元％','交互％','任务％','路径％']]+[[x[0],*x[2:]] for x in summary if x[1]==128]
  small=[['维度','定性原数','静态约束后','离散代表展开后']]+[[r[0],*[scientific(r[t]) for t in (3,4,6)]] for r in d['空间'][:4]+[allrow]]
@@ -95,7 +129,9 @@ def report():
 
 以自然流每条原始规划为对照，逐规则记录变化，再关闭一项后重算。下表统计发生结构变化的规划条数。多条规则可能改写同一条，不能相加求净排除数。校验或状态规则只标注，不删规划。因移除规则会改变后续激活，表中变化量不能解释为独立因果效应。
 
-{table([['作用目标','移除后变化','与其他改写重合']]+[[rules[r[0]-1]['作用于'].split(' / ')[-1],r[4],r[5]] for r in sorted(d['消融'],key=lambda x:-x[4])[:7]])}
+{table([['作用目标','移除后变化','与其他改写重合']]+[
+ [rule_by_id[r[0]]['作用于'].split(' / ')[-1],r[4],r[5]]
+ for r in sorted(d['消融'],key=lambda x:-x[4])[:7]])}
 
 独立施加各条规则时，{control['至少一次改写']} 条至少有一次改写。原始全开树同时包含不适用的分支，不能将改写率当作业务拒绝率。工作簿另给出逐项加入、两两交叠及各规则独有改写条数。
 
@@ -134,7 +170,12 @@ report()
 print(b['结论'],group)
 
 def excel():
- import subprocess,os,tempfile,zipfile,openpyxl,xml.etree.ElementTree as ET
+ import subprocess
+ import tempfile
+ import xml.etree.ElementTree as ET
+ import zipfile
+
+ import openpyxl
  exe=Path.home()/'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe'
  books={'因子路由与取值总表':a,'因子组合实验总表':b}
  with tempfile.TemporaryDirectory() as tmp:

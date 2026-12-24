@@ -229,13 +229,23 @@ def _extract_chinese_summary(gt: dict[str, Any]) -> dict[str, Any]:
         side_dates = sorted({e["timestamp"][:10] for e in ev_list if e["track_role"] == "支线" and not e["is_noise"]})
         noise_evs = [e for e in ev_list if e["is_noise"]]
         gaps = gt["source_plan_summary"].get("periodic_cadence_gaps") or {}
-        instance_values["故事线 / 时间轴 / 历史范围 / 已有"] = f"实排 {len(ev_list)} 条历史事件（{first_d} 至 {last_d}，锚点 {anchor_d}）"
-        instance_values["故事线 / 时间轴 / 背景事件分布 / 均匀"] = f"在 {first_d} ~ {last_d} 间均匀穿插主线与支线事件"
+        timeline = "故事线 / 时间轴 / 历史范围 / 已有"
+        events = "故事线 / 历史事件与证据"
+        evidence = f"{events} / 事件证据来源"
+        instance_values[timeline] = (
+            f"实排 {len(ev_list)} 条历史事件（{first_d} 至 {last_d}，锚点 {anchor_d}）"
+        )
+        instance_values[f"{timeline} / 背景事件分布 / 均匀"] = (
+            f"在 {first_d} ~ {last_d} 间均匀穿插主线与支线事件"
+        )
         for dist_k in ("近距回溯", "中距回溯", "远距回溯"):
-            instance_values[f"故事线 / 时间轴 / 历史回溯距离 / {dist_k}"] = f"最早历史 {first_d} 距评测日 {anchor_d}，其间共间隔 {len(ev_list)} 条 Stage A 事件节点"
-        instance_values["故事线 / 时间轴 / 目标时段覆盖 / 跨时段"] = "主线安排在白天 10:00，支线安排在晚间 20:00"
-        instance_values["故事线 / 时间轴 / 目标时段覆盖 / 单一时段"] = "历史事件均安排在白天 10:00"
-        instance_values["故事线 / 历史事件与证据 / 场所识别线索 / 两者都有"] = (
+            instance_values[f"{timeline} / 历史回溯距离 / {dist_k}"] = (
+                f"最早历史 {first_d} 距评测日 {anchor_d}，其间共间隔 {len(ev_list)} 条历史事件"
+            )
+        period = f"{timeline} / 目标时段覆盖"
+        instance_values[f"{period} / 跨时段"] = "主线安排在白天 10:00，支线安排在晚间 20:00"
+        instance_values[f"{period} / 单一时段"] = "历史事件均安排在白天 10:00"
+        instance_values[f"{evidence} / 对话与单据 / 场所识别线索 / 两者都有"] = (
             f"对话携带场所名（{gt['materials_used']['main_venue_cell']['venue']}），"
             f"网元单据携带基站（{gt['materials_used']['main_venue_cell']['cell_id']}）"
         )
@@ -246,7 +256,10 @@ def _extract_chinese_summary(gt: dict[str, Any]) -> dict[str, Any]:
         if noise_evs:
             ne = noise_evs[0]
             instance_values["故事线 / 历史事件与证据 / 干扰结构 / 有干扰 / 干扰事件数量 / 少量"] = f"实排 {len(noise_evs)} 条异常短单（{ne['timestamp'][:10]}，时长 {ne['ticket_payload']['duration_min']} 分钟）"
-            instance_values["故事线 / 历史事件与证据 / 历史异常 / 短单"] = f"{ne['ticket_payload']['app_cn']} 仅持续 {ne['ticket_payload']['duration_min']} 分钟即终止"
+            ticket = ne["ticket_payload"]
+            instance_values[f"{events} / 事件执行状态 / 曾经生效 / 历史异常 / 短单"] = (
+                f"{ticket['app_cn']} 仅持续 {ticket['duration_min']} 分钟即终止"
+            )
         if side_dates:
             instance_values["故事线 / 事件关系 / 主线与支线关系 / 存在支线"] = f"支线日期：{'、'.join(side_dates)}（与主线隔离保持）"
         res_vals = sorted({e["kqi"]["resolution"] for e in ev_list if (e.get("kqi") or {}).get("resolution") is not None})
@@ -266,10 +279,14 @@ def _extract_chinese_summary(gt: dict[str, Any]) -> dict[str, Any]:
         instance_values["场景任务 / 任务/工具参数 / 未指定参数"] = "首轮未直接写明指标（用于缺参澄清或省参复用历史偏好）"
         nl_a = sum(1 for e in ev_list if e["carrier"] == "dialogue" and e.get("input_modality", "natural_language") == "natural_language")
         semi_a = sum(1 for e in ev_list if e["carrier"] == "dialogue" and e.get("input_modality") == "semi_structured_3gpp_opt1")
+        source = "对话与单据" if any(e["carrier"] == "ticket" for e in ev_list) else "仅对话"
+        inputs = f"{evidence} / {source} / 历史输入形态"
         if nl_a:
-            instance_values["故事线 / 历史事件与证据 / 历史输入形态 / 自然语言"] = f"本样本历史事件含 {nl_a} 条自然语言对话"
+            instance_values[f"{inputs} / 自然语言"] = f"本样本历史事件含 {nl_a} 条自然语言对话"
         if semi_a:
-            instance_values["故事线 / 历史事件与证据 / 历史输入形态 / 半结构化表单"] = f"本样本历史事件含 {semi_a} 条 3GPP Option-1 八字段半结构化表单"
+            instance_values[f"{inputs} / 半结构化表单"] = (
+                f"本样本历史事件含 {semi_a} 条 3GPP Option-1 八字段半结构化表单"
+            )
     else:
         instance_values["故事线 / 时间轴 / 历史范围 / 空白"] = f"0 条历史事件，0 条记忆检查节点，直接于 {anchor_d} 发起评测请求"
 
@@ -993,6 +1010,57 @@ renderAll();
 """
 
 
+def upgrade_story_paths(summary: dict[str, Any]) -> None:
+    """Resolve archived pilot selections against the current tree without rewriting evidence."""
+    scoped = summary.get("scoped_tree_paths", {})
+    story = scoped.get("storyline", [])
+    if not story:
+        return
+    timeline = "故事线 / 时间轴"
+    events = "故事线 / 历史事件与证据"
+    links = "故事线 / 事件关系"
+    evolution = "故事线 / 状态演进"
+    change = f"{evolution} / 偏好变化方式 / 发生变化"
+
+    def selected(parent: str) -> str:
+        prefix = parent + " / "
+        for path in story:
+            if path.startswith(prefix):
+                return prefix + path[len(prefix):].split(" / ")[0]
+        return ""
+
+    moves = {
+        f"{timeline} / 历史范围 / 已有": ["背景事件分布", "历史回溯距离", "目标时段覆盖"],
+        selected(f"{events} / 事件证据来源"): ["场所识别线索", "历史输入形态"],
+        selected(f"{events} / 事件执行状态"): ["历史异常", "处理反馈"],
+        selected(f"{links} / 有效重复次数"): ["重复关系"],
+        selected(f"{change} / 变化轨迹"): ["变更期限"],
+    }
+    redirects = {}
+    for parent, fields in moves.items():
+        if parent:
+            base = parent.rsplit(" / ", 2)[0]
+            for field in fields:
+                redirects[f"{base} / {field} / "] = f"{parent} / {field} / "
+    side = f"{links} / 主线与支线关系 / 存在支线"
+    redirects[f"{links} / 业务场景关联 / "] = f"{side} / 场景任务关联 / "
+    track = selected(f"{change} / 变化轨迹")
+    if track:
+        redirects[f"{evolution} / 观察窗口 / "] = f"{track} / 变更期限 / 限期 / 观察窗口 / "
+
+    def resolve(path: str) -> str:
+        if path == f"{events} / 网络限制 / 无已知限制":
+            return f"{events} / 网络限制 / 网络状态未知"
+        for old, new in redirects.items():
+            if path.startswith(old):
+                return new + path[len(old):]
+        return path
+
+    for obj, key in [(summary, "selected_tree_paths"), (scoped, "storyline"), (scoped, "union")]:
+        if key in obj:
+            obj[key] = [resolve(path) for path in obj[key]]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build pure-Chinese pilot viewer HTML")
     parser.add_argument("--pilot-dir", type=Path, default=None)
@@ -1004,6 +1072,8 @@ def main() -> None:
         for line in (pilot_dir / "eval_gt.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    for gt in gt_rows:
+        upgrade_story_paths(gt["source_plan_summary"])
     agent_rows = [
         json.loads(line)
         for line in (pilot_dir / "agent_view.jsonl").read_text(encoding="utf-8").splitlines()
