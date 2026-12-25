@@ -7,6 +7,7 @@ import {
   Check,
   Edit3,
   ExternalLink,
+  GitBranch,
   GitCommitHorizontal,
   HelpCircle,
   Layers,
@@ -19,6 +20,7 @@ import { api, GitHubIssueRecord, GitSyncStatus, QaReview, StageBCaseRecord, TAXO
 import { CaseCard } from '../components/CaseCard';
 import { CaseEditorModal } from '../components/CaseEditorModal';
 import { GitHubIssueModal } from '../components/GitHubIssueModal';
+import { SampleFactorTreeView } from '../components/SampleFactorTreeView';
 import { StageADialogueEditorModal } from '../components/StageADialogueEditorModal';
 
 interface Props {
@@ -104,6 +106,7 @@ export function QaWorkbenchPage({
   // User deep-inspect state
   const [activeUid, setActiveUid] = useState('');
   const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
+  const [showFactorTree, setShowFactorTree] = useState(false);
   const [stageASubtab, setStageASubtab] = useState<'stream' | 'coop' | 'lineage'>('stream');
   const [streamCarrierFilter, setStreamCarrierFilter] = useState<'all' | 'dialogue' | 'ticket'>('all');
   const [userCasesAnnOnly, setUserCasesAnnOnly] = useState(false);
@@ -118,6 +121,10 @@ export function QaWorkbenchPage({
   const [issueToast, setIssueToast] = useState<{ msg: string; url?: string; isErr?: boolean } | null>(null);
   const [editingCase, setEditingCase] = useState<StageBCaseRecord | null>(null);
   const [editingStageA, setEditingStageA] = useState<Record<string, any> | null>(null);
+
+  useEffect(() => {
+    setShowFactorTree(false);
+  }, [activeUid]);
 
   useEffect(() => {
     if (initialQuery) {
@@ -937,6 +944,14 @@ export function QaWorkbenchPage({
                         )}
                         <button
                           type="button"
+                          className="btn-soft py-1 px-2 text-[11px] flex items-center gap-1"
+                          onClick={() => setShowFactorTree((v) => !v)}
+                          title="在系统内查看该样本命中的完整因子树选区与画像三层归属"
+                        >
+                          <GitBranch size={11} /> {showFactorTree ? '返回样本详情' : '本样本因子选区与组合'}
+                        </button>
+                        <button
+                          type="button"
                           className="btn-soft py-1 px-2 text-[11px]"
                           onClick={() => openUserInTriage(userDetail.persona_id, false)}
                           title="在问题会话列表中只看该用户的全部评测题"
@@ -955,11 +970,32 @@ export function QaWorkbenchPage({
                 </div>
               </div>
 
+              {/* 若用户切入「本样本因子选区与组合」子页，则在系统内原地渲染原生因子树视图 */}
+              {showFactorTree && (
+                <SampleFactorTreeView
+                  personaId={userDetail.persona_id}
+                  factorPaths={userDetail.factor_paths || []}
+                  routing={userDetail.user_config_summary?.storyline_routing}
+                  profileDerivation={userDetail.profile_derivation}
+                  onBack={() => setShowFactorTree(false)}
+                />
+              )}
+
               {/* 第 1 层（顶层）：用户画像、故事线配置与预分配评测题单 */}
+              {!showFactorTree && (
               <div id="user-sec-1" className="surface-card p-4 space-y-3 scroll-mt-32">
-                <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
-                  1. 用户配置表与故事线规划（{userDetail.persona_id} · {userDetail.partition} 分区）
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
+                    1. 用户配置表与故事线规划（{userDetail.persona_id} · {userDetail.partition} 分区）
+                  </h3>
+                  <button
+                    type="button"
+                    className="btn-accent py-1 px-2.5 text-[11px] flex items-center gap-1"
+                    onClick={() => setShowFactorTree(true)}
+                  >
+                    <GitBranch size={12} /> 查看本样本因子选区与画像归属 ({(userDetail.factor_paths || []).length})
+                  </button>
+                </div>
                 {/* 全量用户画像与故事线选定配置总览 */}
                 {(() => {
                   const cfgSum = userDetail.user_config_summary || {};
@@ -967,24 +1003,37 @@ export function QaWorkbenchPage({
                   const sb = cfgSum.stage_b_profile || {};
                   const net = cfgSum.network_baseline || {};
                   const ft = cfgSum.frequency_thresholds || {};
+                  const stageACount = sa.total ?? userDetail.stage_a_events.length;
+                  const hasStoryline = stageACount > 0;
+                  const routing = cfgSum.storyline_routing || {};
+                  const activeMods: string[] = userDetail.sample_factor_card?.active_storyline_modules || [];
+                  const hasTtl = hasStoryline && (activeMods.includes('MOD_TTL_BRANCH') || (userDetail.sample_factor_card?.ttl_days ?? 0) > 0 && activeMods.length === 0);
+                  const mutedStyle = { color: 'var(--muted)', opacity: 0.72 };
                   return (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
-                      {/* 卡 1：底库画像与网络基线 */}
+                      {/* 卡 1：用户画像池与套餐权限 */}
                       <div className="surface-sub p-3 space-y-1.5">
-                        <div className="font-bold text-[12px]" style={{ color: 'var(--accent)' }}>一、真实底库画像与套餐权限</div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[12px]" style={{ color: 'var(--accent)' }}>一、用户画像池与套餐权限</span>
+                          <span className="pill pill-gray text-[10px]">
+                            {hasStoryline ? '画像池背景' : '仅继承身份与套餐权限'}
+                          </span>
+                        </div>
                         <div>
-                          <strong>底库种子：</strong><code>{userDetail.profile.source_seed_id}</code> · <strong>{userDetail.profile.archetype}</strong> · {cfgSum.activity_tier_cn || '-'}
+                          <strong>画像种子：</strong><code>{userDetail.profile.source_seed_id}</code> · <strong>{userDetail.profile.archetype}</strong>
+                          {hasStoryline ? ` · ${cfgSum.activity_tier_cn || '-'}` : <span style={mutedStyle}> · 活跃度档位（本次无历史，不适用）</span>}
                         </div>
                         <div>
                           <strong>套餐与基线：</strong><strong>{userDetail.profile.package_cn}</strong>（体验分基线 ≥{userDetail.profile.mos_baseline}）
                           {(cfgSum.package_privileges || []).length > 0 && ` · ${(cfgSum.package_privileges || []).join(' / ')}`}
                         </div>
                         <div>
-                          <strong>常用应用与活跃时段：</strong>{(cfgSum.dominant_apps || []).join('、') || '-'} ｜ 活跃 {(cfgSum.active_hours || []).join(' / ') || '-'}
+                          <strong>常用应用与活跃时段：</strong>{(cfgSum.dominant_apps || []).join('、') || '-'}
+                          {hasStoryline ? ` ｜ 活跃 ${(cfgSum.active_hours || []).join(' / ') || '-'}` : ''}
                         </div>
                         {net.five_g_pct != null && (
-                          <div>
-                            <strong>历史网络特征：</strong>5G 占比 {net.five_g_pct}% · 工作日占比 {net.workday_pct ?? '-'}% · 涉及基站 {net.n_cells ?? '-'} 个
+                          <div style={hasStoryline ? undefined : mutedStyle}>
+                            <strong>画像池网络特征{!hasStoryline ? '（仅画像池静态属性，未参与本次出题）' : ''}：</strong>5G 占比 {net.five_g_pct}% · 工作日占比 {net.workday_pct ?? '-'}% · 涉及基站 {net.n_cells ?? '-'} 个
                           </div>
                         )}
                         {(cfgSum.behavior_tags || []).length > 0 && (
@@ -999,24 +1048,62 @@ export function QaWorkbenchPage({
                         )}
                       </div>
 
-                      {/* 卡 2：故事线结构与演化参数 */}
+                      {/* 卡 2：故事线结构与演化参数（含明确路由原因与依据路径） */}
                       <div className="surface-sub p-3 space-y-1.5">
-                        <div className="font-bold text-[12px]" style={{ color: 'var(--accent)' }}>二、故事线时间、结构与演化参数</div>
-                        <div>
-                          <strong>时间跨度与分布：</strong>跨度 {userDetail.sample_factor_card?.time_span_days} 天 · {userDetail.sample_factor_card?.density} · 拓扑 {userDetail.sample_factor_card?.topology}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[12px]" style={{ color: 'var(--accent)' }}>二、故事线时间、结构与演化参数</span>
+                          <span className={`pill text-[10px] ${hasStoryline ? 'pill-blue' : 'pill-gray'}`}>
+                            {routing.track_cn || (hasStoryline ? '已启用故事线' : '纯意图轨 · 0 历史')}
+                          </span>
                         </div>
-                        <div>
-                          <strong>演化与干扰设置：</strong>临时调整有效期 {userDetail.sample_factor_card?.ttl_days} 天 · {cfgSum.noise_band_cn || userDetail.sample_factor_card?.noise_band} · 记忆积累前后对比验证{userDetail.e4_enabled ? '开启' : '关闭'}
-                        </div>
-                        <div>
-                          <strong>记忆频次梯度阈值：</strong>冷启动 {(ft.cold_start || [0, 0]).join('–')} 次 · 偶发轻确认 {(ft.weak_confirm || [1, 2]).join('–')} 次 · 常用稳定 {(ft.high_freq_fastpath || [4, 6]).join('–')} 次
-                        </div>
-                        {(cfgSum.checkpoints || []).length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1 pt-0.5">
-                            <strong>演进检查点：</strong>
-                            {(cfgSum.checkpoints || []).map((ck: any) => (
-                              <span key={ck.label} className="pill pill-gray">{ck.cn} ({ck.timestamp})</span>
-                            ))}
+                        {hasStoryline ? (
+                          <>
+                            <div>
+                              <strong>时间跨度与分布：</strong>跨度 {userDetail.sample_factor_card?.time_span_days} 天 · {userDetail.sample_factor_card?.density || '—'} · 拓扑 {userDetail.sample_factor_card?.topology || '—'}
+                            </div>
+                            <div>
+                              <strong>演化与干扰设置：</strong>
+                              {hasTtl ? (
+                                <>临时调整有效期 {userDetail.sample_factor_card?.ttl_days} 天</>
+                              ) : (
+                                <span style={mutedStyle}>临时调整 —（未启用）</span>
+                              )}
+                              {' · '}
+                              {cfgSum.noise_band_cn || userDetail.sample_factor_card?.noise_band || <span style={mutedStyle}>干扰 —</span>}
+                              {' · '}
+                              <span style={userDetail.e4_enabled ? undefined : mutedStyle}>
+                                记忆积累前后对比验证{userDetail.e4_enabled ? '开启' : '未启用'}
+                              </span>
+                            </div>
+                            <div>
+                              <strong>记忆频次梯度阈值：</strong>冷启动 {(ft.cold_start || [0, 0]).join('–')} 次 · 偶发轻确认 {(ft.weak_confirm || [1, 2]).join('–')} 次 · 常用稳定 {(ft.high_freq_fastpath || [4, 6]).join('–')} 次
+                            </div>
+                            {(cfgSum.checkpoints || []).length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                                <strong>演进检查点：</strong>
+                                {(cfgSum.checkpoints || []).map((ck: any) => (
+                                  <span key={ck.label} className="pill pill-gray">{ck.cn} ({ck.timestamp})</span>
+                                ))}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div className="space-y-1.5">
+                            <div>
+                              <strong>无历史原因：</strong>
+                              <span>{routing.reason || '本次因子组合归入纯意图理解轨，跳过历史事件直接考察当前请求。'}</span>
+                            </div>
+                            {(routing.evidence_paths || []).length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1">
+                                <strong>判定依据路径：</strong>
+                                {(routing.evidence_paths || []).map((ep: string) => (
+                                  <span key={ep} className="pill pill-gray" title={ep}>{ep.split(' / ').slice(-2).join(' / ')}</span>
+                                ))}
+                              </div>
+                            )}
+                            <div style={mutedStyle}>
+                              <strong>故事线时间 / 演化 / 频次阈值：</strong>—（纯意图无历史样本不启用）
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1024,15 +1111,25 @@ export function QaWorkbenchPage({
                       {/* 卡 3：单据与对话（含半结构化）载体配比与配合方式 */}
                       <div className="surface-sub p-3 space-y-1.5">
                         <div className="font-bold text-[12px]" style={{ color: 'var(--accent)' }}>三、历史单据与对话载体配比及配合关系</div>
-                        <div>
-                          <strong>Stage A 载体构成（共 {sa.total ?? userDetail.stage_a_events.length} 条）：</strong>
-                          网元单据 <strong>{sa.tickets ?? 0}</strong> 条 ＋ 自然语言对话 <strong>{sa.dialogue_nl ?? 0}</strong> 条 ＋ 半结构化对话（8 键结构）<strong>{sa.dialogue_semi ?? 0}</strong> 条（对话中半结构化占 {sa.semi_ratio_pct ?? 0}%）
+                        <div style={hasStoryline ? undefined : mutedStyle}>
+                          <strong>Stage A 载体构成（共 {stageACount} 条）：</strong>
+                          {hasStoryline ? (
+                            <>
+                              网元单据 <strong>{sa.tickets ?? 0}</strong> 条 ＋ 自然语言对话 <strong>{sa.dialogue_nl ?? 0}</strong> 条 ＋ 半结构化对话（8 键结构）<strong>{sa.dialogue_semi ?? 0}</strong> 条（对话中半结构化占 {sa.semi_ratio_pct ?? 0}%）
+                            </>
+                          ) : (
+                            <>—（无历史载体）</>
+                          )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-1">
+                        <div className="flex flex-wrap items-center gap-1" style={hasStoryline ? undefined : mutedStyle}>
                           <strong>单据与对话配合方式：</strong>
-                          {(sa.coop_breakdown || []).map((cb: any) => (
-                            <span key={cb.label} className="pill pill-blue">{cb.label} × {cb.count}</span>
-                          ))}
+                          {(sa.coop_breakdown || []).length > 0 ? (
+                            (sa.coop_breakdown || []).map((cb: any) => (
+                              <span key={cb.label} className="pill pill-blue">{cb.label} × {cb.count}</span>
+                            ))
+                          ) : (
+                            <span>—</span>
+                          )}
                         </div>
                         <div>
                           <strong>Stage B 题型与模态（共 {sb.total ?? userDetail.cases.length} 题）：</strong>
@@ -1048,7 +1145,10 @@ export function QaWorkbenchPage({
 
                       {/* 卡 4：说话风格、主沟通性格、基站映射与个性化表达 */}
                       <div className="surface-sub p-3 space-y-1.5">
-                        <div className="font-bold text-[12px]" style={{ color: 'var(--accent)' }}>四、主沟通性格、说话风格与个性化表达</div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[12px]" style={{ color: 'var(--accent)' }}>四、主沟通性格、说话风格与个性化表达</span>
+                          <span className="pill pill-gray text-[10px]">画像素材</span>
+                        </div>
                         {cfgSum.communication_personality && (
                           <div>
                             <strong>主沟通性格：</strong>
@@ -1062,12 +1162,12 @@ export function QaWorkbenchPage({
                             {(cfgSum.verbal_habits || []).length > 0 && `（常用词：${(cfgSum.verbal_habits || []).join(' / ')}）`}
                           </div>
                         )}
-                        <div>
-                          <strong>基于初步用户画像的基站↔场所映射：</strong>
+                        <div style={hasStoryline ? undefined : mutedStyle}>
+                          <strong>基站↔场所映射{!hasStoryline ? '（本次无历史，未触发）' : ''}：</strong>
                           <code className="break-all">{JSON.stringify(userDetail.profile.location_mapping_hidden)}</code>
                         </div>
-                        <div>
-                          <strong>个性化表达映射：</strong>
+                        <div style={hasStoryline ? undefined : mutedStyle}>
+                          <strong>个性化表达映射{!hasStoryline ? '（本次无历史，未触发）' : ''}：</strong>
                           <code className="break-all">{JSON.stringify(userDetail.profile.private_aliases)}</code>
                         </div>
                       </div>
@@ -1207,6 +1307,7 @@ export function QaWorkbenchPage({
                   </div>
                 </div>
               </div>
+              )}
 
               {/* 第 2 层：因果设计总表（定评测维度 → 应该有什么事件 → 应该形成怎样的记忆） */}
               {(userDetail.causal_memory_design || []).length > 0 && (

@@ -150,10 +150,13 @@ def compute_storyline_richness(
     sig = _parse_storyline_signals(f, all_paths)
     story_paths = sig["story_paths"]
 
+    is_pure_other_scene = (
+        f.get("业务与应用") in rt.PLACEHOLDER_DOMAINS and f.get("场景跨度") != "跨大场景多业务"
+    )
     is_blank = (
         f.get("历史范围") == "空白"
         or any("历史范围 / 空白" in p for p in story_paths)
-        or bool(f.get("是否跨场景占位"))
+        or is_pure_other_scene
     )
     raw_rep = f.get("有效重复次数", 0)
     repeats = (
@@ -231,12 +234,13 @@ def compute_storyline_richness(
         track = "long_storyline"
         route_action = "long_storyline"
         degraded = False
-    elif has_boundary_goal:
+    elif has_boundary_goal or has_habit_baseline:
+        # 已有历史且无逻辑矛盾（含命中「无需记忆」的抗干扰对照与跨大场景网络保障背景）均保留真实历史
         track = "memory_boundary"
         route_action = "memory_boundary"
         degraded = False
     else:
-        # Storyline below minimum memory standard -> degrade to pure intent instead of discarding
+        # 既无历史基线又无边界考点的弱组合，降级为纯意图
         track = "pure_intent"
         route_action = "degrade_to_intent" if zero_viable else "reject_unviable"
         degraded = True

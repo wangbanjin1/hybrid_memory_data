@@ -237,6 +237,7 @@ def generate(
             raise ValueError("历史账本的因子树版本不同，请先迁移账本")
         coverage: list[int] = state["coverage"]
         task_counts: dict[str, int] = dict(state.get("task_counts", {}))
+        seed_usage_counts: dict[str, int] = dict(state.get("seed_usage_counts", {}))
         seen = {r[0] for r in db.execute("SELECT fingerprint FROM samples")}
         bid = uuid4().hex
 
@@ -246,13 +247,15 @@ def generate(
         registry = load_effective_registry(cfg)
         rules = BusinessRuleEngine(cfg["business_rules"])
         choose_stats: dict[str, Any] = {}
+        prev_total = len(seen)
         rows: list[dict[str, Any]] = []
-        for s, fp, track_info in _choose(
-            seed, count, seen, coverage, state["counts"], choose_stats=choose_stats
+        for idx, (s, fp, track_info) in enumerate(
+            _choose(seed, count, seen, coverage, state["counts"], choose_stats=choose_stats),
+            1,
         ):
             row = adapt_route(
                 s,
-                f"rolling_{fp[:16]}",
+                f"R{prev_total + idx:03d}",
                 fp,
                 max_cases=max_cases,
                 seed=seed,
@@ -260,8 +263,12 @@ def generate(
                 registry=registry,
                 rule_engine=rules,
                 task_counts=task_counts,
+                seed_usage_counts=seed_usage_counts,
                 degrade_to_intent=bool(track_info["degraded_to_intent"]),
             )
+            sid = str(row.get("source_seed_id") or "")
+            if sid:
+                seed_usage_counts[sid] = seed_usage_counts.get(sid, 0) + 1
             auto_degraded = bool(track_info["degraded_to_intent"] or row.get("degraded_to_intent"))
             row["storyline_track"] = "pure_intent" if auto_degraded else track_info["track"]
             row["route_action"] = (
@@ -275,6 +282,7 @@ def generate(
                 task_counts[tid] = task_counts.get(tid, 0) + 1
             rows.append(row)
         state["task_counts"] = task_counts
+        state["seed_usage_counts"] = seed_usage_counts
 
         telemetry = {}
         llm_client: DashScopeClient | None = None

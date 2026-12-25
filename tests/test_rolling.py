@@ -712,3 +712,28 @@ def test_single_probe_preserves_factor_driven_history():
         e["module_id"] for e in row["stage_a_events"]
     }
     assert run_gate1_deterministic([row])["passed"]
+
+
+def test_full_300_persona_pool_and_seed_rotation(ledger):
+    from src.pipeline.rolling_profile_builder import load_full_persona_pool
+
+    pool = load_full_persona_pool(3)
+    assert len(pool) >= 250
+    rows = rolling.select(ledger)["rows"]
+    seed_ids = [r["eval_gt"]["source_seed_id"] for r in rows]
+    # Across 20 rolling samples from the 300-user pool, every sample should rotate to a fresh seed
+    assert len(set(seed_ids)) == len(seed_ids)
+
+
+def test_three_layer_profile_consistency(ledger):
+    rows = rolling.select(ledger)["rows"]
+    for r in rows:
+        gt = r["eval_gt"]
+        assert gt["profile_consistency_passed"] is True
+        assert gt["profile_consistency_errors"] == []
+        prof = gt["profile"]
+        has_hist = len(gt["stage_a_events"]) > 0
+        if not has_hist:
+            assert prof["location_mapping_hidden"] == {}
+            assert prof["private_aliases"] == {}
+            assert all(t["id"] != "commuter_hopper" for t in prof["behavior_tags"])

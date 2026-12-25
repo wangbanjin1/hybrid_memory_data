@@ -1,0 +1,238 @@
+{
+  "画像": {
+    "类别数": {
+      "2": 114,
+      "1": 76,
+      "3": 80,
+      "4": 29,
+      "5": 1
+    },
+    "活跃日": {
+      "3": 300
+    },
+    "前2类": {
+      "平均权重": 0.957728,
+      "覆盖九成人数": 244
+    },
+    "前3类": {
+      "平均权重": 0.996516,
+      "覆盖九成人数": 298
+    },
+    "类别人数": {
+      "vod_streaming": 93,
+      "short_video": 84,
+      "meeting": 94,
+      "mobile_game": 90,
+      "voip": 84,
+      "live_streaming": 72,
+      "watch_live": 74,
+      "instant_message": 74
+    },
+    "活跃小时数": {
+      "4": 113,
+      "5": 73,
+      "3": 112,
+      "2": 2
+    },
+    "类别跨应用": 76
+  },
+  "ClarifyMT-Bench": {
+    "用户轮数": {
+      "2": 2040,
+      "3": 4080
+    },
+    "类型": {
+      "Lexical Ambiguity": 510,
+      "Syntactic Ambiguity": 510,
+      "Semantic Ambiguity": 510,
+      "Goal Ambiguity": 510,
+      "Scope Ambiguity": 510,
+      "Intent Conflict Ambiguity": 510,
+      "Entity Ambiguity": 510,
+      "Spatial Ambiguity": 510,
+      "Temporal Ambiguity": 510,
+      "Knowledge Gap Ambiguity": 510,
+      "Unfamiliarity Ambiguity": 510,
+      "Value Ambiguity": 510
+    }
+  },
+  "RUT-Bench": {
+    "按来源任务去重的轮数": {
+      "1": 118,
+      "2": 71,
+      "3": 46
+    },
+    "按记录统计的行为": {
+      "稳定对照": 235,
+      "underspecification": 234,
+      "information_overload": 235,
+      "fabricated_parameters": 232,
+      "goal_switching": 233,
+      "contradictory_constraints": 235,
+      "impatience_and_hostility": 234
+    },
+    "工具前缀任务数": {
+      "list": 67,
+      "reschedule": 12,
+      "check": 23,
+      "schedule": 5,
+      "cancel": 11,
+      "find": 7,
+      "get": 134,
+      "update": 103,
+      "validate": 8,
+      "complete": 6,
+      "create": 35,
+      "ingest": 5,
+      "reactivate": 2,
+      "trigger": 9,
+      "add": 31,
+      "assign": 10,
+      "is": 8,
+      "remove": 9,
+      "activate": 11,
+      "purchase": 5,
+      "send": 1,
+      "refresh": 6,
+      "backfill": 3,
+      "record": 3,
+      "unsubscribe": 1,
+      "compute": 4,
+      "delete": 5,
+      "start": 3,
+      "stop": 1,
+      "enroll": 1,
+      "withdraw": 1,
+      "approve": 1,
+      "reopen": 2,
+      "search": 9,
+      "clear": 4,
+      "deactivate": 2,
+      "archive": 1,
+      "pause": 1,
+      "resume": 1,
+      "generate": 2,
+      "reset": 1,
+      "block": 1,
+      "can": 3,
+      "modify": 2,
+      "close": 2,
+      "set": 14,
+      "switch": 3,
+      "mark": 2,
+      "reorder": 2,
+      "perform": 2,
+      "cache": 1,
+      "retry": 3,
+      "book": 4,
+      "process": 4,
+      "execute": 10,
+      "fetch": 4,
+      "resolve": 3,
+      "correlate": 2,
+      "grant": 1,
+      "authenticate": 4,
+      "deduct": 1,
+      "equip": 1,
+      "unequip": 1,
+      "restore": 2,
+      "release": 1,
+      "dismiss": 3,
+      "apply": 3,
+      "register": 1,
+      "verify": 1,
+      "transfer": 1,
+      "sell": 2,
+      "revoke": 1,
+      "regenerate": 2,
+      "bulk": 1,
+      "unlink": 1,
+      "link": 1,
+      "save": 4,
+      "rename": 2
+    },
+    "子任务数": {
+      "1": 118,
+      "2": 69,
+      "3": 48
+    }
+  },
+  "C3-Bench": {
+    "整条记录用户发言数": {
+      "4": 73,
+      "6": 50,
+      "7": 30,
+      "5": 93,
+      "8": 9,
+      "9": 1
+    },
+    "含标签记录数": {
+      "省略成分": 167,
+      "指代理解": 216,
+      "长期记忆": 161
+    },
+    "逐句检索命中记录数": {
+      "如果": 21,
+      "谢谢": 5,
+      "请": 96,
+      "你好": 4,
+      "改为|改成": 9,
+      "保持.*不变": 2,
+      "取消|撤销": 5,
+      "第[一二三四五六七八九十0-9]+个": 79,
+      "明天|下周|上周|昨天": 14,
+      "先.{0,16}再": 1,
+      "为什么": 4,
+      "另外|还想": 39,
+      "能否|可不可以": 28,
+      "尽快": 1,
+      "我说错|不对|搞错": 1,
+      "小时|分钟": 9,
+      "[一二三四五六七八九十0-9]+点": 7,
+      "每周|每天|每月": 1,
+      "以前|之前|上次": 37,
+      "[a-zA-Z]{2,}": 169
+    }
+  },
+  "TACT": {
+    "用户轮数": {
+      "8": 159,
+      "9": 96,
+      "14": 8,
+      "5": 55,
+      "11": 31,
+      "10": 51,
+      "6": 79,
+      "13": 13,
+      "12": 15,
+      "7": 138,
+      "4": 33,
+      "16": 1,
+      "15": 1
+    },
+    "总轮数": 5326,
+    "业务域数": {
+      "2": 404,
+      "3": 98,
+      "1": 175,
+      "4": 3
+    },
+    "单轮多个域": 64,
+    "单轮多标注": 67,
+    "闲聊轮": 1219,
+    "任务闲聊任务": 563,
+    "查找后预订": 460
+  },
+  "FusedChat-appended": [
+    5772,
+    5772
+  ],
+  "FusedChat-prepended": [
+    4666,
+    4666
+  ],
+  "IndirectRequests": [
+    194,
+    194
+  ]
+}

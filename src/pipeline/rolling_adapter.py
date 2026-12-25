@@ -14,6 +14,12 @@ from src.pipeline.probe_builder import build_probe_spec, fill_dry_run_surface, l
 from src.pipeline.procedural_pool import select_procedural_experience
 from src.pipeline.qa_workbench_builder import classify_reference_action
 from src.pipeline.registry_sync import load_effective_registry
+from src.pipeline.rolling_profile_builder import (
+    build_consistent_profile,
+    load_full_persona_pool,
+    select_base_seed,
+    validate_profile_consistency,
+)
 from src.pipeline.rolling_task_planner import TASK_META, supported_history_check_tasks
 from src.pipeline.rolling_track_router import (
     _parse_storyline_signals,
@@ -146,12 +152,13 @@ def _tasks(sample, profile, history, sig, counts, limit, rng, registry):
     return tasks
 
 
-def _intent_only(profile, tasks, rules, rng, placeholder):
+def _intent_only(profile, tasks, rules, rng, placeholder, internal_loc_map=None):
     card = profile["sample_factor_card"]
     app, other = profile["dominant_apps"][:2]
     sub = card["primary_sub_service"]
     other_sub = rules.apps[other]["sub_services"][0]
-    venues = list(profile["location_mapping_hidden"].values())
+    raw_venues = list((profile.get("location_mapping_hidden") or internal_loc_map or {}).values())
+    venues = raw_venues if len(raw_venues) >= 2 else ["室内默认场所", "常用场所"]
     ctx = dict(
         peak_h=18,
         last_stage_a_dt=datetime(2026, 1, 1),
@@ -179,6 +186,10 @@ def _intent_only(profile, tasks, rules, rng, placeholder):
         active_storyline_modules=[],
         target_stage_a_events=0,
         time_span_days=0,
+        density="无（纯意图无历史）",
+        topology="无（纯意图无历史）",
+        ttl_days=0,
+        noise_band="none",
     )
     return dict(
         persona_id=profile["persona_id"],
@@ -241,6 +252,7 @@ def adapt_route(
     *,
     max_cases: int = 4,
     task_counts: dict[str, int] | None = None,
+    seed_usage_counts: dict[str, int] | None = None,
     degrade_to_intent: bool = False,
     seed: int = 42,
     cfg: dict[str, Any] | None = None,
@@ -261,19 +273,20 @@ def adapt_route(
     history = not degrade_to_intent and info["track"] != "pure_intent"
     sig = _parse_storyline_signals(plan["f"], paths)
     f = plan["f"]
-    pool = _personas(seed)
-    app = f.get("目标应用")
-    preferred = [p for p in pool if app in p["dominant_apps"]]
-    profile = deepcopy(rng.choice(preferred or pool))
-    profile.update(persona_id=uid, partition="Eval", activity_tier=plan["act"], e4_enabled=False)
-    if app not in rules.apps:
-        app = profile["dominant_apps"][0]
-    profile["dominant_apps"] = list(dict.fromkeys([app, *profile["dominant_apps"]]))
+
+    # Layer 3: Three-part consistent user profile construction from full 300-user base pool
+    pool = load_full_persona_pool(seed)
+    base_seed = select_base_seed(pool, plan, paths, seed_usage_counts, rng)
+    profile, internal_loc_map = build_consistent_profile(
+        base_seed, uid, plan, paths, sig, history, rules, rng
+    )
+    consistency_errors = validate_profile_consistency(profile, plan, paths, history, rules)
+    if consistency_errors:
+        raise ValueError(f"Profile consistency check failed for {uid}: {consistency_errors}")
+
+    app = profile["dominant_apps"][0]
     subs = rules.apps[app]["sub_services"]
     sub = f.get("子业务类型")
-    if sub in ("开直播", "看直播"):
-        # An alias inherited from a broadcaster cannot stand for watching a stream.
-        profile["private_aliases"][app] = "我的直播间" if sub == "开直播" else "常看的台"
     span_by_dist = {"紧邻上轮": 14, "近距回溯": 21, "中距回溯": 35, "远距回溯": 60}
     card = _sample_user_factor_card(profile, cfg, rng)
     card.update(
@@ -299,19 +312,26 @@ def adapt_route(
     profile.update(noise_band=card["noise_band"], sample_factor_card=card)
     tasks = _tasks(sample, profile, history, sig, task_counts or {}, max_cases, rng, registry)
     if history:
-        row = build_user_storyline_and_specs(profile, tasks, cfg, rules)
+        # Provide internal venue map for storyline_engine, then restore strict isolated profile map
+        work_profile = deepcopy(profile)
+        if not work_profile["location_mapping_hidden"] and internal_loc_map:
+            work_profile["location_mapping_hidden"] = dict(internal_loc_map)
+        row = build_user_storyline_and_specs(work_profile, tasks, cfg, rules)
         profile["sample_factor_card"] = row["sample_factor_card"]
+        row["profile"] = profile
     else:
         placeholder = None
         if f.get("是否跨场景占位"):
             placeholder = _PLACEHOLDER_WORDING.get(
                 f.get("业务与应用"), "请帮我协调跨场景的多项网络业务"
             )
-        row = _intent_only(profile, tasks, rules, rng, placeholder)
+        row = _intent_only(profile, tasks, rules, rng, placeholder, internal_loc_map)
     row.update(
         factor_paths=paths,
         is_placeholder=bool(f.get("是否跨场景占位")),
         fingerprint=fingerprint,
+        profile_consistency_passed=not consistency_errors,
+        profile_consistency_errors=consistency_errors,
         storyline_track=info["track"] if history else "pure_intent",
         degraded_to_intent=degrade_to_intent or info["degraded_to_intent"],
         business_bindings=plan["bind"],

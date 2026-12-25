@@ -276,6 +276,8 @@ export interface UserDetail {
   persona_id: string;
   partition: string;
   profile: Record<string, any>;
+  factor_paths?: string[];
+  profile_derivation?: Record<string, any>;
   sample_factor_card: Record<string, any>;
   user_config_summary?: Record<string, any>;
   e4_enabled: boolean;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, BookOpen, Database, LogOut, ShieldCheck, SunMoon, TrendingUp, UserCheck, Wrench } from 'lucide-react';
+import { BookOpen, Database, LogOut, ShieldCheck, SunMoon, TrendingUp, UserCheck, Wrench } from 'lucide-react';
 import { api, AuthUser, RunListItem, SessionCapabilities, setAdminToken } from './api';
 import { LoginGate } from './components/LoginGate';
 import { RollingValuePanel } from './components/RollingValuePanel';
@@ -165,7 +165,6 @@ export function App() {
     ['hub', `批次下载与管理 (${runs.length})`, Database],
     ['qa', isAdmin ? '质检与编辑' : '数据浏览与反馈', Wrench],
     ['value', '因子组合新增与能力拓展', TrendingUp],
-    ['coverage', '覆盖与维度', BarChart3],
     ['paradigm', '范式与规则', BookOpen],
   ] as const;
 

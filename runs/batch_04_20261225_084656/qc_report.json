@@ -3,7 +3,7 @@
   "total_deterministic_errors": 0,
   "per_sample": [
     {
-      "persona_id": "rolling_799703e2cbb785e2",
+      "persona_id": "R001",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.0,
@@ -14,7 +14,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_0487a66fcd74cb01",
+      "persona_id": "R002",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.0,
@@ -25,7 +25,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_d530f7d7b8bd74d9",
+      "persona_id": "R003",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.0,
@@ -36,7 +36,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_6855f1ee4c44fecd",
+      "persona_id": "R004",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8571,
@@ -47,7 +47,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_826abf19b89935f5",
+      "persona_id": "R005",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8462,
@@ -58,7 +58,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_7aaf86c830eb1c22",
+      "persona_id": "R006",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8696,
@@ -69,7 +69,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_ec5c69b52ad843f7",
+      "persona_id": "R007",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.0,
@@ -80,7 +80,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_8b40ba05b501d09a",
+      "persona_id": "R008",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.9062,
@@ -91,7 +91,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_bad7a873b10bbf8c",
+      "persona_id": "R009",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8,
@@ -102,7 +102,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_989d2a5ec3914761",
+      "persona_id": "R010",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8,
@@ -113,7 +113,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_79d37773219bd8af",
+      "persona_id": "R011",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8,
@@ -124,7 +124,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_ea4a2571e7de4bdb",
+      "persona_id": "R012",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.9286,
@@ -135,7 +135,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_aea01e7bd13f4296",
+      "persona_id": "R013",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.9,
@@ -146,7 +146,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_8c6e1327e4a6e8cd",
+      "persona_id": "R014",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8519,
@@ -157,7 +157,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_3dbae4c04294a2c4",
+      "persona_id": "R015",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8889,
@@ -168,7 +168,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_453387a5ed8dab37",
+      "persona_id": "R016",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.875,
@@ -179,7 +179,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_fe6d924c36cd9cbe",
+      "persona_id": "R017",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8889,
@@ -190,7 +190,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_402b6ada84a2c14f",
+      "persona_id": "R018",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8947,
@@ -201,7 +201,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_c72dcdff6ef17f22",
+      "persona_id": "R019",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.913,
@@ -212,7 +212,7 @@
       "errors": []
     },
     {
-      "persona_id": "rolling_6a07ca42333a2e55",
+      "persona_id": "R020",
       "partition": "Eval",
       "passed": true,
       "ticket_ratio": 0.8947,

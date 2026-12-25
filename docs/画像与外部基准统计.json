@@ -1,0 +1,73 @@
+{
+  "画像": {
+    "类别数": {
+      "2": 114,
+      "1": 76,
+      "3": 80,
+      "4": 29,
+      "5": 1
+    },
+    "活跃日": {
+      "3": 300
+    },
+    "前2类": {
+      "平均权重": 0.957728,
+      "覆盖九成人数": 244
+    },
+    "前3类": {
+      "平均权重": 0.996516,
+      "覆盖九成人数": 298
+    }
+  },
+  "ClarifyMT-Bench": {
+    "用户轮数": {
+      "2": 2040,
+      "3": 4080
+    },
+    "类型": {
+      "Lexical Ambiguity": 510,
+      "Syntactic Ambiguity": 510,
+      "Semantic Ambiguity": 510,
+      "Goal Ambiguity": 510,
+      "Scope Ambiguity": 510,
+      "Intent Conflict Ambiguity": 510,
+      "Entity Ambiguity": 510,
+      "Spatial Ambiguity": 510,
+      "Temporal Ambiguity": 510,
+      "Knowledge Gap Ambiguity": 510,
+      "Unfamiliarity Ambiguity": 510,
+      "Value Ambiguity": 510
+    }
+  },
+  "RUT-Bench": {
+    "按来源任务去重的轮数": {
+      "1": 118,
+      "2": 71,
+      "3": 46
+    },
+    "按记录统计的行为": {
+      "稳定对照": 235,
+      "underspecification": 234,
+      "information_overload": 235,
+      "fabricated_parameters": 232,
+      "goal_switching": 233,
+      "contradictory_constraints": 235,
+      "impatience_and_hostility": 234
+    }
+  },
+  "C3-Bench": {
+    "整条记录用户发言数": {
+      "4": 73,
+      "6": 50,
+      "7": 30,
+      "5": 93,
+      "8": 9,
+      "9": 1
+    },
+    "含标签记录数": {
+      "省略成分": 167,
+      "指代理解": 216,
+      "长期记忆": 161
+    }
+  }
+}

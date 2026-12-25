@@ -1404,9 +1404,59 @@ class RunService:
         )
         fb = fc.get("frequency_bands") or {}
         metrics_sum = prof.get("metrics_summary") or {}
+        track_code = str(sample.get("storyline_track") or ("long_storyline" if sa_events else "pure_intent"))
+        track_cn = {
+            "pure_intent": "纯意图理解轨（20% 配额）",
+            "memory_boundary": "轻上下文与记忆边界轨（20% 配额）",
+            "long_storyline": "长故事线记忆轨（60% 配额）",
+        }.get(track_code, track_code)
+        route_action = str(sample.get("route_action") or ("long_storyline" if sa_events else "native_intent"))
+        richness = sample.get("storyline_richness")
+        all_fps = sample.get("factor_paths") or []
+        evidence_paths = [
+            p
+            for p in all_fps
+            if any(
+                k in p
+                for k in (
+                    "记忆需求形态 / ",
+                    "历史范围 / 空白",
+                    "跨大场景多业务",
+                    "算网助端",
+                    "端网意图节能",
+                    "网内意图",
+                    "主线与支线关系 / 仅主线",
+                    "周期粒度 / 无固定周期",
+                    "干扰结构 / 无干扰",
+                    "处理经验生命周期 / 无处理经验",
+                )
+            )
+        ][:5]
+        if not sa_events:
+            if sample.get("is_placeholder"):
+                route_reason = "因子组合命中非体验保障或跨大场景占位，仅考察意图识别与路由边界，不生成历史记忆事件。"
+            elif route_action == "degrade_to_intent":
+                rich_txt = f"（故事线信号丰富度={richness}）" if richness is not None else ""
+                route_reason = (
+                    f"因子组合命中「无需记忆」且缺乏有效记忆演进信号{rich_txt}，"
+                    "轨道路由自动降级为纯意图理解轨，避免生成无意义的凑数历史，直接考察当前意图请求。"
+                )
+            else:
+                route_reason = "因子组合命中「空白历史 / 无需记忆」，归入纯意图理解轨，直接考察当前意图理解与交互闭环。"
+        else:
+            route_reason = f"归入{track_cn}，已按因子组合展开 {len(sa_events)} 条历史事件流。"
+
         user_config_summary = {
             "activity_tier_cn": tier_cn,
             "noise_band_cn": noise_cn,
+            "storyline_routing": {
+                "track": track_code,
+                "track_cn": track_cn,
+                "route_action": route_action,
+                "richness": richness,
+                "reason": route_reason,
+                "evidence_paths": evidence_paths,
+            },
             "dominant_apps": [eng.apps[a]["cn"] if a in eng.apps else a for a in (prof.get("dominant_apps") or [])],
             "active_hours": [f"{h:02d}:00" for h in (prof.get("active_hours") or [])],
             "package_privileges": [
@@ -1458,6 +1508,8 @@ class RunService:
             "persona_id": persona_id,
             "partition": sample["partition"],
             "profile": sample["profile"],
+            "factor_paths": sample.get("factor_paths") or [],
+            "profile_derivation": (sample.get("profile") or {}).get("profile_derivation") or {},
             "sample_factor_card": sample.get("sample_factor_card") or {},
             "user_config_summary": user_config_summary,
             "e4_enabled": bool(sample.get("e4_enabled")),
