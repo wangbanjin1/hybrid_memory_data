@@ -1,5 +1,5 @@
 {
-  "rolling_ade351152e70ffdd": {
+  "R021": {
     "package_tier": "super_vip",
     "package_cn": "钻石SVIP档",
     "mos_target": 4.5,
@@ -7,7 +7,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_f0738ba8cc82b2a7": {
+  "R022": {
     "package_tier": "super_vip",
     "package_cn": "钻石SVIP档",
     "mos_target": 4.5,
@@ -15,7 +15,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_c1621b2525b47530": {
+  "R023": {
     "package_tier": "normal",
     "package_cn": "标准档",
     "mos_target": 2.5,
@@ -23,7 +23,7 @@
     "allow_low_latency_boost": false,
     "allow_uplink_boost": false
   },
-  "rolling_0dd196a0db0083a8": {
+  "R024": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -31,7 +31,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_b5851256765cbd85": {
+  "R025": {
     "package_tier": "super_vip",
     "package_cn": "钻石SVIP档",
     "mos_target": 4.5,
@@ -39,7 +39,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_419ba50213b40c5e": {
+  "R026": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -47,7 +47,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_9049a0906fc46763": {
+  "R027": {
     "package_tier": "super_vip",
     "package_cn": "钻石SVIP档",
     "mos_target": 4.5,
@@ -55,7 +55,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_702b4e5841d22f9c": {
+  "R028": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -63,7 +63,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_9b3b25ba4171f26b": {
+  "R029": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -71,7 +71,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_ecc615a565f4f6a0": {
+  "R030": {
     "package_tier": "super_vip",
     "package_cn": "钻石SVIP档",
     "mos_target": 4.5,
@@ -79,7 +79,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_2c6f8208b4cb7989": {
+  "R031": {
     "package_tier": "normal",
     "package_cn": "标准档",
     "mos_target": 2.5,
@@ -87,7 +87,7 @@
     "allow_low_latency_boost": false,
     "allow_uplink_boost": false
   },
-  "rolling_4eae3a61a3a89c89": {
+  "R032": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -95,7 +95,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_8da0701985ceacb0": {
+  "R033": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -103,7 +103,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_7977502c9721e9dd": {
+  "R034": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -111,7 +111,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_fb3b5616ee67dcb2": {
+  "R035": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -119,7 +119,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_1538785dbddd5caa": {
+  "R036": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -127,7 +127,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_dd3398ac45822bac": {
+  "R037": {
     "package_tier": "normal",
     "package_cn": "标准档",
     "mos_target": 2.5,
@@ -135,7 +135,7 @@
     "allow_low_latency_boost": false,
     "allow_uplink_boost": false
   },
-  "rolling_fde2542189011a89": {
+  "R038": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -143,7 +143,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_33d25fccd51e3072": {
+  "R039": {
     "package_tier": "vip",
     "package_cn": "黄金VIP档",
     "mos_target": 4.0,
@@ -151,7 +151,7 @@
     "allow_low_latency_boost": true,
     "allow_uplink_boost": true
   },
-  "rolling_a077137946fdfd41": {
+  "R040": {
     "package_tier": "super_vip",
     "package_cn": "钻石SVIP档",
     "mos_target": 4.5,

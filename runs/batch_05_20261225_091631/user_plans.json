@@ -1,6 +1,6 @@
 [
   {
-    "persona_id": "rolling_ade351152e70ffdd",
+    "persona_id": "R021",
     "source_seed_id": "seed_8615994086209",
     "source_user_id": "8615994086209",
     "activity_tier": "medium",
@@ -150,8 +150,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_ade351152e70ffdd_T01_I1_POS_CONCURRENT_PARALLEL",
-        "persona_id": "rolling_ade351152e70ffdd",
+        "task_id": "R021_T01_I1_POS_CONCURRENT_PARALLEL",
+        "persona_id": "R021",
         "partition": "Eval",
         "primary_tag": "I1",
         "secondary_tags": [],
@@ -179,7 +179,7 @@
     ]
   },
   {
-    "persona_id": "rolling_f0738ba8cc82b2a7",
+    "persona_id": "R022",
     "source_seed_id": "seed_8619513200382",
     "source_user_id": "8619513200382",
     "activity_tier": "long",
@@ -327,8 +327,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_f0738ba8cc82b2a7_T01_I3_POS_MIDTURN_REVISE",
-        "persona_id": "rolling_f0738ba8cc82b2a7",
+        "task_id": "R022_T01_I3_POS_MIDTURN_REVISE",
+        "persona_id": "R022",
         "partition": "Eval",
         "primary_tag": "I3",
         "secondary_tags": [],
@@ -354,8 +354,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_f0738ba8cc82b2a7_T02_I1_POS_SINGLE_EXACT",
-        "persona_id": "rolling_f0738ba8cc82b2a7",
+        "task_id": "R022_T02_I1_POS_SINGLE_EXACT",
+        "persona_id": "R022",
         "partition": "Eval",
         "primary_tag": "I1",
         "secondary_tags": [],
@@ -383,7 +383,7 @@
     ]
   },
   {
-    "persona_id": "rolling_c1621b2525b47530",
+    "persona_id": "R023",
     "source_seed_id": "seed_8613525860212",
     "source_user_id": "8613525860212",
     "activity_tier": "long",
@@ -534,8 +534,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_c1621b2525b47530_T01_I1_POS_SINGLE_EXACT",
-        "persona_id": "rolling_c1621b2525b47530",
+        "task_id": "R023_T01_I1_POS_SINGLE_EXACT",
+        "persona_id": "R023",
         "partition": "Eval",
         "primary_tag": "I1",
         "secondary_tags": [],
@@ -563,7 +563,7 @@
     ]
   },
   {
-    "persona_id": "rolling_0dd196a0db0083a8",
+    "persona_id": "R024",
     "source_seed_id": "seed_8615837248306",
     "source_user_id": "8615837248306",
     "activity_tier": "long",
@@ -713,8 +713,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_0dd196a0db0083a8_T01_I1_POS_SINGLE_EXACT",
-        "persona_id": "rolling_0dd196a0db0083a8",
+        "task_id": "R024_T01_I1_POS_SINGLE_EXACT",
+        "persona_id": "R024",
         "partition": "Eval",
         "primary_tag": "I1",
         "secondary_tags": [],
@@ -742,7 +742,7 @@
     ]
   },
   {
-    "persona_id": "rolling_b5851256765cbd85",
+    "persona_id": "R025",
     "source_seed_id": "seed_8615245726255",
     "source_user_id": "8615245726255",
     "activity_tier": "short",
@@ -904,8 +904,8 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_b5851256765cbd85_T02_M1_POS_FREQ_HABIT",
-            "rolling_b5851256765cbd85_T03_F2_POS_ALIAS_SCOPED"
+            "R025_T02_M1_POS_FREQ_HABIT",
+            "R025_T03_F2_POS_ALIAS_SCOPED"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -916,7 +916,7 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_b5851256765cbd85_T01_M2_POS_DURING_TTL"
+            "R025_T01_M2_POS_DURING_TTL"
           ],
           "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
         }
@@ -924,8 +924,8 @@
       "typo_variant_cases": [],
       "optional_kqi_cases": [],
       "cross_day_cases": [
-        "rolling_b5851256765cbd85_T02_M1_POS_FREQ_HABIT",
-        "rolling_b5851256765cbd85_T03_F2_POS_ALIAS_SCOPED"
+        "R025_T02_M1_POS_FREQ_HABIT",
+        "R025_T03_F2_POS_ALIAS_SCOPED"
       ],
       "stage_a_carrier_counts": {
         "structured_ticket": 13,
@@ -938,8 +938,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_b5851256765cbd85_T01_M2_POS_DURING_TTL",
-        "persona_id": "rolling_b5851256765cbd85",
+        "task_id": "R025_T01_M2_POS_DURING_TTL",
+        "persona_id": "R025",
         "partition": "Eval",
         "primary_tag": "M2",
         "secondary_tags": [],
@@ -965,8 +965,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_b5851256765cbd85_T02_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_b5851256765cbd85",
+        "task_id": "R025_T02_M1_POS_FREQ_HABIT",
+        "persona_id": "R025",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -992,8 +992,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_b5851256765cbd85_T03_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_b5851256765cbd85",
+        "task_id": "R025_T03_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R025",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -1019,8 +1019,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_b5851256765cbd85_T04_I1_POS_SINGLE_EXACT",
-        "persona_id": "rolling_b5851256765cbd85",
+        "task_id": "R025_T04_I1_POS_SINGLE_EXACT",
+        "persona_id": "R025",
         "partition": "Eval",
         "primary_tag": "I1",
         "secondary_tags": [],
@@ -1048,7 +1048,7 @@
     ]
   },
   {
-    "persona_id": "rolling_419ba50213b40c5e",
+    "persona_id": "R026",
     "source_seed_id": "seed_8615837248306",
     "source_user_id": "8615837248306",
     "activity_tier": "long",
@@ -1210,7 +1210,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_419ba50213b40c5e_T04_M1_POS_FREQ_HABIT"
+            "R026_T04_M1_POS_FREQ_HABIT"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -1221,7 +1221,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_419ba50213b40c5e_T03_M1_NEG_CONSULT_REJECT"
+            "R026_T03_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         },
@@ -1232,7 +1232,7 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_419ba50213b40c5e_T01_F2_POS_PERIODIC_RESTORE"
+            "R026_T01_F2_POS_PERIODIC_RESTORE"
           ],
           "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
         }
@@ -1251,8 +1251,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_419ba50213b40c5e_T01_F2_POS_PERIODIC_RESTORE",
-        "persona_id": "rolling_419ba50213b40c5e",
+        "task_id": "R026_T01_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R026",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -1278,8 +1278,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_419ba50213b40c5e_T02_I1_POS_SINGLE_EXACT",
-        "persona_id": "rolling_419ba50213b40c5e",
+        "task_id": "R026_T02_I1_POS_SINGLE_EXACT",
+        "persona_id": "R026",
         "partition": "Eval",
         "primary_tag": "I1",
         "secondary_tags": [],
@@ -1305,8 +1305,8 @@
         "complexity_tier": "rule"
       },
       {
-        "task_id": "rolling_419ba50213b40c5e_T03_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_419ba50213b40c5e",
+        "task_id": "R026_T03_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R026",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -1332,8 +1332,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_419ba50213b40c5e_T04_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_419ba50213b40c5e",
+        "task_id": "R026_T04_M1_POS_FREQ_HABIT",
+        "persona_id": "R026",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -1361,7 +1361,7 @@
     ]
   },
   {
-    "persona_id": "rolling_9049a0906fc46763",
+    "persona_id": "R027",
     "source_seed_id": "seed_8615994086209",
     "source_user_id": "8615994086209",
     "activity_tier": "medium",
@@ -1523,8 +1523,8 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_9049a0906fc46763_T01_F2_POS_ALIAS_SCOPED",
-            "rolling_9049a0906fc46763_T03_M1_POS_FREQ_HABIT"
+            "R027_T01_F2_POS_ALIAS_SCOPED",
+            "R027_T03_M1_POS_FREQ_HABIT"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -1535,7 +1535,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_9049a0906fc46763_T02_M1_NEG_CONSULT_REJECT"
+            "R027_T02_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         }
@@ -1554,8 +1554,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_9049a0906fc46763_T01_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_9049a0906fc46763",
+        "task_id": "R027_T01_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R027",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -1581,8 +1581,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_9049a0906fc46763_T02_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_9049a0906fc46763",
+        "task_id": "R027_T02_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R027",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -1608,8 +1608,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_9049a0906fc46763_T03_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_9049a0906fc46763",
+        "task_id": "R027_T03_M1_POS_FREQ_HABIT",
+        "persona_id": "R027",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -1635,8 +1635,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_9049a0906fc46763_T04_I1_POS_SINGLE_EXACT",
-        "persona_id": "rolling_9049a0906fc46763",
+        "task_id": "R027_T04_I1_POS_SINGLE_EXACT",
+        "persona_id": "R027",
         "partition": "Eval",
         "primary_tag": "I1",
         "secondary_tags": [],
@@ -1664,7 +1664,7 @@
     ]
   },
   {
-    "persona_id": "rolling_702b4e5841d22f9c",
+    "persona_id": "R028",
     "source_seed_id": "seed_8615238266123",
     "source_user_id": "8615238266123",
     "activity_tier": "medium",
@@ -1826,8 +1826,8 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_702b4e5841d22f9c_T03_F2_POS_ALIAS_SCOPED",
-            "rolling_702b4e5841d22f9c_T04_M1_POS_FREQ_HABIT"
+            "R028_T03_F2_POS_ALIAS_SCOPED",
+            "R028_T04_M1_POS_FREQ_HABIT"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -1838,7 +1838,7 @@
             "F1"
           ],
           "driven_by_tasks": [
-            "rolling_702b4e5841d22f9c_T01_F1_POS_QUALITY_FILTER"
+            "R028_T01_F1_POS_QUALITY_FILTER"
           ],
           "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
         },
@@ -1849,7 +1849,7 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_702b4e5841d22f9c_T02_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R028_T02_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "前期先积累较宽松单据，随后用户通过对话收紧参数覆盖旧规格并停用旧版本"
         },
@@ -1861,8 +1861,8 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_702b4e5841d22f9c_T01_F1_POS_QUALITY_FILTER",
-            "rolling_702b4e5841d22f9c_T02_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R028_T01_F1_POS_QUALITY_FILTER",
+            "R028_T02_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
         }
@@ -1881,8 +1881,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_702b4e5841d22f9c_T01_F1_POS_QUALITY_FILTER",
-        "persona_id": "rolling_702b4e5841d22f9c",
+        "task_id": "R028_T01_F1_POS_QUALITY_FILTER",
+        "persona_id": "R028",
         "partition": "Eval",
         "primary_tag": "F1",
         "secondary_tags": [],
@@ -1908,8 +1908,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_702b4e5841d22f9c_T02_M2_POS_AFTER_TTL_OR_UPDATE",
-        "persona_id": "rolling_702b4e5841d22f9c",
+        "task_id": "R028_T02_M2_POS_AFTER_TTL_OR_UPDATE",
+        "persona_id": "R028",
         "partition": "Eval",
         "primary_tag": "M2",
         "secondary_tags": [],
@@ -1935,8 +1935,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_702b4e5841d22f9c_T03_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_702b4e5841d22f9c",
+        "task_id": "R028_T03_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R028",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -1962,8 +1962,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_702b4e5841d22f9c_T04_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_702b4e5841d22f9c",
+        "task_id": "R028_T04_M1_POS_FREQ_HABIT",
+        "persona_id": "R028",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -1991,7 +1991,7 @@
     ]
   },
   {
-    "persona_id": "rolling_9b3b25ba4171f26b",
+    "persona_id": "R029",
     "source_seed_id": "seed_8619712856721",
     "source_user_id": "8619712856721",
     "activity_tier": "long",
@@ -2156,8 +2156,8 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_9b3b25ba4171f26b_T03_F2_POS_ALIAS_SCOPED",
-            "rolling_9b3b25ba4171f26b_T04_M1_POS_FREQ_HABIT"
+            "R029_T03_F2_POS_ALIAS_SCOPED",
+            "R029_T04_M1_POS_FREQ_HABIT"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -2168,7 +2168,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_9b3b25ba4171f26b_T02_M1_NEG_CONSULT_REJECT"
+            "R029_T02_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         },
@@ -2179,7 +2179,7 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_9b3b25ba4171f26b_T01_F2_POS_PERIODIC_RESTORE"
+            "R029_T01_F2_POS_PERIODIC_RESTORE"
           ],
           "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
         }
@@ -2198,8 +2198,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_9b3b25ba4171f26b_T01_F2_POS_PERIODIC_RESTORE",
-        "persona_id": "rolling_9b3b25ba4171f26b",
+        "task_id": "R029_T01_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R029",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -2225,8 +2225,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_9b3b25ba4171f26b_T02_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_9b3b25ba4171f26b",
+        "task_id": "R029_T02_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R029",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -2252,8 +2252,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_9b3b25ba4171f26b_T03_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_9b3b25ba4171f26b",
+        "task_id": "R029_T03_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R029",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -2279,8 +2279,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_9b3b25ba4171f26b_T04_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_9b3b25ba4171f26b",
+        "task_id": "R029_T04_M1_POS_FREQ_HABIT",
+        "persona_id": "R029",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -2308,7 +2308,7 @@
     ]
   },
   {
-    "persona_id": "rolling_ecc615a565f4f6a0",
+    "persona_id": "R030",
     "source_seed_id": "seed_8615245726255",
     "source_user_id": "8615245726255",
     "activity_tier": "medium",
@@ -2470,7 +2470,7 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_ecc615a565f4f6a0_T04_F2_POS_ALIAS_SCOPED"
+            "R030_T04_F2_POS_ALIAS_SCOPED"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -2481,7 +2481,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_ecc615a565f4f6a0_T03_M1_NEG_CONSULT_REJECT"
+            "R030_T03_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         },
@@ -2492,7 +2492,7 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_ecc615a565f4f6a0_T01_F2_POS_PERIODIC_RESTORE"
+            "R030_T01_F2_POS_PERIODIC_RESTORE"
           ],
           "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
         }
@@ -2500,7 +2500,7 @@
       "typo_variant_cases": [],
       "optional_kqi_cases": [],
       "cross_day_cases": [
-        "rolling_ecc615a565f4f6a0_T01_F2_POS_PERIODIC_RESTORE"
+        "R030_T01_F2_POS_PERIODIC_RESTORE"
       ],
       "stage_a_carrier_counts": {
         "structured_ticket": 12,
@@ -2513,8 +2513,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_ecc615a565f4f6a0_T01_F2_POS_PERIODIC_RESTORE",
-        "persona_id": "rolling_ecc615a565f4f6a0",
+        "task_id": "R030_T01_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R030",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -2540,8 +2540,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_ecc615a565f4f6a0_T02_I3_NEG_OOD_REFUSAL",
-        "persona_id": "rolling_ecc615a565f4f6a0",
+        "task_id": "R030_T02_I3_NEG_OOD_REFUSAL",
+        "persona_id": "R030",
         "partition": "Eval",
         "primary_tag": "I3",
         "secondary_tags": [],
@@ -2567,8 +2567,8 @@
         "complexity_tier": "rule"
       },
       {
-        "task_id": "rolling_ecc615a565f4f6a0_T03_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_ecc615a565f4f6a0",
+        "task_id": "R030_T03_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R030",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -2594,8 +2594,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_ecc615a565f4f6a0_T04_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_ecc615a565f4f6a0",
+        "task_id": "R030_T04_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R030",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -2623,7 +2623,7 @@
     ]
   },
   {
-    "persona_id": "rolling_2c6f8208b4cb7989",
+    "persona_id": "R031",
     "source_seed_id": "seed_8618337492262",
     "source_user_id": "8618337492262",
     "activity_tier": "medium",
@@ -2797,7 +2797,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_2c6f8208b4cb7989_T04_M1_NEG_CONSULT_REJECT"
+            "R031_T04_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         },
@@ -2808,7 +2808,7 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_2c6f8208b4cb7989_T02_M2_POS_IMPLICIT_MIGRATION"
+            "R031_T02_M2_POS_IMPLICIT_MIGRATION"
           ],
           "summary": "日常闲聊透露晚间娱乐偏好并由单据印证，后期通过连续使用新应用单据自然替换旧习惯"
         },
@@ -2819,7 +2819,7 @@
             "F3"
           ],
           "driven_by_tasks": [
-            "rolling_2c6f8208b4cb7989_T01_F3_POS_EXP_HOLIDAY_POSTPONE"
+            "R031_T01_F3_POS_EXP_HOLIDAY_POSTPONE"
           ],
           "summary": "通过历史纠偏对话沉淀“周期例行排期遇法定节假日自动顺延至节后首个工作日”经验，同时明确反例禁用边界"
         },
@@ -2830,7 +2830,7 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_2c6f8208b4cb7989_T03_F2_POS_PERIODIC_RESTORE"
+            "R031_T03_F2_POS_PERIODIC_RESTORE"
           ],
           "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
         }
@@ -2849,8 +2849,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_2c6f8208b4cb7989_T01_F3_POS_EXP_HOLIDAY_POSTPONE",
-        "persona_id": "rolling_2c6f8208b4cb7989",
+        "task_id": "R031_T01_F3_POS_EXP_HOLIDAY_POSTPONE",
+        "persona_id": "R031",
         "partition": "Eval",
         "primary_tag": "F3",
         "secondary_tags": [],
@@ -2876,8 +2876,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_2c6f8208b4cb7989_T02_M2_POS_IMPLICIT_MIGRATION",
-        "persona_id": "rolling_2c6f8208b4cb7989",
+        "task_id": "R031_T02_M2_POS_IMPLICIT_MIGRATION",
+        "persona_id": "R031",
         "partition": "Eval",
         "primary_tag": "M2",
         "secondary_tags": [],
@@ -2903,8 +2903,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_2c6f8208b4cb7989_T03_F2_POS_PERIODIC_RESTORE",
-        "persona_id": "rolling_2c6f8208b4cb7989",
+        "task_id": "R031_T03_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R031",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -2930,8 +2930,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_2c6f8208b4cb7989_T04_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_2c6f8208b4cb7989",
+        "task_id": "R031_T04_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R031",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -2959,7 +2959,7 @@
     ]
   },
   {
-    "persona_id": "rolling_4eae3a61a3a89c89",
+    "persona_id": "R032",
     "source_seed_id": "seed_8619712856721",
     "source_user_id": "8619712856721",
     "activity_tier": "long",
@@ -3123,8 +3123,8 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_4eae3a61a3a89c89_T02_M1_POS_FREQ_HABIT",
-            "rolling_4eae3a61a3a89c89_T03_F2_POS_ALIAS_SCOPED"
+            "R032_T02_M1_POS_FREQ_HABIT",
+            "R032_T03_F2_POS_ALIAS_SCOPED"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -3135,7 +3135,7 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_4eae3a61a3a89c89_T01_M2_POS_DURING_TTL"
+            "R032_T01_M2_POS_DURING_TTL"
           ],
           "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
         }
@@ -3154,8 +3154,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_4eae3a61a3a89c89_T01_M2_POS_DURING_TTL",
-        "persona_id": "rolling_4eae3a61a3a89c89",
+        "task_id": "R032_T01_M2_POS_DURING_TTL",
+        "persona_id": "R032",
         "partition": "Eval",
         "primary_tag": "M2",
         "secondary_tags": [],
@@ -3181,8 +3181,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_4eae3a61a3a89c89_T02_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_4eae3a61a3a89c89",
+        "task_id": "R032_T02_M1_POS_FREQ_HABIT",
+        "persona_id": "R032",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -3208,8 +3208,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_4eae3a61a3a89c89_T03_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_4eae3a61a3a89c89",
+        "task_id": "R032_T03_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R032",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -3235,8 +3235,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_4eae3a61a3a89c89_T04_I1_POS_SINGLE_EXACT",
-        "persona_id": "rolling_4eae3a61a3a89c89",
+        "task_id": "R032_T04_I1_POS_SINGLE_EXACT",
+        "persona_id": "R032",
         "partition": "Eval",
         "primary_tag": "I1",
         "secondary_tags": [],
@@ -3264,7 +3264,7 @@
     ]
   },
   {
-    "persona_id": "rolling_8da0701985ceacb0",
+    "persona_id": "R033",
     "source_seed_id": "seed_8613525218516",
     "source_user_id": "8613525218516",
     "activity_tier": "medium",
@@ -3427,8 +3427,8 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_8da0701985ceacb0_T03_M1_POS_FREQ_HABIT",
-            "rolling_8da0701985ceacb0_T04_F2_POS_ALIAS_SCOPED"
+            "R033_T03_M1_POS_FREQ_HABIT",
+            "R033_T04_F2_POS_ALIAS_SCOPED"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -3439,7 +3439,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_8da0701985ceacb0_T02_M1_NEG_CONSULT_REJECT"
+            "R033_T02_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         },
@@ -3450,7 +3450,7 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_8da0701985ceacb0_T01_F2_POS_PERIODIC_RESTORE"
+            "R033_T01_F2_POS_PERIODIC_RESTORE"
           ],
           "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
         }
@@ -3469,8 +3469,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_8da0701985ceacb0_T01_F2_POS_PERIODIC_RESTORE",
-        "persona_id": "rolling_8da0701985ceacb0",
+        "task_id": "R033_T01_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R033",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -3496,8 +3496,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_8da0701985ceacb0_T02_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_8da0701985ceacb0",
+        "task_id": "R033_T02_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R033",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -3523,8 +3523,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_8da0701985ceacb0_T03_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_8da0701985ceacb0",
+        "task_id": "R033_T03_M1_POS_FREQ_HABIT",
+        "persona_id": "R033",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -3550,8 +3550,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_8da0701985ceacb0_T04_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_8da0701985ceacb0",
+        "task_id": "R033_T04_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R033",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -3579,7 +3579,7 @@
     ]
   },
   {
-    "persona_id": "rolling_7977502c9721e9dd",
+    "persona_id": "R034",
     "source_seed_id": "seed_8619544540605",
     "source_user_id": "8619544540605",
     "activity_tier": "medium",
@@ -3743,8 +3743,8 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_7977502c9721e9dd_T03_M1_POS_FREQ_HABIT",
-            "rolling_7977502c9721e9dd_T04_F2_POS_ALIAS_SCOPED"
+            "R034_T03_M1_POS_FREQ_HABIT",
+            "R034_T04_F2_POS_ALIAS_SCOPED"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -3755,7 +3755,7 @@
             "F1"
           ],
           "driven_by_tasks": [
-            "rolling_7977502c9721e9dd_T01_F1_POS_QUALITY_FILTER"
+            "R034_T01_F1_POS_QUALITY_FILTER"
           ],
           "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
         },
@@ -3766,7 +3766,7 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_7977502c9721e9dd_T02_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R034_T02_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "前期先积累较宽松单据，随后用户通过对话收紧参数覆盖旧规格并停用旧版本"
         },
@@ -3778,8 +3778,8 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_7977502c9721e9dd_T01_F1_POS_QUALITY_FILTER",
-            "rolling_7977502c9721e9dd_T02_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R034_T01_F1_POS_QUALITY_FILTER",
+            "R034_T02_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
         }
@@ -3787,8 +3787,8 @@
       "typo_variant_cases": [],
       "optional_kqi_cases": [],
       "cross_day_cases": [
-        "rolling_7977502c9721e9dd_T02_M2_POS_AFTER_TTL_OR_UPDATE",
-        "rolling_7977502c9721e9dd_T04_F2_POS_ALIAS_SCOPED"
+        "R034_T02_M2_POS_AFTER_TTL_OR_UPDATE",
+        "R034_T04_F2_POS_ALIAS_SCOPED"
       ],
       "stage_a_carrier_counts": {
         "structured_ticket": 16,
@@ -3801,8 +3801,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_7977502c9721e9dd_T01_F1_POS_QUALITY_FILTER",
-        "persona_id": "rolling_7977502c9721e9dd",
+        "task_id": "R034_T01_F1_POS_QUALITY_FILTER",
+        "persona_id": "R034",
         "partition": "Eval",
         "primary_tag": "F1",
         "secondary_tags": [],
@@ -3828,8 +3828,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_7977502c9721e9dd_T02_M2_POS_AFTER_TTL_OR_UPDATE",
-        "persona_id": "rolling_7977502c9721e9dd",
+        "task_id": "R034_T02_M2_POS_AFTER_TTL_OR_UPDATE",
+        "persona_id": "R034",
         "partition": "Eval",
         "primary_tag": "M2",
         "secondary_tags": [],
@@ -3855,8 +3855,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_7977502c9721e9dd_T03_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_7977502c9721e9dd",
+        "task_id": "R034_T03_M1_POS_FREQ_HABIT",
+        "persona_id": "R034",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -3882,8 +3882,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_7977502c9721e9dd_T04_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_7977502c9721e9dd",
+        "task_id": "R034_T04_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R034",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -3911,7 +3911,7 @@
     ]
   },
   {
-    "persona_id": "rolling_fb3b5616ee67dcb2",
+    "persona_id": "R035",
     "source_seed_id": "seed_8613525218516",
     "source_user_id": "8613525218516",
     "activity_tier": "long",
@@ -4073,8 +4073,8 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_fb3b5616ee67dcb2_T01_M1_POS_FREQ_HABIT",
-            "rolling_fb3b5616ee67dcb2_T03_F2_POS_ALIAS_SCOPED"
+            "R035_T01_M1_POS_FREQ_HABIT",
+            "R035_T03_F2_POS_ALIAS_SCOPED"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -4085,7 +4085,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_fb3b5616ee67dcb2_T02_M1_NEG_CONSULT_REJECT"
+            "R035_T02_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         }
@@ -4104,8 +4104,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_fb3b5616ee67dcb2_T01_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_fb3b5616ee67dcb2",
+        "task_id": "R035_T01_M1_POS_FREQ_HABIT",
+        "persona_id": "R035",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -4131,8 +4131,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_fb3b5616ee67dcb2_T02_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_fb3b5616ee67dcb2",
+        "task_id": "R035_T02_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R035",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -4158,8 +4158,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_fb3b5616ee67dcb2_T03_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_fb3b5616ee67dcb2",
+        "task_id": "R035_T03_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R035",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -4185,8 +4185,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_fb3b5616ee67dcb2_T04_I1_POS_SINGLE_EXACT",
-        "persona_id": "rolling_fb3b5616ee67dcb2",
+        "task_id": "R035_T04_I1_POS_SINGLE_EXACT",
+        "persona_id": "R035",
         "partition": "Eval",
         "primary_tag": "I1",
         "secondary_tags": [],
@@ -4214,7 +4214,7 @@
     ]
   },
   {
-    "persona_id": "rolling_1538785dbddd5caa",
+    "persona_id": "R036",
     "source_seed_id": "seed_8619544540605",
     "source_user_id": "8619544540605",
     "activity_tier": "short",
@@ -4378,8 +4378,8 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_1538785dbddd5caa_T03_M1_POS_FREQ_HABIT",
-            "rolling_1538785dbddd5caa_T04_F2_POS_ALIAS_SCOPED"
+            "R036_T03_M1_POS_FREQ_HABIT",
+            "R036_T04_F2_POS_ALIAS_SCOPED"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -4390,7 +4390,7 @@
             "F1"
           ],
           "driven_by_tasks": [
-            "rolling_1538785dbddd5caa_T01_F1_POS_QUALITY_FILTER"
+            "R036_T01_F1_POS_QUALITY_FILTER"
           ],
           "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
         },
@@ -4401,7 +4401,7 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_1538785dbddd5caa_T02_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R036_T02_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "前期先积累较宽松单据，随后用户通过对话收紧参数覆盖旧规格并停用旧版本"
         },
@@ -4413,8 +4413,8 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_1538785dbddd5caa_T01_F1_POS_QUALITY_FILTER",
-            "rolling_1538785dbddd5caa_T02_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R036_T01_F1_POS_QUALITY_FILTER",
+            "R036_T02_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
         }
@@ -4422,7 +4422,7 @@
       "typo_variant_cases": [],
       "optional_kqi_cases": [],
       "cross_day_cases": [
-        "rolling_1538785dbddd5caa_T04_F2_POS_ALIAS_SCOPED"
+        "R036_T04_F2_POS_ALIAS_SCOPED"
       ],
       "stage_a_carrier_counts": {
         "structured_ticket": 15,
@@ -4435,8 +4435,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_1538785dbddd5caa_T01_F1_POS_QUALITY_FILTER",
-        "persona_id": "rolling_1538785dbddd5caa",
+        "task_id": "R036_T01_F1_POS_QUALITY_FILTER",
+        "persona_id": "R036",
         "partition": "Eval",
         "primary_tag": "F1",
         "secondary_tags": [],
@@ -4462,8 +4462,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_1538785dbddd5caa_T02_M2_POS_AFTER_TTL_OR_UPDATE",
-        "persona_id": "rolling_1538785dbddd5caa",
+        "task_id": "R036_T02_M2_POS_AFTER_TTL_OR_UPDATE",
+        "persona_id": "R036",
         "partition": "Eval",
         "primary_tag": "M2",
         "secondary_tags": [],
@@ -4489,8 +4489,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_1538785dbddd5caa_T03_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_1538785dbddd5caa",
+        "task_id": "R036_T03_M1_POS_FREQ_HABIT",
+        "persona_id": "R036",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -4516,8 +4516,8 @@
         "complexity_tier": "small_model"
       },
       {
-        "task_id": "rolling_1538785dbddd5caa_T04_F2_POS_ALIAS_SCOPED",
-        "persona_id": "rolling_1538785dbddd5caa",
+        "task_id": "R036_T04_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R036",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -4545,7 +4545,7 @@
     ]
   },
   {
-    "persona_id": "rolling_dd3398ac45822bac",
+    "persona_id": "R037",
     "source_seed_id": "seed_8618738350131",
     "source_user_id": "8618738350131",
     "activity_tier": "long",
@@ -4720,7 +4720,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_dd3398ac45822bac_T03_M1_NEG_CONSULT_REJECT"
+            "R037_T03_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         },
@@ -4731,7 +4731,7 @@
             "F1"
           ],
           "driven_by_tasks": [
-            "rolling_dd3398ac45822bac_T01_F1_POS_QUALITY_FILTER"
+            "R037_T01_F1_POS_QUALITY_FILTER"
           ],
           "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
         },
@@ -4742,7 +4742,7 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_dd3398ac45822bac_T04_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R037_T04_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "前期先积累较宽松单据，随后用户通过对话收紧参数覆盖旧规格并停用旧版本"
         },
@@ -4754,8 +4754,8 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_dd3398ac45822bac_T01_F1_POS_QUALITY_FILTER",
-            "rolling_dd3398ac45822bac_T04_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R037_T01_F1_POS_QUALITY_FILTER",
+            "R037_T04_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
         },
@@ -4766,7 +4766,7 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_dd3398ac45822bac_T02_F2_POS_PERIODIC_RESTORE"
+            "R037_T02_F2_POS_PERIODIC_RESTORE"
           ],
           "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
         }
@@ -4785,8 +4785,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_dd3398ac45822bac_T01_F1_POS_QUALITY_FILTER",
-        "persona_id": "rolling_dd3398ac45822bac",
+        "task_id": "R037_T01_F1_POS_QUALITY_FILTER",
+        "persona_id": "R037",
         "partition": "Eval",
         "primary_tag": "F1",
         "secondary_tags": [],
@@ -4812,8 +4812,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_dd3398ac45822bac_T02_F2_POS_PERIODIC_RESTORE",
-        "persona_id": "rolling_dd3398ac45822bac",
+        "task_id": "R037_T02_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R037",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -4839,8 +4839,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_dd3398ac45822bac_T03_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_dd3398ac45822bac",
+        "task_id": "R037_T03_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R037",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -4866,8 +4866,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_dd3398ac45822bac_T04_M2_POS_AFTER_TTL_OR_UPDATE",
-        "persona_id": "rolling_dd3398ac45822bac",
+        "task_id": "R037_T04_M2_POS_AFTER_TTL_OR_UPDATE",
+        "persona_id": "R037",
         "partition": "Eval",
         "primary_tag": "M2",
         "secondary_tags": [],
@@ -4895,7 +4895,7 @@
     ]
   },
   {
-    "persona_id": "rolling_fde2542189011a89",
+    "persona_id": "R038",
     "source_seed_id": "seed_8615837248306",
     "source_user_id": "8615837248306",
     "activity_tier": "short",
@@ -5070,7 +5070,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_fde2542189011a89_T03_M1_NEG_CONSULT_REJECT"
+            "R038_T03_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         },
@@ -5081,8 +5081,8 @@
             "F1"
           ],
           "driven_by_tasks": [
-            "rolling_fde2542189011a89_T01_F1_NEG_SAME_DAY_AMBIGUOUS",
-            "rolling_fde2542189011a89_T02_F1_POS_QUALITY_FILTER"
+            "R038_T01_F1_NEG_SAME_DAY_AMBIGUOUS",
+            "R038_T02_F1_POS_QUALITY_FILTER"
           ],
           "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
         },
@@ -5093,7 +5093,7 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_fde2542189011a89_T04_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R038_T04_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "前期先积累较宽松单据，随后用户通过对话收紧参数覆盖旧规格并停用旧版本"
         },
@@ -5105,8 +5105,8 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_fde2542189011a89_T02_F1_POS_QUALITY_FILTER",
-            "rolling_fde2542189011a89_T04_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R038_T02_F1_POS_QUALITY_FILTER",
+            "R038_T04_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
         }
@@ -5114,7 +5114,7 @@
       "typo_variant_cases": [],
       "optional_kqi_cases": [],
       "cross_day_cases": [
-        "rolling_fde2542189011a89_T04_M2_POS_AFTER_TTL_OR_UPDATE"
+        "R038_T04_M2_POS_AFTER_TTL_OR_UPDATE"
       ],
       "stage_a_carrier_counts": {
         "structured_ticket": 16,
@@ -5127,8 +5127,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_fde2542189011a89_T01_F1_NEG_SAME_DAY_AMBIGUOUS",
-        "persona_id": "rolling_fde2542189011a89",
+        "task_id": "R038_T01_F1_NEG_SAME_DAY_AMBIGUOUS",
+        "persona_id": "R038",
         "partition": "Eval",
         "primary_tag": "F1",
         "secondary_tags": [],
@@ -5154,8 +5154,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_fde2542189011a89_T02_F1_POS_QUALITY_FILTER",
-        "persona_id": "rolling_fde2542189011a89",
+        "task_id": "R038_T02_F1_POS_QUALITY_FILTER",
+        "persona_id": "R038",
         "partition": "Eval",
         "primary_tag": "F1",
         "secondary_tags": [],
@@ -5181,8 +5181,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_fde2542189011a89_T03_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_fde2542189011a89",
+        "task_id": "R038_T03_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R038",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -5208,8 +5208,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_fde2542189011a89_T04_M2_POS_AFTER_TTL_OR_UPDATE",
-        "persona_id": "rolling_fde2542189011a89",
+        "task_id": "R038_T04_M2_POS_AFTER_TTL_OR_UPDATE",
+        "persona_id": "R038",
         "partition": "Eval",
         "primary_tag": "M2",
         "secondary_tags": [],
@@ -5237,7 +5237,7 @@
     ]
   },
   {
-    "persona_id": "rolling_33d25fccd51e3072",
+    "persona_id": "R039",
     "source_seed_id": "seed_8619544540605",
     "source_user_id": "8619544540605",
     "activity_tier": "medium",
@@ -5412,7 +5412,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_33d25fccd51e3072_T04_M1_NEG_CONSULT_REJECT"
+            "R039_T04_M1_NEG_CONSULT_REJECT"
           ],
           "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
         },
@@ -5423,7 +5423,7 @@
             "F1"
           ],
           "driven_by_tasks": [
-            "rolling_33d25fccd51e3072_T02_F1_NEG_SAME_DAY_AMBIGUOUS"
+            "R039_T02_F1_NEG_SAME_DAY_AMBIGUOUS"
           ],
           "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
         },
@@ -5434,7 +5434,7 @@
             "F3"
           ],
           "driven_by_tasks": [
-            "rolling_33d25fccd51e3072_T01_F3_POS_EXP_CROWDED_VENUE_STABILITY"
+            "R039_T01_F3_POS_EXP_CROWDED_VENUE_STABILITY"
           ],
           "summary": "通过历史纠偏对话沉淀“高密人流场馆主动提议保流畅抗丢包降一档画质”经验，同时明确反例禁用边界"
         },
@@ -5445,7 +5445,7 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_33d25fccd51e3072_T03_F2_POS_PERIODIC_RESTORE"
+            "R039_T03_F2_POS_PERIODIC_RESTORE"
           ],
           "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
         }
@@ -5464,8 +5464,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_33d25fccd51e3072_T01_F3_POS_EXP_CROWDED_VENUE_STABILITY",
-        "persona_id": "rolling_33d25fccd51e3072",
+        "task_id": "R039_T01_F3_POS_EXP_CROWDED_VENUE_STABILITY",
+        "persona_id": "R039",
         "partition": "Eval",
         "primary_tag": "F3",
         "secondary_tags": [],
@@ -5491,8 +5491,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_33d25fccd51e3072_T02_F1_NEG_SAME_DAY_AMBIGUOUS",
-        "persona_id": "rolling_33d25fccd51e3072",
+        "task_id": "R039_T02_F1_NEG_SAME_DAY_AMBIGUOUS",
+        "persona_id": "R039",
         "partition": "Eval",
         "primary_tag": "F1",
         "secondary_tags": [],
@@ -5518,8 +5518,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_33d25fccd51e3072_T03_F2_POS_PERIODIC_RESTORE",
-        "persona_id": "rolling_33d25fccd51e3072",
+        "task_id": "R039_T03_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R039",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -5545,8 +5545,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_33d25fccd51e3072_T04_M1_NEG_CONSULT_REJECT",
-        "persona_id": "rolling_33d25fccd51e3072",
+        "task_id": "R039_T04_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R039",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
@@ -5574,7 +5574,7 @@
     ]
   },
   {
-    "persona_id": "rolling_a077137946fdfd41",
+    "persona_id": "R040",
     "source_seed_id": "seed_8615893758799",
     "source_user_id": "8615893758799",
     "activity_tier": "long",
@@ -5736,7 +5736,7 @@
             "M1"
           ],
           "driven_by_tasks": [
-            "rolling_a077137946fdfd41_T04_M1_POS_FREQ_HABIT"
+            "R040_T04_M1_POS_FREQ_HABIT"
           ],
           "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
         },
@@ -5747,7 +5747,7 @@
             "F1"
           ],
           "driven_by_tasks": [
-            "rolling_a077137946fdfd41_T01_F1_POS_QUALITY_FILTER"
+            "R040_T01_F1_POS_QUALITY_FILTER"
           ],
           "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
         },
@@ -5758,7 +5758,7 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_a077137946fdfd41_T03_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R040_T03_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "前期先积累较宽松单据，随后用户通过对话收紧参数覆盖旧规格并停用旧版本"
         },
@@ -5770,8 +5770,8 @@
             "M2"
           ],
           "driven_by_tasks": [
-            "rolling_a077137946fdfd41_T01_F1_POS_QUALITY_FILTER",
-            "rolling_a077137946fdfd41_T03_M2_POS_AFTER_TTL_OR_UPDATE"
+            "R040_T01_F1_POS_QUALITY_FILTER",
+            "R040_T03_M2_POS_AFTER_TTL_OR_UPDATE"
           ],
           "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
         },
@@ -5782,7 +5782,7 @@
             "F2"
           ],
           "driven_by_tasks": [
-            "rolling_a077137946fdfd41_T02_F2_POS_PERIODIC_RESTORE"
+            "R040_T02_F2_POS_PERIODIC_RESTORE"
           ],
           "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
         }
@@ -5790,7 +5790,7 @@
       "typo_variant_cases": [],
       "optional_kqi_cases": [],
       "cross_day_cases": [
-        "rolling_a077137946fdfd41_T02_F2_POS_PERIODIC_RESTORE"
+        "R040_T02_F2_POS_PERIODIC_RESTORE"
       ],
       "stage_a_carrier_counts": {
         "structured_ticket": 22,
@@ -5803,8 +5803,8 @@
     },
     "planned_tasks": [
       {
-        "task_id": "rolling_a077137946fdfd41_T01_F1_POS_QUALITY_FILTER",
-        "persona_id": "rolling_a077137946fdfd41",
+        "task_id": "R040_T01_F1_POS_QUALITY_FILTER",
+        "persona_id": "R040",
         "partition": "Eval",
         "primary_tag": "F1",
         "secondary_tags": [],
@@ -5830,8 +5830,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_a077137946fdfd41_T02_F2_POS_PERIODIC_RESTORE",
-        "persona_id": "rolling_a077137946fdfd41",
+        "task_id": "R040_T02_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R040",
         "partition": "Eval",
         "primary_tag": "F2",
         "secondary_tags": [],
@@ -5857,8 +5857,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_a077137946fdfd41_T03_M2_POS_AFTER_TTL_OR_UPDATE",
-        "persona_id": "rolling_a077137946fdfd41",
+        "task_id": "R040_T03_M2_POS_AFTER_TTL_OR_UPDATE",
+        "persona_id": "R040",
         "partition": "Eval",
         "primary_tag": "M2",
         "secondary_tags": [],
@@ -5884,8 +5884,8 @@
         "complexity_tier": "large_model"
       },
       {
-        "task_id": "rolling_a077137946fdfd41_T04_M1_POS_FREQ_HABIT",
-        "persona_id": "rolling_a077137946fdfd41",
+        "task_id": "R040_T04_M1_POS_FREQ_HABIT",
+        "persona_id": "R040",
         "partition": "Eval",
         "primary_tag": "M1",
         "secondary_tags": [],
