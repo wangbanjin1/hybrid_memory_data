@@ -45,6 +45,13 @@ def classify_reference_action(case: dict[str, Any]) -> tuple[str, str, str]:
     """Return (category, badge_label, plain_action_summary) for a Stage B eval case."""
     mode = case["expected_interaction_mode"]
     gt = case.get("gold_intent_template")
+    action = (case.get("expected_gt") or {}).get("expected_action")
+    if action == "conditional_check_or_abort":
+        return ("no_exec", "条件不满足则中止", "核验套餐上限，条件不满足时不下发保障。")
+    if action == "recognize_cross_scene_placeholder":
+        return ("no_exec", "跨场景识别", "仅识别意图，不下发保障。")
+    if action in ("reject_or_boundary_clarify", "chitchat_and_steer"):
+        return ("no_exec", "域外/闲聊收口", "说明能力边界并礼貌收口，不下发指令。")
     if mode in ("I1.4", "I1.5", "I2.11") or gt is None:
         if mode == "I1.5":
             return ("no_exec", "仅咨询不执行", "单轮答复套餐支持情况，不下发保障指令，不写入长期偏好。")
@@ -122,8 +129,13 @@ def build_reference_dialogue(case: dict[str, Any]) -> list[list[str]]:
         u1 = str(case.get("user_turn1") or "")
 
     turns: list[list[str]] = [["User (T1)", u1]]
-    if gt is None:
-        if mode == "I1.5":
+    category, _, description = classify_reference_action(case)
+    if gt is None or category == "no_exec":
+        if (case.get("expected_gt") or {}).get("expected_action") in (
+            "conditional_check_or_abort", "recognize_cross_scene_placeholder"
+        ):
+            turns.append(["Agent (参考 T1)", description])
+        elif mode == "I1.5":
             turns.append(["Agent (参考 T1)", "当前套餐支持该应用的高画质和低时延保障。按您要求暂不开启，有需要再告诉我时段即可。（不下发）"])
         else:
             ex_slots = (case.get("probe_spec") or {}).get("explicit_slots") or {}

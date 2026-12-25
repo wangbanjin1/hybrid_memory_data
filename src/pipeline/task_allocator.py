@@ -487,6 +487,30 @@ def _assign_proportional_styles(
         cursor += n_lbl
 
 
+def checkpoint_for_subtype(prim: str, subtype_id: str) -> str:
+    spec = PRIMITIVE_SPECS.get(prim, {})
+    checkpoint = spec.get("checkpoint_anchor", "StageA_End")
+    if subtype_id == "M2_POS_DURING_TTL":
+        checkpoint = "During_TTL"
+    elif subtype_id == "M2_POS_AFTER_TTL_OR_UPDATE":
+        checkpoint = "After_TTL"
+    elif subtype_id == "M2_POS_IMPLICIT_MIGRATION":
+        checkpoint = "Migration_Promoted"
+    elif subtype_id == "M2_NEG_WEAK_FREQ":
+        checkpoint = "Migration_Mid"
+    elif subtype_id == "M2_NEG_UNMODIFIED_PRESERVE":
+        checkpoint = "StageA_End"
+    elif subtype_id in ("M1_POS_FREQ_HABIT", "M1_POS_CHITCHAT_CLUE"):
+        checkpoint = "Stage1_Freeze"
+    elif subtype_id == "F2_POS_ALIAS_SCOPED" or subtype_id == "F2_POS_MULTI_SCENE_ISOLATION":
+        checkpoint = "StageA_End"
+    elif subtype_id == "F1_POS_QUALITY_FILTER":
+        checkpoint = "During_TTL"
+    elif prim == "f1_episodic_time_quality_ref":
+        checkpoint = "After_TTL"
+    return checkpoint
+
+
 def allocate_tasks_for_dataset(
     personas: list[dict[str, Any]],
     cfg: dict[str, Any],
@@ -623,25 +647,7 @@ def allocate_tasks_for_dataset(
             sub_modes = sub_row.get("allowed_modes") if sub_row else None
             mode = _pick_whitelisted_mode(prim, rng, mode_counts, policy=mode_policy, subtype_allowed_modes=sub_modes)
             sim_p = _pick_whitelisted_simulator(prim, mode, rng, sim_counts, user_personality_id=u_pers_id)
-            checkpoint = spec.get("checkpoint_anchor", "StageA_End")
-            if subtype_id == "M2_POS_DURING_TTL":
-                checkpoint = "During_TTL"
-            elif subtype_id == "M2_POS_AFTER_TTL_OR_UPDATE":
-                checkpoint = "After_TTL"
-            elif subtype_id == "M2_POS_IMPLICIT_MIGRATION":
-                checkpoint = "Migration_Promoted"
-            elif subtype_id == "M2_NEG_WEAK_FREQ":
-                checkpoint = "Migration_Mid"
-            elif subtype_id == "M2_NEG_UNMODIFIED_PRESERVE":
-                checkpoint = "StageA_End"
-            elif subtype_id in ("M1_POS_FREQ_HABIT", "M1_POS_CHITCHAT_CLUE"):
-                checkpoint = "Stage1_Freeze"
-            elif subtype_id == "F2_POS_ALIAS_SCOPED" or subtype_id == "F2_POS_MULTI_SCENE_ISOLATION":
-                checkpoint = "StageA_End"
-            elif subtype_id == "F1_POS_QUALITY_FILTER":
-                checkpoint = "During_TTL"
-            elif prim == "f1_episodic_time_quality_ref":
-                checkpoint = "After_TTL"
+            checkpoint = checkpoint_for_subtype(prim, subtype_id)
             opt_rate = float(ratios.get("optional_user_input_rate", 0.22))
             include_optional = (
                 mode in ("I1.1", "I1.2")

@@ -117,7 +117,7 @@ def _build_ticket_node(
     biz_id = rule_engine.resolve_business_id(app_id, sub_service) or "video"
     biz = rule_engine.businesses[biz_id]
     safe_kqi = (
-        rule_engine.ensure_meets_baseline(package_tier, biz_id, kqi)
+        rule_engine.ensure_meets_baseline(package_tier, biz_id, kqi, sub_service)
         if run_status == "smooth" and not passive_degradation
         else copy.deepcopy(kqi)
     )
@@ -290,6 +290,7 @@ def _plan_dimension_driven_modules(
     tasks: list[dict[str, Any]],
     e4_enabled: bool,
     proc_exp: dict[str, Any] | None = None,
+    required_modules: tuple[str, ...] = (),
 ) -> tuple[list[dict[str, Any]], set[str], dict[str, list[str]]]:
     """Derive the exact set of Stage A evolution modules required by this user's allocated dimensions & tasks."""
     prims = {t["primitive"] for t in tasks}
@@ -325,7 +326,7 @@ def _plan_dimension_driven_modules(
     nc_dims, nc_tasks = _dims_for(
         lambda t: t["primitive"] == "m1_noise_and_passive_reject"
     )
-    if nc_tasks:
+    if nc_tasks or "MOD_NOISE_CONSULT" in required_modules:
         modules.append({
             "module_id": "MOD_NOISE_CONSULT",
             "cn": "纯咨询与短时单据过滤（防误写入）",
@@ -338,7 +339,7 @@ def _plan_dimension_driven_modules(
     sd_dims, sd_tasks = _dims_for(
         lambda t: t["primitive"] in ("f1_ambiguous_or_unexecuted_ref", "f1_episodic_time_quality_ref")
     )
-    if sd_tasks:
+    if sd_tasks or "MOD_SAME_DAY_PAIR" in required_modules:
         modules.append({
             "module_id": "MOD_SAME_DAY_PAIR",
             "cn": "同日早晚两场不同记录",
@@ -382,7 +383,7 @@ def _plan_dimension_driven_modules(
         lambda t: t.get("checkpoint_anchor") in ("During_TTL", "After_TTL")
         or t["primitive"] == "f1_episodic_time_quality_ref"
     )
-    if ttl_tasks:
+    if ttl_tasks or "MOD_TTL_BRANCH" in required_modules:
         modules.append({
             "module_id": "MOD_TTL_BRANCH",
             "cn": "弱信号卡顿引发的短期临时偏好",
@@ -396,7 +397,7 @@ def _plan_dimension_driven_modules(
         lambda t: t.get("checkpoint_anchor") in ("Migration_Mid", "Migration_Promoted")
         or t.get("subtype_id") == "M1_POS_CHITCHAT_CLUE"
     )
-    if mig_tasks:
+    if mig_tasks or "MOD_IMPLICIT_MIGRATION" in required_modules:
         modules.append({
             "module_id": "MOD_IMPLICIT_MIGRATION",
             "cn": "晚间娱乐习惯与闲聊线索演进",
@@ -414,7 +415,7 @@ def _plan_dimension_driven_modules(
             "e4_stage_gain_counterexample",
         )
     )
-    if pr_tasks or e4_enabled:
+    if pr_tasks or e4_enabled or "MOD_PROCEDURAL_LEARN" in required_modules:
         exp_lbl = (proc_exp or {}).get("short_label") or "业务程序经验与禁用边界"
         exp_title = (proc_exp or {}).get("title") or "沉淀具体业务场景的操作经验与反例禁用边界"
         modules.append({
@@ -455,6 +456,7 @@ def build_user_storyline_and_specs(
     user_proc_exp = select_procedural_experience(uid)
     active_modules_list, active_mods, mod_dim_map = _plan_dimension_driven_modules(
         tasks, bool(persona.get("e4_enabled", False)), proc_exp=user_proc_exp,
+        required_modules=tuple((persona.get("sample_factor_card") or {}).get("required_modules", [])),
     )
 
     def _tag_node(node: dict[str, Any], mod_id: str) -> dict[str, Any]:
@@ -487,7 +489,7 @@ def build_user_storyline_and_specs(
     weak_app = next((a for a in apps if a not in (primary_app, branch_app)), "weixin_voip")
     consult_app = next((a for a in rule_engine.apps if a not in {primary_app, branch_app, weak_app, "douyin_live"}), branch_app)
 
-    p_sub = rule_engine.apps[primary_app]["sub_services"][0]
+    p_sub = fc.get("primary_sub_service") or rule_engine.apps[primary_app]["sub_services"][0]
     b_sub = rule_engine.apps[branch_app]["sub_services"][0]
     w_sub = rule_engine.apps[weak_app]["sub_services"][0]
     c_sub = rule_engine.apps[consult_app]["sub_services"][0]
@@ -569,7 +571,7 @@ def build_user_storyline_and_specs(
         if looser:
             cand_init = copy.deepcopy(p_kqi)
             cand_init["rtt_ms"] = float(looser[0])
-            cand_init = rule_engine.ensure_meets_baseline(pkg, p_biz, cand_init)
+            cand_init = rule_engine.ensure_meets_baseline(pkg, p_biz, cand_init, p_sub)
             if float(cand_init.get("rtt_ms", cur_rtt)) != cur_rtt:
                 p_kqi_init = cand_init
         if p_kqi_init == p_kqi and len(clean_rtts) >= 2:
@@ -577,7 +579,7 @@ def build_user_storyline_and_specs(
             if tighter:
                 cand_final = copy.deepcopy(p_kqi)
                 cand_final["rtt_ms"] = float(tighter[-1])
-                cand_final = rule_engine.ensure_meets_baseline(pkg, p_biz, cand_final)
+                cand_final = rule_engine.ensure_meets_baseline(pkg, p_biz, cand_final, p_sub)
                 if float(cand_final.get("rtt_ms", cur_rtt)) != cur_rtt:
                     p_kqi_init = copy.deepcopy(p_kqi)
                     p_kqi = cand_final
@@ -1242,6 +1244,10 @@ def build_user_storyline_and_specs(
         "primary_occurrence_count": len(primary_nodes) + (2 if conflict_node else 1),
         "primary_node_ids": [n["node_id"] for n in primary_nodes] + ([conflict_node["node_id"]] if conflict_node else []),
         "primary_node_ids_stage1": primary_node_ids_stage1,
+        "primary_node_ids_after_ttl": [
+            n["node_id"] for n in primary_nodes + ([conflict_node] if conflict_node else [])
+            if after_ttl_node and n["timestamp"] <= after_ttl_node["timestamp"]
+        ],
         "has_post_stage1_conflict": has_post_stage1_conflict,
         "checkpoint_dts": checkpoint_dts,
         "alias_node_id": alias_dlg["node_id"],
@@ -1326,6 +1332,11 @@ def build_user_storyline_and_specs(
     }
     fc["stage_a_count"] = len(enriched_nodes)
     fc["stage_b_count"] = len(stage_b_cases)
+    if len(enriched_nodes) >= 2:
+        first_dt = datetime.strptime(enriched_nodes[0]["timestamp"], "%Y-%m-%d %H:%M:%S")
+        last_dt = datetime.strptime(enriched_nodes[-1]["timestamp"], "%Y-%m-%d %H:%M:%S")
+        fc["planned_time_span_days"] = int(fc.get("time_span_days") or 0)
+        fc["time_span_days"] = max(1, (last_dt.date() - first_dt.date()).days)
 
     return {
         "persona_id": uid,

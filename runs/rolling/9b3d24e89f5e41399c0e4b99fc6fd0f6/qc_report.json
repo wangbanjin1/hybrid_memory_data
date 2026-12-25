@@ -1,0 +1,473 @@
+{
+  "all_passed": true,
+  "total_deterministic_errors": 0,
+  "per_sample": [
+    {
+      "persona_id": "rolling_799703e2cbb785e2",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.0,
+      "stage_a_count": 0,
+      "stage_b_count": 1,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_0487a66fcd74cb01",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.0,
+      "stage_a_count": 0,
+      "stage_b_count": 1,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_d530f7d7b8bd74d9",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.0,
+      "stage_a_count": 0,
+      "stage_b_count": 1,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_6855f1ee4c44fecd",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8571,
+      "stage_a_count": 14,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_826abf19b89935f5",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8462,
+      "stage_a_count": 13,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_7aaf86c830eb1c22",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8696,
+      "stage_a_count": 23,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_ec5c69b52ad843f7",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.0,
+      "stage_a_count": 0,
+      "stage_b_count": 1,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_8b40ba05b501d09a",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.9062,
+      "stage_a_count": 32,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_bad7a873b10bbf8c",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8,
+      "stage_a_count": 10,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_989d2a5ec3914761",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8,
+      "stage_a_count": 10,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_79d37773219bd8af",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8,
+      "stage_a_count": 20,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_ea4a2571e7de4bdb",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.9286,
+      "stage_a_count": 14,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_aea01e7bd13f4296",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.9,
+      "stage_a_count": 20,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_8c6e1327e4a6e8cd",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8519,
+      "stage_a_count": 27,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_3dbae4c04294a2c4",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8889,
+      "stage_a_count": 18,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_453387a5ed8dab37",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.875,
+      "stage_a_count": 16,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_fe6d924c36cd9cbe",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8889,
+      "stage_a_count": 18,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_402b6ada84a2c14f",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8947,
+      "stage_a_count": 19,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_c72dcdff6ef17f22",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.913,
+      "stage_a_count": 23,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "rolling_6a07ca42333a2e55",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8947,
+      "stage_a_count": 19,
+      "stage_b_count": 4,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    }
+  ],
+  "three_granularity": {
+    "granularity_1_dimensions": {
+      "enabled_count": 9,
+      "matrix": [
+        {
+          "code": "M1",
+          "name": "记忆形成（提取）",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "cross_cutting": false,
+          "primary_pos": 12,
+          "primary_neg": 8,
+          "primary_total": 20,
+          "expanded_total": 20
+        },
+        {
+          "code": "M2",
+          "name": "记忆演进（更新）",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "cross_cutting": false,
+          "primary_pos": 8,
+          "primary_neg": 0,
+          "primary_total": 8,
+          "expanded_total": 8
+        },
+        {
+          "code": "F1",
+          "name": "情景记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "cross_cutting": false,
+          "primary_pos": 2,
+          "primary_neg": 4,
+          "primary_total": 6,
+          "expanded_total": 6
+        },
+        {
+          "code": "F2",
+          "name": "语义记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "cross_cutting": false,
+          "primary_pos": 20,
+          "primary_neg": 0,
+          "primary_total": 20,
+          "expanded_total": 20
+        },
+        {
+          "code": "F3",
+          "name": "程序记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "cross_cutting": false,
+          "primary_pos": 2,
+          "primary_neg": 0,
+          "primary_total": 2,
+          "expanded_total": 2
+        },
+        {
+          "code": "I1",
+          "name": "要素抽取与复杂句法",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "cross_cutting": false,
+          "primary_pos": 8,
+          "primary_neg": 0,
+          "primary_total": 8,
+          "expanded_total": 8
+        },
+        {
+          "code": "I2",
+          "name": "语用边界与快慢路由",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "cross_cutting": false,
+          "primary_pos": 0,
+          "primary_neg": 0,
+          "primary_total": 0,
+          "expanded_total": 0
+        },
+        {
+          "code": "I3",
+          "name": "违规驳回、域外与多轮收敛",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "cross_cutting": false,
+          "primary_pos": 1,
+          "primary_neg": 3,
+          "primary_total": 4,
+          "expanded_total": 4
+        },
+        {
+          "code": "E4",
+          "name": "记忆积累后的留出新任务增益（新增）",
+          "module": "四、端到端整体效能 （对齐原表 3 7.1–7.4）",
+          "cross_cutting": false,
+          "primary_pos": 0,
+          "primary_neg": 0,
+          "primary_total": 0,
+          "expanded_total": 0
+        },
+        {
+          "code": "M3",
+          "name": "记忆检索",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "cross_cutting": true,
+          "primary_pos": 0,
+          "primary_neg": 0,
+          "primary_total": 0,
+          "retrieval_pos_count": 48,
+          "retrieval_neg_count": 20,
+          "expanded_total": 68
+        }
+      ],
+      "gaps": [
+        {
+          "code": "M2",
+          "polarity": "negative",
+          "reason": "zero_primary_negative"
+        },
+        {
+          "code": "F2",
+          "polarity": "negative",
+          "reason": "zero_primary_negative"
+        },
+        {
+          "code": "F3",
+          "polarity": "negative",
+          "reason": "zero_primary_negative"
+        },
+        {
+          "code": "I1",
+          "polarity": "negative",
+          "reason": "zero_primary_negative"
+        },
+        {
+          "code": "I2",
+          "polarity": "positive",
+          "reason": "zero_primary_positive"
+        },
+        {
+          "code": "I2",
+          "polarity": "negative",
+          "reason": "zero_primary_negative"
+        },
+        {
+          "code": "E4",
+          "polarity": "positive",
+          "reason": "zero_primary_positive"
+        },
+        {
+          "code": "E4",
+          "polarity": "negative",
+          "reason": "zero_primary_negative"
+        }
+      ]
+    },
+    "granularity_2_sessions": {
+      "total_unique_sessions": 68,
+      "actual_ratios": {
+        "requires_memory_ratio": 0.7059,
+        "positive_ratio": 0.7794,
+        "composite_ratio": 0.0,
+        "semi_structured_3gpp_opt1_ratio": 0.0882,
+        "natural_language_ratio": 0.9118
+      },
+      "target_ratios": {
+        "requires_memory_ratio": 0.5,
+        "positive_ratio": 0.6,
+        "composite_ratio": 0.55,
+        "semi_structured_3gpp_opt1_ratio": 0.3,
+        "natural_language_ratio": 0.7
+      },
+      "input_modality_counts": {
+        "natural_language": 62,
+        "semi_structured_3gpp_opt1": 6
+      },
+      "frequency_band_counts": {
+        "cold_start": 20,
+        "high_freq_fastpath": 44,
+        "weak_confirm": 4
+      },
+      "complexity_by_split": {
+        "Eval": {
+          "rule": 11,
+          "small_model": 23,
+          "large_model": 34
+        }
+      },
+      "target_complexity_by_split": {
+        "Dev": {
+          "rule": 0.2,
+          "small_model": 0.4,
+          "large_model": 0.4
+        },
+        "Eval": {
+          "rule": 0.2,
+          "small_model": 0.4,
+          "large_model": 0.4
+        },
+        "Held-out": {
+          "rule": 0.1,
+          "small_model": 0.35,
+          "large_model": 0.55
+        }
+      },
+      "interaction_mode_counts": {
+        "I1.4": 3,
+        "I1.3": 44,
+        "I2.1": 8,
+        "I1.1": 8,
+        "I2.2": 4,
+        "I3.5": 1
+      },
+      "covered_modes_count": 6,
+      "total_registry_modes": 21
+    },
+    "granularity_3_storylines": {
+      "total_unique_personas": 20,
+      "unique_seed_ids": 12,
+      "split_user_counts": {
+        "Eval": 12
+      },
+      "e4_user_count": 0,
+      "avg_ticket_ratio": 0.6957,
+      "min_ticket_ratio": 0.0,
+      "stage_a_semi_structured_ratio": 0.0,
+      "split_zero_overlap": true,
+      "overlap_errors": []
+    }
+  },
+  "rolling_qc": {
+    "gate1_deterministic": {
+      "passed": true,
+      "error_count": 0,
+      "errors": []
+    },
+    "gate2_semantic_audit": {
+      "judge_model": "qwen3.8-flash",
+      "total_cases": 68,
+      "passed_cases": 68,
+      "pass_rate": 1.0,
+      "issues": []
+    },
+    "gate3_embedding_dedup": {
+      "embedding_model": "text-embedding-v4",
+      "checked_cases": 68,
+      "threshold": 0.96,
+      "max_cosine": 0.9444,
+      "near_duplicate_count": 0,
+      "near_duplicate_pairs": []
+    }
+  },
+  "reload_isolation_errors": []
+}

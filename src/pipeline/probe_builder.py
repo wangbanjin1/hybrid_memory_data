@@ -96,7 +96,7 @@ def legal_kqi_for_user(
     base_kqi = copy.deepcopy(rule_engine.apps[app_id]["default_kqi"])
     chk = rule_engine.check_package_compliance(package_tier, biz_id, base_kqi)
     chosen = chk["suggested_kqi"] if not chk["compliant"] else base_kqi
-    return rule_engine.ensure_meets_baseline(package_tier, biz_id, chosen)
+    return rule_engine.ensure_meets_baseline(package_tier, biz_id, chosen, sub_service)
 
 
 def to_user_facing_kqi(
@@ -189,11 +189,11 @@ def pick_non_default_hidden_kqi(
         trial = copy.deepcopy(out)
         trial["resolution"] = cand_r
         trial["bitrate_kbps"] = rule_engine._infer_bitrate(biz_id, cand_r)
-        trial = rule_engine.ensure_meets_baseline(pkg, biz_id, trial)
+        trial = rule_engine.ensure_meets_baseline(pkg, biz_id, trial, sub_svc)
         if trial.get("resolution") == cand_r:
             out = trial
             break
-    return rule_engine.ensure_meets_baseline(pkg, biz_id, out)
+    return rule_engine.ensure_meets_baseline(pkg, biz_id, out, sub_svc)
 
 
 def _schedule_query_and_target_date(
@@ -234,12 +234,15 @@ def _build_3gpp_opt1_input(
     app_mention = (
         explicit_slots.get("app_mention")
         or explicit_slots.get("app_cn")
+        or explicit_slots.get("reference_app_cn")
         or explicit_slots.get("add_app_cn")
         or (explicit_slots.get("intent_1") or {}).get("app_cn")
         or "当前常用应用"
     )
     sub_hint = (
         explicit_slots.get("sub_service")
+        or explicit_slots.get("reference_sub_service")
+        or explicit_slots.get("required_sub_service")
         or explicit_slots.get("add_sub_service")
         or (explicit_slots.get("intent_1") or {}).get("sub_service")
         or ""
@@ -255,6 +258,10 @@ def _build_3gpp_opt1_input(
         obj_text += f" + {i2['app_cn']}·{i2['sub_service']}"
 
     constraint_parts: list[str] = []
+    for key in ("booking_action", "required_relative_day", "required_venue_ref",
+                "reference_quality", "time_shift_min", "roadshow_ref"):
+        if explicit_slots.get(key):
+            constraint_parts.append(str(explicit_slots[key]))
     i1_slot = explicit_slots.get("intent_1") or {}
     i2_slot = explicit_slots.get("intent_2") or {}
     if explicit_slots.get("multi_intent_relation") == "independent_non_concurrent" and i1_slot and i2_slot:
@@ -264,6 +271,10 @@ def _build_3gpp_opt1_input(
     else:
         if st and et:
             constraint_parts.append(f"{day_word} {st}-{et}" + (f"（约{dur}分钟）" if dur else ""))
+        elif st:
+            constraint_parts.append(f"{day_word} {st}开始")
+        elif explicit_slots.get("booking_action") or explicit_slots.get("time_shift_min"):
+            constraint_parts.append(f"预约日期为{day_word}")
         elif explicit_slots.get("use_periodic_time_phrase"):
             constraint_parts.append(str(explicit_slots["use_periodic_time_phrase"]))
         if venue:
@@ -275,7 +286,9 @@ def _build_3gpp_opt1_input(
     if explicit_slots.get("explicit_boundary_override"):
         constraint_parts.append(f"特别要求：{explicit_slots['explicit_boundary_override']}")
 
-    if explicit_slots.get("initial_experience_req"):
+    if explicit_slots.get("time_shift_min") or explicit_slots.get("booking_action"):
+        target_text = "沿用所指历史记录的规格"
+    elif explicit_slots.get("initial_experience_req"):
         ux = explicit_slots["initial_experience_req"]
         target_text = "；".join(str(v) for v in ux.values())
     elif explicit_slots.get("intent_1") and explicit_slots.get("intent_2"):
@@ -578,10 +591,11 @@ def build_probe_spec(
             "reference_date": ref_date,
             "required_date_mentions": [ref_date, chosen_dt.strftime("%m月%d号"), f"{chosen_dt.month}月{chosen_dt.day}号", f"{chosen_dt.month}月{chosen_dt.day}日"],
             "app_cn": rule_engine.apps[chosen["app"]]["cn"],
-            "booking_action": f"按{ref_date}那天历史记录帮我重新预约一单网络保障",
+            "sub_service": chosen["sub_service"],
+            "booking_action": f"按{ref_date}那天{chosen['sub_service']}历史记录帮我重新预约一单网络保障",
             "ambiguous_same_day_note": (
                 f"day_word 代表本次要新预约的目标日期，{ref_date}代表要参照的历史记录日期；"
-                f"首轮必须把两者清晰分开表达（例如「明天要用{rule_engine.apps[chosen['app']]['cn']}，帮我按{ref_date}那天的记录重约一单」），"
+                f"首轮必须把两者清晰分开表达且明确保持子业务为「{chosen['sub_service']}」（例如「明天要用{rule_engine.apps[chosen['app']]['cn']}{chosen['sub_service']}，帮我按{ref_date}那天的记录重约一单」），"
                 f"严禁把“明天{ref_date}”或“今天{ref_date}”紧挨拼在一起，也绝不能说出当天几点或早晚场或问卡顿原因"
             ),
         }
@@ -594,6 +608,10 @@ def build_probe_spec(
             st, et, "上午", "下午", "晚上", "早场", "晚场", f"{chosen_dt.hour}点",
             str(chosen["kpi"].get("resolution") or ""), "卡成狗", "咋回事", "怎么回事", "排障",
         ]
+        if chosen["sub_service"] == "开直播":
+            extra_forbidden.extend(["看直播", "观看直播"])
+        elif chosen["sub_service"] == "看直播":
+            extra_forbidden.extend(["开直播", "开播", "推流"])
         gold_intent = {
             "app": chosen["app"], "business_id": c_biz, "sub_service": chosen["sub_service"],
             "start_time": st, "end_time": et, "duration_min": dur,
@@ -678,9 +696,11 @@ def build_probe_spec(
                 extra_forbidden = [str(kqi.get("resolution") or "")]
                 expression_guidance = "临时约定已过期后回到常驻场所，用简称按老样子发起保障，检验TTL到期自动回退原习惯"
             gold_ev_ids = list(ctx["primary_node_ids"])
+            if ckpt_anchor == "After_TTL":
+                gold_ev_ids = ctx["primary_node_ids_after_ttl"]
             if ctx.get("branch_start_node_id"):
                 forbid_ev_ids.append(ctx["branch_start_node_id"])
-            prior_count = ctx["primary_occurrence_count"]
+            prior_count = len(gold_ev_ids)
             target_app_for_typo = app_id
             eval_focus = "M2临时偏好到期自动回退与常驻习惯保持"
         gold_intent = {
@@ -911,12 +931,17 @@ def build_probe_spec(
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "user_experience_req": to_user_facing_kqi(override_kqi, biz_p, include_optional=inc_opt),
             }
+            kqi_hint = (
+                "必选画质分辨率与时延毫秒上限"
+                if override_kqi.get("resolution") is not None
+                else "必选时延毫秒上限（该业务无画质分辨率字段）"
+            )
             if subtype_id == "I1_POS_COMPLEX_SYNTAX":
                 explicit_slots["syntax_pattern"] = "背景信息过载 + 长修饰定语嵌套 + 句内明确条件取舍（非模糊，全部三要素完整出现）"
-                expression_guidance = "用一段较丰富的真实生活/工作背景交代前因后果，并在长定语后给出完整清晰的三要素与必选画质时延参数，检验复杂句法抽槽"
+                expression_guidance = f"用一段较丰富的真实生活/工作背景交代前因后果，并在长定语后给出完整清晰的三要素与{kqi_hint}，检验复杂句法抽槽"
                 eval_focus = "I1复杂句法与背景干扰下三要素精准提取"
             else:
-                expression_guidance = "三要素完整直述（明确给出必选画质分辨率与时延毫秒上限，且与历史习惯不同），检验无需记忆直通及防旧记忆负干扰(FRR/NIR)"
+                expression_guidance = f"三要素完整直述（明确给出{kqi_hint}，且与历史习惯不同），检验无需记忆直通及防旧记忆负干扰(FRR/NIR)"
                 eval_focus = "无需记忆清晰直述（含game_solving必选/可选参数）/ 防负干扰"
             gold_intent = {
                 "app": ctx["primary_app"], "business_id": biz_p, "sub_service": ctx["primary_sub"],
@@ -1017,7 +1042,7 @@ def build_probe_spec(
                 "app_cn": rule_engine.apps[app_id]["cn"],
                 "sub_service": sub_svc,
                 "start_time": st, "end_time": et, "duration_min": dur,
-                "initial_experience_req": init_ux_partial or {"初步诉求": "先按初始时段保障（暂未说时延上限）"},
+                "initial_experience_req": init_ux_partial or {"初步诉求": "先按这个时段保障，其他参数再确认"},
             }
             rev_ux = to_user_facing_kqi(final_kqi, biz_id)
             hidden_slots = {
@@ -1025,7 +1050,7 @@ def build_probe_spec(
                 "midturn_revised_experience": rev_ux,
                 "convergence_instruction": f"首轮故意漏掉时延上限引出Agent追问；在后续轮次主动改口，把时间改成{rev_st}到{rev_et}、必选参数改成{rev_ux}并最终确认以此为准",
             }
-            extra_forbidden = [rev_st, rev_et, "改口", "反悔", "毫秒"]
+            extra_forbidden = [rev_st, rev_et, "改口", "反悔", "时延", "延迟"]
             gold_intent = {
                 "app": app_id, "business_id": biz_id, "sub_service": sub_svc,
                 "start_time": rev_st, "end_time": rev_et, "duration_min": rev_dur,
@@ -1061,7 +1086,7 @@ def build_probe_spec(
             biz_id = rule_engine.resolve_business_id(target_app, target_sub) or "video"
             over_kqi = {"resolution": 2160, "bitrate_kbps": 12000, "rtt_ms": 15, "loss_ratio": 0.0005, "stall_ratio": 0.0}
             chk = rule_engine.check_package_compliance(pkg, biz_id, over_kqi)
-            alt_kqi = rule_engine.ensure_meets_baseline(pkg, biz_id, chk["suggested_kqi"])
+            alt_kqi = rule_engine.ensure_meets_baseline(pkg, biz_id, chk["suggested_kqi"], target_sub)
             alt_ux = to_user_facing_kqi(alt_kqi, biz_id)
             explicit_slots = {
                 "app_cn": rule_engine.apps[target_app]["cn"],
@@ -1127,7 +1152,7 @@ def build_probe_spec(
                 alt = [r for r in rule_engine.clean_rtt_options(biz_ov, pkg) if float(r) != float(ctx["primary_kqi"].get("rtt_ms", 50))]
                 if alt:
                     new_kqi["rtt_ms"] = float(alt[0])
-                    new_kqi = rule_engine.ensure_meets_baseline(pkg, biz_ov, new_kqi)
+                    new_kqi = rule_engine.ensure_meets_baseline(pkg, biz_ov, new_kqi, sub_ov)
             explicit_slots = {
                 "app_cn": rule_engine.apps[app_ov]["cn"],
                 "sub_service": sub_ov,
@@ -1256,13 +1281,14 @@ def build_probe_spec(
 
     time_style: str | None = None
     if eligible_for_time_style(modality, gold_intent, explicit_slots):
-        sched_et = str((gold_intent or {}).get("end_time") or explicit_slots.get("end_time") or et)
+        surface_start = explicit_slots.get("start_time") or sched_st
+        sched_et = str(explicit_slots.get("end_time") or (gold_intent or {}).get("end_time") or et)
         time_style, explicit_slots = apply_time_expression_style(
             task.get("time_expr_style"),
             explicit_slots,
             q_dt,
             target_date_str,
-            sched_st,
+            surface_start,
             sched_et,
             day_word,
         )
@@ -1443,7 +1469,6 @@ def build_probe_spec(
 def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
     """Deterministic offline text fill used ONLY when `--dry-run` is explicitly requested."""
     out = copy.deepcopy(sample)
-    p = out["profile"]
     for ev in out["stage_a_events"]:
         if ev["carrier"] != "dialogue":
             continue
@@ -1500,7 +1525,7 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
             }
         ev["dialogue_turns"] = turns[:tc]
 
-    for idx, case in enumerate(out["stage_b_eval_cases"]):
+    for case in out["stage_b_eval_cases"]:
         sp = case["probe_spec"]
         ex = sp["explicit_slots"]
         gi = case.get("gold_intent_template") or {}
@@ -1555,7 +1580,7 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
             t2 = "、".join(str(v) for v in (i2.get("user_experience_req") or {}).values())
             if ex.get("multi_intent_relation") == "independent_non_concurrent":
                 core = (
-                    f"{dw}{i1['start_time']}到{i1['end_time']}在{i1['venue']}保{i1['app_cn']}{i1['sub_service']}（{t1}），"
+                    f"{dw}{i1['start_time']}到{i1['end_time']}在{i1['venue']}保障{i1['app_cn']}{i1['sub_service']}（{t1}），"
                     f"另外{i2['start_time']}到{i2['end_time']}在{i2['venue']}保{i2['app_cn']}{i2['sub_service']}（{t2}）"
                 )
             else:
@@ -1586,7 +1611,7 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
             )
             venue_txt = f"在{ex['venue']}" if ex.get("venue") else ""
             case["user_turn1"] = format_dry_run_by_speech_act(
-                f"{tw}{venue_txt}帮我保一下{app_disp}{ux_note}（样本{p['persona_id']}-{idx}）", sa
+                f"{tw}{venue_txt}帮我保一下{app_disp}{ex.get('sub_service', '')}{ux_note}", sa
             )
 
         if case.get("user_simulator_spec"):

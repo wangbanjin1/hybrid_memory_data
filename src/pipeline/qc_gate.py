@@ -130,7 +130,7 @@ def validate_sample_deterministic(
     # 1) Ticket ratio lower bound
     n_ticket = sum(1 for e in events if e["carrier"] == "ticket")
     ticket_ratio = n_ticket / max(len(events), 1)
-    if ticket_ratio < min_ticket_ratio:
+    if ticket_ratio < min_ticket_ratio and (events or sample.get("storyline_track") != "pure_intent"):
         errors.append(f"G4.1_TICKET_RATIO_LOW:{ticket_ratio:.2%}<{min_ticket_ratio:.0%}")
 
     # 2) Stage A chronological, carrier, zero-venue-leak, MOS baseline, short duration, evening scope, non-overlap, dialogue quality
@@ -178,7 +178,12 @@ def validate_sample_deterministic(
             else:
                 if turns[-1].get("role") != "assistant":
                     errors.append(f"STAGE_A_UNCLOSED_ON_USER:{e['node_id']}")
-                allow_live = e.get("app") in (None, "douyin_live", "huya_live") or e.get("role") == "clarify_learn"
+                allow_live = (
+                    e.get("app") is None
+                    or "live" in str(e.get("app")).lower()
+                    or e.get("sub_service") == "开直播"
+                    or e.get("role") == "clarify_learn"
+                )
                 for idx_t, t in enumerate(turns):
                     expected_r = "user" if idx_t % 2 == 0 else "assistant"
                     if t.get("role") != expected_r:
@@ -259,7 +264,9 @@ def validate_sample_deterministic(
         tpl = case.get("gold_intent_template")
         app_id = tpl.get("app") if isinstance(tpl, dict) else None
         allow_live = (
-            app_id in (None, "douyin_live", "huya_live")
+            app_id is None
+            or "live" in str(app_id).lower()
+            or (isinstance(tpl, dict) and tpl.get("sub_service") == "开直播")
             or case.get("primitive") in ("f3_procedural_clarify_and_route", "e4_stage_gain_generalize")
         )
         if not q_txt:

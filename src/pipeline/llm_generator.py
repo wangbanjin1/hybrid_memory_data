@@ -75,16 +75,16 @@ def check_clean_text(text: str, *, allow_live_words: bool = True, is_final_agent
     txt = (text or "").strip()
     if len(txt) < 4:
         return ["empty or too short"]
-    if INTERNAL_JARGON_RE.search(txt):
-        issues.append(f"leaked internal jargon: {INTERNAL_JARGON_RE.search(txt).group(0)}")
-    if EVAL_META_RE.search(txt):
-        issues.append(f"leaked eval meta-term: {EVAL_META_RE.search(txt).group(0)}")
-    if AUDIENCE_SLANG_RE.search(txt):
-        issues.append(f"leaked livestream audience slang: {AUDIENCE_SLANG_RE.search(txt).group(0)}")
-    if CORRUPTED_ALPHA_CLOCK_RE.search(txt):
-        issues.append(f"corrupted letter clock token: {CORRUPTED_ALPHA_CLOCK_RE.search(txt).group(0)}")
-    if not allow_live_words and NON_LIVE_BANNED_RE.search(txt):
-        issues.append(f"live wording on non-live app: {NON_LIVE_BANNED_RE.search(txt).group(0)}")
+    if (match := INTERNAL_JARGON_RE.search(txt)):
+        issues.append(f"leaked internal jargon: {match.group(0)}")
+    if (match := EVAL_META_RE.search(txt)):
+        issues.append(f"leaked eval meta-term: {match.group(0)}")
+    if (match := AUDIENCE_SLANG_RE.search(txt)):
+        issues.append(f"leaked livestream audience slang: {match.group(0)}")
+    if (match := CORRUPTED_ALPHA_CLOCK_RE.search(txt)):
+        issues.append(f"corrupted letter clock token: {match.group(0)}")
+    if not allow_live_words and (match := NON_LIVE_BANNED_RE.search(txt)):
+        issues.append(f"live wording on non-live app: {match.group(0)}")
     if is_final_agent and (TRAILING_Q_RE.search(txt) or any(w in txt for w in ("请问您", "是否需要", "还需要吗"))):
         issues.append("final assistant turn must close cleanly without trailing question")
     return issues
@@ -102,7 +102,9 @@ def _validate_probe_output(
     gold = case.get("gold_intent_template")
     app_id = gold.get("app") if isinstance(gold, dict) else None
     allow_live = (
-        app_id in (None, "douyin_live", "huya_live")
+        app_id is None
+        or "live" in str(app_id).lower()
+        or (isinstance(gold, dict) and gold.get("sub_service") == "开直播")
         or case.get("primitive") in ("f3_procedural_clarify_and_route", "e4_stage_gain_generalize")
     )
 
@@ -188,9 +190,9 @@ def _validate_probe_output(
     req_dates = explicit.get("required_date_mentions") or []
     if req_dates and not any(d in txt for d in req_dates):
         issues.append(f"missing explicit reference date mention (need one of {req_dates})")
-    if explicit.get("reference_date") and ADJACENT_REL_DATE_CAL_RE.search(txt):
+    if explicit.get("reference_date") and (match := ADJACENT_REL_DATE_CAL_RE.search(txt)):
         issues.append(
-            f"relative day_word must not be glued directly before reference_date: {ADJACENT_REL_DATE_CAL_RE.search(txt).group(0)}"
+            f"relative day_word must not be glued directly before reference_date: {match.group(0)}"
         )
 
     # Holiday postpone experience guard: express natural holiday name without explicit full year YYYY-MM-DD
@@ -198,8 +200,8 @@ def _validate_probe_output(
         h_name = str(explicit.get("holiday_name") or "").strip()
         if h_name and h_name not in txt:
             issues.append(f"EXP_HOLIDAY_POSTPONE must name holiday: {h_name}")
-        if FULL_YEAR_DATE_RE.search(txt):
-            issues.append(f"EXP_HOLIDAY_POSTPONE must not output explicit year/ISO date: {FULL_YEAR_DATE_RE.search(txt).group(0)}")
+        if (match := FULL_YEAR_DATE_RE.search(txt)):
+            issues.append(f"EXP_HOLIDAY_POSTPONE must not output explicit year/ISO date: {match.group(0)}")
         bad_rel = [w for w in ("今天", "今晚", "今早", "明天", "明早", "明晚") if w in txt]
         if bad_rel:
             issues.append(f"holiday case must not mention relative {bad_rel}")
@@ -235,7 +237,12 @@ def _generate_stage_a_dialogue_dual_agent(
     tc = int(spec.get("turn_count", 2))
     u_spec = spec.get("user_spec") or {}
     a_spec = spec.get("agent_spec") or {}
-    allow_live = ev.get("app") in (None, "douyin_live", "huya_live") or ev.get("role") == "clarify_learn"
+    allow_live = (
+        ev.get("app") is None
+        or "live" in str(ev.get("app")).lower()
+        or ev.get("sub_service") == "开直播"
+        or ev.get("role") == "clarify_learn"
+    )
 
     turns: list[dict[str, str]] = []
     for t_idx in range(tc):
@@ -258,6 +265,8 @@ def _generate_stage_a_dialogue_dual_agent(
                 "turn_goal": goal,
                 "user_experience_req": u_spec.get("user_experience_req"),
                 "turn_forbidden": forbidden,
+                "must_include_all": required_all,
+                "must_include_any": required_any,
                 "history": turns,
                 "style_rules": style_rules,
             }

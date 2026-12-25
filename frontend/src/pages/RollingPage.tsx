@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, Download, X } from 'lucide-react';
 import { req } from '../api';
+import { RollingValuePanel } from '../components/RollingValuePanel';
 
 type Node = { name: string; path: string; children: Node[] };
 type Batch = {
@@ -65,6 +66,7 @@ function filterTree(nodes: Node[], q: string): Node[] {
 
 export function RollingPage({ readOnly }: { readOnly: boolean }) {
   const [tree, setTree] = useState<Node[]>([]);
+  const [viewMode, setViewMode] = useState<'filter' | 'value'>('filter');
   const [query, setQuery] = useState('');
   const [target, setTarget] = useState<TargetMode>('cases');
   const [group, setGroup] = useState<Group>('all_of');
@@ -141,6 +143,12 @@ export function RollingPage({ readOnly }: { readOnly: boolean }) {
         <p className="text-xs text-[var(--muted)] mt-1">{latest
           ? `累计 ${latest.total} 样本 · ${latest.total_cases ?? '-'} 道评测题 · ${latest.total_events ?? '-'} 条历史事件 · 叶子 ${latest.leaves}/${latest.leaf_total} · 任务 ${latest.tasks}/65`
           : '暂无批次'}</p>
+        <div className="flex gap-1.5 mt-2 text-xs">
+          <button className={viewMode === 'filter' ? 'btn-accent' : 'btn-soft'}
+            onClick={() => setViewMode('filter')}>因子筛选与导出</button>
+          <button className={viewMode === 'value' ? 'btn-accent' : 'btn-soft'}
+            onClick={() => setViewMode('value')}>增量覆盖与价值看板</button>
+        </div>
       </div>
       {!readOnly && <form className="flex gap-2 items-center flex-wrap"
         onSubmit={e => { e.preventDefault(); void generate(); }}>
@@ -157,6 +165,7 @@ export function RollingPage({ readOnly }: { readOnly: boolean }) {
       </form>}
     </div>
     {error && <div role="alert" className="text-red-600">{error} <button onClick={() => setError('')}>关闭</button></div>}
+    {viewMode === 'value' ? <RollingValuePanel refreshKey={latest?.batch_id ?? 'empty'} /> : (
     <div className="grid gap-3 lg:grid-cols-[320px_minmax(0,1fr)] items-start">
       <aside className="surface-card p-3 text-xs lg:sticky lg:top-2">
         <div className="flex gap-1 mb-2">
@@ -249,5 +258,6 @@ export function RollingPage({ readOnly }: { readOnly: boolean }) {
         ))}
       </div>
     </div>
+    )}
   </section>;
 }

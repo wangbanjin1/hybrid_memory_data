@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import sqlite3
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.pipeline import rolling
+from src.pipeline.rolling_value_metrics import (
+    compute_incremental_value_metrics,
+    render_value_report_html,
+)
 from src.web.deps import AdminGuardDep
 from src.web.errors import ConflictError, ValidationAppError
 
@@ -25,11 +29,12 @@ class Generation(BaseModel):
 
 class Selection(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    target: Literal["cases", "events", "samples"] = "samples"
+    target: Literal["cases", "events", "samples", "all"] = "samples"
     batch_id: str | None = None
     all_of: list[str] = Field(default_factory=list)
     any_of: list[str] = Field(default_factory=list)
     exclude: list[str] = Field(default_factory=list)
+    label_filters: dict[str, Any] = Field(default_factory=dict)
 
 
 def root(request: Request):
@@ -44,6 +49,26 @@ def tree():
 @router.get("/batches")
 def batches(request: Request):
     return rolling.batches(root(request))
+
+
+@router.get("/tag-facets")
+def tag_facets(request: Request, batch_id: str | None = None):
+    return rolling.tag_facets(root(request), batch_id=batch_id)
+
+
+@router.get("/value-metrics")
+def value_metrics(request: Request, mode: Literal["dry_run", "use_llm"] | None = None):
+    return compute_incremental_value_metrics(root(request), mode=mode)
+
+
+@router.get("/value-report")
+def value_report(request: Request, mode: Literal["dry_run", "use_llm"] | None = None):
+    metrics = compute_incremental_value_metrics(root(request), mode=mode)
+    return Response(
+        render_value_report_html(metrics),
+        media_type="text/html; charset=utf-8",
+        headers={"Content-Disposition": 'inline; filename="incremental_value_report.html"'},
+    )
 
 
 @router.post("/batches")

@@ -28,6 +28,7 @@ from src.pipeline.prompts.dialogue_prompts import (
     STAGE_A_USER_TURN_SYSTEM,
     STAGE_B_PROBE_SYSTEM,
 )
+from src.pipeline.rolling_qc import find_leaked_tokens
 
 logger = logging.getLogger(__name__)
 
@@ -217,7 +218,25 @@ def _render_stage_b_case(
     forbidden_tokens: list[str] = ["MOS", "KQI", "46000", "rtt_ms", "loss_ratio", "bitrate_kbps"]
 
     if case.get("rewrite_only"):
-        explicit_slots = {"original": case["user_turn1"], "tone": tone}
+        explicit_slots = {
+            "original": case["user_turn1"],
+            "tone": tone,
+            "task_goal": scenario,
+            "variation_seed": case["case_id"],
+        }
+        probe = case.get("probe_spec") or {}
+        gold = case.get("gold_intent_template") or {}
+        if probe:
+            explicit_slots.update(probe["explicit_slots"])
+            for key in ("app_cn", "sub_service"):
+                explicit_slots[key] = gold[key]
+            explicit_slots["expression_guidance"] = probe["expression_guidance"]
+            forbidden_tokens.extend(probe["forbidden_tokens"])
+        if case.get("expression_hints"):
+            explicit_slots["expression_hints"] = case["expression_hints"]
+        for tok in case.get("forbidden_tokens") or []:
+            if tok and tok not in forbidden_tokens:
+                forbidden_tokens.append(tok)
     elif tid == "I3_NEG_OOD_REFUSAL":
         explicit_slots["request_content"] = "询问本月手机话费账单或家宽到期时间等非网络保障域外问题（不要提移动网络体验保障）"
     elif scenario == "依据不足与澄清":
@@ -283,7 +302,10 @@ def _render_stage_b_case(
         resp = client.call_json_sync(
             model=model,
             system=(
-                '仅改写用户原话，保持原意和请求范围，返回 JSON 对象 {"user_turn1":"改写结果"}。'
+                "仅改写用户原话，遵守 expression_guidance，保持原意与请求范围。"
+                "若提供 expression_hints，请自然融入对应的话语铺垫、"
+                "句式修饰或节奏特征；严禁出现 forbidden_tokens 中的任何词。"
+                '返回 JSON 对象 {"user_turn1":"改写结果"}。'
                 if case.get("rewrite_only")
                 else STAGE_B_PROBE_SYSTEM
             ),
@@ -305,9 +327,27 @@ def _render_stage_b_case(
             errs = check_clean_text(cand)
             if tid != "I3_NEG_OOD_REFUSAL" and not case.get("rewrite_only"):
                 errs.extend(check_relative_date_consistency(cand, day_word))
-            for tok in forbidden_tokens:
-                if tok and tok in cand:
-                    errs.append(f"leaked_forbidden_token:{tok}")
+            for tok in find_leaked_tokens(cand, forbidden_tokens):
+                errs.append(f"leaked_forbidden_token:{tok}")
+            if case.get("rewrite_only") and case.get("probe_spec"):
+                from src.pipeline.rolling_qc import run_gate1_deterministic
+
+                probe_case = {
+                    **case,
+                    "user_turn1": cand,
+                    "expected_gt": case.get("expected_gt") or case.get("gold_answer_slots") or {"expected_slots": case.get("gold_intent_template") or {}},
+                }
+                g1_check = run_gate1_deterministic(
+                    [{"persona_id": "render_check", "stage_a_events": [], "stage_b_eval_cases": [probe_case]}]
+                )
+                _TEXT_G1_PREFIXES = (
+                    "STAGE_B_INVALID_PROBE:",
+                    "STAGE_B_LIVE_SUB_CONFUSION:",
+                    "STAGE_B_LEAK_TOKEN:",
+                    "STAGE_B_MINIMUM_INTENT:",
+                    "STAGE_B_DIRTY_TEXT:",
+                )
+                errs.extend(e for e in g1_check["errors"] if e.startswith(_TEXT_G1_PREFIXES))
         if not errs:
             case["user_turn1"] = cand
             if sim_rule:
@@ -317,6 +357,13 @@ def _render_stage_b_case(
         retries += 1
         logger.warning("Stage B render retry %d for %s: %s", attempt + 1, case["case_id"], errs)
 
+    if case.get("rewrite_only"):
+        logger.warning(
+            "Stage B rewrite %s kept validated GT-first base text after 3 retries: %s",
+            case["case_id"],
+            last_errs,
+        )
+        return {"case_id": case["case_id"], "modality": modality, "retries": retries}
     raise RuntimeError(f"Stage B 渲染 3 次仍未通过校验 ({case['case_id']}): {last_errs}")
 
 
@@ -515,7 +562,9 @@ def run_hierarchical_embedding_dedup(
     gen_model = cfg["llm"]["generator_model"]
     temp = float(cfg["llm"].get("temperature", 0.65))
 
-    def _collect_and_score() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    def _collect_and_score() -> tuple[
+        list[tuple[dict[str, Any], dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]
+    ]:
         items = [
             (s, c)
             for s in samples
@@ -556,7 +605,6 @@ def run_hierarchical_embedding_dedup(
     # Auto-resample natural-language cases exceeding threshold
     resampled_cases: list[str] = []
     cur_global, cur_intra = first_global, first_intra
-    sample_by_id = {s["persona_id"]: s for s in samples}
     case_by_id = {c["case_id"]: (s, c) for s, c in items}
 
     for r_idx in range(max_resamples):

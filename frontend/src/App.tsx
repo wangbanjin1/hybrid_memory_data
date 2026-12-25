@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Layers, BarChart3, BookOpen, Database, LogOut, ShieldCheck, SlidersHorizontal, SunMoon, UserCheck, Wrench } from 'lucide-react';
+import { BarChart3, BookOpen, Database, LogOut, ShieldCheck, SunMoon, TrendingUp, UserCheck, Wrench } from 'lucide-react';
 import { api, AuthUser, RunListItem, SessionCapabilities, setAdminToken } from './api';
-import { ExpressionSpecManager } from './components/ExpressionSpecManager';
 import { LoginGate } from './components/LoginGate';
+import { RollingValuePanel } from './components/RollingValuePanel';
 import { CoverageAndDimensionsPage } from './pages/CoverageAndDimensionsPage';
 import { DatasetHubPage } from './pages/DatasetHubPage';
 import { ParadigmStudioPage } from './pages/ParadigmStudioPage';
-import { RollingPage } from './pages/RollingPage';
 import { QaWorkbenchPage } from './pages/QaWorkbenchPage';
 
-type NavTab = 'rolling' | 'qa' | 'coverage' | 'hub' | 'paradigm' | 'expression';
+type NavTab = 'value' | 'qa' | 'coverage' | 'hub' | 'paradigm';
 
 const RELEASE_CN: Record<string, string> = {
   Draft: '草稿',
@@ -24,7 +23,7 @@ function readInitialUrlParams(): { run: string; tab: NavTab; caseId: string } {
     const sp = new URLSearchParams(window.location.search);
     const rawTab = sp.get('tab');
     const validTab: NavTab =
-      rawTab === 'rolling' || rawTab === 'qa' || rawTab === 'coverage' || rawTab === 'hub' || rawTab === 'paradigm' || rawTab === 'expression'
+      rawTab === 'value' || rawTab === 'qa' || rawTab === 'coverage' || rawTab === 'hub' || rawTab === 'paradigm'
         ? rawTab
         : 'hub';
     const caseId = sp.get('case') || '';
@@ -165,9 +164,8 @@ export function App() {
   const navItems = [
     ['hub', `批次下载与管理 (${runs.length})`, Database],
     ['qa', isAdmin ? '质检与编辑' : '数据浏览与反馈', Wrench],
-    ['rolling', '滚动评测集', Layers],
+    ['value', '因子组合新增与能力拓展', TrendingUp],
     ['coverage', '覆盖与维度', BarChart3],
-    ['expression', '意图表达体系', SlidersHorizontal],
     ['paradigm', '范式与规则', BookOpen],
   ] as const;
 
@@ -366,8 +364,18 @@ export function App() {
               onOpenAdminUnlock={handleLogout}
             />
           )}
-          {tab === 'rolling' && <RollingPage readOnly={!isAdmin} />}
-          {tab === 'expression' && <ExpressionSpecManager readOnly={!isAdmin} />}
+          {tab === 'value' && (
+            <section className="space-y-3 text-sm">
+              <div className="surface-card p-4">
+                <h1 className="text-lg font-semibold">因子组合新增与评测能力拓展</h1>
+                <p className="text-xs text-[var(--muted)] mt-1">
+                  · <strong>因子组合新增</strong>：本批新增了多少此前未出现过的有效因子组合；
+                  · <strong>评测能力拓展</strong>：这些新增组合让我们多验证了哪些能力（支持按批次查看趋势并下钻至新增组合、关联评测任务与具体评测题）。
+                </p>
+              </div>
+              <RollingValuePanel refreshKey="standalone" />
+            </section>
+          )}
           {tab === 'paradigm' && <ParadigmStudioPage readOnly={!isAdmin} />}
         </main>
       </div>

@@ -73,13 +73,21 @@ def _read_json(path: Path, default: Any = None) -> Any:
 
 
 CKPT_CN_MAP = {
-    "Stage1_Freeze": "阶段一 · 常用习惯建立基线",
-    "During_TTL": "阶段二 · 短期临时偏好生效期",
-    "After_TTL": "阶段三 · 短期偏好到期恢复原习惯",
-    "Migration_Mid": "阶段四 · 晚间习惯切换过渡中",
-    "Migration_Promoted": "阶段五 · 晚间习惯自然切换完成",
-    "StageA_End": "阶段六 · 历史记录最终状态",
+    "Stage1_Freeze": "常用习惯建立基线",
+    "During_TTL": "短期临时偏好生效期",
+    "After_TTL": "短期偏好到期恢复原习惯",
+    "Migration_Mid": "晚间习惯切换过渡中",
+    "Migration_Promoted": "晚间习惯自然切换完成",
+    "StageA_End": "历史记录最终状态",
 }
+
+_CN_STAGE_NUMS = ("一", "二", "三", "四", "五", "六", "七", "八")
+
+
+def _format_checkpoint_cn(label: str, idx: int) -> str:
+    num = _CN_STAGE_NUMS[idx] if 0 <= idx < len(_CN_STAGE_NUMS) else str(idx + 1)
+    desc = CKPT_CN_MAP.get(label, label)
+    return f"阶段{num} · {desc}"
 
 
 def _build_subpoint_matrices(samples: list[dict[str, Any]], all_cases: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
@@ -275,12 +283,19 @@ def _build_causal_memory_design(
                 mod_evs = [e for e in events if e.get("role") in ("clarify_learn", "overrule_procedural_dialogue")]
         mod_evs_map[mid] = sorted(mod_evs, key=lambda e: str(e.get("timestamp") or ""))
 
-    def _case_belongs_to_module(c: dict[str, Any], mid: str, mod_ev_ids: set[str]) -> bool:
+    def _case_belongs_to_module(
+        c: dict[str, Any], mid: str, mod_ev_ids: set[str], mod_task_ids: set[str] | None = None
+    ) -> bool:
         raw = raw_case_by_id.get(c["case_id"]) or {}
         prim = raw.get("primitive", "")
         ev_refs = set(raw.get("gold_evidence_node_ids") or []) | set(raw.get("forbidden_evidence_node_ids") or [])
         ckpt = raw.get("checkpoint_anchor", "StageA_End")
         has_ev_overlap = bool(ev_refs & mod_ev_ids)
+
+        if raw.get("case_kind"):
+            if mod_task_ids and c["case_id"] in mod_task_ids:
+                return True
+            return has_ev_overlap
 
         if mid == "MOD_BASE_ROUTINE":
             return prim in ("m1_preference_promotion", "f2_alias_and_scoped_pref", "m3_targeted_memory_retrieval")
@@ -321,10 +336,11 @@ def _build_causal_memory_design(
         if not mod_evs_sorted:
             continue
         mod_ev_ids = {e["node_id"] for e in mod_evs_sorted}
+        mod_task_ids = set(mod.get("driven_by_tasks") or [])
         matched_cases: list[dict[str, Any]] = []
         matched_tags: list[str] = []
         for c in u_cases:
-            if _case_belongs_to_module(c, mid, mod_ev_ids):
+            if _case_belongs_to_module(c, mid, mod_ev_ids, mod_task_ids):
                 assigned_case_ids.add(c["case_id"])
                 matched_cases.append({
                     "case_id": c["case_id"],
@@ -410,6 +426,9 @@ def _build_causal_memory_design(
                     )
             if not target_memories:
                 target_memories.append("周期性规律：连续工作日固定时段稳定使用，支持省略具体时刻时自动补全时间窗")
+
+        if not target_memories and mod.get("expected_memories"):
+            target_memories = list(mod["expected_memories"])
 
         first_ts = str(mod_evs_sorted[0].get("timestamp") or "")
         last_ts = str(mod_evs_sorted[-1].get("timestamp") or "")
@@ -531,7 +550,7 @@ def _build_memory_evolution(
     }
 
     timeline: list[dict[str, Any]] = []
-    for s in snaps:
+    for snap_i, s in enumerate(snaps):
         lbl = s["checkpoint_label"]
         cur_snap_idx = node_order.get(s.get("node_id"), len(events) - 1)
         ms = s.get("gold_memory_state") or {}
@@ -690,7 +709,7 @@ def _build_memory_evolution(
         ]
         timeline.append({
             "checkpoint_label": lbl,
-            "checkpoint_cn": CKPT_CN_MAP.get(lbl, lbl),
+            "checkpoint_cn": _format_checkpoint_cn(lbl, snap_i),
             "node_id": s.get("node_id"),
             "timestamp": str(s.get("timestamp") or "")[:16],
             "filtered_noise": filtered_noise,
@@ -1426,8 +1445,8 @@ class RunService:
                 "simulators": [{"label": k, "count": v} for k, v in sorted(sim_dist.items(), key=lambda kv: -kv[1])],
             },
             "checkpoints": [
-                {"label": s["checkpoint_label"], "cn": CKPT_CN_MAP.get(s["checkpoint_label"], s["checkpoint_label"]), "timestamp": s["timestamp"][5:16]}
-                for s in (sample.get("multi_point_snapshots") or [])
+                {"label": s["checkpoint_label"], "cn": _format_checkpoint_cn(s["checkpoint_label"], idx), "timestamp": s["timestamp"][5:16]}
+                for idx, s in enumerate(sample.get("multi_point_snapshots") or [])
             ],
             "speaking_style": prof.get("speaking_style") or "",
             "communication_personality": prof.get("communication_personality"),
