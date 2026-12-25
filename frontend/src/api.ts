@@ -333,7 +333,7 @@ export function setAdminToken(token: string | null): void {
   }
 }
 
-async function req<T>(url: string, init?: RequestInit): Promise<T> {
+export async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const adminToken = getAdminToken();
   const res = await fetch(url, {
     headers: {

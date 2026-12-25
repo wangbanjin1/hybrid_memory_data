@@ -216,7 +216,9 @@ def _render_stage_b_case(
     hidden_slots: dict[str, Any] = {}
     forbidden_tokens: list[str] = ["MOS", "KQI", "46000", "rtt_ms", "loss_ratio", "bitrate_kbps"]
 
-    if tid == "I3_NEG_OOD_REFUSAL":
+    if case.get("rewrite_only"):
+        explicit_slots = {"original": case["user_turn1"], "tone": tone}
+    elif tid == "I3_NEG_OOD_REFUSAL":
         explicit_slots["request_content"] = "询问本月手机话费账单或家宽到期时间等非网络保障域外问题（不要提移动网络体验保障）"
     elif scenario == "依据不足与澄清":
         p = objs[0]
@@ -280,7 +282,11 @@ def _render_stage_b_case(
     for attempt in range(3):
         resp = client.call_json_sync(
             model=model,
-            system=STAGE_B_PROBE_SYSTEM,
+            system=(
+                '仅改写用户原话，保持原意和请求范围，返回 JSON 对象 {"user_turn1":"改写结果"}。'
+                if case.get("rewrite_only")
+                else STAGE_B_PROBE_SYSTEM
+            ),
             user=json.dumps(payload, ensure_ascii=False),
             max_tokens=480,
             temperature=(0.3 if modality == "semi_structured_3gpp_opt1" else temperature) + attempt * 0.08,
@@ -297,7 +303,7 @@ def _render_stage_b_case(
             errs = validate_3gpp_opt1_payload(cand)
         else:
             errs = check_clean_text(cand)
-            if tid != "I3_NEG_OOD_REFUSAL":
+            if tid != "I3_NEG_OOD_REFUSAL" and not case.get("rewrite_only"):
                 errs.extend(check_relative_date_consistency(cand, day_word))
             for tok in forbidden_tokens:
                 if tok and tok in cand:

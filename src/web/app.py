@@ -18,7 +18,7 @@ from src.pipeline.logging_setup import configure_logging
 from src.web.db import AppDatabase
 from src.web.errors import register_exception_handlers
 from src.web.github_store import GitHubIssueStore
-from src.web.routers import auth, github, jobs, paradigms, qa, runs
+from src.web.routers import auth, github, jobs, paradigms, qa, rolling, runs
 from src.web.services.admin_auth import AdminAuthService
 from src.web.services.edit_service import EditService
 from src.web.services.git_sync_service import GitSyncService
@@ -92,6 +92,7 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(github.router)
     app.include_router(paradigms.router)
+    app.include_router(rolling.router)
     app.include_router(runs.router)
     app.include_router(qa.router)
     app.include_router(jobs.router)
