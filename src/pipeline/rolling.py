@@ -214,12 +214,12 @@ def generate(
     count: int = 10,
     seed: int = 42,
     mode: str = "dry_run",
-    max_cases: int = 4,
+    max_cases: int | None = None,
 ) -> dict[str, Any]:
     if not 1 <= count <= 500 or mode not in ("dry_run", "use_llm"):
         raise ValueError("批次大小应为 1–500，模式应为 dry_run 或 use_llm")
-    if not 1 <= max_cases <= 6:
-        raise ValueError("每样本最多题数应为 1–6")
+    if max_cases is not None and not 1 <= max_cases <= 10:
+        raise ValueError("每样本最多题数应为 1–10")
     paths = valid_paths()
     if paths != set(rt.paths):
         raise ValueError("因子树已更新，请重启服务以重新载入调度器")

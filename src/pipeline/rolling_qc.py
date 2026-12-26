@@ -25,7 +25,11 @@ from datetime import datetime
 from typing import Any
 
 from src.pipeline.llm_client import DashScopeClient, cosine_similarity
-from src.pipeline.llm_generator import _validate_probe_output, check_clean_text
+from src.pipeline.llm_generator import (
+    _validate_probe_output,
+    check_clean_text,
+    check_relative_date_consistency,
+)
 from src.pipeline.material_pool import validate_3gpp_opt1_payload
 from src.pipeline.rolling_task_planner import are_tasks_compatible
 
@@ -376,9 +380,11 @@ def run_gate2_semantic_audit(
                     tag=f"rolling_qc_repair:{case['case_id']}",
                 )
                 cand = str(rep.get("user_turn1") or "").strip() if isinstance(rep, dict) else ""
+                day_word_g2 = ((case.get("probe_spec") or {}).get("explicit_slots") or {}).get("day_word")
                 if (
                     cand
                     and not check_clean_text(cand)
+                    and not check_relative_date_consistency(cand, day_word_g2)
                     and not find_leaked_tokens(cand, gt.get("forbidden_tokens") or [])
                 ):
                     case["user_turn1"] = cand
@@ -541,7 +547,9 @@ def run_gate3_embedding_dedup(
         return m_cos, n_cnt, dups
 
     max_cos, near_dup_count, near_dups = _embed_and_scan()
-    if near_dup_count > 0 and gen_model:
+    for div_round in range(2):
+        if not (near_dup_count > 0 and gen_model):
+            break
         repaired_indices: set[int] = set()
         for pair in near_dups[:10]:
             ia, ib = pair["idx_a"], pair["idx_b"]
@@ -553,29 +561,33 @@ def run_gate3_embedding_dedup(
             if case_b.get("input_modality") == "semi_structured_3gpp_opt1":
                 continue
             gt_b = case_b.get("expected_gt") or {}
+            day_word = ((case_b.get("probe_spec") or {}).get("explicit_slots") or {}).get("day_word")
             div_payload = {
                 "original": case_b.get("user_turn1", ""),
                 "task_title": case_b.get("task_title", ""),
                 "avoid_similar_phrasing": case_a.get("user_turn1", ""),
                 "expression_guidance": (case_b.get("probe_spec") or {}).get("expression_guidance"),
+                "required_day_word": day_word,
                 "forbidden_tokens": gt_b.get("forbidden_tokens") or [],
             }
             rep = client.call_json_sync(
                 model=gen_model,
                 system=(
-                    "请换用不同的口语句式重写 original，保持 task_title 对应的核心诉求不变，"
-                    "避免与 avoid_similar_phrasing 雷同，严禁出现 forbidden_tokens 中的词。"
+                    "请大幅换用不同的日常口语句式、语气与具体背景细节重写 original，保持 task_title 对应的核心诉求与 required_day_word（如今天/明天）不变，"
+                    "明显拉开与 avoid_similar_phrasing 的用词和句式差异，严禁出现 forbidden_tokens 中的词或跨天日期词冲突。"
                     '严格返回 JSON 对象：{"user_turn1": "改写后的口语请求"}。'
                 ),
                 user=json.dumps(div_payload, ensure_ascii=False),
                 max_tokens=260,
-                temperature=0.75,
-                tag=f"rolling_qc_diversify:{case_b['case_id']}",
+                temperature=min(0.95, 0.8 + 0.1 * div_round),
+                tag=f"rolling_qc_diversify_v3:{case_b['case_id']}:r{div_round}",
+                bypass_cache=(div_round > 0),
             )
             cand = str(rep.get("user_turn1") or "").strip() if isinstance(rep, dict) else ""
             if (
                 cand
                 and not check_clean_text(cand)
+                and not check_relative_date_consistency(cand, day_word)
                 and not find_leaked_tokens(cand, gt_b.get("forbidden_tokens") or [])
             ):
                 case_b["user_turn1"] = cand

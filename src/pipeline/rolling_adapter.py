@@ -1,5 +1,6 @@
 """Translate scheduled factors into native storyline inputs and searchable labels."""
 
+import json
 import random
 from copy import deepcopy
 from datetime import datetime
@@ -25,6 +26,7 @@ from src.pipeline.rolling_track_router import (
     _parse_storyline_signals,
     compute_storyline_richness,
     factor_paths,
+    resolve_max_cases_for_track,
 )
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.pipeline.seed_enricher import enrich_personas
@@ -39,17 +41,61 @@ from src.pipeline.task_allocator import (
     compute_complexity_tier,
 )
 
-_PLACEHOLDER_WORDING: dict[str, str] = dict(
-    zip(
-        rt.PLACEHOLDER_DOMAINS,
-        (
-            "帮我把手机上的计算任务交给云端处理",
-            "帮我调整网络，让手机更省电",
-            "请优化一下网内的流量调度",
-        ),
-        strict=True,
-    )
-)
+@cache
+def _ood_and_cross_scene_materials() -> dict[str, Any]:
+    path = resolve_repo_path("configs/ood_and_cross_scene_materials.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _apply_ood_and_cross_scene_materials(
+    cases: list[dict[str, Any]],
+    f: dict[str, Any],
+    paths: list[str],
+    rng: random.Random,
+) -> None:
+    """Bind rich externalized cross-scene / OOD materials to BOTH history and no-history samples."""
+    mats = _ood_and_cross_scene_materials()
+    is_ph = bool(f.get("是否跨场景占位"))
+    if is_ph and cases:
+        dom = str(f.get("业务与应用") or "")
+        cs_map = mats["cross_scene"]
+        domain_key = dom if dom in cs_map else "跨大场景多业务"
+        item = rng.choice(cs_map[domain_key])
+        target = next((c for c in cases if c.get("subtype_id") == "I3_NEG_OOD_REFUSAL"), cases[0])
+        target["probe_spec"]["explicit_slots"].update(
+            ood_domain=domain_key,
+            ood_hint=item["hint"],
+            cross_scene_sub_intent=item["sub_intent"],
+            material_id=item["id"],
+        )
+        target["probe_spec"]["expression_guidance"] = (
+            f"自然日常口语表达「{domain_key}」场景诉求（具体内容：{item['hint']}），"
+            "清晰体现该跨场景业务特征，不使用历史网络保障偏好。"
+        )
+        target["subtype_cn"] = f"跨场景意图识别：{domain_key}"
+        return
+
+    is_adj = "意图表达 / 诉求主干 / 边界与语用特征 / 相邻业务越界 / 是" in paths
+    is_gen = "意图表达 / 诉求主干 / 边界与语用特征 / 通用域外请求 / 是" in paths
+    for c in cases:
+        if c.get("subtype_id") != "I3_NEG_OOD_REFUSAL":
+            continue
+        if is_adj and not is_gen:
+            pool = mats["ood_adjacent"]
+        elif is_gen and not is_adj:
+            pool = mats["ood_general"]
+        else:
+            pool = mats["ood_general"] + mats["ood_adjacent"]
+        item = rng.choice(pool)
+        c["probe_spec"]["explicit_slots"].update(
+            ood_domain=item["domain"],
+            ood_hint=item["hint"],
+            material_id=item["id"],
+        )
+        c["probe_spec"]["expression_guidance"] = (
+            f"自然日常口语提出域外请求（{item['domain']}：{item['hint']}），"
+            "检验1-2轮礼貌说明能力边界并收口"
+        )
 
 
 @lru_cache(maxsize=8)
@@ -75,7 +121,18 @@ def _task_ids(sample, uid, history, sig, counts):
         return ["I3_NEG_OOD_REFUSAL"]
     direct = "I1_POS_SINGLE_EXACT"
     if not history:
-        return [t for t in hits if t.startswith("I") and t in _subtypes()] + [direct]
+        intent_hits = [t for t in hits if t.startswith("I") and t in _subtypes()]
+        intent_fallbacks = sorted(
+            [
+                "I1_POS_SINGLE_EXACT",
+                "I2_POS_CLARIFY_MISSING",
+                "I2_NEG_HYPOTHETICAL_CONSULT",
+                "I1_NEG_PROTECT_UNTOUCHED",
+                "I3_NEG_OOD_REFUSAL",
+            ],
+            key=lambda t: counts.get(t, 0),
+        )
+        return [*intent_hits, direct, *intent_fallbacks]
     candidates = []
     if sig["has_proc"]:
         candidates.append("F3_POS_" + select_procedural_experience(uid)["exp_id"])
@@ -94,7 +151,16 @@ def _task_ids(sample, uid, history, sig, counts):
         candidates.append("M1_NEG_CONSULT_REJECT")
     if sig["is_ttl_change"] or sig["has_stalling"]:
         candidates.append("M2_POS_AFTER_TTL_OR_UPDATE")
-    fallback = ["M1_POS_FREQ_HABIT", "F2_POS_ALIAS_SCOPED"]
+    fallback = [
+        "M1_POS_FREQ_HABIT",
+        "F2_POS_ALIAS_SCOPED",
+        "M1_NEG_CONSULT_REJECT",
+        "F1_POS_QUALITY_FILTER",
+        "I2_POS_CLARIFY_MISSING",
+        "I2_NEG_HYPOTHETICAL_CONSULT",
+        "I1_NEG_PROTECT_UNTOUCHED",
+        "I3_NEG_OOD_REFUSAL",
+    ]
     candidates.extend(sorted(fallback, key=lambda t: counts.get(t, 0)))
     first = next(t for t in candidates if _subtypes()[t]["requires_memory"])
     return [first, *candidates, direct]
@@ -250,7 +316,7 @@ def adapt_route(
     uid: str,
     fingerprint: str,
     *,
-    max_cases: int = 4,
+    max_cases: int | None = None,
     task_counts: dict[str, int] | None = None,
     seed_usage_counts: dict[str, int] | None = None,
     degrade_to_intent: bool = False,
@@ -310,7 +376,9 @@ def adapt_route(
         }
         card["required_modules"] = [mod for mod, needed in requirements.items() if needed]
     profile.update(noise_band=card["noise_band"], sample_factor_card=card)
-    tasks = _tasks(sample, profile, history, sig, task_counts or {}, max_cases, rng, registry)
+    effective_track = info["track"] if history else "pure_intent"
+    case_limit = resolve_max_cases_for_track(effective_track, max_cases)
+    tasks = _tasks(sample, profile, history, sig, task_counts or {}, case_limit, rng, registry)
     if history:
         # Provide internal venue map for storyline_engine, then restore strict isolated profile map
         work_profile = deepcopy(profile)
@@ -320,12 +388,8 @@ def adapt_route(
         profile["sample_factor_card"] = row["sample_factor_card"]
         row["profile"] = profile
     else:
-        placeholder = None
-        if f.get("是否跨场景占位"):
-            placeholder = _PLACEHOLDER_WORDING.get(
-                f.get("业务与应用"), "请帮我协调跨场景的多项网络业务"
-            )
-        row = _intent_only(profile, tasks, rules, rng, placeholder, internal_loc_map)
+        row = _intent_only(profile, tasks, rules, rng, None, internal_loc_map)
+    _apply_ood_and_cross_scene_materials(row["stage_b_eval_cases"], f, paths, rng)
     row.update(
         factor_paths=paths,
         is_placeholder=bool(f.get("是否跨场景占位")),

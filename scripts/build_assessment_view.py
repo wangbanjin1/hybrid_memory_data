@@ -13,6 +13,7 @@ MODEL = ROOT / "experiments/end_to_end_planning/端到端规划双层追踪报�
 GATE = ROOT / "测试门禁/门禁看板.html"
 FACTORS = ROOT / "因子组合实验/因子组合实验全景图.html"
 SAMPLING = VIEW / "子页面/组合调度与覆盖.html"
+EVIDENCE = ROOT / "因子树/因子取值五类论证/因子取值五类论证.html"
 
 
 def build(*, optional=False):
@@ -25,6 +26,8 @@ def build(*, optional=False):
     for key, path in (("gate", GATE), ("factors", FACTORS), ("sampling", SAMPLING)):
         panels[key] = (path.read_text(encoding="utf-8-sig") if path.exists()
                        else f"<p>尚未生成{path.name}，请先运行对应脚本。</p>")
+    if EVIDENCE.is_file():
+        panels["evidence"] = EVIDENCE.read_text(encoding="utf-8-sig")
     payload = json.dumps(panels, ensure_ascii=False).replace("<", r"\u003c")
     addon = (VIEW / "导航.html.tpl").read_text(encoding="utf8").replace("__PANELS__", payload)
     page = model.rstrip().removesuffix("</html>")

@@ -15,10 +15,65 @@ DEFAULT_TRACK_QUOTAS: dict[str, float] = {
 }
 
 TRACK_LABELS_CN: dict[str, str] = {
-    "pure_intent": "纯意图理解轨",
-    "memory_boundary": "轻上下文与记忆边界轨",
-    "long_storyline": "长故事线记忆轨",
+    "pure_intent": "无历史·意图理解样本",
+    "memory_boundary": "基础记忆样本",
+    "long_storyline": "记忆演进与综合记忆样本",
 }
+
+SAMPLE_TYPE_EVAL_MAPPING: dict[str, dict[str, Any]] = {
+    "pure_intent": {
+        "label": "无历史·意图理解样本",
+        "ratio": 0.20,
+        "history_requirement": "无历史事件（空白历史或纯非体验保障其他场景）",
+        "target_eval_dimensions": [
+            "要素抽取与复杂句法",
+            "语用边界与快慢路由",
+            "违规驳回、域外与多轮收敛",
+        ],
+        "case_budget": "2–3 题（跨场景占位 1 题）",
+        "default_max_cases": 3,
+    },
+    "memory_boundary": {
+        "label": "基础记忆样本",
+        "ratio": 0.20,
+        "history_requirement": "有简单历史（平稳习惯基线、偶发未达门槛、仅咨询未执行或纯噪声干扰，无复杂演进）",
+        "target_eval_dimensions": [
+            "记忆形成（提取）",
+            "基础语义记忆",
+            "记忆检索",
+            "要素抽取与复杂句法",
+            "语用边界与快慢路由",
+            "违规驳回、域外与多轮收敛",
+        ],
+        "case_budget": "3–4 题",
+        "default_max_cases": 4,
+    },
+    "long_storyline": {
+        "label": "记忆演进与综合记忆样本",
+        "ratio": 0.60,
+        "history_requirement": "有稳定习惯基线 ＋ 至少 1 个动态演进模块（偏好变更/限期回退、支线、同日多场、卡顿触发、程序经验、干扰）",
+        "target_eval_dimensions": [
+            "记忆演进（更新）",
+            "情景记忆",
+            "语义记忆",
+            "程序记忆",
+            "记忆检索",
+            "要素抽取与复杂句法",
+            "语用边界与快慢路由",
+            "违规驳回、域外与多轮收敛",
+        ],
+        "case_budget": "6–8 题",
+        "default_max_cases": 8,
+    },
+}
+
+
+def resolve_max_cases_for_track(track: str, explicit_max_cases: int | None = None) -> int:
+    """Resolve per-sample case budget from explicit override or sample-type evaluation mapping."""
+    if explicit_max_cases is not None:
+        return int(explicit_max_cases)
+    spec = SAMPLE_TYPE_EVAL_MAPPING.get(track) or SAMPLE_TYPE_EVAL_MAPPING["memory_boundary"]
+    return int(spec["default_max_cases"])
 
 # Precompute bitmask of non-storyline (场景任务 / 交互过程 / 意图表达) leaves for honest accounting
 NON_STORYLINE_LEAF_MASK: int = 0
@@ -283,23 +338,53 @@ def extract_case_tags(
     else:
         mem_demand = "多条记忆(≥3条)"
 
+    explicit = (case.get("probe_spec") or {}).get("explicit_slots") or {}
+    ood_dom = str(explicit.get("ood_domain") or "")
+    cross_domains = (
+        "算网助端(toC)",
+        "端网意图节能",
+        "网内意图",
+        "跨大场景多业务",
+        "多大场景联合协同",
+        "体验保障与算网助端",
+        "体验保障与端网节能",
+        "体验保障与网内意图",
+    )
+    is_ood_case = "OOD" in tid or "CHITCHAT" in tid
     scene = str(slots.get("sub_service") or "")
-    if not scene:
+    if ood_dom in cross_domains:
+        scene = ood_dom
+    elif is_ood_case:
+        for d in ("算网助端(toC)", "端网意图节能", "网内意图"):
+            if any(d in p for p in sample_paths):
+                scene = d
+                break
+        if not scene:
+            scene = "域外"
+    elif not scene:
         for p in sample_paths:
             if "意图生成体验保障 / 业务类型 / " in p:
                 scene = p.rsplit(" / ", 1)[-1]
                 break
         if not scene:
-            for d in ("算网助端(toC)", "意图节能(toB)", "网内流量优化(toN)"):
+            for d in ("算网助端(toC)", "端网意图节能", "网内意图"):
                 if any(d in p for p in sample_paths):
                     scene = d
                     break
+        if not scene and any(
+            k in p for p in sample_paths for k in ("通用域外请求 / 是", "相邻业务越界 / 是")
+        ):
+            scene = "域外"
+
+    raw_app = str(slots.get("app_id") or "")
+    if not raw_app:
+        raw_app = "不适用" if (scene in cross_domains or scene == "域外") else "未指定应用"
 
     return {
         "record_type": "eval_case",
         "intent_count": intent_count,
         "business_scene": scene or "未指定场景",
-        "app_id": str(slots.get("app_id") or "未指定应用"),
+        "app_id": raw_app,
         "carrier": "eval_query",
         "input_modality": str(case.get("input_modality") or "natural_language"),
         "memory_demand": mem_demand,

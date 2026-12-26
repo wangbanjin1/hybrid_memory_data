@@ -1515,9 +1515,9 @@ class RunService:
         metrics_sum = prof.get("metrics_summary") or {}
         track_code = str(sample.get("storyline_track") or ("long_storyline" if sa_events else "pure_intent"))
         track_cn = {
-            "pure_intent": "纯意图理解轨（20% 配额）",
-            "memory_boundary": "轻上下文与记忆边界轨（20% 配额）",
-            "long_storyline": "长故事线记忆轨（60% 配额）",
+            "pure_intent": "无历史·意图理解样本（20% 配比）",
+            "memory_boundary": "基础记忆样本（20% 配比）",
+            "long_storyline": "记忆演进与综合记忆样本（60% 配比）",
         }.get(track_code, track_code)
         route_action = str(sample.get("route_action") or ("long_storyline" if sa_events else "native_intent"))
         richness = sample.get("storyline_richness")
@@ -1548,13 +1548,16 @@ class RunService:
                 rich_txt = f"（故事线信号丰富度={richness}）" if richness is not None else ""
                 route_reason = (
                     f"因子组合命中「无需记忆」且缺乏有效记忆演进信号{rich_txt}，"
-                    "轨道路由自动降级为纯意图理解轨，避免生成无意义的凑数历史，直接考察当前意图请求。"
+                    "归入无历史·意图理解样本，避免生成无效历史，直接考察意图理解与交互闭环。"
                 )
             else:
-                route_reason = "因子组合命中「空白历史 / 无需记忆」，归入纯意图理解轨，直接考察当前意图理解与交互闭环。"
+                route_reason = "因子组合命中「空白历史 / 非体验保障场景」，归入无历史·意图理解样本，直接考察当前意图理解与交互闭环。"
         else:
             route_reason = f"归入{track_cn}，已按因子组合展开 {len(sa_events)} 条历史事件流。"
 
+        from src.pipeline.rolling_track_router import SAMPLE_TYPE_EVAL_MAPPING
+
+        eval_spec = SAMPLE_TYPE_EVAL_MAPPING.get(track_code) or SAMPLE_TYPE_EVAL_MAPPING["memory_boundary"]
         user_config_summary = {
             "activity_tier_cn": tier_cn,
             "noise_band_cn": noise_cn,
@@ -1563,6 +1566,8 @@ class RunService:
                 "track_cn": track_cn,
                 "route_action": route_action,
                 "richness": richness,
+                "eval_dimensions": eval_spec["target_eval_dimensions"],
+                "case_budget": eval_spec["case_budget"],
                 "reason": route_reason,
                 "evidence_paths": evidence_paths,
             },

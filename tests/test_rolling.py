@@ -207,7 +207,7 @@ def test_history_anchored_multi_task_combos():
             assert not row["active_storyline_modules"] and not row["memory_blueprint"]
             assert all(not c["requires_memory"] and not c["gold_evidence_node_ids"] for c in cases)
         else:
-            assert events and any(c["requires_memory"] for c in cases)
+            assert events and (row["is_placeholder"] or any(c["requires_memory"] for c in cases))
             anchors = {s["checkpoint_label"]: s["timestamp"] for s in row["multi_point_snapshots"]}
             for c in cases:
                 ts = anchors[c["checkpoint_anchor"]]

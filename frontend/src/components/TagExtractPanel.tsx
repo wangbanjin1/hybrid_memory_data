@@ -28,7 +28,7 @@ const FACET_META: { key: string; label: string; scope?: 'all' | 'events' | 'case
   { key: 'app_id', label: '目标应用' },
   { key: 'carrier', label: '数据载体' },
   { key: 'memory_demand', label: '记忆需求' },
-  { key: 'storyline_track', label: '故事线轨道' },
+  { key: 'storyline_track', label: '样本类型' },
   { key: 'event_role', label: '历史事件角色', scope: 'events' },
   { key: 'should_write_memory', label: '是否写入记忆', scope: 'events' },
 ];

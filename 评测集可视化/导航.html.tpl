@@ -13,6 +13,8 @@ body[data-panel] main, .report-frame[hidden]{display:none}
  const button=(id,text)=>Object.assign(document.createElement('button'),{id,textContent:text});
  const gate=button('gateReport','测试门禁'), factor=button('factorReport','因子组合实验');
  const sampling=button('samplingReport','组合调度与覆盖');
+ const evidence=button('evidenceReport','因子取值论证');
+ if(pages.evidence)tools.append(evidence);
  tools.append(sampling,gate);
  const frames={};
  const header=document.querySelector('header');
@@ -22,6 +24,7 @@ body[data-panel] main, .report-frame[hidden]{display:none}
    Object.values(frames).forEach(frame=>frame.hidden=true);
    gate.removeAttribute('aria-current');
    sampling.removeAttribute('aria-current');
+   evidence.removeAttribute('aria-current');
  }
  function open(key,label){
    close();
@@ -36,7 +39,7 @@ body[data-panel] main, .report-frame[hidden]{display:none}
    }
    frames[key].hidden=false;
    tools.querySelectorAll('button').forEach(b=>b.removeAttribute('aria-current'));
-   (key==='gate'?gate:key==='sampling'?sampling:document.querySelector('#combo')).setAttribute('aria-current','page');
+   ({gate,sampling,evidence,factors:document.querySelector('#combo')}[key]).setAttribute('aria-current','page');
    window.scrollTo(0,0);
  }
  function sync(){
@@ -45,6 +48,7 @@ body[data-panel] main, .report-frame[hidden]{display:none}
  new MutationObserver(sync).observe(sub,{childList:true});
  sync();
  gate.onclick=()=>open('gate',gate.textContent);
+ evidence.onclick=()=>open('evidence',evidence.textContent);
  sampling.onclick=()=>open('sampling',sampling.textContent);
  factor.onclick=()=>open('factors',factor.textContent);
  tools.addEventListener('click',e=>{

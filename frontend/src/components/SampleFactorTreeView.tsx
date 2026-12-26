@@ -32,6 +32,8 @@ interface SampleFactorTreeViewProps {
     track_cn?: string;
     reason?: string;
     evidence_paths?: string[];
+    eval_dimensions?: string[];
+    case_budget?: string;
   };
   profileDerivation?: ProfileDerivation;
   onBack: () => void;
@@ -170,7 +172,7 @@ export function SampleFactorTreeView({
             </div>
             <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
               共命中 <strong>{factorPaths.length}</strong> 条因子路径
-              {routing?.track_cn ? ` · 路由轨道：${routing.track_cn}` : ''}
+              {routing?.track_cn ? ` · 样本类型：${routing.track_cn}` : ''}
             </div>
           </div>
         </div>
@@ -194,9 +196,18 @@ export function SampleFactorTreeView({
       </div>
 
       {routing?.reason && (
-        <div className="surface-sub p-2.5 text-xs">
-          <strong>轨道与历史判定说明：</strong>
-          <span>{routing.reason}</span>
+        <div className="surface-sub p-2.5 text-xs space-y-1">
+          <div>
+            <strong>样本类型与历史判定说明：</strong>
+            <span>{routing.reason}</span>
+          </div>
+          {Array.isArray(routing.eval_dimensions) && routing.eval_dimensions.length > 0 && (
+            <div className="text-[11px] text-slate-600">
+              <strong>对应评测点：</strong>
+              <span>{routing.eval_dimensions.join(' · ')}</span>
+              {routing.case_budget ? `（建议题量：${routing.case_budget}）` : ''}
+            </div>
+          )}
         </div>
       )}
 

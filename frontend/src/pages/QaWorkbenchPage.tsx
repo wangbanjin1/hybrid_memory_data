@@ -11,6 +11,7 @@ import {
   GitCommitHorizontal,
   HelpCircle,
   Layers,
+  Loader2,
   Search,
   Send,
   Upload,
@@ -80,6 +81,7 @@ export function QaWorkbenchPage({
   onDataMutated,
 }: Props) {
   const [viewMode, setViewMode] = useState<'triage' | 'user'>('triage');
+  const [triageLoading, setTriageLoading] = useState(false);
   const [overview, setOverview] = useState<Record<string, any> | null>(null);
 
   // Triage queue state
@@ -178,6 +180,8 @@ export function QaWorkbenchPage({
 
   const loadTriage = useCallback(async () => {
     if (!runId) return;
+    setTriageLoading(true);
+    try {
     const res = await api.getTriage(runId, {
       severity,
       review_filter: reviewFilter,
@@ -226,6 +230,9 @@ export function QaWorkbenchPage({
       if (prev >= 0 && prev < res.items.length) return prev;
       return 0;
     });
+    } finally {
+      setTriageLoading(false);
+    }
   }, [runId, severity, reviewFilter, modality, multiOnly, personaFilter, reviewerId, debouncedQ, page, initialCaseId]);
 
   const loadUser = useCallback(async () => {
@@ -523,15 +530,20 @@ export function QaWorkbenchPage({
                   <option value="user">用户粒度审阅（只读展示）</option>
                 </select>
                 <span
-                  className="inline-flex items-center text-[11px] px-1 py-0.5 rounded"
-                  style={{ color: 'var(--muted)' }}
+                  className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border"
+                  style={{ color: 'var(--muted)', background: 'var(--sub)', borderColor: 'var(--border)' }}
                   title={
                     viewMode === 'triage'
-                      ? '红→黄→绿排序；点右侧标签快速筛选；快捷键 J/K 切题、1 通过、2 问题'
+                      ? '红→黄→绿排序；快捷键 J/K 切题、1 通过、2 问题'
                       : '先选左侧用户，按 1~5 大纲只读核对记忆链路；点卡片按钮可跳回列表审阅编辑'
                   }
                 >
-                  <HelpCircle size={12} />
+                  <HelpCircle size={12} className="shrink-0" />
+                  <span>
+                    {viewMode === 'triage'
+                      ? '按题审阅与批注（支持编辑与标记通过/问题，快捷键 J/K 切题）'
+                      : '按用户查看画像、因子选区、因果链与历史全链路（只读，点卡片可回列表编辑）'}
+                  </span>
                 </span>
 
                 {viewMode === 'triage' && (
@@ -644,9 +656,24 @@ export function QaWorkbenchPage({
       })()}
 
       {viewMode === 'triage' ? (
-        triageRes.items.length === 0 ? (
+        triageLoading && triageRes.items.length === 0 ? (
+          <div className="surface-card p-10 flex flex-col items-center justify-center gap-2.5 text-sm" style={{ color: 'var(--muted)' }}>
+            <Loader2 size={26} className="animate-spin" style={{ color: 'var(--accent)' }} />
+            <span>正在加载问题会话列表，请稍候…</span>
+          </div>
+        ) : triageRes.items.length === 0 ? (
           <div className="surface-card p-6 text-sm" style={{ color: 'var(--muted)' }}>当前筛选条件下无匹配样本。</div>
         ) : (
+          <div className="relative">
+            {triageLoading && (
+              <div
+                className="mb-2.5 px-3 py-1.5 rounded border inline-flex items-center gap-2 text-xs font-medium"
+                style={{ background: 'var(--sub)', borderColor: 'var(--border)', color: 'var(--accent)' }}
+              >
+                <Loader2 size={14} className="animate-spin" />
+                <span>正在刷新会话列表…</span>
+              </div>
+            )}
           <div className="grid grid-cols-1 lg:grid-cols-[308px_minmax(0,1fr)] gap-3.5 items-start">
             {/* 左栏：顶部当前题审核操作台 + 下方题单队列，一眼对齐右侧主卡片顶部 */}
             <aside className="surface-card overflow-hidden lg:sticky lg:top-[58px] flex flex-col lg:max-h-[calc(100vh-88px)]">
@@ -839,6 +866,7 @@ export function QaWorkbenchPage({
                 />
               )}
             </div>
+          </div>
           </div>
         )
       ) : (
@@ -1091,7 +1119,7 @@ export function QaWorkbenchPage({
                           <div className="space-y-1.5">
                             <div>
                               <strong>无历史原因：</strong>
-                              <span>{routing.reason || '本次因子组合归入纯意图理解轨，跳过历史事件直接考察当前请求。'}</span>
+                              <span>{routing.reason || '本次因子组合归入无历史·意图理解样本，直接考察当前意图理解与交互闭环。'}</span>
                             </div>
                             {(routing.evidence_paths || []).length > 0 && (
                               <div className="flex flex-wrap items-center gap-1">
