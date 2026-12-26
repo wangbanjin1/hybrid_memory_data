@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 import uuid
 from collections.abc import AsyncIterator
@@ -59,6 +60,12 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
 
         synced = run_svc.sync_all_runs()
         logger.info("EvalBench Studio ready (db=%s, synced_runs=%d)", cfg.db_path, len(synced))
+        threading.Thread(
+            target=rolling.warmup_rolling_cache,
+            args=(cfg.runs_dir / "rolling", cfg.runs_dir),
+            daemon=True,
+            name="rolling-cache-warmup",
+        ).start()
         yield
 
     app = FastAPI(title="EvalBench Studio", version="1.0.0", lifespan=lifespan)

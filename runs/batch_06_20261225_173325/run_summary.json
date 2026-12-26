@@ -1,0 +1,48 @@
+{
+  "run_id": "batch_06_20261225_173325",
+  "created_at_utc": "2026-12-25T17:33:25.893471+00:00",
+  "dry_run": false,
+  "all_passed": true,
+  "total_users": 20,
+  "total_sessions": 40,
+  "split_user_counts": {
+    "Eval": 20
+  },
+  "avg_ticket_ratio": 0.6947,
+  "stage_a_semi_structured_ratio": 0.0,
+  "actual_ratios": {
+    "requires_memory_ratio": 0.525,
+    "positive_ratio": 0.75,
+    "composite_ratio": 0.0,
+    "semi_structured_3gpp_opt1_ratio": 0.075,
+    "natural_language_ratio": 0.925
+  },
+  "dimension_gap_count": 10,
+  "covered_modes_count": 5,
+  "deterministic_errors": 0,
+  "reload_isolation_errors": 0,
+  "llm_audit_avg_score": null,
+  "llm_usage": {
+    "calls_by_model": {
+      "deepseek-v4.1-flash": 47,
+      "text-embedding-v4": 40,
+      "qwen3.8-flash": 41
+    },
+    "prompt_tokens": 111854,
+    "completion_tokens": 7613,
+    "cache_hits": 234,
+    "retries": 0,
+    "errors": 0,
+    "estimated_cost_rmb": 0.116568
+  },
+  "gen_telemetry": {
+    "dialogues_generated": 40,
+    "dialogues_failed": 0,
+    "probes_generated": 40,
+    "probes_failed": 0,
+    "feedback_retries": 4,
+    "dedup_collisions": 39,
+    "dedup_resamples": 39
+  },
+  "rolling_batch_id": "66764543c7434007a9e564bc86955c78"
+}

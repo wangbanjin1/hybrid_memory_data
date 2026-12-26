@@ -36,112 +36,133 @@ _SCENE_CN_MAP: dict[str, str] = {
 }
 
 
-def _translate_capability_row(
-    case: dict[str, Any],
-    factor_paths: list[str],
-    tid: str,
-    title: str,
-) -> tuple[str, str]:
-    """Translate abstract factor paths & task metadata into an expert-readable capability pair."""
+def _find_leaf(paths: list[str], prefix: str) -> str:
+    for p in paths:
+        if p.startswith(prefix):
+            rest = p[len(prefix):].strip(" /")
+            if rest:
+                return rest.split(" / ")[-1]
+    return ""
+
+
+def _extract_storyline_tag(case: dict[str, Any], factor_paths: list[str]) -> str:
+    """Extract concise storyline condition directly from sample factor_paths."""
+    if any("历史范围 / 空白" in p for p in factor_paths):
+        return "空白历史"
+    parts: list[str] = ["已有历史"]
+    period = _find_leaf(factor_paths, "故事线 / 事件关系 / 周期粒度 / 固定周期 / ")
+    if period:
+        parts.append(period)
+    elif any("偏好生命周期 / 已形成后演进" in p for p in factor_paths):
+        parts.append("偏好演进")
+    elif any("偏好生命周期 / 临时" in p for p in factor_paths):
+        parts.append("临时调整")
+    elif any("偏好生命周期 / 未达门槛" in p for p in factor_paths):
+        parts.append("偶发未达门槛")
+    elif any("偏好生命周期 / 已形成" in p for p in factor_paths):
+        parts.append("稳定偏好")
+    if any("干扰" in p and "无干扰" not in p for p in factor_paths if p.startswith("故事线 / ")):
+        parts.append("含干扰噪声")
+    elif any("主线与支线关系 / 存在支线" in p for p in factor_paths):
+        parts.append("含支线")
+    return "·".join(parts[:2])
+
+
+def _extract_scene_tag(case: dict[str, Any], factor_paths: list[str]) -> str:
+    """Extract concise scene & task condition from case slots and factor_paths."""
     gt = case.get("expected_gt") or {}
     gold = case.get("gold_intent_template") or gt.get("expected_slots") or {}
     raw_scene = str(gold.get("sub_service") or "")
     if not raw_scene:
-        for p in factor_paths:
-            if "意图生成体验保障 / 业务类型 / " in p:
-                raw_scene = p.rsplit(" / ", 1)[-1]
-                break
+        raw_scene = _find_leaf(
+            factor_paths, "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / "
+        )
     if any(d in p for p in factor_paths for d in ("算网助端", "端网意图节能", "网内意图")):
         scene_lbl = "跨场景意图占位"
     else:
         scene_lbl = _SCENE_CN_MAP.get(raw_scene, raw_scene or "移动网络体验保障")
 
-    # 2. Memory / storyline condition tag (case-level first, fallback to user factor_paths)
+    biz_cnt = _find_leaf(factor_paths, "场景任务 / 业务约束 / 业务数量 / ")
+    anomaly = ""
+    _normal_leaves = {
+        "合法", "合规", "正常", "均合法", "白名单内且用途匹配",
+        "时间合法", "参数合法", "在允许范围内", "未超套餐上限",
+    }
+    for p in factor_paths:
+        if p.startswith("场景任务 / 业务约束 / 合规校验 / "):
+            leaf = p.rsplit(" / ", 1)[-1]
+            if leaf not in _normal_leaves and "合法" not in leaf and "合规" not in leaf:
+                anomaly = leaf
+                break
+    suffix = anomaly or biz_cnt
+    return f"{scene_lbl}·{suffix}" if suffix else scene_lbl
+
+
+def _extract_interaction_tag(case: dict[str, Any], factor_paths: list[str]) -> str:
+    """Extract concise interaction turn length & behavior from case and factor_paths."""
+    mode = str(case.get("expected_interaction_mode") or "")
+    follow_cnt = len(case.get("follow_up_turns") or [])
+    if follow_cnt >= 2 or mode.startswith("I3."):
+        turns = "三轮及以上"
+    elif follow_cnt == 1 or mode.startswith("I2."):
+        turns = "双轮"
+    else:
+        turns = _find_leaf(factor_paths, "交互过程 / 交互轮数 / 会话长度 / ") or "单轮"
+
+    behavior = ""
+    for p in factor_paths:
+        if p.startswith("交互过程 / 单轮交互行为 / "):
+            segs = p.split(" / ")
+            if len(segs) >= 3:
+                behavior = segs[2]
+                break
+    if not behavior:
+        behavior = "多轮澄清协商" if turns != "单轮" else "直通办理"
+    return f"{turns}·{behavior}"
+
+
+def _extract_expression_tag(case: dict[str, Any], factor_paths: list[str]) -> str:
+    """Extract concise intent expression modality & reference/memory form."""
+    mod = (
+        "半结构化"
+        if case.get("input_modality") == "semi_structured_3gpp_opt1"
+        else "自然语言"
+    )
+    gt = case.get("expected_gt") or {}
     req_cnt = int(gt.get("required_memory_count") or 0)
     cats = list(gt.get("required_recall_categories") or [])
-    requires_mem = bool(case.get("requires_memory", req_cnt > 0))
-    if "EXP_" in tid or tid.startswith("F3_"):
-        mem_lbl = "历史处理经验"
-    elif "IMPLICIT_MIGRATION" in tid:
-        mem_lbl = "偏好隐式迁移"
-    elif "AFTER_TTL" in tid or "UPDATE" in tid:
-        mem_lbl = "临时偏好过期＋长期偏好"
-    elif "DURING_TTL" in tid:
-        mem_lbl = "临时偏好生效中"
-    elif "WEAK_FREQ" in tid:
-        mem_lbl = "偶发弱频次（未达门槛）"
-    elif "CONSULT_REJECT" in tid:
-        mem_lbl = "未执行咨询与短单干扰"
-    elif "PERIODIC_RESTORE" in tid:
-        mem_lbl = "周期性规律记忆"
-    elif "ALIAS_SCOPED" in tid or "MULTI_SCENE_ISOLATION" in tid:
-        mem_lbl = "场所与别名长期偏好"
-    elif tid.startswith("F1_"):
-        mem_lbl = "历史情景记录"
-    elif tid.startswith("M1_POS"):
-        mem_lbl = "长期高频偏好"
-    elif not requires_mem:
-        mem_lbl = "零历史" if any("历史范围 / 空白" in p for p in factor_paths) else "无需记忆"
+    ref_type = _find_leaf(factor_paths, "意图表达 / 参照方式 / ")
+    if not case.get("requires_memory", req_cnt > 0):
+        mem_form = "无需记忆"
     elif req_cnt >= 2 and len(cats) >= 2:
-        mem_lbl = "多条跨类记忆（" + "+".join(c.replace("记忆", "") for c in cats) + "）"
+        mem_form = "跨类多记忆"
     elif req_cnt >= 2:
-        mem_lbl = "多条记忆"
-    elif any("偏好生命周期 / 已形成后演进" in p for p in factor_paths):
-        mem_lbl = "偏好演进更新"
-    elif "语义记忆" in cats or any("偏好生命周期 / 已形成" in p for p in factor_paths):
-        mem_lbl = "长期偏好"
+        mem_form = f"多条记忆({req_cnt}条)"
+    elif ref_type:
+        mem_form = f"{ref_type}指代"
+    elif any("上下文指代 / 是否引用外部或历史信息 / 是" in p for p in factor_paths):
+        mem_form = "引用历史"
     else:
-        mem_lbl = "无需记忆"
+        mem_form = "显式直述"
+    return f"{mod}·{mem_form}"
 
-    # 3. Interaction / constraint tag (strictly bound to this case's task/mode/modality)
-    mode = str(case.get("expected_interaction_mode") or "")
-    has_follow = bool(case.get("follow_up_turns"))
-    if "CONFLICT" in tid or "OVERRIDE" in tid:
-        cond_lbl = "信息冲突"
-    elif "SAME_DAY_AMBIGUOUS" in tid:
-        cond_lbl = "同日多场消歧"
-    elif "QUALITY_FILTER" in tid:
-        cond_lbl = "卡顿异常过滤"
-    elif "HOLIDAY_POSTPONE" in tid:
-        cond_lbl = "节假日顺延"
-    elif "PREWARM" in tid:
-        cond_lbl = "提前预热"
-    elif "HIGH_DENSITY" in tid or "DOWNGRADE" in tid:
-        cond_lbl = "高密场地降档"
-    elif "PERIODIC_RESTORE" in tid:
-        cond_lbl = "缺省时间补全"
-    elif "IMPLICIT_MIGRATION" in tid:
-        cond_lbl = "旧习惯停用切换"
-    elif "CONSULT_REJECT" in tid:
-        cond_lbl = "防误写入拦截"
-    elif "WEAK_FREQ" in tid:
-        cond_lbl = "防误提炼拦截"
-    elif "MISSING" in tid or mode in ("I2.1", "I2.2"):
-        cond_lbl = "参数缺失澄清"
-    elif "TIME_SHIFT" in tid:
-        cond_lbl = "相对时间平移"
-    elif "SUB_APP" in tid:
-        cond_lbl = "同应用子业务区分"
-    elif "CONCURRENT_PARALLEL" in tid or "INDEPENDENT_MULTI" in tid:
-        cond_lbl = "多意图拆分"
-    elif "PROTECT_UNTOUCHED" in tid:
-        cond_lbl = "否定保护（开A不动B）"
-    elif "TRADEOFF" in tid:
-        cond_lbl = "多指标权衡"
-    elif "OVER_CAP" in tid or mode == "I2.6":
-        cond_lbl = "超套餐上限协商"
-    elif "OOD" in tid or "CHITCHAT" in tid:
-        cond_lbl = "边界拒识收口"
-    elif "CONSULT" in tid or mode == "I1.5":
-        cond_lbl = "仅咨询不办理"
-    elif case.get("input_modality") == "semi_structured_3gpp_opt1":
-        cond_lbl = "半结构化表单"
-    elif has_follow or mode.startswith(("I2.", "I3.")):
-        cond_lbl = "多轮请求"
-    else:
-        cond_lbl = "单轮请求"
 
-    combo_readable = f"{scene_lbl} ＋ {mem_lbl} ＋ {cond_lbl}"
+def _translate_capability_row(
+    case: dict[str, Any],
+    factor_paths: list[str],
+    tid: str,
+    title: str,
+) -> tuple[str, list[dict[str, str]], str]:
+    """Build 4-dimension factor combination tags and decoupled evaluation capability description."""
+    combo_dims = [
+        {"dim": "故事线", "value": _extract_storyline_tag(case, factor_paths)},
+        {"dim": "场景任务", "value": _extract_scene_tag(case, factor_paths)},
+        {"dim": "交互过程", "value": _extract_interaction_tag(case, factor_paths)},
+        {"dim": "意图表达", "value": _extract_expression_tag(case, factor_paths)},
+    ]
+    combo_readable = " ＋ ".join(f"{d['dim']}：{d['value']}" for d in combo_dims)
+
+    gt = case.get("expected_gt") or {}
     rule = str(gt.get("check_rule") or "").strip().rstrip("。")
     clean_title = (
         title.replace("F3程序经验", "程序经验")
@@ -156,7 +177,7 @@ def _translate_capability_row(
         if (rule and len(rule) <= 42)
         else clean_title
     )
-    return combo_readable, capability_desc
+    return combo_readable, combo_dims, capability_desc
 
 
 def _extract_key_conditions(task_id: str, factor_paths: list[str]) -> tuple[list[str], bool]:
@@ -356,13 +377,16 @@ def compute_incremental_value_metrics(
                                 "user_turn1": str(c.get("user_turn1") or ""),
                             }
                         )
-                    combo_readable, cap_desc = _translate_capability_row(c, paths, tid, title)
+                    combo_readable, combo_dims, cap_desc = _translate_capability_row(
+                        c, paths, tid, title
+                    )
                     cap_key = f"{combo_readable}|{cap_desc}"
                     if cap_key not in seen_cap_combos:
                         seen_cap_combos.add(cap_key)
                         new_cap_matrix.append(
                             {
                                 "combo_readable": combo_readable,
+                                "combo_dims": combo_dims,
                                 "capability_desc": cap_desc,
                                 "task_title": title,
                                 "sample_id": sample_id,

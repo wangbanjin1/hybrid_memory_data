@@ -3,6 +3,7 @@ import { BookOpen, Database, LogOut, ShieldCheck, SunMoon, TrendingUp, UserCheck
 import { api, AuthUser, RunListItem, SessionCapabilities, setAdminToken } from './api';
 import { LoginGate } from './components/LoginGate';
 import { RollingValuePanel } from './components/RollingValuePanel';
+import { prefetchRollingWorkspace } from './utils/rollingPrefetch';
 import { CoverageAndDimensionsPage } from './pages/CoverageAndDimensionsPage';
 import { DatasetHubPage } from './pages/DatasetHubPage';
 import { ParadigmStudioPage } from './pages/ParadigmStudioPage';
@@ -106,6 +107,7 @@ export function App() {
   useEffect(() => {
     if (sessionLoaded && authUser) {
       void loadRuns();
+      prefetchRollingWorkspace();
     }
   }, [sessionLoaded, authUser, loadRuns]);
 
@@ -364,15 +366,29 @@ export function App() {
             />
           )}
           {tab === 'value' && (
-            <section className="space-y-3 text-sm">
-              <div className="surface-card p-4">
-                <h1 className="text-lg font-semibold">因子组合新增与评测能力拓展</h1>
-                <p className="text-xs text-[var(--muted)] mt-1">
-                  · <strong>因子组合新增</strong>：本批新增了多少此前未出现过的有效因子组合；
-                  · <strong>评测能力拓展</strong>：这些新增组合让我们多验证了哪些能力（支持按批次查看趋势并下钻至新增组合、关联评测任务与具体评测题）。
-                </p>
+            <section className="space-y-4 text-sm">
+              <div
+                className="surface-card px-5 py-4 flex flex-wrap items-center justify-between gap-3"
+                style={{ borderLeftWidth: '3px', borderLeftColor: 'var(--accent)' }}
+              >
+                <div>
+                  <h1 className="text-base font-bold m-0 tracking-tight">因子组合新增与评测能力拓展</h1>
+                  <p className="text-xs text-[var(--muted)] mt-1 mb-0">
+                    追踪多批次增量生成的新增组合、累计 65 项评测点覆盖进度与训练数据按标签提取
+                  </p>
+                </div>
               </div>
-              <RollingValuePanel refreshKey="standalone" />
+              <RollingValuePanel
+                refreshKey="standalone"
+                runId={activeRunId}
+                onJumpQaCase={(targetRunId, query) => {
+                  if (targetRunId) setActiveRunId(targetRunId);
+                  setQaJumpQuery(query);
+                  setPendingDeepLinkCase('');
+                  setUrlCaseId('');
+                  setTab('qa');
+                }}
+              />
             </section>
           )}
           {tab === 'paradigm' && <ParadigmStudioPage readOnly={!isAdmin} />}

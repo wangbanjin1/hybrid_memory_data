@@ -466,6 +466,14 @@ def select(
 
     rows: list[dict[str, Any]] = []
     total = 0
+    pair_cache: dict[tuple[str, int, int], dict[str, Any]] = {}
+
+    def _get_pair(bid: str, a_pos: int, g_pos: int) -> dict[str, Any]:
+        key = (bid, a_pos, g_pos)
+        if key not in pair_cache:
+            pair_cache[key] = _read_sample_pair(root, bid, a_pos, g_pos)
+        return pair_cache[key]
+
     with closing(_connect(root)) as db:
         if target == "samples":
             sql = "SELECT batch_id, factor_paths, agent_pos, gt_pos FROM samples"
@@ -475,7 +483,7 @@ def select(
             for bid, paths, agent_pos, gt_pos in db.execute(sql + " ORDER BY rowid DESC", params):
                 if not matches(json.loads(paths), all_of, any_of, exclude):
                     continue
-                pair = _read_sample_pair(root, bid, agent_pos, gt_pos)
+                pair = _get_pair(bid, agent_pos, gt_pos)
                 if label_filters:
                     st_track = pair["eval_gt"].get("storyline_track", "")
                     any_hit = any(
@@ -510,7 +518,7 @@ def select(
                 p_list = json.loads(paths)
                 if not matches(p_list, all_of, any_of, exclude):
                     continue
-                pair = _read_sample_pair(root, bid, a_pos, g_pos)
+                pair = _get_pair(bid, a_pos, g_pos)
                 gt_case = pair["eval_gt"]["stage_b_eval_cases"][c_idx]
                 tags = extract_case_tags(
                     gt_case, p_list, pair["eval_gt"].get("storyline_track", "")
@@ -553,7 +561,7 @@ def select(
                 p_list = json.loads(paths)
                 if not matches(p_list, all_of, any_of, exclude):
                     continue
-                pair = _read_sample_pair(root, bid, a_pos, g_pos)
+                pair = _get_pair(bid, a_pos, g_pos)
                 gt_ev = pair["eval_gt"]["stage_a_events"][e_idx]
                 tags = extract_event_tags(gt_ev, pair["eval_gt"].get("storyline_track", ""))
                 if not matches_label_filters(tags, label_filters):

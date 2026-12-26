@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import logging
+import re
 import threading
 import zipfile
 from dataclasses import dataclass
@@ -54,6 +55,112 @@ LEGACY_SUB_SERVICE_NORMALIZE: dict[str, str] = {
     "竞技手游": "游戏",
     "云游戏串流": "云游戏",
 }
+
+_TASK_TREE_PATH = (
+    Path(__file__).resolve().parents[3] / "configs" / "assessment_plan" / "task_tree.json"
+)
+_INTERNAL_CODE_SUFFIX_RE = re.compile(
+    r"[（(]\s*(?:I\d(?:\.\d+)?|M\d|F\d|E\d|NIR)\s*[）)]"
+)
+
+
+def _clean_task_title(title: str) -> str:
+    """Strip internal legacy code tags like （I2.9）/（NIR） from display titles."""
+    return _INTERNAL_CODE_SUFFIX_RE.sub("", str(title or "")).strip()
+
+
+def _build_task_coverage_65(all_raw_cases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Build 65-task coverage tree aligned with configs/assessment_plan/task_tree.json."""
+    if not _TASK_TREE_PATH.exists():
+        return {
+            "total_tasks": 0,
+            "covered_tasks": 0,
+            "regular_total": 0,
+            "regular_covered": 0,
+            "holdout_total": 0,
+            "holdout_covered": 0,
+            "levels": [],
+        }
+    tree = json.loads(_TASK_TREE_PATH.read_text(encoding="utf-8"))
+    by_task: dict[str, list[dict[str, Any]]] = {}
+    for c in all_raw_cases:
+        tid = str(c.get("task_id") or c.get("subtype_id") or "").strip()
+        if tid:
+            by_task.setdefault(tid, []).append(c)
+
+    total_tasks = 0
+    covered_tasks = 0
+    regular_total = 0
+    regular_covered = 0
+    holdout_total = 0
+    holdout_covered = 0
+    levels_out: list[dict[str, Any]] = []
+
+    for lv in tree.get("levels") or []:
+        pool = str(lv.get("pool") or "regular")
+        lv_total = 0
+        lv_covered = 0
+        branches_out: list[dict[str, Any]] = []
+        for br in lv.get("branches") or []:
+            br_total = 0
+            br_covered = 0
+            tasks_out: list[dict[str, Any]] = []
+            for t in br.get("tasks") or []:
+                tid = str(t.get("id") or "")
+                hits = by_task.get(tid) or []
+                cnt = len(hits)
+                cov = cnt > 0
+                first = hits[0] if hits else None
+                br_total += 1
+                lv_total += 1
+                total_tasks += 1
+                if pool == "holdout":
+                    holdout_total += 1
+                    if cov:
+                        holdout_covered += 1
+                else:
+                    regular_total += 1
+                    if cov:
+                        regular_covered += 1
+                if cov:
+                    br_covered += 1
+                    lv_covered += 1
+                    covered_tasks += 1
+                tasks_out.append({
+                    "id": tid,
+                    "title": _clean_task_title(str(t.get("title") or tid)),
+                    "polarity": str(t.get("polarity") or "正向"),
+                    "eval_mode": str(t.get("eval_mode") or ""),
+                    "count": cnt,
+                    "covered": cov,
+                    "example_cid": str(first.get("case_id") or "") if first else "",
+                    "example_uid": str(first.get("persona_id") or "") if first else "",
+                })
+            branches_out.append({
+                "name": str(br.get("name") or ""),
+                "total": br_total,
+                "covered": br_covered,
+                "tasks": tasks_out,
+            })
+        levels_out.append({
+            "name": str(lv.get("name") or ""),
+            "pool": pool,
+            "eval_mode": str(lv.get("eval_mode") or ""),
+            "total": lv_total,
+            "covered": lv_covered,
+            "branches": branches_out,
+        })
+
+    return {
+        "total_tasks": total_tasks,
+        "covered_tasks": covered_tasks,
+        "regular_total": regular_total,
+        "regular_covered": regular_covered,
+        "holdout_total": holdout_total,
+        "holdout_covered": holdout_covered,
+        "levels": levels_out,
+    }
+
 
 SEV_ORDER = {"red": 0, "yellow": 1, "green": 2}
 SPLITS = ("Dev", "Eval", "Held-out")
@@ -1162,6 +1269,7 @@ class RunService:
             })
 
         subpoints = _build_subpoint_matrices(loaded.samples, all_raw_cases)
+        task_coverage_65 = _build_task_coverage_65(all_raw_cases)
         reviewers_summary = self.db.list_reviewers(run_id)
         return {
             "run_id": loaded.run_id,
@@ -1179,6 +1287,7 @@ class RunService:
             "dimension_matrix": merged_dim_matrix,
             "memory_subpoints": subpoints["memory_subpoints"],
             "intent_subpoints": subpoints["intent_subpoints"],
+            "task_coverage_65": task_coverage_65,
             "session_metrics": g2,
             "interaction_modes": merged_modes,
             "override_applied": eff_reg.get("override_applied") or {},

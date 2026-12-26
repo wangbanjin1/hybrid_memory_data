@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import logging
 import sqlite3
+import threading
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.pipeline import rolling
+from src.pipeline.rolling_task_coverage import (
+    _resolve_run_id_map,
+    compute_cumulative_task_coverage,
+)
 from src.pipeline.rolling_value_metrics import (
     compute_incremental_value_metrics,
     render_value_report_html,
@@ -16,7 +23,84 @@ from src.pipeline.rolling_value_metrics import (
 from src.web.deps import AdminGuardDep
 from src.web.errors import ConflictError, ValidationAppError
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/rolling", tags=["rolling"])
+
+_CACHE_LOCK = threading.Lock()
+_CACHE_SIG: tuple[int, int] | None = None
+_CACHE: dict[tuple[Any, ...], Any] = {}
+
+
+def _ledger_sig(rolling_root: Path) -> tuple[int, int]:
+    for name in ("ledger.sqlite", "rolling.db", "ledger.db"):
+        p = rolling_root / name
+        if p.exists():
+            st = p.stat()
+            return (st.st_mtime_ns, st.st_size)
+    return (0, 0)
+
+
+def _cached(rolling_root: Path, key: tuple[Any, ...], builder):
+    global _CACHE_SIG
+    sig = _ledger_sig(rolling_root)
+    with _CACHE_LOCK:
+        if _CACHE_SIG != sig:
+            _CACHE.clear()
+            _CACHE_SIG = sig
+        if key in _CACHE:
+            return _CACHE[key]
+    val = builder()
+    with _CACHE_LOCK:
+        if _CACHE_SIG == sig:
+            _CACHE[key] = val
+    return val
+
+
+def _build_tag_facets_payload(
+    rolling_root: Path, runs_dir: Path, batch_id: str | None = None
+) -> dict[str, Any]:
+    res = rolling.tag_facets(rolling_root, batch_id=batch_id)
+    cov = _cached(
+        rolling_root,
+        ("task_coverage", None),
+        lambda: compute_cumulative_task_coverage(rolling_root, runs_dir, mode=None),
+    )
+    run_map = _resolve_run_id_map(runs_dir)
+    res["batch_labels"] = (
+        [run_map.get(batch_id, batch_id)] if batch_id else list(cov.get("batch_labels") or [])
+    )
+    res["total_batches"] = len(res["batch_labels"])
+    return res
+
+
+def warmup_rolling_cache(rolling_root: Path, runs_dir: Path) -> None:
+    """Warm rolling analytics & tag-extraction caches in a background thread."""
+    if not rolling_root.exists():
+        return
+    try:
+        _cached(
+            rolling_root,
+            ("value_metrics", None),
+            lambda: compute_incremental_value_metrics(rolling_root, mode=None),
+        )
+        _cached(
+            rolling_root,
+            ("task_coverage", None),
+            lambda: compute_cumulative_task_coverage(rolling_root, runs_dir, mode=None),
+        )
+        _cached(
+            rolling_root,
+            ("tag_facets", None),
+            lambda: _build_tag_facets_payload(rolling_root, runs_dir, batch_id=None),
+        )
+        _cached(
+            rolling_root,
+            ("default_search", "all", 0),
+            lambda: rolling.select(rolling_root, target="all", offset=0, limit=20),
+        )
+        logger.info("Rolling analytics & tag-extraction caches warmed")
+    except Exception as exc:
+        logger.warning("Rolling cache warmup skipped: %s", exc)
 
 
 class Generation(BaseModel):
@@ -53,12 +137,34 @@ def batches(request: Request):
 
 @router.get("/tag-facets")
 def tag_facets(request: Request, batch_id: str | None = None):
-    return rolling.tag_facets(root(request), batch_id=batch_id)
+    r_root = root(request)
+    runs_dir = request.app.state.settings.runs_dir
+    return _cached(
+        r_root,
+        ("tag_facets", batch_id),
+        lambda: _build_tag_facets_payload(r_root, runs_dir, batch_id=batch_id),
+    )
 
 
 @router.get("/value-metrics")
 def value_metrics(request: Request, mode: Literal["dry_run", "use_llm"] | None = None):
-    return compute_incremental_value_metrics(root(request), mode=mode)
+    r_root = root(request)
+    return _cached(
+        r_root,
+        ("value_metrics", mode),
+        lambda: compute_incremental_value_metrics(r_root, mode=mode),
+    )
+
+
+@router.get("/task-coverage")
+def task_coverage(request: Request, mode: Literal["dry_run", "use_llm"] | None = None):
+    r_root = root(request)
+    runs_dir = request.app.state.settings.runs_dir
+    return _cached(
+        r_root,
+        ("task_coverage", mode),
+        lambda: compute_cumulative_task_coverage(r_root, runs_dir, mode=mode),
+    )
 
 
 @router.get("/value-report")
@@ -92,7 +198,22 @@ def _select(request: Request, body: Selection, **page):
 
 @router.post("/search")
 def search(request: Request, body: Selection, offset: int = 0):
-    return _select(request, body, offset=max(offset, 0), limit=20)
+    off = max(offset, 0)
+    is_default = (
+        body.batch_id is None
+        and not body.all_of
+        and not body.any_of
+        and not body.exclude
+        and not body.label_filters
+    )
+    if is_default:
+        r_root = root(request)
+        return _cached(
+            r_root,
+            ("default_search", body.target, off),
+            lambda: _select(request, body, offset=off, limit=20),
+        )
+    return _select(request, body, offset=off, limit=20)
 
 
 @router.post("/export/{fmt}")

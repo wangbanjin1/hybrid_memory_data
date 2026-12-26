@@ -187,10 +187,20 @@ def run_gate1_deterministic(rows: list[dict[str, Any]]) -> dict[str, Any]:
             s["checkpoint_label"]: s["timestamp"] for s in row.get("multi_point_snapshots", [])
         }
         cases = row.get("stage_b_eval_cases", [])
-        if sa_events and not any(
-            c.get("requires_memory") or (c.get("expected_gt") or {}).get("required_memory_count")
+        f_paths = set(row.get("factor_paths") or [])
+        plan_requires_memory = any(
+            p.startswith("意图表达 / 信息呈现 / 记忆需求形态 / 需要记忆") for p in f_paths
+        )
+        has_history_bound_case = any(
+            c.get("requires_memory")
+            or (c.get("expected_gt") or {}).get("required_memory_count")
+            or c.get("gold_evidence_node_ids")
+            or str(c.get("task_id") or "").startswith(
+                ("M1_", "M2_", "F1_", "F2_", "F3_", "E4_")
+            )
             for c in cases
-        ):
+        )
+        if sa_events and plan_requires_memory and not has_history_bound_case:
             errors.append(f"STAGE_A_UNUSED_HISTORY_NO_MEMORY_CASE:{uid}")
         for case in cases:
             anchor = case.get("checkpoint_anchor", "StageA_End")

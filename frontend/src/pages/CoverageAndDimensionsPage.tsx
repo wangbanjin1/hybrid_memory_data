@@ -5,6 +5,8 @@ import { api } from '../api';
 interface Props {
   runId: string;
   onJumpQaQuery: (query: string) => void;
+  /** 精简模式：仅保留当前批次基本评测点覆盖矩阵与比例核对（隐藏重型维护表） */
+  compact?: boolean;
 }
 
 const RATIO_CN: Record<string, string> = {
@@ -22,9 +24,10 @@ function splitBullets(raw: string): string[] {
     .filter(Boolean);
 }
 
-export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
+export function CoverageAndDimensionsPage({ runId, onJumpQaQuery, compact = false }: Props) {
   const [ov, setOv] = useState<Record<string, any> | null>(null);
   const [turnFilter, setTurnFilter] = useState<'all' | '1' | '2' | '3'>('all');
+  const [taskFilter, setTaskFilter] = useState<'all' | 'covered' | 'missing'>('all');
   const [dimModal, setDimModal] = useState<Record<string, any> | null>(null);
   const [modeModal, setModeModal] = useState<Record<string, any> | null>(null);
   const [saving, setSaving] = useState(false);
@@ -45,12 +48,15 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
 
   const dims: Array<Record<string, any>> = ov.dimension_matrix || [];
   const modes: Array<Record<string, any>> = ov.interaction_modes || [];
-  const memSubpoints: Array<Record<string, any>> = ov.memory_subpoints || [];
-  const intSubpoints: Array<Record<string, any>> = ov.intent_subpoints || [];
-  const memHit = memSubpoints.filter((x) => x.covered).length;
-  const intHit = intSubpoints.filter((x) => x.covered).length;
+  const tc65: Record<string, any> = ov.task_coverage_65 || {};
+  const tc65Levels: Array<Record<string, any>> = tc65.levels || [];
+  const tc65Total = Number(tc65.total_tasks || 65);
+  const tc65Covered = Number(tc65.covered_tasks || 0);
+  const tc65RegTotal = Number(tc65.regular_total || 53);
+  const tc65RegCov = Number(tc65.regular_covered || 0);
+  const tc65HoldTotal = Number(tc65.holdout_total || 12);
+  const tc65HoldCov = Number(tc65.holdout_covered || 0);
   const enabledDims = dims.filter((d) => d.enabled);
-  const coveredEnabledDims = enabledDims.filter((d) => d.primary_total > 0 || d.expanded_total > 0).length;
   const coveredModes = modes.filter((m) => m.count > 0).length;
   const maxDimTotal = Math.max(...dims.filter((d) => !d.cross_cutting).map((d) => d.expanded_total || 1), 1);
 
@@ -123,7 +129,7 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="surface-card p-3.5">
           <div className="text-xs" style={{ color: 'var(--muted)' }}>当前分析批次</div>
           <div className="font-mono font-bold text-sm mt-1 truncate">{ov.run_id}</div>
@@ -132,9 +138,12 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
           </div>
         </div>
         <div className="surface-card p-3.5">
-          <div className="text-xs" style={{ color: 'var(--muted)' }}>启用维度覆盖</div>
-          <div className="text-2xl font-bold mt-0.5" style={{ color: coveredEnabledDims === enabledDims.length ? 'var(--ok-fg)' : 'var(--warn-fg)' }}>
-            {coveredEnabledDims} / {enabledDims.length}
+          <div className="text-xs" style={{ color: 'var(--muted)' }}>评测点覆盖（65 项）</div>
+          <div className="text-2xl font-bold mt-0.5" style={{ color: tc65Covered > 0 ? 'var(--ok-fg)' : 'var(--warn-fg)' }}>
+            {tc65Covered} / {tc65Total}
+          </div>
+          <div className="text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
+            常规池 {tc65RegCov}/{tc65RegTotal} · 留出池 {tc65HoldCov}/{tc65HoldTotal}
           </div>
         </div>
         <div className="surface-card p-3.5">
@@ -142,117 +151,123 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
           <div className="text-2xl font-bold mt-0.5" style={{ color: 'var(--accent)' }}>
             {coveredModes} / {modes.length}
           </div>
-        </div>
-        <div className="surface-card p-3.5">
-          <div className="text-xs" style={{ color: 'var(--muted)' }}>自动规则校验错误</div>
-          <div className="text-2xl font-bold mt-0.5" style={{ color: ov.summary?.deterministic_errors ? 'var(--err-fg)' : 'var(--ok-fg)' }}>
-            {ov.summary?.deterministic_errors ?? 0} 条
+          <div className="text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
+            单轮直通与多轮协商闭环
           </div>
         </div>
         <div className="surface-card p-3.5">
-          <div className="text-xs" style={{ color: 'var(--muted)' }}>人工复核 / 红黄题</div>
-          <div className="text-base font-bold mt-1">
+          <div className="text-xs" style={{ color: 'var(--muted)' }}>自动校验与人工复核</div>
+          <div className="text-base font-bold mt-1" style={{ color: ov.summary?.deterministic_errors ? 'var(--err-fg)' : 'var(--ok-fg)' }}>
+            校验错误 {ov.summary?.deterministic_errors ?? 0} 条
+          </div>
+          <div className="text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
             已审 {ov.review_counts?.reviewed}/{ov.review_counts?.total} · 红{ov.severity_counts?.red}/黄{ov.severity_counts?.yellow}
           </div>
         </div>
       </div>
 
-      {/* 0. 直观绿/灰覆盖矩阵总览（记忆细项 + 意图细项 + 21 模式快览） */}
+      {/* 0. 65 项评测点覆盖矩阵（对齐评测任务树，消除旧版代号） */}
       <div className="surface-card p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
-            当前批次细项覆盖矩阵（绿色＝已覆盖 · 灰色＝未覆盖）
+            当前批次 65 项评测点覆盖矩阵（绿色＝已覆盖 · 灰色＝未覆盖）
           </h2>
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="pill pill-ok">记忆细项 {memHit} / {memSubpoints.length}</span>
-            <span className="pill pill-ok">意图与表达细项 {intHit} / {intSubpoints.length}</span>
-            <span className="pill pill-blue">交互模式 {coveredModes} / {modes.length}</span>
-          </div>
-        </div>
-
-        <div>
-          <div className="text-xs font-bold mb-2" style={{ color: 'var(--muted)' }}>
-            一、记忆评测细项矩阵（{memHit} / {memSubpoints.length}）
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2">
-            {memSubpoints.map((sp, i) => (
-              <div
-                key={i}
-                className="rounded-lg border p-2 text-xs"
-                style={
-                  sp.covered
-                    ? { background: 'var(--ok-bg)', borderColor: 'var(--ok-bd)' }
-                    : { background: 'var(--gray-bg)', borderColor: 'var(--border)', opacity: 0.72 }
-                }
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            {([
+              ['all', `全部 (${tc65Total})`],
+              ['covered', `已覆盖 (${tc65Covered})`],
+              ['missing', `未覆盖 (${Math.max(0, tc65Total - tc65Covered)})`],
+            ] as const).map(([k, lbl]) => (
+              <button
+                key={k}
+                type="button"
+                className={taskFilter === k ? 'btn-accent py-1 px-2.5 text-xs' : 'btn-soft py-1 px-2.5 text-xs'}
+                onClick={() => setTaskFilter(k)}
               >
-                <div className="flex items-center justify-between gap-1 mb-0.5">
-                  <span className="text-[11px] font-bold" style={{ color: 'var(--muted)' }}>{sp.group}</span>
-                  <span className="font-bold" style={{ color: sp.covered ? 'var(--ok-fg)' : 'var(--muted)' }}>
-                    {sp.count} {sp.unit}
-                  </span>
-                </div>
-                <div className="font-medium leading-snug">{sp.name}</div>
-                <div className="mt-1 text-[11px]">
-                  {sp.covered ? (
-                    <button
-                      className="font-mono underline bg-transparent border-0 cursor-pointer p-0"
-                      style={{ color: 'var(--accent)' }}
-                      onClick={() => onJumpQaQuery(sp.example_cid || sp.example_uid)}
-                    >
-                      例: {sp.example_cid || `${sp.example_uid} 历史流`}
-                    </button>
-                  ) : (
-                    <span style={{ color: 'var(--muted)' }}>未覆盖</span>
-                  )}
-                </div>
-              </div>
+                {lbl}
+              </button>
             ))}
           </div>
         </div>
 
-        <div>
-          <div className="text-xs font-bold mb-2" style={{ color: 'var(--muted)' }}>
-            二、意图与表达细项矩阵（{intHit} / {intSubpoints.length}）
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2">
-            {intSubpoints.map((sp, i) => (
-              <div
-                key={i}
-                className="rounded-lg border p-2 text-xs"
-                style={
-                  sp.covered
-                    ? { background: 'var(--ok-bg)', borderColor: 'var(--ok-bd)' }
-                    : { background: 'var(--gray-bg)', borderColor: 'var(--border)', opacity: 0.72 }
-                }
-              >
-                <div className="flex items-center justify-between gap-1 mb-0.5">
-                  <span className="text-[11px] font-bold" style={{ color: 'var(--muted)' }}>{sp.group}</span>
-                  <span className="font-bold" style={{ color: sp.covered ? 'var(--ok-fg)' : 'var(--muted)' }}>
-                    {sp.count} {sp.unit}
+        <div className="space-y-4">
+          {tc65Levels.map((lv, lvIdx) => {
+            const visibleBranches = (lv.branches || [])
+              .map((br: any) => ({
+                ...br,
+                filteredTasks: (br.tasks || []).filter((t: any) =>
+                  taskFilter === 'all' ? true : taskFilter === 'covered' ? t.covered : !t.covered,
+                ),
+              }))
+              .filter((br: any) => br.filteredTasks.length > 0);
+            if (visibleBranches.length === 0) return null;
+            return (
+              <div key={lvIdx} className="space-y-2.5">
+                <div className="flex items-center justify-between border-b pb-1.5" style={{ borderColor: 'var(--border)' }}>
+                  <div className="text-xs font-bold" style={{ color: 'var(--text)' }}>
+                    {['一', '二', '三', '四'][lvIdx] || lvIdx + 1}、{lv.name}
+                  </div>
+                  <span className={`pill text-[11px] ${lv.covered > 0 ? 'pill-ok' : 'pill-gray'}`}>
+                    已覆盖 {lv.covered} / {lv.total}
                   </span>
                 </div>
-                <div className="font-medium leading-snug">{sp.name}</div>
-                <div className="mt-1 text-[11px]">
-                  {sp.covered ? (
-                    <button
-                      className="font-mono underline bg-transparent border-0 cursor-pointer p-0"
-                      style={{ color: 'var(--accent)' }}
-                      onClick={() => onJumpQaQuery(sp.example_cid || sp.example_uid)}
-                    >
-                      例: {sp.example_cid || sp.example_uid}
-                    </button>
-                  ) : (
-                    <span style={{ color: 'var(--muted)' }}>未覆盖</span>
-                  )}
+                <div className="space-y-2.5">
+                  {visibleBranches.map((br: any, brIdx: number) => (
+                    <div key={brIdx} className="space-y-1.5">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="font-semibold" style={{ color: 'var(--muted)' }}>{br.name}</span>
+                        <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                          （{br.covered} / {br.total}）
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
+                        {br.filteredTasks.map((t: any) => (
+                          <div
+                            key={t.id}
+                            className="rounded-lg border p-2.5 text-xs flex flex-col justify-between gap-1.5"
+                            style={
+                              t.covered
+                                ? { background: 'var(--ok-bg)', borderColor: 'var(--ok-bd)' }
+                                : { background: 'var(--gray-bg)', borderColor: 'var(--border)', opacity: 0.72 }
+                            }
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className={`pill text-[10px] py-0 px-1.5 ${t.polarity === '负向' ? 'pill-warn' : 'pill-blue'}`}>
+                                {t.polarity}
+                              </span>
+                              <span className="font-bold" style={{ color: t.covered ? 'var(--ok-fg)' : 'var(--muted)' }}>
+                                {t.count} 题
+                              </span>
+                            </div>
+                            <div className="font-medium leading-snug">{t.title}</div>
+                            <div className="text-[11px]">
+                              {t.covered ? (
+                                <button
+                                  type="button"
+                                  className="font-mono underline bg-transparent border-0 cursor-pointer p-0"
+                                  style={{ color: 'var(--accent)' }}
+                                  onClick={() => onJumpQaQuery(t.example_cid || t.example_uid)}
+                                >
+                                  查看样例 ({t.example_uid || t.example_cid})
+                                </button>
+                              ) : (
+                                <span style={{ color: 'var(--muted)' }}>未覆盖</span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
-        <div>
+        <div className="pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
           <div className="text-xs font-bold mb-2" style={{ color: 'var(--muted)' }}>
-            三、21 种交互模式覆盖快览（{coveredModes} / {modes.length}）
+            交互模式覆盖快览（{coveredModes} / {modes.length}）
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2">
             {modes.map((m) => (
@@ -266,11 +281,10 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
                 }
                 onClick={() => m.count > 0 && onJumpQaQuery(m.code)}
               >
-                <div className="flex items-center justify-between">
-                  <code className="font-bold">{m.code}</code>
-                  <span className="font-bold" style={{ color: m.count > 0 ? 'var(--ok-fg)' : 'var(--muted)' }}>{m.count} 题</span>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-medium truncate" title={m.name}>{m.name}</span>
+                  <span className="font-bold shrink-0" style={{ color: m.count > 0 ? 'var(--ok-fg)' : 'var(--muted)' }}>{m.count}</span>
                 </div>
-                <div className="truncate mt-0.5">{m.name}</div>
               </div>
             ))}
           </div>
@@ -278,6 +292,7 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
       </div>
 
       {/* 1. 评测维度覆盖与维护 */}
+      {!compact && (
       <div className="surface-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
@@ -465,8 +480,10 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
           </table>
         </div>
       </div>
+      )}
 
       {/* 2. 交互模式实际内容与当前批次覆盖 */}
+      {!compact && (
       <div className="surface-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
@@ -571,6 +588,7 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery }: Props) {
           </table>
         </div>
       </div>
+      )}
 
       {/* 3. 比例达成核对 */}
       <div className="surface-card p-4">
