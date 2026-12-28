@@ -8,6 +8,8 @@ import { CoverageAndDimensionsPage } from './pages/CoverageAndDimensionsPage';
 import { DatasetHubPage } from './pages/DatasetHubPage';
 import { ParadigmStudioPage } from './pages/ParadigmStudioPage';
 import { QaWorkbenchPage } from './pages/QaWorkbenchPage';
+import { IntentTrainingPage } from './pages/IntentTrainingPage';
+import { Tags } from 'lucide-react';
 
 const previousBatchIds: Record<string,string> = {
   'rebuilt_01_03': 'batch_01_03_20261228_071344',
@@ -17,7 +19,7 @@ const previousBatchIds: Record<string,string> = {
   'rebuilt_07': 'batch_07_20261228_071353',
 };
 
-type NavTab = 'value' | 'qa' | 'coverage' | 'hub' | 'paradigm';
+type NavTab = 'value' | 'qa' | 'coverage' | 'hub' | 'paradigm' | 'training';
 
 const RELEASE_CN: Record<string, string> = {
   Draft: '草稿',
@@ -32,7 +34,7 @@ function readInitialUrlParams(): { run: string; tab: NavTab; caseId: string } {
     const sp = new URLSearchParams(window.location.search);
     const rawTab = sp.get('tab');
     const validTab: NavTab =
-      rawTab === 'value' || rawTab === 'qa' || rawTab === 'coverage' || rawTab === 'hub' || rawTab === 'paradigm'
+      rawTab === 'training' || rawTab === 'value' || rawTab === 'qa' || rawTab === 'coverage' || rawTab === 'hub' || rawTab === 'paradigm'
         ? rawTab
         : 'hub';
     const caseId = sp.get('case') || '';
@@ -175,6 +177,7 @@ export function App() {
     ['hub', `批次下载与管理 (${runs.length})`, Database],
     ['qa', isAdmin ? '质检与编辑' : '数据浏览与反馈', Wrench],
     ['value', '因子组合新增与能力拓展', TrendingUp],
+    ['training', '意图理解训练集', Tags],
     ['paradigm', '范式与规则', BookOpen],
   ] as const;
 
@@ -254,7 +257,7 @@ export function App() {
 
       {/* 右侧主区域：顶部纯批次上下文条 + 主内容 */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header
+        {tab !== 'training' && <header
           className="sticky top-0 z-20 border-b px-4 h-12 flex items-center justify-between gap-3"
           style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
         >
@@ -320,9 +323,10 @@ export function App() {
               </button>
             </div>
           </div>
-        </header>
+        </header>}
 
         <main className="flex-1 w-full px-4 py-3">
+          {tab === 'training' && <IntentTrainingPage />}
           {tab === 'qa' && (
             <QaWorkbenchPage
               runId={activeRunId}
@@ -392,7 +396,7 @@ export function App() {
                 onJumpQaCase={(targetRunId, query) => {
                   if (targetRunId) setActiveRunId(targetRunId);
                   setQaJumpQuery(query);
-                  setPendingDeepLinkCase('');
+                  setPendingDeepLinkCase(query);
                   setUrlCaseId('');
                   setTab('qa');
                 }}

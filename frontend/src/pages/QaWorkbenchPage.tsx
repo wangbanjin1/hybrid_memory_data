@@ -981,10 +981,8 @@ export function QaWorkbenchPage({
                     {userDetail.persona_id} 大纲：
                   </span>
                   {((userDetail.dynamic_stream ? [
-                    ['dyn-lines', '主支线'],
-                    ['dyn-persona', '画像'],
-                    ['dyn-cause', '历史依据'],
-                    ['dyn-memory', '偏好变化'],
+                    ['dyn-overview', '故事线概览'],
+                    ['dyn-sessions', '会话一览'],
                     ['dyn-flow', '事件明细'],
                   ] : [
                     ['user-sec-1', '1. 画像与题单'],
@@ -1062,6 +1060,9 @@ export function QaWorkbenchPage({
                   key={userDetail.persona_id}
                   personaId={userDetail.persona_id}
                   factorPaths={userDetail.factor_paths || []}
+                  plannedPaths={userDetail.user_plan?.factor_paths?.length
+                    ? userDetail.user_plan.factor_paths
+                    : userDetail.dynamic_stream?.rebuilt_plan?.paths}
                   routing={userDetail.user_config_summary?.storyline_routing}
                   profileDerivation={userDetail.profile_derivation}
                   onBack={() => setShowFactorTree(false)}

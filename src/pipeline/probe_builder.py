@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from src.pipeline.capability_plan import build_capability_plan_from_gold
+from src.pipeline.rolling_procedures import PROCEDURES, ROUTE
 from src.pipeline.procedural_pool import (
     build_f3_probe_fields,
     fill_f3_stage_a_dry_run,
@@ -1110,6 +1111,33 @@ def build_probe_spec(
             expression_guidance = "提出超出套餐或业务上限的4K+15毫秒极致诉求，检验Agent核验套餐后协商收敛至合法档内方案"
             eval_focus = "I2.6/I3套餐权益核验与合法档内平替协商"
 
+    elif subtype_id in PROCEDURES:
+        app, sub = ctx["primary_app"], ctx["primary_sub"]
+        biz = rule_engine.resolve_business_id(app, sub)
+        params = legal_kqi_for_user(app, sub, pkg, rule_engine)
+        explicit_slots = dict(app_cn=rule_engine.apps[app]["cn"], sub_service=sub,
+                              start_time=st, end_time=et, duration_min=dur,
+                              user_experience_req=to_user_facing_kqi(params, biz, inc_opt, sub, rule_engine))
+        gold_intent = dict(app=app, business_id=biz, sub_service=sub,
+                           start_time=st, end_time=et, duration_min=dur, kqi=params)
+        prior_count = 1
+        if subtype_id == ROUTE:
+            personal = task.get("resource_type") == "个人权益"
+            explicit_slots["resource_type"] = "个人权益" if personal else "通用规则"
+            read_only_needed = ["user_packages" if personal else "rag_rules"]
+            gold_ev_ids = [ctx["clarify_node_id"]]
+            gold_intent["expected_strategy_applied"] = f"{ROUTE}_{persona['persona_id']}"
+            hint = "我的套餐能不能用这个档位" if personal else "平台对这项业务是否支持这个规格"
+            custom_target_mem_items = ["按问题选择查询来源的约定"]
+        else:
+            gold_ev_ids = [ctx["overrule_node_id"]]
+            forbid_ev_ids.append(ctx["clarify_node_id"])
+            hint = "照上次改过的约定安排"
+            custom_target_mem_items = ["取消自动提前的纠正记录"]
+        explicit_slots["procedure_request"] = hint
+        expression_guidance = f"按明确的应用、用途、时间和体验要求生成保障方案，同时自然表达“{hint}”，不要直接说出历史处理方法。"
+        eval_focus = subtype_cn
+
     elif prim in (
         "f3_procedural_clarify_and_route",
         "f3_forbidden_boundary_no_overapply",
@@ -1482,7 +1510,10 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
         u_spec = sp.get("user_spec") or {}
         ux = u_spec.get("user_experience_req") or {}
         ux_str = "，".join(str(v) for v in ux.values())
-        if ev["role"] == "hypothetical_consult":
+        if sp.get("exp_id") in PROCEDURES:
+            turns = [dict(role="user", content=u_spec["goal"]),
+                     dict(role="assistant", content=sp["agent_spec"]["goal"])]
+        elif ev["role"] == "hypothetical_consult":
             turns = [
                 {"role": "user", "content": f"先打听一下、现在先不开，我在{venue}用{app_cn}能支持流畅保障吗？"},
                 {"role": "assistant", "content": f"按您当前套餐规则可以支持{app_cn}保障，遵照您的要求现在暂不开启。"},
@@ -1544,6 +1575,9 @@ def fill_dry_run_surface(sample: dict[str, Any]) -> dict[str, Any]:
                 case["user_turn1"] = f"顺便问下，{ex['ood_hint']}，能帮我处理一下吗？"
             else:
                 case["user_turn1"] = f"先打听一下、现在不用开，我在{ex.get('venue', '家里')}用{ex.get('app_cn', '软件')}能支持保障吗？"
+        elif ex.get("procedure_request"):
+            ux = format_dry_run_kqi_note(ex["user_experience_req"], ex.get("kqi_expr_style"))
+            case["user_turn1"] = f"{tw}帮我做{app_disp}{ex['sub_service']}的保障方案{ux}，{ex['procedure_request']}。"
         elif ex.get("procedural_exp_id"):
             ux_note_f3 = format_dry_run_kqi_note(ex.get("user_experience_req"), ex.get("kqi_expr_style"))
             raw_f3 = fill_f3_stage_b_dry_run(

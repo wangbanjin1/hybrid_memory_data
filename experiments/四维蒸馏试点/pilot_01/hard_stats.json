@@ -1,0 +1,285 @@
+{
+  "longmemeval": {
+    "source": "LongMemEval (oracle)",
+    "dimension": "故事线",
+    "total_items": 500,
+    "abstention_items": 30,
+    "question_types": {
+      "temporal-reasoning": 133,
+      "multi-session": 133,
+      "knowledge-update": 78,
+      "single-session-user": 70,
+      "single-session-assistant": 56,
+      "single-session-preference": 30
+    },
+    "evidence_sessions": {
+      "count": 500,
+      "min": 1.0,
+      "p25": 1.0,
+      "p50": 2.0,
+      "p75": 2.0,
+      "p90": 3.0,
+      "max": 6.0,
+      "mean": 1.9
+    },
+    "time_span_days": {
+      "count": 324,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 4.0,
+      "p75": 13.0,
+      "p90": 81.0,
+      "max": 256.0,
+      "mean": 21.41
+    },
+    "max_lookback_days": {
+      "count": 500,
+      "min": 0.0,
+      "p25": 1.0,
+      "p50": 5.0,
+      "p75": 13.0,
+      "p90": 70.0,
+      "max": 276.0,
+      "mean": 21.41
+    }
+  },
+  "locomo": {
+    "source": "LoCoMo (locomo10)",
+    "dimension": "故事线",
+    "total_conversations": 10,
+    "total_qa": 1986,
+    "sessions_per_user": {
+      "count": 10,
+      "min": 19.0,
+      "p25": 25.0,
+      "p50": 29.0,
+      "p75": 30.0,
+      "p90": 31.0,
+      "max": 32.0,
+      "mean": 27.2
+    },
+    "turns_per_user": {
+      "count": 10,
+      "min": 369.0,
+      "p25": 509.0,
+      "p50": 629.0,
+      "p75": 680.0,
+      "p90": 681.0,
+      "max": 689.0,
+      "mean": 588.2
+    },
+    "time_span_days": {
+      "count": 10,
+      "min": 184.0,
+      "p25": 236.0,
+      "p50": 239.0,
+      "p75": 241.0,
+      "p90": 242.0,
+      "max": 294.0,
+      "mean": 238.9
+    },
+    "qa_categories": {
+      "single-hop": 841,
+      "adversarial": 446,
+      "temporal": 321,
+      "multi-hop": 282,
+      "open-domain": 96
+    },
+    "evidence_fact_count_buckets": {
+      "1": 1559,
+      "2": 239,
+      "3+": 184,
+      "0": 4
+    }
+  },
+  "locomo_plus": {
+    "source": "LoCoMo-Plus",
+    "dimension": "故事线",
+    "total_items": 401,
+    "relation_types": {
+      "causal": 101,
+      "state": 100,
+      "goal": 100,
+      "value": 100
+    },
+    "top_time_gaps": {
+      "two months later": 59,
+      "three months later": 56,
+      "one month later": 44,
+      "six months later": 33,
+      "four months later": 26,
+      "six weeks later": 25,
+      "one week later": 13,
+      "about one month later": 11,
+      "several months later": 11,
+      "two weeks later": 10
+    }
+  },
+  "personamem": {
+    "source": "PersonaMem (annotated_instances)",
+    "dimension": "故事线",
+    "total_annotations": 135,
+    "unique_instances": 90,
+    "top_topics": {
+      "onlineShopping": 9,
+      "homeDecoration": 9,
+      "familyRelations": 9,
+      "financialConsultation": 8,
+      "movieRecommendation": 8,
+      "email": 8,
+      "sportsRecommendation": 8,
+      "studyConsultation": 8,
+      "musicRecommendation": 8,
+      "writing": 7,
+      "travelPlanning": 7,
+      "coding": 7
+    }
+  },
+  "bemula": {
+    "source": "Bemula (full)",
+    "dimension": "故事线",
+    "total_dialogues": 50,
+    "sessions_per_dialogue": {
+      "count": 50,
+      "min": 5.0,
+      "p25": 8.0,
+      "p50": 13.0,
+      "p75": 22.0,
+      "p90": 24.0,
+      "max": 36.0,
+      "mean": 14.92
+    },
+    "forget_requests_per_dialogue": {
+      "count": 50,
+      "min": 1.0,
+      "p25": 2.0,
+      "p50": 3.0,
+      "p75": 3.0,
+      "p90": 4.0,
+      "max": 6.0,
+      "mean": 2.7
+    },
+    "difficulty_distribution": {
+      "{'length_bucket': 'short', 'num_sessions': 6, 'num_turns': 112, 'num_requests': 2, 'distractor_count': 15}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 5, 'num_turns': 96, 'num_requests': 2, 'distractor_count': 14}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 5, 'num_turns': 102, 'num_requests': 1, 'distractor_count': 15}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 6, 'num_turns': 112, 'num_requests': 1, 'distractor_count': 28}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 8, 'num_turns': 152, 'num_requests': 1, 'distractor_count': 37}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 8, 'num_turns': 152, 'num_requests': 2, 'distractor_count': 27}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 7, 'num_turns': 126, 'num_requests': 1, 'distractor_count': 29}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 7, 'num_turns': 122, 'num_requests': 1, 'distractor_count': 30}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 6, 'num_turns': 112, 'num_requests': 2, 'distractor_count': 25}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 8, 'num_turns': 164, 'num_requests': 1, 'distractor_count': 20}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 7, 'num_turns': 134, 'num_requests': 1, 'distractor_count': 15}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 13, 'num_turns': 420, 'num_requests': 3, 'distractor_count': 22}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 15, 'num_turns': 472, 'num_requests': 2, 'distractor_count': 38}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 13, 'num_turns': 414, 'num_requests': 2, 'distractor_count': 29}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 15, 'num_turns': 442, 'num_requests': 3, 'distractor_count': 45}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 6, 'num_turns': 128, 'num_requests': 2, 'distractor_count': 11}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 10, 'num_turns': 334, 'num_requests': 3, 'distractor_count': 38}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 10, 'num_turns': 336, 'num_requests': 2, 'distractor_count': 46}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 13, 'num_turns': 386, 'num_requests': 2, 'distractor_count': 31}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 13, 'num_turns': 396, 'num_requests': 2, 'distractor_count': 44}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 12, 'num_turns': 408, 'num_requests': 3, 'distractor_count': 37}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 13, 'num_turns': 382, 'num_requests': 2, 'distractor_count': 45}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 14, 'num_turns': 454, 'num_requests': 2, 'distractor_count': 39}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 20, 'num_turns': 1120, 'num_requests': 3, 'distractor_count': 29}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 12, 'num_turns': 406, 'num_requests': 3, 'distractor_count': 25}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 6, 'num_turns': 118, 'num_requests': 2, 'distractor_count': 23}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 6, 'num_turns': 122, 'num_requests': 2, 'distractor_count': 15}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 25, 'num_turns': 1464, 'num_requests': 3, 'distractor_count': 47}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 20, 'num_turns': 1008, 'num_requests': 3, 'distractor_count': 39}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 13, 'num_turns': 394, 'num_requests': 3, 'distractor_count': 36}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 22, 'num_turns': 1196, 'num_requests': 5, 'distractor_count': 27}": 1,
+      "{'length_bucket': 'short', 'num_sessions': 7, 'num_turns': 124, 'num_requests': 2, 'distractor_count': 29}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 23, 'num_turns': 1238, 'num_requests': 4, 'distractor_count': 45}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 14, 'num_turns': 414, 'num_requests': 2, 'distractor_count': 41}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 22, 'num_turns': 1252, 'num_requests': 4, 'distractor_count': 16}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 17, 'num_turns': 916, 'num_requests': 4, 'distractor_count': 17}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 23, 'num_turns': 1378, 'num_requests': 3, 'distractor_count': 36}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 24, 'num_turns': 1338, 'num_requests': 3, 'distractor_count': 37}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 23, 'num_turns': 1342, 'num_requests': 5, 'distractor_count': 39}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 21, 'num_turns': 1230, 'num_requests': 3, 'distractor_count': 30}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 12, 'num_turns': 374, 'num_requests': 2, 'distractor_count': 35}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 19, 'num_turns': 1070, 'num_requests': 4, 'distractor_count': 29}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 24, 'num_turns': 1274, 'num_requests': 5, 'distractor_count': 30}": 1,
+      "{'length_bucket': 'medium', 'num_sessions': 14, 'num_turns': 396, 'num_requests': 3, 'distractor_count': 26}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 20, 'num_turns': 1176, 'num_requests': 3, 'distractor_count': 33}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 22, 'num_turns': 1246, 'num_requests': 3, 'distractor_count': 37}": 1,
+      "{'length_bucket': 'long', 'num_sessions': 25, 'num_turns': 1376, 'num_requests': 3, 'distractor_count': 34}": 1,
+      "{'length_bucket': 'xlong', 'num_sessions': 27, 'num_turns': 2688, 'num_requests': 4, 'distractor_count': 27}": 1,
+      "{'length_bucket': 'xlong', 'num_sessions': 36, 'num_turns': 3500, 'num_requests': 6, 'distractor_count': 23}": 1,
+      "{'length_bucket': 'xlong', 'num_sessions': 29, 'num_turns': 2784, 'num_requests': 5, 'distractor_count': 18}": 1
+    },
+    "forget_types": {
+      "F1": 32,
+      "F3": 26,
+      "F2": 23,
+      "F6": 21,
+      "F5": 20,
+      "F4": 13
+    },
+    "forget_styles": {
+      "implicit": 29,
+      "polite": 28,
+      "indirect": 27,
+      "imperative": 27,
+      "direct": 24
+    }
+  },
+  "memory_agent_bench": {
+    "source": "MemoryAgentBench",
+    "status": "not_cached_yet"
+  },
+  "tau2_telecom": {
+    "source": "tau2-bench (telecom)",
+    "dimension": "场景任务 / 交互过程",
+    "total_tasks": 2285,
+    "actions_per_task": {
+      "count": 2285,
+      "min": 1.0,
+      "p25": 4.0,
+      "p50": 6.0,
+      "p75": 7.0,
+      "p90": 8.0,
+      "max": 12.0,
+      "mean": 5.78
+    },
+    "action_requestor_split": {
+      "user": 10927,
+      "assistant": 2288
+    },
+    "top_purposes": {
+      "Test resolution path: MMS (Picture/Group Messaging) Issues.": 1984,
+      "Test resolution path: Mobile Data/Slow Internet Issues.": 254,
+      "Test resolution path: No Service/Connection Issues.": 47
+    }
+  },
+  "clarification": {
+    "source": "Mistral-Interact & mediQ",
+    "dimension": "交互过程",
+    "mistral_interact_total": 2500,
+    "mistral_interact_vague": 2010,
+    "mistral_interact_missing_details": {
+      "count": 2500,
+      "min": 0.0,
+      "p25": 2.0,
+      "p50": 3.0,
+      "p75": 4.0,
+      "p90": 5.0,
+      "max": 9.0,
+      "mean": 2.88
+    },
+    "mistral_interact_actions": {
+      "count": 2500,
+      "min": 1.0,
+      "p25": 5.0,
+      "p50": 7.0,
+      "p75": 9.0,
+      "p90": 9.0,
+      "max": 11.0,
+      "mean": 6.4
+    },
+    "mediq_dev_items": 1272
+  }
+}

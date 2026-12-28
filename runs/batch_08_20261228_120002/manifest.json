@@ -1,0 +1,11 @@
+{
+  "run_id": "batch_08_20261228_120002",
+  "total_users": 20,
+  "total_sessions": 200,
+  "created_at_utc": "2026-12-28T04:18:08.456915+00:00",
+  "split_user_counts": {
+    "Eval": 20
+  },
+  "schema_version": "rebuilt-1",
+  "rolling_batch_id": "b2314a3c63f149f49fccb243a6944b8b"
+}

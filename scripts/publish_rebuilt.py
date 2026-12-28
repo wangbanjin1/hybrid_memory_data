@@ -48,12 +48,26 @@ def describe(t):
 
 def final_reply(c, templates):
     if templates:
-        return "已生成体验保障意图方案，" + "。".join(map(describe, templates)) + "。"
+        prefix = ""
+        if c.get("subtype_id") == "F3_RESOURCE_ROUTE":
+            prefix = "已按约定核对您的套餐。" if c["read_only_sources_needed"] == ["user_packages"] else "已按约定核对业务规则。"
+        elif c.get("subtype_id") == "F3_STOP_OLD":
+            prefix = "按本次时间安排，不再提前。"
+        return prefix + "已生成体验保障意图方案，" + "。".join(map(describe, templates)) + "。"
     if c["expected_interaction_mode"] == "I1.5":
         return (
             "高画质和低时延是否可用，取决于应用支持的规格和套餐权限。这里只做咨询，不会发起保障。"
         )
     return "我能帮你整理移动网络体验保障需求，这件事超出了我的服务范围。"
+
+
+def align_booking_day(text, slots):
+    # 同日多场的历史日期保持不变，只校正句首的新预约日期。
+    day = slots.get("day_word")
+    if slots.get("reference_date") and day in ("今天", "明天"):
+        text = re.sub(r"^(今天|明天)(?=准备用)", day, text)
+        text = text.replace("准备用腾讯会议会议，", "准备用腾讯会议开会，")
+    return text
 
 
 def render(s, answers):
@@ -76,6 +90,9 @@ def render(s, answers):
                 "别改优酷那边已有的安排", "只给B站做，优酷那边别动"
             )
         form = c.get("user_turn1_structured_opt1")
+        if not form:
+            lines = answers[c["case_id"]]
+            lines[0] = align_booking_day(lines[0], c["probe_spec"].get("explicit_slots") or {})
         c["user_turn1"] = json.dumps(form, ensure_ascii=False) if form else answers[c["case_id"]][0]
     s["evaluation_stream"] = build_unidirectional_eval_stream(s, agent_view=False)
     return build_clean_agent_input_record(s)
@@ -279,14 +296,14 @@ BATCH_NAMES = {
 }
 
 
-def publish():
+def publish(work=WORK, names=BATCH_NAMES, expected=(112, 655)):
     cfg = load_config()
     cfg["seed"] = SEED
     cfg.pop("llm", None)
     rules = BusinessRuleEngine(cfg["business_rules"])
-    plans = load(WORK / "plans.json")
-    records = rows(WORK / "skeleton.jsonl")
-    data = load(WORK / "utterances.json")
+    plans = load(work / "plans.json")
+    records = rows(work / "skeleton.jsonl")
+    data = load(work / "utterances.json")
     answers = {}
     for cid, d in jobs(records):
         require(data[cid]["hash"] == key(d), cid)
@@ -297,9 +314,9 @@ def publish():
     for plan, s in zip(plans, records, strict=True):
         n = int(plan["source"][6:8])
         require(plan["persona_id"] == s["persona_id"], s["persona_id"])
-        groups[BATCH_NAMES["01_03" if n <= 3 else f"{n:02d}"]].append((plan, s))
-    require(len(records) == 112 and sum(len(p["tasks"]) for p in plans) == 655, "归档清单变化")
-    stage = WORK / "publish"
+        groups[names["01_03" if n <= 3 else f"{n:02d}"]].append((plan, s))
+    require((len(records), sum(len(p["tasks"]) for p in plans)) == expected, "归档清单变化")
+    stage = work / "publish"
     all_ids = set()
     for name, group in groups.items():
         output = stage / name

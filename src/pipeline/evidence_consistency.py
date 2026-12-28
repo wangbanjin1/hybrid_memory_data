@@ -416,7 +416,7 @@ def _audit_case(row, case, task_id=None):
                 any(
                     t < u
                     and a["op"] == "ADD_PROCEDURAL_STRATEGY"
-                    and b["op"] in ("REVOKE_PROCEDURAL_STRATEGY", "UPDATE_PROCEDURAL_STRATEGY")
+                    and b["op"] in ("REVOKE_PROCEDURAL_STRATEGY", "UPDATE_PROCEDURAL_STRATEGY", "INVALIDATE_PROCEDURAL_STRATEGY")
                     and a["strategy_id"]
                     == b["strategy_id"]
                     != target.get("expected_strategy_applied")

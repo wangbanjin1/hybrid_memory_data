@@ -1,0 +1,42 @@
+{
+  "run_id": "batch_08_20261228_120002",
+  "total_users": 20,
+  "total_sessions": 200,
+  "created_at_utc": "2026-12-28T04:18:08.456915+00:00",
+  "split_user_counts": {
+    "Eval": 20
+  },
+  "schema_version": "rebuilt-1",
+  "all_passed": true,
+  "checks_scope": "逐题组合、可见性、参考动作回放。未对模型进行评分，未完成人工语义验收。",
+  "evidence_repairs": [],
+  "planned_requests": 89,
+  "history_sessions": 111,
+  "tickets": 386,
+  "usage_tickets": 55,
+  "continuous_sessions": 89,
+  "rolling_batch_id": "b2314a3c63f149f49fccb243a6944b8b",
+  "final_request_qc": {
+    "deterministic_errors": 0,
+    "semantic_passed": 89,
+    "semantic_total": 89,
+    "embedding_model": "text-embedding-v4",
+    "checked_cases": 89,
+    "threshold": 0.96,
+    "max_cosine": 0.9598,
+    "near_duplicate_count": 0,
+    "near_duplicate_pairs": []
+  },
+  "history_check_candidates": {
+    "M1_EVENT_FACT": 3,
+    "M1_NEG_CONSULT_REJECT": 1,
+    "M1_ALIAS_BIND": 5,
+    "M1_NEG_NOISE_TICKET_GUARD": 1,
+    "M1_PERIODIC": 1
+  },
+  "track_counts": {
+    "pure_intent": 4,
+    "memory_boundary": 4,
+    "long_storyline": 12
+  }
+}

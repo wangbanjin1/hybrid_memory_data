@@ -17,6 +17,7 @@ import {
   User,
 } from 'lucide-react';
 import { StoryLanes, describeStory, lineOf, eventLabels } from './StoryLanes';
+import { MemoryReview, type MemoryReviews } from './MemoryReview';
 import type { MatchTrace } from './ProfileEvidence';
 
 export interface ReferenceTurn {
@@ -34,6 +35,7 @@ export interface DynamicStreamEvent {
   此前记录数?: number;
   执行方式?: string;
   来源会话?: string;
+  记忆处理?: string[];
   运行情况?: Array<{序号:number;应用:string;用途:string;状态:string;单据?:string;上报?:string}>;
   历史阶段?: string;
   补充信息?: Record<string, unknown>;
@@ -212,6 +214,7 @@ export interface DynamicStreamPayload {
   causal_chains?: CausalChainRow[];
   evolution_stages?: EvolutionStageCard[];
   memory_timeline?: MemoryTimelineRow[];
+  memory_review?: MemoryReviews;
   events: DynamicStreamEvent[];
 }
 
@@ -290,7 +293,12 @@ export function DynamicStoryWorkbench({
   const events = stream.events || [];
   const short = eventLabels(events);
   const [viewed, setViewed] = useState(() => Object.entries(stream.session_cases || {}).find(([,id]) => id === initialCaseId)?.[0]);
+  const [memoryOpen, setMemoryOpen] = useState(true);
+  const [previewTicket, setPreviewTicket] = useState<string>();
   function showSession(id: string) {
+    setPreviewTicket(undefined);
+    if (id !== activeSession) setTraceId('');
+    setMemoryOpen(true);
     setViewed(id);
     const caseId = stream.session_cases?.[id];
     if (caseId) onCaseChange?.(caseId);
@@ -305,7 +313,11 @@ export function DynamicStoryWorkbench({
     () => Array.from(new Set(sessionEvents.map((e) => e.输入形态))),
     [sessionEvents],
   );
-  const sessionSummary = stream.session_summary || [];
+  const summaries = new Map((stream.session_summary || []).map(row => [row.event_id, row]));
+  const activeSession = viewed || sessionEvents.find(e => e.类型 === '当前会话')?.编号 || sessionEvents[0]?.编号;
+  const paired = sessionEvents.filter(e => e.执行方式 === '阶段快照').length;
+  const [traceId, setTraceId] = useState('');
+  const title = stream.story_name.replace(/ · [0-9]+ 段历史会话 · [0-9]+ 段当前会话$/, '');
   const causalChains = stream.causal_chains || [];
   const evolutionStages = stream.evolution_stages || [];
 
@@ -323,7 +335,7 @@ export function DynamicStoryWorkbench({
           Boolean(ev.临时有效期至) ||
           (ev.参考动作 || []).some((a) => (a.引用证据 || []).length > 0);
         const hasDisc = (ev.可按需披露 || []).length > 0;
-        return ev.类型 === '当前会话' || ev.类型 === '迟到回执' || hasMem || hasDisc;
+        return ev.执行方式 === '阶段快照' || ev.类型 === '迟到回执' || hasMem || hasDisc || !!ev.禁用证据?.length;
       }
       return true;
     });
@@ -349,15 +361,227 @@ export function DynamicStoryWorkbench({
     window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1600);
   };
 
+  const renderTrace = () => <>
+      {/* 历史依据 */}
+      <div className="pt-3 space-y-2.5">
+        <div>
+          <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4 flex items-center gap-1.5" style={{ borderColor: 'var(--accent)' }}>
+            历史依据
+          </h3>
+          <div className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>
+            按时间查看哪些记录可以引用，哪些需要排除。点击编号可查看原始单据或对话。
+          </div>
+        </div>
+
+        {causalChains.length === 0 ? (
+          <div className="surface-sub px-3 py-2 text-xs" style={{ color: 'var(--muted)' }}>
+            {stream.history_count ? '当前任务没有指定必须引用的历史记录。' : '用户首次使用，没有历史记录。缺少必要信息时，应先向用户确认。'}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="data-table border" style={{ borderColor: 'var(--border)' }}>
+              <thead>
+                <tr>
+                  <th className="w-28">发生时段</th>
+                  <th className="w-32">评测能力</th>
+                  <th className="w-64">相关历史事件</th>
+                  <th>应该记住什么</th>
+                  <th className="w-72">对应历史记录与会话（点击跳转）</th>
+                </tr>
+              </thead>
+              <tbody>
+                {causalChains.map((c) => (
+                  <tr key={c.id}>
+                    <td className="whitespace-nowrap">
+                      <div className="font-mono text-[11px] font-semibold">{c.period}</div>
+                      <span className="pill pill-gray text-[10px] mt-0.5">{reviewText(c.period_tag)}</span>
+                    </td>
+                    <td>
+                      <div className="flex flex-col items-start gap-1">
+                        {c.abilities.map((ab) => (
+                          <span key={ab} className="pill pill-blue text-[10px]">
+                            {ab}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="text-xs leading-relaxed">
+                      <div className="font-bold mb-0.5">{short.inText(reviewText(c.title))}</div>
+                      <div style={{ color: 'var(--muted)' }}>{short.inText(reviewText(c.arrangement))}</div>
+                    </td>
+                    <td className="space-y-1">
+                      {c.target_memories.map((m, i) => (
+                        <div
+                          key={i}
+                          className="px-2 py-1 rounded border text-[11px]"
+                          style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}
+                        >
+                          {short.inText(reviewText(m))}
+                        </div>
+                      ))}
+                    </td>
+                    <td>
+                      <div className="flex flex-wrap gap-1 mb-1">
+                        {c.source_nodes.map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            className="pill pill-ok text-[10px] cursor-pointer border-0"
+                            onClick={() => jumpToEvent(n.id)}
+                          >
+                            ↘ {short.inText(reviewText(n.label))}
+                          </button>
+                        ))}
+                      </div>
+                      {c.session_nodes.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {c.session_nodes.map((sid) => (
+                            <button
+                              key={sid}
+                              type="button"
+                              className="pill pill-purple text-[10px] cursor-pointer border-0"
+                              onClick={() => jumpToEvent(sid)}
+                            >
+                              会话 {short(sid)}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* 跨会话偏好演进 */}
+      <div className="pt-3 space-y-2.5">
+        <div>
+          <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4 flex items-center gap-1.5" style={{ borderColor: 'var(--accent)' }}>
+            跨会话偏好演进
+          </h3>
+          <div className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>
+            按时间查看当时有效的偏好和对应的历史记录。
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          {evolutionStages.map((st, idx) => (
+            <div
+              key={idx}
+              className="rounded-xl border p-3.5 text-xs space-y-2"
+              style={{
+                borderColor: idx === evolutionStages.length - 1 ? 'var(--accent)' : 'var(--border)',
+                background: 'var(--card)',
+              }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-bold text-[13px] flex items-center gap-1.5">
+                  <Link2 size={13} style={{ color: 'var(--accent)' }} />
+                  {short.inText(reviewText(st.stage_title))}
+                </div>
+                <span className="pill pill-gray font-mono text-[10px]">{fmtTime(st.timestamp)}</span>
+              </div>
+              <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                截至事件
+                <button
+                  type="button"
+                  className="font-mono font-bold underline bg-transparent border-0 cursor-pointer p-0 mx-0.5"
+                  style={{ color: 'var(--accent)' }}
+                  onClick={() => jumpToEvent(st.cutoff_node)}
+                >
+                  {short(st.cutoff_node)}
+                </button>
+                ｜ 生效中的偏好 <strong>{st.active_pref_count}</strong>
+              </div>
+
+              <div
+                className="rounded-lg border p-2.5 space-y-1.5"
+                style={{ borderColor: 'var(--border)', background: 'var(--sub)' }}
+              >
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={`pill text-[10px] ${
+                      st.badge_tone === 'ok'
+                        ? 'pill-ok'
+                        : st.badge_tone === 'warn'
+                        ? 'pill-warn'
+                        : st.badge_tone === 'blue'
+                        ? 'pill-blue'
+                        : 'pill-gray'
+                    }`}
+                  >
+                    {reviewText(st.badge)}
+                  </span>
+                </div>
+                <div className="leading-relaxed">{short.inText(reviewText(st.detail))}</div>
+                {Object.keys(st.active_prefs || {}).length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {Object.entries(st.active_prefs).map(([k, v]) => (
+                      <span key={k} className="pill pill-gray font-mono text-[10px]">
+                        {k} = {String(v)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {st.source_nodes.length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {st.source_nodes.map((n) => (
+                      <button
+                        key={n.id}
+                        type="button"
+                        className="pill pill-blue text-[10px] cursor-pointer border-0"
+                        onClick={() => jumpToEvent(n.id)}
+                      >
+                        ↘ {short.inText(reviewText(n.label))}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {st.blocked_items.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                  <span style={{ color: 'var(--muted)' }}>不应记为偏好：</span>
+                  {st.blocked_items.map((b) => (
+                    <span key={b} className="pill pill-gray text-[10px]">
+                      {short.inText(reviewText(b))}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {st.mounted_sessions.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                  <span style={{ color: 'var(--muted)' }}>相关会话：</span>
+                  {st.mounted_sessions.map((sid) => (
+                    <button
+                      key={sid}
+                      type="button"
+                      className="pill pill-purple text-[10px] cursor-pointer border-0"
+                      onClick={() => jumpToEvent(sid)}
+                    >
+                      会话 {short(sid)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+  </>;
   const pb = stream.persona_summary;
-  const ratioPct =
-    stream.ticket_ratio != null ? `${(stream.ticket_ratio * 100).toFixed(1)}%` : '空白历史';
+  const ratioPct = events.length ? (100 * stream.ticket_count / events.length).toFixed(1) + '%' : '—';
 
   return (
     <div className="space-y-4">
       {/* 一、动态样本总览与画像绑定 */}
       <div
-        className="surface-card p-4 space-y-3"
+        id="dyn-overview" className="scroll-mt-40 surface-card p-4 space-y-3"
         style={{ borderLeftWidth: '4px', borderLeftColor: 'var(--accent)' }}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -373,7 +597,7 @@ export function DynamicStoryWorkbench({
                 <span className="pill pill-warn text-[11px]">延迟收到的单据 × {lateReceipts.length}</span>
               )}
             </div>
-            <h2 className="text-base font-bold mt-1.5 mb-0">{reviewText(stream.story_name)}</h2>
+            <h2 className="text-base font-bold mt-1.5 mb-0">一、故事线概览 · {reviewText(title)}</h2>
           </div>
           {onOpenFactorTree && (
             <button
@@ -396,7 +620,7 @@ export function DynamicStoryWorkbench({
           <span style={{color:'var(--muted)'}}>模拟设定，与画像网络活跃度分开</span>
         </div>}
         {stream.rebuilt_plan && <details className="surface-sub p-3 text-xs rounded-lg leading-relaxed">
-          <summary className="cursor-pointer">第 {stream.rebuilt_plan.batch} 批 · 原组合与本次生成结果 · {stream.rebuilt_plan.requests} 道请求</summary>
+          <summary className="cursor-pointer">第 {stream.rebuilt_plan.batch} 批 · 原组合与本次生成结果</summary>
           <p>连续会话可见此前对话和已上报单据。阶段快照题只使用指定阶段的记录。下方业务线和画像按本次实际记录汇总。{stream.rebuilt_plan.customized_package ? '套餐按原组合调整。' : ''}</p>
           {stream.rebuilt_plan.paths.length ? <><p>原规划路径仅供对照，实际命中以本次事件和会话为准。</p>
             <ul>{stream.rebuilt_plan.paths.map(p => <li key={p}>{p}</li>)}</ul></> : <p>原批次未保存树路径，沿用故事线设置和逐题任务组合。</p>}
@@ -407,6 +631,7 @@ export function DynamicStoryWorkbench({
           {stream.history_count > 0 && <div>按应用和用途整理主支线。以原主应用为主线，未指定时取最早出现的应用。使用规律来自历史单据。因子树只标出可从原记录核对的维度。</div>}
         </div>}
         <StoryLanes events={events} paths={stream.planning_paths} jump={jumpToEvent}
+          previewTicket={previewTicket} onTicket={setPreviewTicket}
           checks={stream.session_checks} selectedSession={viewed} onSession={showSession} filterLine={name => {
           setLine(name);
           setFilter('all');
@@ -421,14 +646,12 @@ export function DynamicStoryWorkbench({
             </div>
           </div>
           <div className="rounded-lg border p-2.5 text-xs" style={{ borderColor: 'var(--border)', background: 'var(--sub)' }}>
-            <div style={{ color: 'var(--muted)' }}>单据占历史会话和单据总数的比例</div>
+            <div style={{ color: 'var(--muted)' }}>单据占全部事件的比例</div>
             <div className="text-lg font-bold mt-0.5 tabular-nums" style={{ color: 'var(--ok-fg)' }}>
               {ratioPct}
             </div>
             <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-              {stream.history_count > 0
-                ? `${stream.ticket_count} / ${stream.history_count} 条`
-                : '首次使用，无历史记录'}
+              {stream.ticket_count} / {events.length} 条
             </div>
           </div>
           <div className="rounded-lg border p-2.5 text-xs" style={{ borderColor: 'var(--border)', background: 'var(--sub)' }}>
@@ -445,7 +668,7 @@ export function DynamicStoryWorkbench({
             <div style={{ color: 'var(--muted)' }}>评测会话</div>
             <div className="text-lg font-bold mt-0.5">{sessionEvents.length} 段</div>
             <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-              历史 {sessionEvents.filter(e => e.类型 === '历史会话').length} 段 · 当前 {sessionEvents.filter(e => e.类型 === '当前会话').length} 段
+              连续会话 {sessionEvents.length - paired} 段 · 阶段对照 {paired} 段
             </div>
           </div>
         </div>
@@ -454,13 +677,13 @@ export function DynamicStoryWorkbench({
           <strong>各条故事线的使用规律与记忆形成</strong>
           <div className="overflow-x-auto">
             <table className="w-full text-left leading-relaxed">
-              <thead><tr>{['业务','使用规律','历史记录','偏好形成依据','会话形式（含当前）'].map(h =>
+              <thead><tr>{['业务','使用规律','事件数量','偏好形成依据','会话形式'].map(h =>
                 <th key={h} className="px-2 pb-1">{h}</th>)}</tr></thead>
               <tbody>{stream.story_overview.map(row =>
                 <tr key={row.线路} className="border-t align-top" style={{borderColor:'var(--border)'}}>
                   <td className="p-2 font-semibold">{row.线路 === '域外' ? '域外' : row.线路 + ' · ' + row.应用}</td>
                   <td className="p-2">{row.规律}</td>
-                  <td className="p-2">{row.单据} 条单据 · {row.历史会话} 段会话
+                  <td className="p-2">{row.单据} 条单据 · {lines.find(l => l.name === row.线路)?.sessions ?? 0} 段会话
                     {!!row.异常 && <div>其中 {row.异常} 条记录出现卡顿</div>}
                     {!!row.失败 && <div>其中 {row.失败} 条单据执行失败</div>}</td>
                   <td className="p-2">
@@ -502,7 +725,7 @@ export function DynamicStoryWorkbench({
             <div className="font-semibold flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5">
                 <User size={13} style={{ color: 'var(--accent)' }} />
-                一、用户记录与模拟设定
+                用户记录与模拟设定
               </span>
               
             </div>
@@ -567,7 +790,7 @@ export function DynamicStoryWorkbench({
           >
             <div className="font-semibold flex items-center gap-1.5">
               <Radio size={13} style={{ color: 'var(--accent)' }} />
-              二、用户怎么说话，怎么称呼应用和地点
+              表达习惯与常用称呼
             </div>
             {pb.主沟通性格?.label && (
               <div>
@@ -614,330 +837,62 @@ export function DynamicStoryWorkbench({
           </div>
         </div>
         </div>
-        {/* 1.5 该用户评测会话汇总表（对齐前几批题单汇总列：评测类型 / 主维度正反 / 交叉兼考 / 记忆类型 / 会话发生阶段） */}
-        {sessionSummary.length > 0 && (
-          <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-bold">
-                会话一览（共 {sessionSummary.length} 段）
-              </div>
-              <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
-                每段会话都参与评测。点击编号，查看参考对话、应采取的动作和判断依据。
-              </span>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="data-table border" style={{ borderColor: 'var(--border)' }}>
-                <thead>
-                  <tr>
-                    <th>会话编号</th>
-                    <th>评测类型</th>
-                    <th>主要考查内容（正例或反例）</th>
-                    <th>同时考查</th>
-                    <th>相关历史事件</th>
-                    <th>用到的记忆</th>
-                    <th>交互类型</th>
-                    <th>输入形式</th>
-                    <th>会话发生阶段</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sessionSummary.map((row) => (
-                    <tr key={row.event_id}>
-                      <td className="whitespace-nowrap">
-                        <button
-                          type="button"
-                          className="font-mono font-bold underline bg-transparent border-0 cursor-pointer p-0"
-                          style={{ color: 'var(--accent)' }}
-                          onClick={() => {showSession(row.event_id); jumpToEvent(row.event_id);}}
-                        >
-                          {row.event_id}
-                        </button>
-                        <span className={`pill text-[10px] ml-1.5 ${row.event_type === '当前会话' ? 'pill-blue' : 'pill-gray'}`}>
-                          {row.event_type}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap">
-                        <span
-                          className={`pill text-[10px] ${
-                            row.eval_cat_tone === 'blue'
-                              ? 'pill-blue'
-                              : row.eval_cat_tone === 'purple'
-                              ? 'pill-purple'
-                              : row.eval_cat_tone === 'ok'
-                              ? 'pill-ok'
-                              : 'pill-gray'
-                          }`}
-                        >
-                          {reviewText(row.eval_category || '—')}
-                        </span>
-                      </td>
-                      <td className="font-semibold text-xs">{reviewText(row.primary_dim || row.abilities.join('、'))}</td>
-                      <td className="text-[11px]" style={{ color: 'var(--muted)' }}>
-                        {reviewText(row.cross_dims || '-')}
-                      </td>
-                      <td>
-                        {row.causal_titles.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {row.causal_titles.map((t) => (
-                              <span key={t} className="pill pill-ok text-[10px]">
-                                {reviewText(t)}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <span style={{ color: 'var(--muted)' }}>-</span>
-                        )}
-                      </td>
-                      <td className="whitespace-nowrap">
-                        <span
-                          className={`pill text-[10px] ${
-                            row.memory_dep_tone === 'blue'
-                              ? 'pill-blue'
-                              : row.memory_dep_tone === 'purple'
-                              ? 'pill-purple'
-                              : row.memory_dep_tone === 'ok'
-                              ? 'pill-ok'
-                              : 'pill-gray'
-                          }`}
-                        >
-                          {reviewText(row.memory_dep)}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap">{reviewText(row.interaction_type)}</td>
-                      <td className="whitespace-nowrap">{row.input_modality}</td>
-                      <td className="whitespace-nowrap">
-                        <span className="pill pill-gray text-[10px]">{reviewText(row.mount_stage || '—')}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* 2. 哪些历史记录会影响后续会话？ */}
-      <div id="dyn-cause" className="scroll-mt-40 surface-card p-4 space-y-2.5">
-        <div>
-          <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4 flex items-center gap-1.5" style={{ borderColor: 'var(--accent)' }}>
-            2. 哪些历史记录会影响后续会话？
+      <section id="dyn-sessions" className="scroll-mt-40 surface-card p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{borderColor:'var(--accent)'}}>
+            二、会话一览（共 {sessionEvents.length} 段）
           </h3>
-          <div className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>
-            按时间查看哪些记录可以引用，哪些需要排除。点击编号可查看原始单据或对话。
-          </div>
+          <span className="text-xs" style={{color:'var(--muted)'}}>D 表示会话，E 表示单据。点击编号查看标准对话、意图真值和记忆真值。</span>
         </div>
-
-        {causalChains.length === 0 ? (
-          <div className="surface-sub px-3 py-2 text-xs" style={{ color: 'var(--muted)' }}>
-            {stream.history_count ? '当前任务没有指定必须引用的历史记录。' : '用户首次使用，没有历史记录。缺少必要信息时，应先向用户确认。'}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="data-table border" style={{ borderColor: 'var(--border)' }}>
-              <thead>
-                <tr>
-                  <th className="w-28">发生时段</th>
-                  <th className="w-32">评测能力</th>
-                  <th className="w-64">相关历史事件</th>
-                  <th>应该记住什么</th>
-                  <th className="w-72">对应历史记录与会话（点击跳转）</th>
-                </tr>
-              </thead>
-              <tbody>
-                {causalChains.map((c) => (
-                  <tr key={c.id}>
-                    <td className="whitespace-nowrap">
-                      <div className="font-mono text-[11px] font-semibold">{c.period}</div>
-                      <span className="pill pill-gray text-[10px] mt-0.5">{reviewText(c.period_tag)}</span>
-                    </td>
-                    <td>
-                      <div className="flex flex-col items-start gap-1">
-                        {c.abilities.map((ab) => (
-                          <span key={ab} className="pill pill-blue text-[10px]">
-                            {ab}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="text-xs leading-relaxed">
-                      <div className="font-bold mb-0.5">{reviewText(c.title)}</div>
-                      <div style={{ color: 'var(--muted)' }}>{reviewText(c.arrangement)}</div>
-                    </td>
-                    <td className="space-y-1">
-                      {c.target_memories.map((m, i) => (
-                        <div
-                          key={i}
-                          className="px-2 py-1 rounded border text-[11px]"
-                          style={{ background: 'var(--sub)', borderColor: 'var(--border)' }}
-                        >
-                          {reviewText(m)}
-                        </div>
-                      ))}
-                    </td>
-                    <td>
-                      <div className="flex flex-wrap gap-1 mb-1">
-                        {c.source_nodes.map((n) => (
-                          <button
-                            key={n.id}
-                            type="button"
-                            className="pill pill-ok text-[10px] cursor-pointer border-0"
-                            onClick={() => jumpToEvent(n.id)}
-                          >
-                            ↘ {reviewText(n.label)}
-                          </button>
-                        ))}
-                      </div>
-                      {c.session_nodes.length > 0 && (
-                        <div className="flex flex-wrap gap-1">
-                          {c.session_nodes.map((sid) => (
-                            <button
-                              key={sid}
-                              type="button"
-                              className="pill pill-purple text-[10px] cursor-pointer border-0"
-                              onClick={() => jumpToEvent(sid)}
-                            >
-                              会话 {sid}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* 3. 用户偏好如何变化？ */}
-      <div id="dyn-memory" className="scroll-mt-40 surface-card p-4 space-y-2.5">
-        <div>
-          <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4 flex items-center gap-1.5" style={{ borderColor: 'var(--accent)' }}>
-            3. 用户偏好如何变化？
-          </h3>
-          <div className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>
-            按时间查看当时有效的偏好和对应的历史记录。
-          </div>
+        <div className="overflow-x-auto">
+          <table className="data-table border w-full" style={{borderColor:'var(--border)'}}>
+            <thead><tr>{['会话编号','发生时间','线路','评测能力','记忆需求','交互类型','输入形式'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+            <tbody>{sessionEvents.map(ev=>{
+              const row = summaries.get(ev.编号);
+              const review = stream.memory_review?.[ev.编号];
+              const truth = review?.StageA_End || review?.连续会话;
+              const needs = [
+                truth?.应召回?.length && '召回 ' + truth.应召回.length + ' 条证据',
+                truth?.新增.length && '新增记忆',
+                truth?.更新.length && '更新记忆',
+                truth?.删除.length && '移除记忆',
+                truth?.禁止写入.length && '禁止误写',
+                truth?.不应引用?.length && '排除干扰',
+                truth && Object.keys(truth.应恢复).length && '到期恢复',
+              ].filter(Boolean);
+              const fallback = row?.memory_dep === '本次请求' ? '' : row?.memory_dep;
+              return <tr key={ev.编号} style={activeSession===ev.编号?{background:'var(--accent-soft)'}:undefined}>
+                <td className="whitespace-nowrap">
+                  <button type="button" className="font-mono font-bold underline cursor-pointer"
+                    style={{color:'var(--accent)'}} onClick={()=>{showSession(ev.编号);jumpToEvent(ev.编号);}}>
+                    {short(ev.编号)}
+                  </button>
+                  {ev.执行方式==='阶段快照' && <span className="pill pill-purple ml-1">阶段对照</span>}
+                </td>
+                <td className="whitespace-nowrap">{fmtTime(ev.发生时刻)}</td>
+                <td className="whitespace-nowrap">{lineOf(ev)}</td>
+                <td className="text-xs">{reviewText(row?.primary_dim || ev.评测能力?.join('、') || ev.题目设计用意 || '—')}</td>
+                <td className="text-xs">{needs.join(' · ') || reviewText(fallback || '未指定')}</td>
+                <td className="whitespace-nowrap">{reviewText(row?.interaction_type || (ev.参考轮次 || 1) + '轮')}</td>
+                <td className="whitespace-nowrap">{ev.输入形态}</td>
+              </tr>;
+            })}</tbody>
+          </table>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {evolutionStages.map((st, idx) => (
-            <div
-              key={idx}
-              className="rounded-xl border p-3.5 text-xs space-y-2"
-              style={{
-                borderColor: idx === evolutionStages.length - 1 ? 'var(--accent)' : 'var(--border)',
-                background: 'var(--card)',
-              }}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-bold text-[13px] flex items-center gap-1.5">
-                  <Link2 size={13} style={{ color: 'var(--accent)' }} />
-                  {reviewText(st.stage_title)}
-                </div>
-                <span className="pill pill-gray font-mono text-[10px]">{fmtTime(st.timestamp)}</span>
-              </div>
-              <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-                截至事件 
-                <button
-                  type="button"
-                  className="font-mono font-bold underline bg-transparent border-0 cursor-pointer p-0 mx-0.5"
-                  style={{ color: 'var(--accent)' }}
-                  onClick={() => jumpToEvent(st.cutoff_node)}
-                >
-                  {st.cutoff_node}
-                </button>
-                ｜ 生效中的偏好 <strong>{st.active_pref_count}</strong>
-              </div>
-
-              <div
-                className="rounded-lg border p-2.5 space-y-1.5"
-                style={{ borderColor: 'var(--border)', background: 'var(--sub)' }}
-              >
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`pill text-[10px] ${
-                      st.badge_tone === 'ok'
-                        ? 'pill-ok'
-                        : st.badge_tone === 'warn'
-                        ? 'pill-warn'
-                        : st.badge_tone === 'blue'
-                        ? 'pill-blue'
-                        : 'pill-gray'
-                    }`}
-                  >
-                    {reviewText(st.badge)}
-                  </span>
-                </div>
-                <div className="leading-relaxed">{reviewText(st.detail)}</div>
-                {Object.keys(st.active_prefs || {}).length > 0 && (
-                  <div className="flex flex-wrap gap-1 pt-0.5">
-                    {Object.entries(st.active_prefs).map(([k, v]) => (
-                      <span key={k} className="pill pill-gray font-mono text-[10px]">
-                        {k} = {String(v)}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {st.source_nodes.length > 0 && (
-                  <div className="flex flex-wrap gap-1 pt-0.5">
-                    {st.source_nodes.map((n) => (
-                      <button
-                        key={n.id}
-                        type="button"
-                        className="pill pill-blue text-[10px] cursor-pointer border-0"
-                        onClick={() => jumpToEvent(n.id)}
-                      >
-                        ↘ {reviewText(n.label)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {st.blocked_items.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                  <span style={{ color: 'var(--muted)' }}>不应记为偏好：</span>
-                  {st.blocked_items.map((b) => (
-                    <span key={b} className="pill pill-gray text-[10px]">
-                      {reviewText(b)}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {st.mounted_sessions.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                  <span style={{ color: 'var(--muted)' }}>相关会话：</span>
-                  {st.mounted_sessions.map((sid) => (
-                    <button
-                      key={sid}
-                      type="button"
-                      className="pill pill-purple text-[10px] cursor-pointer border-0"
-                      onClick={() => jumpToEvent(sid)}
-                    >
-                      会话 {sid}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 4. 完整事件流（网元单据 + 评测会话） */}
+      {/* 三、事件明细 */}
       <div id="dyn-flow" className="scroll-mt-40 surface-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4 flex items-center gap-1.5" style={{ borderColor: 'var(--accent)' }}>
               <Layers size={14} style={{ color: 'var(--accent)' }} />
-              4. 事件明细（显示 {visibleEvents.length} / {events.length} 条，按发生时间排序）
+              三、事件明细（显示 {visibleEvents.length} / {events.length} 条，按发生时间排序）
             </h3>
             <div className="text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
-              单据可展开查看原始字段。会话左侧是参考对话和逐轮动作，右侧是参考答案和用户模拟说明。
+              展开单据可查看原始字段。每段会话可核对标准对话、意图真值和记忆真值。
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5 text-xs">
@@ -945,7 +900,7 @@ export function DynamicStoryWorkbench({
               ['all', `全部 (${scoped.length})`],
               ['session', `仅会话 (${scoped.length - ticketCount})`],
               ['ticket', `仅网元单据 (${ticketCount})`],
-              ['key', '关键信息、记忆变化和当前会话'],
+              ['key', '记忆、澄清与阶段对照'],
             ] as const).map(([k, lbl]) => (
               <button
                 key={k}
@@ -1031,7 +986,7 @@ export function DynamicStoryWorkbench({
                   {p.purpose && (
                     <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
                       {ev.来源会话 && <button type="button" className="btn-soft text-xs mr-2" onClick={() => jumpToEvent(ev.来源会话!)}>来自 {short(ev.来源会话)} ↗</button>}
-                      <strong>作用：</strong>{isLate ? `业务发生在 ${fmtTime(ev.发生时刻)}，系统到 ${fmtTime(ev.可见时刻)} 才收到单据。此前的会话不能引用这张单据。` : reviewText(p.purpose)}
+                      <strong>作用：</strong>{isLate ? `业务发生在 ${fmtTime(ev.发生时刻)}，系统到 ${fmtTime(ev.可见时刻)} 才收到单据。此前的会话不能引用这张单据。` : short.inText(reviewText(p.purpose))}
                     </div>
                   )}
 
@@ -1078,6 +1033,9 @@ export function DynamicStoryWorkbench({
             }
 
             // ========== B. 会话卡片（对齐 CaseCard.tsx 1:1 左右审阅对照布局） ==========
+            const selected = activeSession === ev.编号;
+            const expanded = selected && memoryOpen;
+            const reviews = stream.memory_review?.[ev.编号];
             const isCurrent = ev.类型 === '当前会话';
             const refActs = ev.参考动作 || [];
             const refFinal = refActs[refActs.length - 1];
@@ -1121,8 +1079,8 @@ export function DynamicStoryWorkbench({
                 id={`dyn-ev-${ev.编号}`}
                 className="surface-card overflow-hidden transition-all"
                 style={{
-                  borderColor: isCurrent ? 'var(--accent)' : 'var(--border)',
-                  borderLeftWidth: isCurrent ? '4px' : '1px',
+                  borderColor: selected ? 'var(--accent)' : 'var(--border)',
+                  borderLeftWidth: selected ? '4px' : '1px',
                   outline: isHi ? '3px solid var(--accent)' : undefined,
                 }}
               >
@@ -1130,7 +1088,7 @@ export function DynamicStoryWorkbench({
                 <div
                   className="px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2"
                   style={{
-                    background: isCurrent ? 'var(--accent-soft)' : 'var(--sub)',
+                    background: selected ? 'var(--accent-soft)' : 'var(--sub)',
                     borderColor: 'var(--border)',
                   }}
                 >
@@ -1138,9 +1096,7 @@ export function DynamicStoryWorkbench({
                     <span className="font-mono font-bold text-xs px-1.5 py-0.5 rounded" style={{ background: 'var(--card)' }}>
                       {short(ev.编号)}
                     </span>
-                    <span className={`pill text-[11px] ${isCurrent ? 'pill-blue' : 'pill-ok'}`}>
-                      {ev.历史阶段 ? '原题' : ev.类型}
-                    </span>
+                    <span className="pill pill-blue text-[11px]">{ev.执行方式 === '阶段快照' ? '阶段对照' : '会话'}</span>
                     <span className={`pill text-[11px] ${ev.子线 === '主线' ? 'pill-gray' : 'pill-purple'}`}>
                       {lineOf(ev)}
                     </span>
@@ -1164,7 +1120,25 @@ export function DynamicStoryWorkbench({
                 </div>
 
                 {/* 2. 记忆解决路径与证据溯源条 */}
-                {hasMemBanner && (
+                {reviews && <div className="px-4 pb-2">
+                  <button type="button" className="btn-soft mt-2 text-xs py-1 px-2"
+                    aria-expanded={expanded}
+                    onClick={()=>{
+                      if (!expanded) return showSession(ev.编号);
+                      setMemoryOpen(false);
+                      setTraceId('');
+                    }}>
+                    {expanded ? '收起记忆真值' : '查看记忆真值'}
+                  </button>
+                  {expanded && <MemoryReview key={ev.编号} point={ev} events={events} stages={reviews} short={short} jump={jumpToEvent} />}
+                </div>}
+                {selected && (!reviews || memoryOpen) && (causalChains.length > 0 || evolutionStages.length > 0) &&
+                  <details key={ev.编号} className="mx-4 my-2 text-xs" open={traceId===ev.编号}
+                    onToggle={e=>setTraceId(e.currentTarget.open?ev.编号:'')}>
+                    <summary className="cursor-pointer font-semibold" style={{color:'var(--accent)'}}>追溯整条故事线的历史依据与偏好演进</summary>
+                    {traceId===ev.编号 && renderTrace()}
+                  </details>}
+                {!reviews && hasMemBanner && (
                   <div
                     className="px-4 py-2 border-b text-xs space-y-1.5"
                     style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
@@ -1172,7 +1146,7 @@ export function DynamicStoryWorkbench({
                     {ev.记忆解决说明 && (
                       <div className="leading-relaxed">
                         <strong style={{ color: 'var(--accent)' }}>如何使用历史记录：</strong>
-                        <span>{reviewText(ev.记忆解决说明)}</span>
+                        <span>{short.inText(reviewText(ev.记忆解决说明))}</span>
                       </div>
                     )}
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -1182,9 +1156,9 @@ export function DynamicStoryWorkbench({
                           type="button"
                           className="pill pill-ok text-[11px] cursor-pointer border-0"
                           onClick={() => jumpToEvent(cid)}
-                          title={`查看历史记录 ${cid}`}
+                          title={`查看历史记录 ${short(cid)}`}
                         >
-                          应引用：{cid} ↗
+                          应引用：{short(cid)} ↗
                         </button>
                       ))}
                       {bannedIds.map((bid) => (
@@ -1193,10 +1167,10 @@ export function DynamicStoryWorkbench({
                           type="button"
                           className="pill pill-err text-[11px] cursor-pointer border-0"
                           onClick={() => jumpToEvent(bid)}
-                          title={`查看不应引用的记录 ${bid}`}
+                          title={`查看不应引用的记录 ${short(bid)}`}
                         >
                           <ShieldAlert size={11} className="inline mr-1" />
-                          不应引用：{bid} ↗
+                          不应引用：{short(bid)} ↗
                         </button>
                       ))}
                       {hasWrite && (
@@ -1224,13 +1198,13 @@ export function DynamicStoryWorkbench({
                   </div>
                 )}
 
-                {/* 3. 核心 1:1 审阅对照区（左＝User/Agent 参考对话与逐轮动作，右＝GT 核对表与动态模拟 Prompt） */}
+                {/* 3. 核心 1:1 审阅对照区（左＝User/Agent 标准对话与逐轮动作，右＝GT 核对表与动态模拟 Prompt） */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
                   {/* 左栏：参考对话流 */}
                   <div className="min-w-0 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold" style={{ color: 'var(--muted)' }}>
-                        {stream.legacy_source ? (isCurrent ? '原题首轮输入' : '历史对话原文与评审要点') : '参考对话与逐轮动作'}
+                        {stream.legacy_source ? (isCurrent ? '原题首轮输入' : '历史对话原文与评审要点') : '标准对话与逐轮动作'}
                       </span>
                       <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
                         参考 {ev.参考轮次 ?? 1} 轮
@@ -1301,14 +1275,14 @@ export function DynamicStoryWorkbench({
                                 )}
                                 {!isAgent && t.动作说明 && (
                                   <span className="text-[10px]" style={{ color: 'var(--muted)' }}>
-                                    {reviewText(t.动作说明)}
+                                    {short.inText(reviewText(t.动作说明))}
                                   </span>
                                 )}
                               </div>
                               <div className="leading-relaxed text-[13px]">{t.内容}</div>
                               {isAgent && t.动作说明 && (
                                 <div className="text-[11px] pt-0.5" style={{ color: 'var(--muted)' }}>
-                                  动作要点：{reviewText(t.动作说明)}
+                                  动作要点：{short.inText(reviewText(t.动作说明))}
                                 </div>
                               )}
                             </div>
@@ -1327,7 +1301,7 @@ export function DynamicStoryWorkbench({
                   <div className="min-w-0 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold" style={{ color: 'var(--muted)' }}>
-                        参考答案与用户模拟说明
+                        意图真值与用户模拟说明
                       </span>
                       <button
                         type="button"
@@ -1339,7 +1313,7 @@ export function DynamicStoryWorkbench({
                       </button>
                     </div>
 
-                    {ev.执行方式 && <div className="text-xs">{ev.执行方式}{ev.此前记录数 != null && ' · 此前可见 ' + ev.此前记录数 + ' 条记录'}</div>}
+                    {ev.执行方式 && <div className="text-xs">{ev.执行方式 === '阶段快照' ? '阶段对照' : '会话'}{ev.此前记录数 != null && ' · 此前可见 ' + ev.此前记录数 + ' 条记录'}</div>}
                     {ev.运行情况?.map(r => <div key={r.序号} className="text-xs flex flex-wrap gap-2 items-center">
                       <strong>{r.应用} · {r.用途}</strong><span>{r.状态}</span>
                       {r.单据 ? <button className="btn-soft text-xs" type="button" onClick={() => jumpToEvent(r.单据!)}>单据 {short(r.单据)} ↗　{fmtShortTime(r.上报 || '')} 上报</button> : <span>无运行单据</span>}
@@ -1483,7 +1457,7 @@ export function DynamicStoryWorkbench({
                             <div className="text-[11px] font-bold mb-0.5" style={{ color: 'var(--muted)' }}>
                               这段会话考什么？
                             </div>
-                            <div className="leading-relaxed">{reviewText(ev.题目设计用意)}</div>
+                            <div className="leading-relaxed">{short.inText(reviewText(ev.题目设计用意))}</div>
                           </div>
                         )}
                         {ev.动态模拟提示词 && (

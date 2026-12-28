@@ -83,6 +83,19 @@ def load_eval_subtypes(path: Path | None = None) -> list[dict[str, Any]]:
             "quota_weight": 1.0,
             "description": exp.get("negative_focus", ""),
         })
+    if path is None:
+        from src.pipeline.rolling_procedures import PROCEDURES, STOP
+        from src.pipeline.rolling_task_planner import TASK_META
+
+        for tid in PROCEDURES:
+            meta = TASK_META[tid]
+            items.append(dict(
+                subtype_id=tid, subtype_cn=meta["title"], primary_tag="F3",
+                primitive="f3_procedural_clarify_and_route", requires_memory=True,
+                matrix_group="F3 程序", matrix_label=meta["title"], description=meta["check"],
+                allowed_modes=meta["modes"], polarity="negative" if tid == STOP else "positive",
+                enabled=True, quota_weight=1.0,
+            ))
     return items
 
 

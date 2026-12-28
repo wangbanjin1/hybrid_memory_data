@@ -1,6 +1,6 @@
 {
   "run_id": "batch_dyn_multiline_20261227",
-  "created_at_utc": "2026-12-27T16:31:25.450199+00:00",
+  "created_at_utc": "2026-12-28T00:43:26.302883+00:00",
   "dry_run": false,
   "all_passed": true,
   "total_users": 5,
@@ -8,7 +8,7 @@
   "split_user_counts": {
     "Eval": 5
   },
-  "avg_ticket_ratio": 0.6974,
+  "avg_ticket_ratio": 0.718,
   "actual_ratios": {
     "natural_language_ratio": 0.8636363636363636,
     "semi_structured_3gpp_opt1_ratio": 0.09090909090909091,

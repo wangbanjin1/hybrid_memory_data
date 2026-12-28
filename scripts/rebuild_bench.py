@@ -5,6 +5,7 @@ import random, copy
 from pathlib import Path
 from collections import Counter
 from src.pipeline.config import load_config
+from src.pipeline.intent_constraints import lookup_material
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.pipeline.storyline_engine import build_user_storyline_and_specs
 from src.pipeline.rolling_adapter import _add_labels, _intent_only, load_full_persona_pool
@@ -20,10 +21,10 @@ def take(data, keys):
     return {k: data[k] for k in keys.split() if k in data}
 
 
-def extract():
+def extract(indices=range(1, 8), archive=ARCHIVE):
     plans = []
-    for i in range(1, 8):
-        path = next(ARCHIVE.glob(f"batch_0{i}_*"))
+    for i in indices:
+        path = next(archive.glob(f"batch_{i:02d}_*"))
         old = {u["persona_id"]: u for u in load(path / "user_plans.json")}
         for split in SPLITS:
             for s in rows(path / f"eval_ground_truth/{split}.jsonl"):
@@ -46,7 +47,7 @@ def extract():
                     key = c["case_id"]
                     t = take(
                         planned.get(key, {}),
-                        "subtype_id subtype_cn simulator_persona typo_variant_enabled include_optional_kqi",
+                        "subtype_id subtype_cn simulator_persona typo_variant_enabled include_optional_kqi resource_type",
                     )
                     t.update(
                         take(
@@ -70,6 +71,9 @@ def extract():
                         "typo_variant_enabled", "typo_variant" in c.get("expression_tags", [])
                     )
                     t.update(task_id=key.replace(uid, fresh, 1), persona_id=fresh, partition=split)
+                    slots = (c.get("probe_spec") or {}).get("explicit_slots") or {}
+                    if slots.get("material_id") and slots.get("ood_domain"):
+                        t["scene_material_id"] = slots["material_id"]
                     tasks.append(t)
                 plan = dict(
                     source=path.name,
@@ -90,12 +94,13 @@ def extract():
     return plans
 
 
-def prepare():
+def prepare(plans=None, work=WORK):
     cfg = load_config()
     cfg["seed"] = SEED
     rules = BusinessRuleEngine(cfg["business_rules"])
     pool = load_full_persona_pool(42)
-    plans = extract()
+    if plans is None:
+        plans = extract()
     from scripts.service_usage import schedule_history, initial_usage
     used = Counter()
     records = []
@@ -179,8 +184,22 @@ def prepare():
         row["factor_paths"] = sorted(canonical(plan.get("factor_paths", [])))
         row["business_bindings"] = plan.get("business_bindings", [])
         row["origin"] = plan["source"]
+        restore_materials(row["stage_b_eval_cases"], tasks)
         _add_labels(row, rules)
         records.append(row)
-    dump(WORK / "plans.json", plans)
-    dump(WORK / "skeleton.jsonl", records, True)
+    dump(work / "plans.json", plans)
+    dump(work / "skeleton.jsonl", records, True)
     return records
+
+
+def restore_materials(cases, tasks):
+    """Rehydrate scenario constraints by case ID, never by request position."""
+    pending = {t["task_id"]:t["scene_material_id"] for t in tasks if t.get("scene_material_id")}
+    for case in cases:
+        mid = pending.pop(case["case_id"], None)
+        if mid:
+            slots = case["probe_spec"]["explicit_slots"]
+            slots.pop("cross_scene_sub_intent", None)
+            slots.update(lookup_material(mid))
+    if pending:
+        raise ValueError(f"未绑定场景素材的任务 {list(pending)}")

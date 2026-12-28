@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse
 
+from src.pipeline.rolling_task_coverage import summarize_task_batches
 from src.web.deps import AdminGuardDep, DbDep, RunSvcDep
 from src.web.schemas import ReleaseUpdateRequest
 
@@ -25,6 +26,12 @@ def compare_runs(
     run_b: str = Query(..., min_length=1),
 ) -> dict[str, Any]:
     return svc.compare_runs(run_a, run_b)
+
+
+@router.get("/task-coverage")
+def bench_task_coverage(svc: RunSvcDep) -> dict[str, Any]:
+    ids = [row["run_id"] for row in svc.list_runs(include_unreleased=True)]
+    return summarize_task_batches((rid, rid, svc._load_run(rid).samples) for rid in ids)
 
 
 @router.get("/{run_id}")

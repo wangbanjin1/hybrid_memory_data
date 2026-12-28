@@ -338,7 +338,7 @@ def build_user_memory_blueprint(
             "action": p_exp.get("action", "按历史沉淀的程序经验修正参数或路由"),
             "forbidden_boundary": p_exp.get("forbidden_boundary", "命中反例禁用边界时严禁套用"),
             "t_valid": ts_clarify,
-            "t_invalid": None,
+            "t_invalid": plan_ctx.get("ts_overrule"),
             "status": "active",
             "module_id": "MOD_PROCEDURAL_LEARN",
             "driven_by_dimensions": mod_dims.get("MOD_PROCEDURAL_LEARN", []),

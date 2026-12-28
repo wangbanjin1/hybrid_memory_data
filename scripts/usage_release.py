@@ -1,8 +1,9 @@
-"""按规划验收、检查因子变更并发布本地 Bench。默认只核查线上目录。"""
+"""默认只读核查 Bench。--stage 核查隔离版，--init-baseline 仅初始化无指纹的新构建。"""
 from pathlib import Path
 from datetime import datetime
 from collections import Counter
-import argparse, hashlib, json, shutil, os
+import argparse, hashlib, json
+from src.assessment_plan.evidence_paths import canonical
 from scripts.rebuild_bench import ROOT, WORK, rows, load, dump
 from scripts.service_usage import CONFIG, STAGE, FREQ, USE, band
 from scripts.migrate_review_batches import require
@@ -15,10 +16,12 @@ def digest(obj):
     return hashlib.sha256(json.dumps(obj, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
-def revision():
-    tree = load(ROOT / "因子树/因子树.json")
+def revision(tree=None):
+    if tree is None:
+        tree = load(ROOT / "因子树/因子树.json")
     nodes = {}
     def visit(n):
+        require(n["路径"] not in nodes, "重复因子路径 " + n["路径"])
         nodes[n["路径"]] = digest({**n, "子项":[x["名称"] for x in n["子项"]]})
         for child in n["子项"]:
             visit(child)
@@ -32,6 +35,9 @@ def affected(before, after, paths):
     reasons = [k for k in after if k!="节点" and before.get(k)!=after[k]]
     a,b=before["节点"], after["节点"]
     changed={k for k in a.keys()|b.keys() if a.get(k)!=b.get(k)}
+    paths = canonical(paths)
+    unknown = set(paths) - a.keys() - b.keys()
+    reasons.extend("未知路径 " + k for k in sorted(unknown))
     return reasons+sorted(k for k in changed if any(p==k or p.startswith(k+" / ") for p in paths))
 
 
@@ -112,13 +118,29 @@ def check_story(s, plan, inputs, agent):
                    单据=len(tickets),会话关联=len(linked),**{plan["频率"]:1})
 
 
-def audit(root, stamp=False):
-    now=revision()
+def audit(root, stamp=False, *, now=None, report=None, expected=None):
+    if now is None:
+        now=revision()
     stats=Counter()
     drift={}
-    for folder in sorted(root.glob("batch_*")):
-        if not (folder/"user_plans.json").exists():continue
-        plans={p["persona_id"]:p for p in load(folder/"user_plans.json")}
+    folders=[f for f in sorted(root.glob("batch_*")) if (f/"user_plans.json").exists()]
+    require(bool(folders),"没有可核验的批次")
+    stamps=[f/"usage_revision.json" for f in folders]
+    if report is not None:
+        require(not any(report.resolve().is_relative_to(p.resolve()) for p in (root, STAGING, LIVE)),
+                "报告不能写入批次目录")
+        require(not report.exists(), "报告已存在，请指定新路径")
+    if stamp:
+        require(root.resolve()!=LIVE.resolve(), "禁止在线上初始化基线")
+        require(not any(f.exists() for f in stamps),"已有基线，禁止覆盖")
+    else:
+        require(all(f.is_file() for f in stamps),"缺少基线，不能核验")
+    all_ids=set()
+    for folder in folders:
+        records=load(folder/"user_plans.json")
+        plans={p["persona_id"]:p for p in records}
+        require(len(records)==len(plans) and all_ids.isdisjoint(plans),folder.name+" 故事线编号重复")
+        all_ids.update(plans)
         inputs={(r["故事线"],r["会话"]):r for r in rows(folder/"session_inputs.jsonl")}
         old=load(folder/"usage_revision.json") if not stamp else now
         seen=set()
@@ -135,15 +157,29 @@ def audit(root, stamp=False):
                 else:
                     stats.update(check_story(s,p["service_usage_plan"],inputs,agents[uid]))
         require(seen==plans.keys(),folder.name)
-        if stamp:dump(folder/"usage_revision.json",now)
-    dump(WORK/"受影响故事线.json",drift)
+    if report is not None:
+        dump(report,drift)
     print(dict(stats), "需重新审核",len(drift))
-    require(not drift and stats["故事线"]==117 and stats["会话"]==1380,"查看受影响故事线清单")
+    require(not drift,"查看受影响故事线清单")
+    if expected is None:
+        expected = (177, 2044) if root.resolve() == LIVE.resolve() else (117, 1380)
+    require((stats["故事线"], stats["会话"]) == expected,"故事线或会话总数异常")
+    if stamp:
+        for f in stamps:
+            with f.open("x", encoding="utf8") as out:
+                json.dump(now,out,ensure_ascii=False,indent=2)
+    return stats
 
 
 if __name__=="__main__":
     arg=argparse.ArgumentParser()
     arg.add_argument("--stage",action="store_true")
+    arg.add_argument("--init-baseline",action="store_true")
+    arg.add_argument("--report",type=Path)
+    arg.add_argument("--tree",type=Path)
     args=arg.parse_args()
-    audit(STAGING if args.stage else LIVE,args.stage)
+    if args.init_baseline and (not args.stage or args.tree):
+        arg.error("新建基线只允许 --stage 且不能指定因子副本")
+    audit(STAGING if args.stage else LIVE,args.init_baseline,
+          now=revision(load(args.tree)) if args.tree else None,report=args.report)
 

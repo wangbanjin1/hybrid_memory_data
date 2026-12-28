@@ -151,7 +151,11 @@ def build_stage_a_procedural_events(
     rng,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any], datetime]:
     """Generate Stage A experience crystallization dialogue (and roadshow ref tickets for #4)."""
+    from src.pipeline.rolling_procedures import PROCEDURES, procedure_events
     exp_id = exp["exp_id"]
+    if exp_id in PROCEDURES:
+        return procedure_events(exp, uid, cursor_dt, primary_app, p_sub, v_main, p_kqi,
+                                rule_engine, next_seq, build_dialogue_node, tag_node)
     sid = f"{exp_id}_{uid}"
     added_nodes: list[dict[str, Any]] = []
     meta: dict[str, Any] = {"exp": exp, "strategy_id": sid}

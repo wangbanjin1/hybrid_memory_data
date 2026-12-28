@@ -68,6 +68,11 @@ def disclosures(ev, case):
         for d in rules
     ]
     case["user_simulator_spec"].update(disclosure_rules=rules, reference_turns=len(acts))
+    if case.get("probe_spec"):
+        case["user_simulator_spec"]["reply_rule"] = (
+            "；".join(f"被问及{r['字段']}时回答“{r['回复值']}”" for r in rules)
+            if rules else "首轮已提供本次请求，无需追加信息。"
+        )
     case["reference_action"].update(
         final_action=acts[-1]["动作"], reference_turns=len(acts), reference_sequence=acts
     )

@@ -12,12 +12,15 @@ from scripts.service_usage import CONFIG, intent_runs, plan_usage
 @pytest.fixture(scope="module")
 def stories():
     out = {}
-    for path in Path(os.getenv("USAGE_TEST_RUNS", ROOT / "runs")).glob("batch_0*"):
+    for path in Path(os.getenv("USAGE_TEST_RUNS", ROOT / "runs")).glob("batch_[0-9]*"):
         sessions = {x["题号"]: x for x in rows(path / "session_inputs.jsonl")}
         for file in (path / "eval_ground_truth").glob("*.jsonl"):
             for s in rows(file):
                 out[s["persona_id"]] = (s, sessions)
-    assert len(out) == 112
+    batches = Counter(k.split("_")[0] for k in out)
+    assert sum(batches[f"N{i:02d}"] for i in range(1, 8)) == 112
+    if not os.getenv("USAGE_TEST_RUNS") or any(k >= "N08" for k in batches):
+        assert [batches[f"N{i:02d}"] for i in range(8, 11)] == [20, 20, 20]
     return out
 
 
@@ -45,7 +48,8 @@ def test_each_application_runs_separately(stories):
             if len(intents) > 1:
                 multiple[count] += 1
         assert seen == receipts.keys()
-    assert sum(multiple.values()) == 11 and set(multiple) == {0, 1, 2}
+    assert sum(multiple.values()) == (11 if len(stories) == 112 else 13)
+    assert set(multiple) == {0, 1, 2}
 
 
 def test_normal_upload_delay():

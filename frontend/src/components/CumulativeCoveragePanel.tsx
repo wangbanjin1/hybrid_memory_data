@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Circle } from 'lucide-react';
-import { api } from '../api';
+import { api, req } from '../api';
 import { fetchTaskCoverage, getCachedSync } from '../utils/rollingPrefetch';
 
 type TaskItem = {
@@ -13,6 +13,7 @@ type TaskItem = {
   example_cid: string;
   example_uid: string;
   example_run_id?: string;
+  history_checks?: {run_id: string; persona_id: string; case_id: string; description: string; evidence_ids: string[]}[];
 };
 
 type BranchItem = {
@@ -114,7 +115,9 @@ export function CumulativeCoveragePanel({
   onModeFilterChange: (m: 'all' | 'use_llm' | 'dry_run') => void;
   onJumpQaCase: (targetRunId: string, query: string) => void;
 }) {
-  const [scope, setScope] = useState<'cumulative' | 'single'>(runId ? 'single' : 'cumulative');
+  const [scope, setScope] = useState<'bench' | 'cumulative' | 'single'>(refreshKey === 'standalone' ? 'bench' : runId ? 'single' : 'cumulative');
+  const [selected, setSelected] = useState('');
+  const [benchData, setBenchData] = useState<CumulativePayload | null>(null);
   const [taskFilter, setTaskFilter] = useState<'all' | 'covered' | 'missing'>('all');
   const [cumData, setCumData] = useState<CumulativePayload | null>(() =>
     getCachedSync<CumulativePayload>(`task-coverage:${modeFilter}`),
@@ -123,11 +126,23 @@ export function CumulativeCoveragePanel({
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (scope !== 'bench') return;
+    let cancelled = false;
+    setError('');
+    req<CumulativePayload>('/api/runs/task-coverage')
+      .then(d => { if (!cancelled) setBenchData(d); })
+      .catch(e => { if (!cancelled) setError(e.message); });
+    return () => { cancelled = true; };
+  }, [scope, refreshKey, runId]);
+
+  useEffect(() => {
     if (scope !== 'cumulative') return;
+    let cancelled = false;
     setError('');
     fetchTaskCoverage<CumulativePayload>(modeFilter)
-      .then(setCumData)
-      .catch((e) => setError(e.message));
+      .then(d => { if (!cancelled) setCumData(d); })
+      .catch(e => { if (!cancelled) setError(e.message); });
+    return () => { cancelled = true; };
   }, [refreshKey, modeFilter, scope]);
 
   useEffect(() => {
@@ -165,13 +180,20 @@ export function CumulativeCoveragePanel({
 
   if (error) return <div role="alert" className="surface-card p-4 text-xs text-red-600">{error}</div>;
 
-  const data = scope === 'cumulative' ? cumData : singleData;
+  const data = scope === 'bench' ? benchData : scope === 'cumulative' ? cumData : singleData;
   if (!data) {
     return <div className="surface-card p-8 text-center text-xs text-[var(--muted)]">正在汇总 65 项任务覆盖情况…</div>;
   }
 
   const tc = data.task_coverage_65;
   const groups = capabilityGroups(tc.levels || []);
+  const active = groups.find(g => g.name === selected);
+  const total = active?.total ?? tc.total_tasks;
+  const covered = active?.covered ?? tc.covered_tasks;
+  const tasks = groups.flatMap(g => g.branches).flatMap(b => b.tasks);
+  const mapped = tasks.reduce((n,t) => n + t.count, 0);
+  const primary = tasks.filter(t => t.count > 0).length;
+  const checks = tasks.flatMap(t => t.history_checks || []);
   const covPct = tc.total_tasks ? Math.round((tc.covered_tasks / tc.total_tasks) * 1000) / 10 : 0;
   const regPct = tc.regular_total ? Math.round((tc.regular_covered / tc.regular_total) * 1000) / 10 : 0;
   const modes = data.interaction_modes || [];
@@ -184,35 +206,13 @@ export function CumulativeCoveragePanel({
       <div className="surface-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg p-0.5 border" style={{ borderColor: 'var(--border)', background: 'var(--sub)' }}>
-            <button
-              type="button"
-              className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer border-0 transition-colors ${
-                scope === 'cumulative' ? 'shadow-sm' : ''
-              }`}
-              style={
-                scope === 'cumulative'
-                  ? { background: 'var(--card)', color: 'var(--accent)' }
-                  : { background: 'transparent', color: 'var(--muted)' }
-              }
-              onClick={() => setScope('cumulative')}
-            >
-              累计总覆盖（全部滚动批次）
-            </button>
-            <button
-              type="button"
-              disabled={!runId}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer border-0 transition-colors ${
-                scope === 'single' ? 'shadow-sm' : ''
-              }`}
-              style={
-                scope === 'single'
-                  ? { background: 'var(--card)', color: 'var(--accent)' }
-                  : { background: 'transparent', color: 'var(--muted)' }
-              }
-              onClick={() => setScope('single')}
-            >
-              仅当前批次{runId ? ` (${runId})` : ''}
-            </button>
+            {([['bench','Bench 全部批次'],['single','仅当前批次'],['cumulative','历史滚动批次']] as const).map(([key,label]) => (
+              <button key={key} type="button" disabled={key === 'single' && !runId}
+                aria-pressed={scope === key}
+                className="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer border-0"
+                style={scope === key ? {background:'var(--card)',color:'var(--accent)'} : {background:'transparent',color:'var(--muted)'}}
+                onClick={() => setScope(key)}>{label}</button>
+            ))}
           </div>
 
           {scope === 'cumulative' && (
@@ -229,9 +229,7 @@ export function CumulativeCoveragePanel({
         </div>
 
         <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-          {scope === 'cumulative'
-            ? `已汇总 ${data.total_batches} 个批次 · ${data.total_users} 人 · ${data.total_cases} 题`
-            : `单批视图 · ${data.total_users} 人 · ${data.total_cases} 题`}
+          {scope === 'single' ? runId : `共 ${data.total_batches} 批`} · {data.total_users} 条故事线 · {data.total_cases} 段会话
         </div>
       </div>
 
@@ -240,14 +238,14 @@ export function CumulativeCoveragePanel({
         <div className="surface-card p-4 relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: 'var(--accent)' }} />
           <div className="text-xs font-medium" style={{ color: 'var(--muted)' }}>
-            {scope === 'cumulative' ? '累计归档规模' : '当前批次规模'}
+            {scope !== 'single' ? '累计归档规模' : '当前批次规模'}
           </div>
           <div className="flex items-baseline gap-2 mt-1.5">
             <span className="text-2xl font-bold tracking-tight">{data.total_cases}</span>
-            <span className="text-xs" style={{ color: 'var(--muted)' }}>道评测题</span>
+            <span className="text-xs" style={{ color: 'var(--muted)' }}>段会话</span>
           </div>
           <div className="text-[11px] mt-1.5" style={{ color: 'var(--muted)' }}>
-            {data.total_batches} 批 · {data.total_users} 位用户
+            {data.total_batches} 批 · {data.total_users} 条故事线
             {data.total_events > 0 ? ` · ${data.total_events} 条历史事件` : ''}
           </div>
         </div>
@@ -300,17 +298,29 @@ export function CumulativeCoveragePanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {groups.map(g => <div key={g.name} className="surface-card p-4">
-          <div className="text-xs font-semibold">{g.name}</div>
-          <div className="flex justify-between items-baseline mt-2">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <strong>点击能力卡片查看具体任务</strong>
+        <button type="button" className={active ? 'btn-soft' : 'btn-accent'} aria-pressed={!active}
+          onClick={() => { setSelected(''); setTaskFilter('all'); }}>全部能力</button>
+      </div>
+      <div role="group" aria-label="按能力筛选" style={{display:'grid', gridAutoFlow:'column', gridAutoColumns:'minmax(180px,1fr)', gap:12, overflowX:'auto', padding:3}}>
+        {groups.map(g => <button key={g.name} type="button" aria-pressed={selected === g.name}
+          onClick={() => { setSelected(selected === g.name ? '' : g.name); setTaskFilter('all'); }}
+          className="surface-card p-4 text-left cursor-pointer"
+          style={{color:'var(--text)',border:'1px solid '+(selected === g.name ? 'var(--accent)' : 'var(--border)'),
+            background:selected === g.name ? 'color-mix(in srgb,var(--accent) 8%,var(--card))' : 'var(--card)'}}>
+          <span className="text-xs font-semibold">{g.name}</span>
+          <span className="flex justify-between items-baseline mt-2">
             <b className="text-xl">{g.covered} / {g.total}</b>
             <span className="text-xs">{Math.round(1000*g.covered/g.total)/10}%</span>
-          </div>
-          <div className="h-1.5 mt-2 rounded-full overflow-hidden" style={{background:'var(--sub)'}}>
-            <div className="h-full" style={{width: (100*g.covered/g.total)+'%', background:'var(--accent)'}} />
-          </div>
-        </div>)}
+          </span>
+          <span className="block h-1.5 mt-2 rounded-full overflow-hidden" style={{background:'var(--sub)'}}>
+            <span className="block h-full" style={{width: (100*g.covered/g.total)+'%', background:'var(--accent)'}} />
+          </span>
+          <span className="block text-xs mt-2" style={{color:g.covered === g.total ? 'var(--ok-fg)' : 'var(--muted)'}}>
+            {g.covered === g.total ? '已全部覆盖' : `待补充 ${g.total-g.covered} 项`}
+          </span>
+        </button>)}
       </div>
       {/* 65 项任务覆盖矩阵 */}
       <div className="surface-card p-4 space-y-4">
@@ -318,17 +328,19 @@ export function CumulativeCoveragePanel({
           <div>
             <h2 className="text-sm font-bold m-0 flex items-center gap-2">
               <span className="inline-block w-1 h-4 rounded-full" style={{ background: 'var(--accent)' }} />
-              {scope === 'cumulative' ? '累计 65 项任务覆盖矩阵' : '当前批次 65 项任务覆盖矩阵'}
+              {active?.name || '全部能力'} · 任务覆盖矩阵
             </h2>
             <p className="text-[11px] mt-0.5 mb-0" style={{ color: 'var(--muted)' }}>
-              每项任务按主要能力归类一次。绿色表示有样例，灰色表示待补充。覆盖率按任务种类计算，不代表模型通过率。
+              {data.total_cases} 段会话中，{mapped} 段匹配到 {primary} 类主任务。
+              {checks.length > 0 && <>另有 {checks.length} 个历史核查实例，补充 {tc.covered_tasks-primary} 类任务，不增加会话数。</>}
+              覆盖率按任务种类去重，不代表模型通过率。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             {([
-              ['all', `全部 (${tc.total_tasks})`],
-              ['covered', `已覆盖 (${tc.covered_tasks})`],
-              ['missing', `待补充 (${Math.max(0, tc.total_tasks - tc.covered_tasks)})`],
+              ['all', `全部 (${total})`],
+              ['covered', `已覆盖 (${covered})`],
+              ['missing', `待补充 (${Math.max(0, total - covered)})`],
             ] as const).map(([k, lbl]) => (
               <button
                 key={k}
@@ -343,7 +355,10 @@ export function CumulativeCoveragePanel({
         </div>
 
         <div className="space-y-5">
+          {taskFilter === 'missing' && total === covered && <p className="text-sm">所选范围内的任务均已有样例。</p>}
+          {taskFilter === 'covered' && !covered && <p className="text-sm">所选范围内暂无已覆盖任务。</p>}
           {groups.map((lv, lvIdx) => {
+            if (active && active !== lv) return null;
             const visibleBranches = (lv.branches || [])
               .map((br) => ({
                 ...br,
@@ -416,14 +431,27 @@ export function CumulativeCoveragePanel({
                                 className="font-bold tabular-nums"
                                 style={{ color: t.covered ? 'var(--ok-fg)' : 'var(--muted)' }}
                               >
-                                {t.count} 题
+                                {t.count > 0 ? t.count + ' 题' : t.history_checks?.length ? t.history_checks.length + ' 个历史核查' : '待补充'}
                               </span>
                             </div>
 
                             <div className="font-medium leading-snug text-[12.5px]">{t.title}</div>
 
                             <div className="pt-1 border-t flex items-center justify-between text-[11px]" style={{ borderColor: t.covered ? 'var(--ok-bd)' : 'var(--border)' }}>
-                              {t.covered ? (
+                              {t.history_checks?.length ? (
+                                <details className="w-full">
+                                  <summary className="cursor-pointer font-medium" style={{color:'var(--accent)'}}>查看历史核查依据</summary>
+                                  <div className="max-h-56 overflow-y-auto">
+                                    {t.history_checks.map(h => <div key={h.run_id+h.persona_id} className="py-2 space-y-1">
+                                      <div>{h.description}</div>
+                                      <div className="break-all">证据 · {h.evidence_ids.join('、')}</div>
+                                      <button type="button" className="btn-soft text-xs" onClick={() => onJumpQaCase(h.run_id, h.case_id)}>
+                                        查看对应会话 ↗
+                                      </button>
+                                    </div>)}
+                                  </div>
+                                </details>
+                              ) : t.covered ? (
                                 <button
                                   type="button"
                                   className="inline-flex items-center gap-0.5 font-medium bg-transparent border-0 cursor-pointer p-0 hover:underline"
@@ -481,7 +509,7 @@ export function CumulativeCoveragePanel({
 
         <div className="surface-card p-4 space-y-2.5">
           <h3 className="text-sm font-bold m-0">
-            {scope === 'cumulative' ? '累计题型比例核对' : '当前批次比例核对'}
+            {scope !== 'single' ? '累计题型比例核对' : '当前批次比例核对'}
           </h3>
           <div className="space-y-2.5">
             {Object.keys(data.actual_ratios || {}).map((k) => {

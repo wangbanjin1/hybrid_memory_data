@@ -1,6 +1,5 @@
 """Translate scheduled factors into native storyline inputs and searchable labels."""
 
-import json
 import random
 from copy import deepcopy
 from datetime import datetime
@@ -10,6 +9,7 @@ from typing import Any
 from src.assessment_plan.sampling_scheduler import Sample, rt
 from src.pipeline.config import load_config, resolve_repo_path
 from src.pipeline.habit_evidence import HABIT, audit_habit
+from src.pipeline.intent_constraints import bind_evaluation, catalogue
 from src.pipeline.llm_generator import realize_samples_with_llm
 from src.pipeline.memory_state_machine import NOISE_ROLES, init_cold_memory_state
 from src.pipeline.probe_builder import build_probe_spec, fill_dry_run_surface, legal_kqi_for_user
@@ -29,6 +29,7 @@ from src.pipeline.rolling_track_router import (
     factor_paths,
     resolve_max_cases_for_track,
 )
+from src.pipeline.rolling_procedures import PROCEDURES, ROUTE, supports_procedure
 from src.pipeline.rule_engine import BusinessRuleEngine
 from src.pipeline.seed_enricher import enrich_personas
 from src.pipeline.seed_loader import load_and_clean_seeds
@@ -44,8 +45,7 @@ from src.pipeline.task_allocator import (
 
 @cache
 def _ood_and_cross_scene_materials() -> dict[str, Any]:
-    path = resolve_repo_path("configs/ood_and_cross_scene_materials.json")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return catalogue()[1]
 
 
 def _apply_ood_and_cross_scene_materials(
@@ -135,7 +135,10 @@ def _task_ids(sample, uid, history, sig, counts):
         )
         return [*intent_hits, direct, *intent_fallbacks]
     candidates = []
-    if sig["has_proc"]:
+    procedure = next((t for t in PROCEDURES if t in hits and supports_procedure(t, f)), None)
+    if procedure:
+        candidates.append(procedure)
+    elif sig["has_proc"]:
         candidates.append("F3_POS_" + select_procedural_experience(uid)["exp_id"])
     if sig["has_same_day"]:
         candidates.append("F1_NEG_SAME_DAY_AMBIGUOUS")
@@ -202,7 +205,7 @@ def _tasks(sample, profile, history, sig, counts, limit, rng, registry):
                 frequency_band=spec["frequency_band"],
                 checkpoint_anchor=checkpoint_for_subtype(prim, tid),
                 input_modality=profile["sample_factor_card"]["input_modality"]
-                if not tasks
+                if not tasks and tid not in PROCEDURES
                 else "natural_language",
                 typo_variant_enabled=False,
                 include_optional_kqi=False,
@@ -214,6 +217,8 @@ def _tasks(sample, profile, history, sig, counts, limit, rng, registry):
                 ),
             )
         )
+        if tid == ROUTE:
+            tasks[-1]["resource_type"] = ("通用规则", "个人权益")[counts.get(tid, 0) % 2]
         if len(tasks) == limit:
             break
     return tasks
@@ -310,6 +315,7 @@ def _add_labels(row, rules):
             expected_action=category,
             check_rule=meta.get("check", ""),
         )
+        bind_evaluation(case)
 
 
 def adapt_route(

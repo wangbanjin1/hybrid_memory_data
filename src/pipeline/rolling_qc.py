@@ -24,6 +24,7 @@ import unicodedata
 from datetime import datetime
 from typing import Any
 
+from src.pipeline.rolling_procedures import validate_procedure
 from src.pipeline.evidence_consistency import audit_case
 from src.pipeline.habit_evidence import HABIT, audit_habit
 from src.pipeline.llm_client import DashScopeClient, cosine_similarity
@@ -210,6 +211,7 @@ def run_gate1_deterministic(rows: list[dict[str, Any]]) -> dict[str, Any]:
         if sa_events and plan_requires_memory and not has_history_bound_case:
             errors.append(f"STAGE_A_UNUSED_HISTORY_NO_MEMORY_CASE:{uid}")
         for case in cases:
+            errors.extend(f"{case['case_id']}:{err}" for err in validate_procedure(row, case))
             anchor = case.get("checkpoint_anchor", "StageA_End")
             if sa_events and "multi_point_snapshots" in row and anchor not in snapshots:
                 errors.append(f"STAGE_B_UNKNOWN_CHECKPOINT:{case['case_id']}:{anchor}")

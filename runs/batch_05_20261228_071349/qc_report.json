@@ -2,7 +2,7 @@
   "run_id": "batch_05_20261228_071349",
   "total_users": 20,
   "total_sessions": 179,
-  "created_at_utc": "2026-12-27T23:13:49.002170+00:00",
+  "created_at_utc": "2026-12-28T00:44:58.925219+00:00",
   "split_user_counts": {
     "Eval": 20
   },
@@ -12,7 +12,7 @@
   "evidence_repairs": [],
   "planned_requests": 71,
   "history_sessions": 108,
-  "tickets": 265,
-  "usage_tickets": 8,
-  "continuous_sessions": 21
+  "tickets": 367,
+  "usage_tickets": 59,
+  "continuous_sessions": 71
 }

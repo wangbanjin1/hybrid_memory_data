@@ -236,7 +236,7 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery, compact = fals
                                 {t.polarity}
                               </span>
                               <span className="font-bold" style={{ color: t.covered ? 'var(--ok-fg)' : 'var(--muted)' }}>
-                                {t.count} 题
+                                {t.history_checks?.length && !t.count ? t.history_checks.length + ' 个历史核查' : t.count + ' 题'}
                               </span>
                             </div>
                             <div className="font-medium leading-snug">{t.title}</div>

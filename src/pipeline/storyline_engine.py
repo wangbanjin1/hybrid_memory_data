@@ -14,6 +14,7 @@ from src.pipeline.memory_blueprint import (
     slice_blueprint_at_timestamp,
 )
 from src.pipeline.memory_state_machine import run_state_machine
+from src.pipeline.rolling_procedures import lesson_for, STOP
 from src.pipeline.procedural_pool import (
     build_stage_a_procedural_events,
     select_procedural_experience,
@@ -454,7 +455,8 @@ def build_user_storyline_and_specs(
     """Build dimension-driven modular Stage A stream, deterministic memory truth, and Stage B probes."""
     uid = persona["persona_id"]
     rng = _rng_for(int(cfg["seed"]), uid)
-    planned_experiences = planned_experiences or {}
+    special = lesson_for(tasks, uid)
+    planned_experiences = {special["exp_id"]: special} if special else planned_experiences or {}
     user_proc_exp = next(iter(planned_experiences.values()), None) or select_procedural_experience(uid)
     active_modules_list, active_mods, mod_dim_map = _plan_dimension_driven_modules(
         tasks, bool(persona.get("e4_enabled", False)), proc_exp=user_proc_exp,
@@ -961,7 +963,9 @@ def build_user_storyline_and_specs(
             )
             nodes.append(bt)
             branch_tickets.append(bt)
-        during_ttl_node = branch_tickets[-1]
+        # The in-window probe is scheduled on the day after its checkpoint.
+        # Reserve a full calendar day before expiry even for a three-day preference.
+        during_ttl_node = branch_tickets[max(0, min(2, ttl_days - 2))]
 
         n_par = _tag_node(
             _build_ticket_node(
@@ -1029,6 +1033,8 @@ def build_user_storyline_and_specs(
                 to_user_facing_kqi_fn=to_user_facing_kqi,
                 rng=rng,
             )
+            if exp["exp_id"] == STOP:
+                overrule_node = proc_nodes[-1]
             nodes.extend(proc_nodes)
             if clarify_node is None:
                 clarify_node, proc_meta = learned, meta
@@ -1286,14 +1292,14 @@ def build_user_storyline_and_specs(
         "latest_smooth_before_stall": latest_smooth_before_stall,
         "first_smooth_seed_node": primary_nodes[0] if primary_nodes else smooth_ref_node,
         "conflict_node_id": conflict_node["node_id"] if conflict_node else None,
-        "overrule_node_id": None,
+        "overrule_node_id": overrule_node["node_id"] if overrule_node else None,
         "overruled_strategy_id": None,
         "branch_app": branch_app,
         "branch_sub": b_sub,
         "branch_kqi": b_kqi,
         "branch_start_node_id": branch_start_node["node_id"] if branch_start_node else None,
         "branch_tickets": branch_tickets,
-        "branch_occurrence_count": len(branch_tickets) + (1 if branch_start_node else 0),
+        "branch_occurrence_count": (branch_tickets.index(during_ttl_node) + 2) if during_ttl_node else 0,
         "during_ttl_dt": during_ttl_dt,
         "consult_app": consult_app,
         "consult_sub": c_sub,

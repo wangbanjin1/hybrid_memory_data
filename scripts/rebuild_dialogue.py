@@ -78,11 +78,11 @@ def quality(data, values):
     return True
 
 
-def run(limit=None):
+def run(limit=None, work=WORK):
     cfg = load_config()["llm"]
-    client = DashScopeClient(dict(cfg, concurrency=min(4, cfg["concurrency"]), max_retries=2), WORK)
-    records = rows(WORK / "skeleton.jsonl")
-    answers = WORK / "utterances.json"
+    client = DashScopeClient(dict(cfg, concurrency=min(4, cfg["concurrency"]), max_retries=2), work)
+    records = rows(work / "skeleton.jsonl")
+    answers = work / "utterances.json"
     out = load(answers) if answers.exists() else {}
     requests = list(jobs(records))
     tasks = [(k, v) for k, v in requests if out.get(k, {}).get("hash") != key(v)]
@@ -90,7 +90,7 @@ def run(limit=None):
         tasks = tasks[:limit]
     for k, d in tasks:
         packet(d)
-    stats = WORK / "usage.json"
+    stats = work / "usage.json"
     bill = Counter(load(stats) if stats.exists() else {})
     for attempt in range(3):
         group = (5, 2, 1)[attempt]

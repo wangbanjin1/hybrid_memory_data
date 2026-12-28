@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from src.pipeline.config import load_config
+from src.pipeline.capability_plan import build_capability_plan_from_gold
 from src.pipeline.dynamic_engine import (
     TICKET_EVENT_KINDS,
     DynamicStory,
@@ -174,7 +175,7 @@ def _to_stage_b_case(
         for r in (ev.get("可按需披露") or [])
     ]
 
-    return {
+    case = {
         "case_id": f"{uid}_T{suffix}_{tid}",
         "session_event_id": ev["编号"],
         "subline": ev["子线"],
@@ -261,6 +262,9 @@ def _to_stage_b_case(
         "is_e4_heldout": False,
         "complexity_tier": "L2",
     }
+    if case["gold_intent_template"]:
+        case["capability_plan"].update(build_capability_plan_from_gold(case["gold_intent_template"]))
+    return case
 
 
 def _build_dynamic_overview_blocks(

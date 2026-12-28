@@ -2,7 +2,7 @@
   "run_id": "batch_01_03_20261228_071344",
   "total_users": 32,
   "total_sessions": 599,
-  "created_at_utc": "2026-12-27T23:13:44.581227+00:00",
+  "created_at_utc": "2026-12-28T00:44:52.841833+00:00",
   "split_user_counts": {
     "Dev": 8,
     "Eval": 14,
@@ -15,49 +15,49 @@
     {
       "原题": "N01_USER_005_T08_F2_POS",
       "剔除不可见记录": [
-        "N01_USER_005_n25",
-        "N01_USER_005_n26",
-        "N01_USER_005_n27",
-        "N01_USER_005_n28",
-        "N01_USER_005_n29",
-        "N01_USER_005_n39"
+        "N01_USER_005_n31",
+        "N01_USER_005_n32",
+        "N01_USER_005_n33",
+        "N01_USER_005_n34",
+        "N01_USER_005_n35",
+        "N01_USER_005_n47"
       ],
       "保留依据": [
         "N01_USER_005_n01",
         "N01_USER_005_n02",
         "N01_USER_005_n03",
-        "N01_USER_005_n04",
         "N01_USER_005_n05",
-        "N01_USER_005_n06",
-        "N01_USER_005_n08",
+        "N01_USER_005_n07",
         "N01_USER_005_n09",
-        "N01_USER_005_n10",
-        "N01_USER_005_n11"
+        "N01_USER_005_n12",
+        "N01_USER_005_n13",
+        "N01_USER_005_n15",
+        "N01_USER_005_n16"
       ]
     },
     {
       "原题": "N01_USER_006_T01_F2_POS",
       "剔除不可见记录": [
-        "N01_USER_006_n27",
-        "N01_USER_006_n36"
+        "N01_USER_006_n28",
+        "N01_USER_006_n37"
       ],
       "保留依据": [
         "N01_USER_006_n01",
         "N01_USER_006_n02",
         "N01_USER_006_n03",
         "N01_USER_006_n04",
-        "N01_USER_006_n05",
         "N01_USER_006_n06",
-        "N01_USER_006_n08",
+        "N01_USER_006_n07",
         "N01_USER_006_n09",
         "N01_USER_006_n10",
-        "N01_USER_006_n11"
+        "N01_USER_006_n11",
+        "N01_USER_006_n12"
       ]
     }
   ],
   "planned_requests": 329,
   "history_sessions": 270,
-  "tickets": 867,
-  "usage_tickets": 82,
-  "continuous_sessions": 161
+  "tickets": 1132,
+  "usage_tickets": 241,
+  "continuous_sessions": 303
 }

@@ -46,6 +46,11 @@ def classify_reference_action(case: dict[str, Any]) -> tuple[str, str, str]:
     mode = case["expected_interaction_mode"]
     gt = case.get("gold_intent_template")
     action = (case.get("expected_gt") or {}).get("expected_action")
+    if case.get("subtype_id") == "F3_RESOURCE_ROUTE":
+        source = "本人套餐" if case["read_only_sources_needed"] == ["user_packages"] else "业务规则"
+        return "fast_path", "按需查询", f"仅查询{source}，核对后生成方案。"
+    if case.get("subtype_id") == "F3_STOP_OLD":
+        return "fast_path", "停用旧约定", "按当前时段生成方案，不再自动提前。"
     if action == "conditional_check_or_abort":
         return ("no_exec", "条件不满足则中止", "核验套餐上限，条件不满足时不下发保障。")
     if action == "recognize_cross_scene_placeholder":
@@ -160,6 +165,9 @@ def build_reference_dialogue(case: dict[str, Any]) -> list[list[str]]:
         return turns
 
     brief = _format_gt_brief(gt, include_optional="with_optional_kqi" in (case.get("expression_tags") or []))
+    if case.get("subtype_id") in ("F3_RESOURCE_ROUTE", "F3_STOP_OLD"):
+        turns.append(["Agent (参考 T1)", f"{description}当前方案为{brief}。"])
+        return turns
     if not sim or sim.get("is_single_turn_ideal") or mode in ("I1.1", "I1.2", "I1.3"):
         turns.append(["Agent (参考 T1 · 直出方案待确认)", f"已为您生成保障方案：{brief}，请问确认开启吗？"])
         turns.append(["User (参考 T2 · 最终确认)", "确认开启。"])

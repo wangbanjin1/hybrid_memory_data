@@ -6,8 +6,9 @@ import json
 import re
 from contextlib import closing
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
+from src.pipeline.history_checks import history_checks
 from src.pipeline.config import load_config
 from src.pipeline.registry_sync import load_effective_registry
 from src.pipeline.rolling import _connect
@@ -86,6 +87,7 @@ def _load_batch_users(
 
 def _aggregate_task_tree(
     by_task: dict[str, list[tuple[dict[str, Any], str]]],
+    history=None,
 ) -> dict[str, Any]:
     if not _TASK_TREE_PATH.exists():
         return {
@@ -111,9 +113,10 @@ def _aggregate_task_tree(
             for t in br.get("tasks") or []:
                 tid = str(t.get("id") or "")
                 hits = by_task.get(tid) or []
+                checks = (history or {}).get(tid, [])
                 cnt = len(hits)
-                cov = cnt > 0
-                first_case, first_run = hits[0] if hits else ({}, "")
+                cov = bool(hits or checks)
+                first_case, first_run = hits[0] if hits else (checks[0], checks[0]["run_id"]) if checks else ({}, "")
                 br_total += 1
                 lv_total += 1
                 totals[0] += 1
@@ -133,6 +136,7 @@ def _aggregate_task_tree(
                     "polarity": str(t.get("polarity") or "正向"),
                     "eval_mode": str(t.get("eval_mode") or ""),
                     "count": cnt,
+                    "history_checks": checks,
                     "covered": cov,
                     "example_cid": str(first_case.get("case_id") or ""),
                     "example_uid": str(first_case.get("persona_id") or ""),
@@ -179,7 +183,22 @@ def compute_cumulative_task_coverage(
         batch_rows = [b for b in batch_rows if b.get("mode") == mode]
 
     run_map = _resolve_run_id_map(runs_dir)
+
+    def batches():
+        for idx, summary in enumerate(batch_rows, 1):
+            bid = str(summary.get("batch_id") or "")
+            rid = _batch_run_id(summary, run_map)
+            yield rid or f"第 {idx} 批", rid, _load_batch_users(rolling_root, runs_dir, bid, rid)
+
+    return summarize_task_batches(batches())
+
+
+def summarize_task_batches(
+    batches: Iterable[tuple[str, str, list[dict[str, Any]]]],
+) -> dict[str, Any]:
+    """Aggregate task hits using the supplied batch inventory only."""
     by_task: dict[str, list[tuple[dict[str, Any], str]]] = {}
+    history = {}
     mode_counts: dict[str, int] = {}
     total_users = 0
     total_cases = 0
@@ -187,13 +206,12 @@ def compute_cumulative_task_coverage(
     nl_cnt = semi_cnt = mem_cnt = pos_cnt = comp_cnt = 0
     batch_labels: list[str] = []
 
-    for idx, summary in enumerate(batch_rows, 1):
-        bid = str(summary.get("batch_id") or "")
-        rid = _batch_run_id(summary, run_map)
-        batch_labels.append(rid or f"第 {idx} 批")
-        users = _load_batch_users(rolling_root, runs_dir, bid, rid)
+    for label, rid, users in batches:
+        batch_labels.append(label)
         total_users += len(users)
         for u in users:
+            for check in history_checks(u):
+                history.setdefault(check["task_id"], []).append(dict(check, run_id=rid))
             total_events += len(u.get("stage_a_events") or [])
             uid = str(u.get("persona_id") or "")
             for c in u.get("stage_b_eval_cases") or []:
@@ -239,12 +257,12 @@ def compute_cumulative_task_coverage(
     }
 
     return {
-        "total_batches": len(batch_rows),
+        "total_batches": len(batch_labels),
         "batch_labels": batch_labels,
         "total_users": total_users,
         "total_cases": total_cases,
         "total_events": total_events,
-        "task_coverage_65": _aggregate_task_tree(by_task),
+        "task_coverage_65": _aggregate_task_tree(by_task, history),
         "interaction_modes": modes_out,
         "actual_ratios": actual_ratios,
         "target_ratios": _TARGET_RATIOS,

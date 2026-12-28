@@ -31,6 +31,7 @@ type ProfileDerivation = {
 interface SampleFactorTreeViewProps {
   personaId: string;
   factorPaths: string[];
+  plannedPaths?: string[];
   routing?: {
     track_cn?: string;
     reason?: string;
@@ -115,7 +116,8 @@ function TreeBranch({
 
 export function SampleFactorTreeView({
   personaId,
-  factorPaths: allPaths,
+  factorPaths: observedPaths,
+  plannedPaths,
   routing,
   profileDerivation,
   onBack,
@@ -127,6 +129,14 @@ export function SampleFactorTreeView({
   const [query, setQuery] = useState('');
   const [activeDim, setActiveDim] = useState<string>('ALL');
   const [selectedLine, setSelectedLine] = useState('');
+  const [showPlan, setShowPlan] = useState(!!plannedPaths?.length);
+  const allPaths = showPlan && plannedPaths?.length ? plannedPaths : observedPaths;
+  function switchSource(plan: boolean) {
+    setShowPlan(plan);
+    setSelectedLine('');
+    setOnlyHits(true);
+    setQuery('');
+  }
   const trace = profileDerivation?.match_trace;
   const line = trace?.子线证据.find(l => l.子线 === selectedLine);
   const factorPaths = useMemo(() => line ? allPaths.filter(p => line.路径.includes(p)) : allPaths, [line, allPaths]);
@@ -163,6 +173,16 @@ export function SampleFactorTreeView({
     return filterTreeByQuery(baseNodes, query.trim().toLowerCase(), onlyHits, hitSet);
   }, [tree, activeDim, query, onlyHits, hitSet]);
 
+  const historicalPaths = useMemo(() => {
+    if (!tree.length) return [];
+    const known = new Set<string>();
+    function visit(n: TreeNode) { known.add(n.path); n.children.forEach(visit); }
+    tree.forEach(visit);
+    return factorPaths.filter(p => !known.has(p) &&
+      (activeDim === 'ALL' || p.startsWith(activeDim + ' / ')) &&
+      p.toLowerCase().includes(query.trim().toLowerCase()));
+  }, [tree, factorPaths, activeDim, query]);
+
   const factorDetermined = profileDerivation?.factor_determined || [];
   const poolIndependent = profileDerivation?.pool_independent || [];
 
@@ -180,7 +200,7 @@ export function SampleFactorTreeView({
               所选因子与画像维度（{personaId}）
             </div>
             <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-              {line ? `${line.子线}对应的因子路径` : '样本全部路径'} <strong>{factorPaths.length}</strong> / {allPaths.length}
+              {line ? `${line.子线}对应的因子路径` : '整条故事线'} · {showPlan ? '原始规划' : '生成记录'} <strong>{factorPaths.length}</strong> 项
               {routing?.track_cn ? ` · 样本类型：${routing.track_cn}` : ''}
             </div>
           </div>
@@ -202,6 +222,20 @@ export function SampleFactorTreeView({
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="surface-sub p-2.5 flex flex-wrap gap-2 items-center">
+        {!!plannedPaths?.length && <button type="button" aria-pressed={showPlan}
+          className={showPlan?'btn-accent':'btn-soft'} onClick={()=>switchSource(true)}>
+          故事线原始规划 ({plannedPaths.length})
+        </button>}
+        <button type="button" aria-pressed={!showPlan}
+          className={!showPlan?'btn-accent':'btn-soft'} onClick={()=>switchSource(false)}>
+          生成记录 ({observedPaths.length})
+        </button>
+        <span style={{color:'var(--muted)'}}>{showPlan
+          ? '显示整条故事线生成前选定的因子，包含取值为“否”的条件。'
+          : (plannedPaths?.length ? '仅显示生成后记录的因子，未记录的项不代表未出现。' : '本样本未保存原始规划，仅显示生成记录。')}</span>
       </div>
 
       {routing?.reason && (
@@ -226,7 +260,7 @@ export function SampleFactorTreeView({
         {/* 左侧：实时因子树选区高亮视图 */}
         <div className="surface-card p-3 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <strong className="text-xs">一、因子树（高亮显示本样本的选择）</strong>
+            <strong className="text-xs">一、因子树 · {showPlan?'故事线原始规划':'生成记录'}</strong>
             <div className="flex items-center gap-2">
               <label className="flex items-center gap-1 cursor-pointer">
                 <input
@@ -248,6 +282,10 @@ export function SampleFactorTreeView({
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
+          {!!historicalPaths.length && <details className="surface-sub p-2">
+            <summary className="cursor-pointer">当前因子树中未匹配的历史路径 ({historicalPaths.length})</summary>
+            {historicalPaths.map(p=><div key={p} className="mt-2">{p}</div>)}
+          </details>}
           {loading ? (
             <div className="p-4 text-center" style={{ color: 'var(--muted)' }}>
               正在加载最新因子树…
@@ -274,6 +312,7 @@ export function SampleFactorTreeView({
         {profileDerivation?.independent_base_attributes?.six_dim_demand ?
           <ProfileEvidence trace={trace} base={profileDerivation.independent_base_attributes}
             selected={selectedLine} select={name => {
+              setShowPlan(!name && !!plannedPaths?.length);
               setSelectedLine(name); setActiveDim('ALL'); setOnlyHits(true); setQuery('');
             }} /> :
         <div className="space-y-3">

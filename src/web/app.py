@@ -10,7 +10,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -95,6 +95,17 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
     @app.get("/api/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "service": "evalbench-studio"}
+
+    @app.get("/api/intent-training")
+    def intent_training(batch: str = "network"):
+        if batch not in {"network", "pilot", "slots"}:
+            raise HTTPException(404, "未知训练批次")
+        path = cfg.repo_root / "data" / "intent_training" / f"{batch}.json"
+        if batch == "network" and path.with_name("network_2000.json").is_file():
+            path = path.with_name("network_2000.json")
+        if not path.is_file():
+            raise HTTPException(404, "尚未生成意图训练样本")
+        return FileResponse(path, media_type="application/json", headers={"Cache-Control": "no-store"})
 
     app.include_router(auth.router)
     app.include_router(github.router)

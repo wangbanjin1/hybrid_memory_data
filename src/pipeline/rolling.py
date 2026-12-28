@@ -6,6 +6,8 @@ import hashlib
 import json
 import logging
 import sqlite3
+from collections import Counter
+from itertools import chain
 from contextlib import closing
 from datetime import UTC, datetime
 from io import BytesIO
@@ -26,7 +28,9 @@ from src.pipeline.qc_gate import (
     verify_exported_dual_view_isolation,
 )
 from src.pipeline.registry_sync import load_effective_registry
-from src.pipeline.rolling_adapter import adapt_route, render_routes
+from src.pipeline.rolling_adapter import adapt_route, render_routes, _subtypes
+from src.pipeline.rolling_diversity import TASKS, balance, business_mode, facets, proposals, similarity
+from src.pipeline.rolling_procedures import PROCEDURES, supports_procedure
 from src.pipeline.rolling_qc import run_rolling_qc
 from src.pipeline.rolling_track_router import (
     DEFAULT_TRACK_QUOTAS,
@@ -76,6 +80,9 @@ def _choose(
     coverage: list[int],
     counts: list[int],
     *,
+    task_counts=None,
+    recent=None,
+    contexts=None,
     track_quotas: dict[str, float] | None = None,
     filter_pseudo_weak: bool = True,
     choose_stats: dict[str, Any] | None = None,
@@ -94,7 +101,17 @@ def _choose(
     proj_dup_skipped = 0
     seen_projections: set[str] = set()
 
-    stream = schedule(seed, window=12)
+    actual = task_counts if task_counts is not None else {}
+    previous = recent if recent is not None else []
+    contexts = contexts if contexts is not None else {}
+    mode_counts = Counter()
+    for key, frequency in contexts.items():
+        mode_counts[key.partition("|")[0]] += frequency
+    frequencies = Counter()
+    distances = []
+    planned = Counter()
+    stream = chain(proposals(seed, len(seen), actual), schedule(seed + len(seen) * 1009, window=12))
+    queued = set()
     pool: list[tuple[Any, str, dict[str, Any]]] = []
     for _ in range(count):
         unmet = {t for t, tgt in target_by_track.items() if track_taken[t] < tgt}
@@ -106,7 +123,7 @@ def _choose(
             sample = next(stream)
             draws += 1
             fp = hashlib.sha256(json.dumps(sample.fingerprint).encode()).hexdigest()
-            if fp in seen:
+            if fp in seen or fp in queued:
                 continue
             info = compute_storyline_richness(sample.plan)
             if info["route_action"] == "reject_unviable" and draws < 460:
@@ -132,6 +149,17 @@ def _choose(
                 and sum(1 for e in pool if e[2]["track"] == info["track"]) >= 8
             ):
                 continue
+            queued.add(fp)
+            info["facets"] = facets(sample)
+            info["context"] = business_mode(
+                (rt.nodes[i]["路径"] for i in sample.plan["z"]), info["facets"][1])
+            info["eligible"] = [
+                tid for i,tid in enumerate(TASKS) if sample.tasks & (1 << i)
+                and tid in _subtypes() and not tid.startswith("E4")
+                and (not tid.startswith("F3") or tid in PROCEDURES)
+                and (info["track"] != "pure_intent" or tid.startswith("I"))
+                and (tid not in PROCEDURES or supports_procedure(tid, sample.plan["f"]))
+            ]
             pool.append((sample, fp, info))
 
         def score(entry):
@@ -153,10 +181,24 @@ def _choose(
                 + 35 * need_track
                 + ph_bonus
             )
-            return need_track, 1 if ph_bonus else 0, -counts[min(s.k, 3)], gain
+            distance = 1 - similarity(eff_leaves, previous)
+            rare = sum(1 / (1 + actual.get(t, 0) + planned[t]) for t in info["eligible"])
+            novelty = 32 * distance + 6 * balance(info["facets"], frequencies)
+            fresh = any(not actual.get(t) and not planned[t] for t in info["eligible"])
+            repeat = info["track"] == "pure_intent" and info["projection_fp"] in seen_projections
+            mode = info["facets"][1]
+            context_count = contexts.get(info["context"], 0)
+            return (need_track, not repeat, fresh, bool(ph_bonus), mode_counts[mode] == 0,
+                    context_count == 0, -counts[min(s.k, 3)],
+                    gain + novelty + 25 * rare + 20 / (1 + mode_counts[mode]) + 20 / (1 + context_count))
 
         best = max(range(len(pool)), key=lambda i: score(pool[i]))
         sample, fp, info = pool.pop(best)
+        # Once a rare procedure wins, retire its sibling proposals from this window.
+        # Other combinations continue to compete, without allocating a quota.
+        won = set(info["eligible"]) & set(PROCEDURES)
+        if won:
+            pool[:] = [e for e in pool if won.isdisjoint(e[2]["eligible"])]
         counts[min(sample.k, 3)] += 1
         track_taken[info["track"]] += 1
         if info["degraded_to_intent"]:
@@ -168,11 +210,19 @@ def _choose(
         eff_leaf_mask = (
             sample.leaves & NON_STORYLINE_LEAF_MASK if info["degraded_to_intent"] else sample.leaves
         )
+        distances.append(1 - similarity(eff_leaf_mask, previous))
+        previous.append(eff_leaf_mask)
+        del previous[:-64]
+        contexts[info["context"]] = contexts.get(info["context"], 0) + 1
+        mode_counts[info["facets"][1]] += 1
+        frequencies.update(enumerate(info["facets"]))
+        planned.update(info["eligible"])
         for i, mask in enumerate((eff_leaf_mask, sample.pairs, sample.tasks)):
             coverage[i] |= mask
         yield sample, fp, info
 
     if choose_stats is not None:
+        choose_stats["mean_nearest_distance"] = round(sum(distances) / max(1, len(distances)), 4)
         choose_stats["track_counts"] = track_taken
         choose_stats["track_targets"] = target_by_track
         choose_stats["filtered_pseudo_weak"] = filtered_pw
@@ -247,10 +297,27 @@ def generate(
         registry = load_effective_registry(cfg)
         rules = BusinessRuleEngine(cfg["business_rules"])
         choose_stats: dict[str, Any] = {}
+        contexts = state.setdefault("business_mode_counts", {})
+        if not contexts:
+            for (old_id,) in db.execute("SELECT id FROM batches"):
+                source = root / old_id / "eval_gt.jsonl"
+                if source.is_file():
+                    with source.open(encoding="utf8") as f:
+                        for line in f:
+                            row = json.loads(line)
+                            key = business_mode(row["factor_paths"], row.get("interaction_mode") or "")
+                            contexts[key] = contexts.get(key, 0) + 1
+        before_contexts = len(contexts)
+        previous = state.setdefault("recent_leaf_masks", [])
+        if not previous:
+            for (paths_json,) in db.execute("SELECT factor_paths FROM samples ORDER BY rowid DESC LIMIT 64"):
+                mask = sum(1 << rt.paths[p] for p in set(json.loads(paths_json)) if rt.paths.get(p) in LEAVES)
+                if mask:
+                    previous.insert(0, mask)
         prev_total = len(seen)
         rows: list[dict[str, Any]] = []
         for idx, (s, fp, track_info) in enumerate(
-            _choose(seed, count, seen, coverage, state["counts"], choose_stats=choose_stats),
+            _choose(seed, count, seen, coverage, state["counts"], task_counts=task_counts, recent=previous, contexts=contexts, choose_stats=choose_stats),
             1,
         ):
             row = adapt_route(
@@ -317,6 +384,10 @@ def generate(
             "leaf_total": len(LEAVES),
             "pairs": coverage[1].bit_count(),
             "tasks": len(task_counts),
+            "new_business_modes": len(contexts) - before_contexts,
+            "total_business_modes": len(contexts),
+            "mean_nearest_distance": choose_stats["mean_nearest_distance"],
+            "new_case_tasks": sorted(set(task_counts) - set(json.loads(last[0]).get("task_counts", {}) if last else {})),
             "track_counts": choose_stats.get("track_counts", {}),
             "filtered_pseudo_weak": choose_stats.get("filtered_pseudo_weak", 0),
             "degraded_to_intent_count": choose_stats.get("degraded_to_intent_count", 0),
