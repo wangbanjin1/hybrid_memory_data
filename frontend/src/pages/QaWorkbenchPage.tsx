@@ -20,6 +20,8 @@ import {
 import { api, GitHubIssueRecord, GitSyncStatus, QaReview, StageBCaseRecord, TAXONOMIES, UserDetail } from '../api';
 import { CaseCard } from '../components/CaseCard';
 import { CaseEditorModal } from '../components/CaseEditorModal';
+import { DynamicStoryWorkbench, DynamicStreamPayload } from '../components/DynamicStoryWorkbench';
+import { describeStory } from '../components/StoryLanes';
 import { GitHubIssueModal } from '../components/GitHubIssueModal';
 import { SampleFactorTreeView } from '../components/SampleFactorTreeView';
 import { StageADialogueEditorModal } from '../components/StageADialogueEditorModal';
@@ -107,6 +109,8 @@ export function QaWorkbenchPage({
 
   // User deep-inspect state
   const [activeUid, setActiveUid] = useState('');
+  const [lineSummaries, setLineSummaries] = useState<Record<string, string>>({});
+  const latestUserRequest = useRef(0);
   const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
   const [showFactorTree, setShowFactorTree] = useState(false);
   const [stageASubtab, setStageASubtab] = useState<'stream' | 'coop' | 'lineage'>('stream');
@@ -127,6 +131,38 @@ export function QaWorkbenchPage({
   useEffect(() => {
     setShowFactorTree(false);
   }, [activeUid]);
+
+  // 小批次先展示各故事线的结构，大批次只在打开样本后记录摘要。
+  useEffect(() => {
+    setLineSummaries({});
+    if (!overview?.is_dynamic_stream_batch || overview.run_id !== runId || overview.users.length > 10) return;
+    let stopped = false;
+    async function fill() {
+      for (const u of overview!.users) {
+        if (stopped) return;
+        if (u.persona_id === activeUid) continue;
+        const detail = await api.getUserDetail(runId, u.persona_id).catch(() => null);
+        if (stopped || !detail?.dynamic_stream?.events) continue;
+        const {label} = describeStory(detail.dynamic_stream.events);
+        setLineSummaries(prev => ({...prev, [u.persona_id]:label}));
+      }
+    }
+    void fill();
+    return () => { stopped = true; };
+  }, [overview, runId]);
+
+  useEffect(() => {
+    if (userDetail?.dynamic_stream?.events && userDetail.run_id === runId) {
+      const {label} = describeStory(userDetail.dynamic_stream.events);
+      setLineSummaries(prev => ({...prev, [userDetail.persona_id]:label}));
+      if (viewMode === 'user' && userDetail.persona_id === activeUid && userDetail.cases[0]) {
+        const stream = userDetail.dynamic_stream;
+        const current = stream.events.find((e: any) => e.类型 === '当前会话');
+        const linked = userDetail.cases.find(c => c.case_id === initialCaseId);
+        onSelectCaseChange?.(linked?.case_id || stream.session_cases?.[current?.编号] || userDetail.cases[0].case_id);
+      }
+    }
+  }, [userDetail, activeUid, viewMode, runId, onSelectCaseChange]);
 
   useEffect(() => {
     if (initialQuery) {
@@ -175,8 +211,14 @@ export function QaWorkbenchPage({
     if (!runId) return;
     const ov = await api.getRunOverview(runId);
     setOverview(ov);
-    if (!activeUid && ov.users?.length) setActiveUid(ov.users[0].persona_id);
-  }, [runId, activeUid]);
+    if (ov.users?.length) {
+      const linked = ov.is_dynamic_stream_batch && ov.users.find((u: any) => initialCaseId.startsWith(u.persona_id + '_'));
+      setActiveUid((prev) => (prev && ov.users.some((u: any) => u.persona_id === prev) ? prev : linked?.persona_id || ov.users[0].persona_id));
+      if (ov.is_dynamic_stream_batch) {
+        setViewMode('user');
+      }
+    }
+  }, [runId, initialCaseId]);
 
   const loadTriage = useCallback(async () => {
     if (!runId) return;
@@ -237,7 +279,9 @@ export function QaWorkbenchPage({
 
   const loadUser = useCallback(async () => {
     if (!runId || !activeUid) return;
+    const request = ++latestUserRequest.current;
     const u = await api.getUserDetail(runId, activeUid);
+    if (request !== latestUserRequest.current) return;
     setUserDetail(u);
     if (u.multi_point_snapshots?.length) {
       const hasEnd = u.multi_point_snapshots.some((s) => s.checkpoint_label === 'StageA_End');
@@ -873,7 +917,7 @@ export function QaWorkbenchPage({
         <div className="grid grid-cols-1 lg:grid-cols-[195px_minmax(0,1fr)] gap-3.5 items-start">
           <aside className="surface-card p-2.5 space-y-1.5 lg:sticky lg:top-[58px] max-h-[calc(100vh-80px)] overflow-y-auto">
             <div className="text-xs font-bold px-1 mb-2" style={{ color: 'var(--muted)' }}>
-              用户列表（{(overview?.users || []).length} 人）
+              {overview?.is_dynamic_stream_batch ? '故事线' : '用户列表'}（{(overview?.users || []).length}）
             </div>
             {(overview?.users || []).map((u: any) => {
               const active = u.persona_id === activeUid;
@@ -886,7 +930,10 @@ export function QaWorkbenchPage({
                       ? { background: 'var(--accent)', color: '#fff', borderColor: 'var(--accent)' }
                       : { background: 'var(--sub)', color: 'var(--text)', borderColor: 'var(--border)' }
                   }
-                  onClick={() => setActiveUid(u.persona_id)}
+                  onClick={() => {
+                    setActiveUid(u.persona_id);
+                    if (overview?.is_dynamic_stream_batch) document.getElementById('dyn-lines')?.scrollIntoView({block:'start'});
+                  }}
                 >
                   <div className="flex items-center justify-between font-bold gap-1">
                     <span>{u.persona_id}</span>
@@ -912,6 +959,11 @@ export function QaWorkbenchPage({
                   <div className="opacity-85 mt-0.5 truncate">
                     {u.partition} · {u.archetype}
                   </div>
+                  {lineSummaries[u.persona_id] && (
+                    <div className="flex gap-1 mt-1.5 items-center font-semibold">
+                      <GitBranch size={12}/>{lineSummaries[u.persona_id]}
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -928,19 +980,25 @@ export function QaWorkbenchPage({
                   <span className="font-bold mr-1" style={{ color: 'var(--muted)' }}>
                     {userDetail.persona_id} 大纲：
                   </span>
-                  {([
+                  {((userDetail.dynamic_stream ? [
+                    ['dyn-lines', '主支线'],
+                    ['dyn-persona', '画像'],
+                    ['dyn-cause', '历史依据'],
+                    ['dyn-memory', '偏好变化'],
+                    ['dyn-flow', '事件明细'],
+                  ] : [
                     ['user-sec-1', '1. 画像与题单'],
-                    ...((userDetail.causal_memory_design || []).length > 0 ? [['user-sec-2', '2. 因果与记忆设计']] : []),
-                    ['user-sec-3', '3. 时间演进脉络'],
-                    ['user-sec-4', `4. 底层载体流 (${userDetail.stage_a_events.length})`],
+                    ...((userDetail.causal_memory_design || []).length > 0 ? [['user-sec-2', '2. 历史依据']] : []),
+                    ['user-sec-3', '3. 偏好变化'],
+                    ['user-sec-4', `4. 历史记录 (${userDetail.stage_a_events.length})`],
                     ['user-sec-5', `5. 评测题 (${userDetail.cases.length})`],
-                  ] as [string, string][]).map(([secId, label]) => (
+                  ]) as [string, string][]).map(([secId, label]) => (
                     <button
                       key={secId}
                       className="btn-soft py-1 px-2.5 text-xs"
                       onClick={() => {
-                        const el = document.getElementById(secId);
-                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        setShowFactorTree(false);
+                        requestAnimationFrame(() => document.getElementById(secId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
                       }}
                     >
                       {label}
@@ -1001,6 +1059,7 @@ export function QaWorkbenchPage({
               {/* 若用户切入「本样本因子选区与组合」子页，则在系统内原地渲染原生因子树视图 */}
               {showFactorTree && (
                 <SampleFactorTreeView
+                  key={userDetail.persona_id}
                   personaId={userDetail.persona_id}
                   factorPaths={userDetail.factor_paths || []}
                   routing={userDetail.user_config_summary?.storyline_routing}
@@ -1009,8 +1068,21 @@ export function QaWorkbenchPage({
                 />
               )}
 
+              {/* 新架构动态流式样本：直接渲染原生动态事件流工作台 */}
+              {!showFactorTree && userDetail.dynamic_stream && (
+                <DynamicStoryWorkbench
+                  key={userDetail.persona_id}
+                  initialCaseId={initialCaseId}
+                  onCaseChange={onSelectCaseChange}
+                  stream={userDetail.dynamic_stream as DynamicStreamPayload}
+                  onOpenFactorTree={() => setShowFactorTree(true)}
+                />
+              )}
+
+              {/* 旧版静态 Stage A / Stage B 样本：保持原有 5 层视图完全兼容 */}
+              {!showFactorTree && !userDetail.dynamic_stream && (
+              <>
               {/* 第 1 层（顶层）：用户画像、故事线配置与预分配评测题单 */}
-              {!showFactorTree && (
               <div id="user-sec-1" className="surface-card p-4 space-y-3 scroll-mt-32">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
@@ -1119,7 +1191,7 @@ export function QaWorkbenchPage({
                           <div className="space-y-1.5">
                             <div>
                               <strong>无历史原因：</strong>
-                              <span>{routing.reason || '本次因子组合归入无历史·意图理解样本，直接考察当前意图理解与交互闭环。'}</span>
+                              <span>{routing.reason || '本题没有历史记录，考查能否理解当前请求并完成必要的确认。'}</span>
                             </div>
                             {(routing.evidence_paths || []).length > 0 && (
                               <div className="flex flex-wrap items-center gap-1">
@@ -1138,15 +1210,15 @@ export function QaWorkbenchPage({
 
                       {/* 卡 3：单据与对话（含半结构化）载体配比与配合方式 */}
                       <div className="surface-sub p-3 space-y-1.5">
-                        <div className="font-bold text-[12px]" style={{ color: 'var(--accent)' }}>三、历史单据与对话载体配比及配合关系</div>
+                        <div className="font-bold text-[12px]" style={{ color: 'var(--accent)' }}>三、历史单据和对话如何配合</div>
                         <div style={hasStoryline ? undefined : mutedStyle}>
-                          <strong>Stage A 载体构成（共 {stageACount} 条）：</strong>
+                          <strong>历史记录构成（共 {stageACount} 条）：</strong>
                           {hasStoryline ? (
                             <>
                               网元单据 <strong>{sa.tickets ?? 0}</strong> 条 ＋ 自然语言对话 <strong>{sa.dialogue_nl ?? 0}</strong> 条 ＋ 半结构化对话（8 键结构）<strong>{sa.dialogue_semi ?? 0}</strong> 条（对话中半结构化占 {sa.semi_ratio_pct ?? 0}%）
                             </>
                           ) : (
-                            <>—（无历史载体）</>
+                            <>—（没有历史记录）</>
                           )}
                         </div>
                         <div className="flex flex-wrap items-center gap-1" style={hasStoryline ? undefined : mutedStyle}>
@@ -1217,13 +1289,13 @@ export function QaWorkbenchPage({
                       <thead>
                         <tr>
                           <th>题号</th>
-                          <th>考察主维度（正/反）</th>
-                          <th>交叉兼考维度</th>
+                          <th>主要考查内容（正例或反例）</th>
+                          <th>同时考查</th>
                           <th>对应下方记忆事件</th>
                           <th>记忆依赖与检索（M3）</th>
                           <th>交互类型</th>
                           <th>输入模态</th>
-                          <th>挂载阶段</th>
+                          <th>会话发生阶段</th>
                           <th>分级</th>
                           <th>批注与跳转</th>
                         </tr>
@@ -1335,17 +1407,16 @@ export function QaWorkbenchPage({
                   </div>
                 </div>
               </div>
-              )}
 
               {/* 第 2 层：因果设计总表（定评测维度 → 应该有什么事件 → 应该形成怎样的记忆） */}
               {(userDetail.causal_memory_design || []).length > 0 && (
                 <div id="user-sec-2" className="surface-card p-4 space-y-2.5 scroll-mt-32">
                   <div>
                     <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
-                      2. 记忆设计因果链（按时间先后：定好评测维度 → 历史事件安排 → 形成的目标记忆）
+                      2. 哪些历史记录会影响后续会话？
                     </h3>
                     <div className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
-                      按每段记忆事件的发生时间顺次展开，每条考题只精确对应它所依赖的那段历史记忆；下方第 3 步可继续查看记忆真值随时间演进的快照对比。
+                      按时间查看每段历史记录影响了哪些题目。点击编号查看详情。
                     </div>
                   </div>
                   <div className="overflow-x-auto">
@@ -1354,8 +1425,8 @@ export function QaWorkbenchPage({
                         <tr>
                           <th>发生时段</th>
                           <th>驱动的评测维度</th>
-                          <th>历史事件安排</th>
-                          <th>形成的目标记忆</th>
+                          <th>相关历史事件</th>
+                          <th>应该记住什么</th>
                           <th>对应历史记录与考题（点击跳转）</th>
                         </tr>
                       </thead>
@@ -1425,7 +1496,7 @@ export function QaWorkbenchPage({
                   {(userDetail.non_memory_cases || []).length > 0 && (
                     <div className="surface-sub px-3 py-2 text-xs flex flex-wrap items-center gap-1.5">
                       <span className="font-semibold" style={{ color: 'var(--muted)' }}>
-                        不依赖上述历史记忆的独立考题（{userDetail.non_memory_cases!.length} 题，直接考察当轮理解、冷启动不盲猜或防误引）：
+                        不依赖上述历史记忆的独立考题（{userDetail.non_memory_cases!.length} 题，考查当前请求理解、信息不足时的追问或避免误用历史记录）：
                       </span>
                       {userDetail.non_memory_cases!.map((mc: any) => (
                         <button
@@ -1446,10 +1517,10 @@ export function QaWorkbenchPage({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
-                      3. 记忆真值随时间演进脉络（按时间节点观察目标记忆如何生效、变更与失效）
+                      3. 用户偏好如何变化？
                     </h3>
                     <div className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
-                      按关键时间节点逐段展示记忆的新增、提炼、短期临时生效、到期回归原习惯、习惯自然切换与推翻作废，以及每一项变化对应的底层载体节点。
+                      查看偏好何时生效、更新或失效，以及对应的单据和对话。
                     </div>
                   </div>
                 </div>
@@ -1472,7 +1543,7 @@ export function QaWorkbenchPage({
                           <span className="pill pill-gray">{st.timestamp}</span>
                         </div>
                         <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-                          截至节点：
+                          截至事件 
                           <button
                             className="font-mono underline bg-transparent border-0 cursor-pointer p-0 mx-0.5"
                             style={{ color: 'var(--accent)' }}
@@ -1503,7 +1574,7 @@ export function QaWorkbenchPage({
                                       <button
                                         key={ev.node_id}
                                         className="pill pill-blue cursor-pointer"
-                                        title={`点击定位到下方载体 ${ev.node_id}`}
+                                        title={`查看历史记录 ${ev.node_id}`}
                                         onClick={(e) => { e.stopPropagation(); jumpToStageANode(ev.node_id); }}
                                       >
                                         <ArrowDownRight size={11} /> {ev.node_id.replace(`${userDetail.persona_id}_`, '')} {ev.carrier_cn}
@@ -1518,7 +1589,7 @@ export function QaWorkbenchPage({
 
                         {st.filtered_noise?.length > 0 && (
                           <div className="pt-1 border-t flex flex-wrap items-center gap-1" style={{ borderColor: 'var(--border)' }}>
-                            <span className="text-[11px]" style={{ color: 'var(--muted)' }}>本阶段拦截未入偏好：</span>
+                            <span className="text-[11px]" style={{ color: 'var(--muted)' }}>不应记为偏好：</span>
                             {st.filtered_noise.map((fn: any) => (
                               <button
                                 key={fn.node_id}
@@ -1534,7 +1605,7 @@ export function QaWorkbenchPage({
 
                         {st.mounted_cases?.length > 0 && (
                           <div className="pt-1 border-t flex flex-wrap items-center gap-1" style={{ borderColor: 'var(--border)' }}>
-                            <span className="text-[11px]" style={{ color: 'var(--muted)' }}>挂载考题：</span>
+                            <span className="text-[11px]" style={{ color: 'var(--muted)' }}>相关题目：</span>
                             {st.mounted_cases.map((mc: any) => (
                               <button
                                 key={mc.case_id}
@@ -1556,7 +1627,7 @@ export function QaWorkbenchPage({
                   <div className="surface-sub p-3.5 space-y-2.5 text-xs">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <strong>当前选中时间节点记忆全景：{activeStep.checkpoint_cn}（{activeStep.timestamp}）</strong>
-                      <span style={{ color: 'var(--muted)' }}>点击下方任意载体编号可立即定位到第 3 层原始单据或对话</span>
+                      <span style={{ color: 'var(--muted)' }}>点击编号查看原始单据或对话</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                       <div className="surface-card p-2.5 space-y-1">
@@ -1670,7 +1741,7 @@ export function QaWorkbenchPage({
               <div id="user-sec-4" className="surface-card p-4 scroll-mt-32">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h3 className="text-sm font-bold m-0 pl-2.5 border-l-4" style={{ borderColor: 'var(--accent)' }}>
-                    4. 底层历史载体流（{userDetail.stage_a_events.length} 条）· 单据与对话配合明细
+                    4. 历史记录（{userDetail.stage_a_events.length} 条）· 单据与对话明细
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     <button className={stageASubtab === 'stream' ? 'btn-accent py-1 text-xs' : 'btn-soft py-1 text-xs'} onClick={() => setStageASubtab('stream')}>
@@ -1680,7 +1751,7 @@ export function QaWorkbenchPage({
                       单据↔对话配合核对表（{userDetail.coop_rows.length} 条）
                     </button>
                     <button className={stageASubtab === 'lineage' ? 'btn-accent py-1 text-xs' : 'btn-soft py-1 text-xs'} onClick={() => setStageASubtab('lineage')}>
-                      记忆蓝图→载体→快照三联表（{userDetail.lineage_rows.length} 条）
+                      对照记忆规划、历史记录和当时的记忆状态（{userDetail.lineage_rows.length} 条）
                     </button>
                   </div>
                 </div>
@@ -1689,7 +1760,7 @@ export function QaWorkbenchPage({
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {([
-                        ['all', `全部载体 (${userDetail.stage_a_events.length})`],
+                        ['all', `全部记录 (${userDetail.stage_a_events.length})`],
                         ['dialogue', `仅看对话 (${userDetail.stage_a_events.filter((e) => e.carrier === 'dialogue').length})`],
                         ['ticket', `仅看单据 (${userDetail.stage_a_events.filter((e) => e.carrier === 'ticket').length})`],
                       ] as const).map(([k, lbl]) => (
@@ -1834,7 +1905,7 @@ export function QaWorkbenchPage({
                                 })()}
                               </div>
                               <details>
-                                <summary className="cursor-pointer text-[11px]" style={{ color: 'var(--accent)' }}>展开完整单据原始字段（下发给被测系统的载荷）</summary>
+                                <summary className="cursor-pointer text-[11px]" style={{ color: 'var(--accent)' }}>查看被测系统收到的完整单据</summary>
                                 <pre className="code-panel p-2 mt-1 max-h-48 overflow-auto">{JSON.stringify(ev.ticket_payload, null, 2)}</pre>
                               </details>
                             </div>
@@ -1850,8 +1921,8 @@ export function QaWorkbenchPage({
                     <table className="data-table">
                       <thead>
                         <tr>
-                          <th>载体节点 / 阶段</th>
-                          <th>载体</th>
+                          <th>记录编号 / 阶段</th>
+                          <th>记录类型</th>
                           <th>该事件作用定位</th>
                           <th>与前后对话/单据配合方式</th>
                           <th>关键指标/摘要</th>
@@ -1899,7 +1970,7 @@ export function QaWorkbenchPage({
                         <tr>
                           <th>记忆层次</th>
                           <th>条目与有效区间</th>
-                          <th>落盘证据与下发载体（可点击定位）</th>
+                          <th>证据及对应记录（点击查看）</th>
                           <th>6 检查点切片轨迹</th>
                           <th>一致性</th>
                         </tr>
@@ -2001,6 +2072,8 @@ export function QaWorkbenchPage({
                   );
                 })()}
               </div>
+              </>
+              )}
             </div>
           )}
         </div>

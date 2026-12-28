@@ -16,7 +16,7 @@ def catalogue():
 
     def project(node):
         # Only expose active factors. The original tree also holds audit and derived fields.
-        if node["名称"] == "初始状态" or node.get("角色") or node.get("状态") == "待审核":
+        if node["条件"] == "固定为空，不参与组合" or node.get("角色") or node.get("状态") == "待审核":
             return None
         children = [v for child in node["子项"] if (v := project(child))]
         if node["子项"] and not children:

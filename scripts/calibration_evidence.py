@@ -54,7 +54,7 @@ def main():
         out["用户"][f"会话{lo}到{hi}"] = [len(group), sum(sum(w[:2]) < .9-1e-12 for w in group)]
     audit = Counter()
     linked = Counter()
-    for folder in sorted((ROOT / "runs").glob("batch_0[1-5]_*")):
+    for folder in sorted((ROOT / "runs" / "archived").glob("batch_0[1-5]_*")):
         cards = read(folder / "user_plans.json")
         inputs = [r for f in (folder / "agent_inputs").glob("*.jsonl") for r in lines(f)]
         assert len(inputs) == len(cards)

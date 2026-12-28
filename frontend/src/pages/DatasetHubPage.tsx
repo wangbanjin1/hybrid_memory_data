@@ -381,7 +381,7 @@ export function DatasetHubPage({
               <div className="surface-sub p-3 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <strong className="flex items-center gap-1.5">
-                    <KeyRound size={13} /> 模型接口与访问密钥（留空默认使用系统已配置项，自定义密钥仅本次内存使用不落盘）
+                    <KeyRound size={13} /> 模型接口与访问密钥（留空使用系统配置，自定义密钥仅本次使用，不写入磁盘）
                   </strong>
                   <span className={`pill ${llmDefaults.has_default_key ? 'pill-ok' : 'pill-warn'}`}>
                     {llmDefaults.has_default_key ? '默认密钥已就绪' : '未检测到默认密钥，请填写下方密钥'}
@@ -728,7 +728,7 @@ export function DatasetHubPage({
               )}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <strong>Python 读取示例（仅加载被测输入与只读环境规则，零真值泄露）</strong>
+                  <strong>Python 读取示例（仅读取输入和环境规则，不读取参考答案）</strong>
                   <button
                     className="btn-soft py-1"
                     onClick={() => { navigator.clipboard.writeText(cardData.python_snippet || ''); setCopied(true); }}
@@ -740,10 +740,10 @@ export function DatasetHubPage({
               </div>
               <div className="flex flex-wrap gap-2">
                 <a className="btn-accent no-underline" href={`/api/runs/${encodeURIComponent(cardData.run_id)}/download?bundle=agent_eval`}>
-                  <Download size={14} /> 下载被测分发包（无真值，给被测系统用）
+                  <Download size={14} /> 下载测试包（不含参考答案）
                 </a>
                 <a className="btn-soft no-underline" href={`/api/runs/${encodeURIComponent(cardData.run_id)}/download?bundle=full_archive`}>
-                  <Download size={14} /> 下载完整归档包（含标准答案真值）
+                  <Download size={14} /> 下载完整归档包（含参考答案）
                 </a>
               </div>
             </div>

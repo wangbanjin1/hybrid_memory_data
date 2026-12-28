@@ -161,6 +161,8 @@ def test_renderer_offline():
         x
         for x in rolling._choose(42, 20, set(), [0] * 3, [0] * 4)
         if x[2]["track"] == "long_storyline"
+        and not x[0].plan["f"].get("是否跨场景占位")
+        and x[0].plan["f"].get("事件证据来源") != "仅单据"
     )
     first = adapt_route(sample, "sample", fp)
     second = adapt_route(sample, "sample", fp)
@@ -202,6 +204,15 @@ def test_history_anchored_multi_task_combos():
         tracks.add(info["track"])
         events = row["stage_a_events"]
         cases = row["stage_b_eval_cases"]
+        from src.pipeline.exporter import build_clean_agent_input_record
+
+        public = build_clean_agent_input_record(row)
+        assert "task_origin" not in str(public) and "habit_evidence_audit" not in str(public)
+        for case in cases:
+            assert case["task_origin"] in {"规划命中", "后续补入"}
+            if case["task_id"] == "M1_POS_FREQ_HABIT":
+                assert case["prior_occurrence_count"] == len(set(case["gold_evidence_node_ids"]))
+                assert case["habit_evidence_audit"]["检查提示"] == []
         if info["track"] == "pure_intent":
             assert not events and not row["multi_point_snapshots"]
             assert not row["active_storyline_modules"] and not row["memory_blueprint"]
@@ -380,6 +391,16 @@ def test_live_sub_confusion_and_incremental_value_metrics(ledger, tmp_path):
             "场景任务 / 业务约束 / 业务数量 / 单业务",
         ],
     )
+    # 仅有单业务和新建，缺少任务指定的信息呈现方式。
+    assert not ok_a and not ok_b and c_a == c_b == []
+    complete = [
+        "场景任务 / 业务约束 / 业务数量 / 单业务",
+        "意图表达 / 诉求主干 / 核心操作 / 新建",
+        "意图表达 / 信息呈现 / 体验参数 / 是否指明指标 / 是",
+        "意图表达 / 信息呈现 / 体验参数 / 是否给出数值或档位 / 是",
+    ]
+    c_a, ok_a = _extract_key_conditions("I1_POS_SINGLE_EXACT", complete)
+    c_b, ok_b = _extract_key_conditions("I1_POS_SINGLE_EXACT", complete[::-1])
     assert ok_a and ok_b and c_a == c_b
     _, ok_empty = _extract_key_conditions(
         "I1_POS_SINGLE_EXACT", ["故事线 / 时间轴 / 历史范围 / 空白"]
@@ -704,6 +725,7 @@ def test_single_probe_preserves_factor_driven_history():
         x
         for x in rolling._choose(42, 20, set(), [0] * 3, [0] * 4)
         if x[2]["track"] == "long_storyline"
+        and not x[0].plan["f"].get("是否跨场景占位")
     )
     row = adapt_route(sample, "rolling_" + fp[:16], fp, max_cases=1)
     assert len(row["stage_b_eval_cases"]) == 1

@@ -1271,8 +1271,10 @@ class RunService:
         subpoints = _build_subpoint_matrices(loaded.samples, all_raw_cases)
         task_coverage_65 = _build_task_coverage_65(all_raw_cases)
         reviewers_summary = self.db.list_reviewers(run_id)
+        is_dynamic_batch = any(bool(s.get("dynamic_stream")) for s in loaded.samples)
         return {
             "run_id": loaded.run_id,
+            "is_dynamic_stream_batch": is_dynamic_batch,
             "meta": meta,
             "manifest": loaded.manifest,
             "summary": loaded.summary,
@@ -1624,6 +1626,7 @@ class RunService:
             "profile": sample["profile"],
             "factor_paths": sample.get("factor_paths") or [],
             "profile_derivation": (sample.get("profile") or {}).get("profile_derivation") or {},
+            "dynamic_stream": sample.get("dynamic_stream"),
             "sample_factor_card": sample.get("sample_factor_card") or {},
             "user_config_summary": user_config_summary,
             "e4_enabled": bool(sample.get("e4_enabled")),

@@ -1,0 +1,138 @@
+{
+  "run_id": "review_demo_01_03",
+  "created_at_utc": "2026-12-27T16:55:57.519522+00:00",
+  "total_users": 32,
+  "total_sessions": 488,
+  "split_user_counts": {
+    "Dev": 8,
+    "Eval": 14,
+    "Held-out": 10
+  },
+  "history_count": 946,
+  "source_runs": [
+    "batch_01_minimal_6u",
+    "batch_02_f3_pool_6u",
+    "batch_03_20u"
+  ],
+  "original_cases": 329,
+  "evidence_repairs": [
+    {
+      "原题": "B02_USER_002_T03_M2_POS",
+      "剔除不可见记录": [
+        "B02_USER_002_n27"
+      ],
+      "保留依据": [
+        "B02_USER_002_n01",
+        "B02_USER_002_n02",
+        "B02_USER_002_n03",
+        "B02_USER_002_n06",
+        "B02_USER_002_n07",
+        "B02_USER_002_n08",
+        "B02_USER_002_n14",
+        "B02_USER_002_n21"
+      ]
+    },
+    {
+      "原题": "B03_USER_003_T06_M2_POS",
+      "剔除不可见记录": [
+        "B03_USER_003_n18"
+      ],
+      "保留依据": [
+        "B03_USER_003_n01",
+        "B03_USER_003_n02",
+        "B03_USER_003_n03",
+        "B03_USER_003_n06",
+        "B03_USER_003_n07",
+        "B03_USER_003_n08",
+        "B03_USER_003_n09",
+        "B03_USER_003_n16"
+      ]
+    },
+    {
+      "原题": "B03_USER_008_T02_M2_POS",
+      "剔除不可见记录": [
+        "B03_USER_008_n22"
+      ],
+      "保留依据": [
+        "B03_USER_008_n01",
+        "B03_USER_008_n02",
+        "B03_USER_008_n03",
+        "B03_USER_008_n04",
+        "B03_USER_008_n07",
+        "B03_USER_008_n08",
+        "B03_USER_008_n09",
+        "B03_USER_008_n13",
+        "B03_USER_008_n20"
+      ]
+    },
+    {
+      "原题": "B03_USER_012_T02_M2_POS",
+      "剔除不可见记录": [
+        "B03_USER_012_n20",
+        "B03_USER_012_n21",
+        "B03_USER_012_n22",
+        "B03_USER_012_n23",
+        "B03_USER_012_n25"
+      ],
+      "保留依据": [
+        "B03_USER_012_n01",
+        "B03_USER_012_n02",
+        "B03_USER_012_n03",
+        "B03_USER_012_n04",
+        "B03_USER_012_n07",
+        "B03_USER_012_n08",
+        "B03_USER_012_n09",
+        "B03_USER_012_n12",
+        "B03_USER_012_n19"
+      ]
+    },
+    {
+      "原题": "B03_USER_016_T03_M2_POS",
+      "剔除不可见记录": [
+        "B03_USER_016_n23",
+        "B03_USER_016_n24",
+        "B03_USER_016_n25",
+        "B03_USER_016_n26",
+        "B03_USER_016_n30"
+      ],
+      "保留依据": [
+        "B03_USER_016_n01",
+        "B03_USER_016_n02",
+        "B03_USER_016_n03",
+        "B03_USER_016_n04",
+        "B03_USER_016_n05",
+        "B03_USER_016_n06",
+        "B03_USER_016_n09",
+        "B03_USER_016_n10",
+        "B03_USER_016_n11",
+        "B03_USER_016_n15",
+        "B03_USER_016_n22"
+      ]
+    },
+    {
+      "原题": "B03_USER_019_T07_M2_POS",
+      "剔除不可见记录": [
+        "B03_USER_019_n37"
+      ],
+      "保留依据": [
+        "B03_USER_019_n01",
+        "B03_USER_019_n02",
+        "B03_USER_019_n03",
+        "B03_USER_019_n04",
+        "B03_USER_019_n05",
+        "B03_USER_019_n06",
+        "B03_USER_019_n09",
+        "B03_USER_019_n10",
+        "B03_USER_019_n11",
+        "B03_USER_019_n21",
+        "B03_USER_019_n28"
+      ]
+    }
+  ],
+  "migration_checked": true,
+  "added_history_sessions": 159,
+  "rule_lookup": "read_only_env/source_rules/{规则来源}.json",
+  "all_passed": false,
+  "review_only": true,
+  "note": "历史会话保留原对话。原题仅有首轮及交互规则，按快照独立执行，不串联回写。未通过新版全量回放前仅供复核。"
+}

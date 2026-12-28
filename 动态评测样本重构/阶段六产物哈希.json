@@ -1,0 +1,17 @@
+{
+  "门禁验收总表.csv": "39a4fe54480e381e8b996d1632447670c5f4e634a2870f423f855aa4118e1e0a",
+  "总览与评审验收报告.md": "e37da54d6d43131a030903b49d30333fff8507532e00c404e88a46e38fee1f2e",
+  "动态评测重构全景看板.html": "50534498aea5a95cda748bed8a05f86e024622cd85cb55783c6bef9262b9778b",
+  "阶段四产物哈希": {
+    "动态样本集.json": "db83c5536016c202a9f130dbd85c790266cd734d4d6d9c770932fc2cdf85bf6d",
+    "三模式执行轨迹.json": "59bd4f8aa63b590ba55081220cd4bdb3155741dd103accda06abb36ddc70d851",
+    "标准与实际状态归因对照.csv": "e01b49d04b08e4805305290103fc5a8f2c721e3590eba49fb5a28e1ee17e2588",
+    "阶段四验收报告.md": "132cb5191c50c0cd5faf58bb7d4a597fcdeda5a965e236d2b5e701418e22701e"
+  },
+  "阶段五产物哈希": {
+    "八组实验结果.json": "a879c3faee93f20fad4be567c992a87befbcee4eb2a9f73d309eb36a0220d379",
+    "五层口径任务分账.csv": "973b3eed55bec8518371728610aee16c7b43a9bb96b6a8ac919393cfb8029c97",
+    "八组实验汇总表.csv": "0d3a8ce91890cdcf3f1324b4df05528f402e32d58391557cc0ab8b66f3aa565c",
+    "阶段五验收报告.md": "9557273db9e06f8d97780babc9637527a2b8457200b7bf9b3869c2532821de02"
+  }
+}

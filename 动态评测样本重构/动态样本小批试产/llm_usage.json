@@ -1,0 +1,11 @@
+{
+  "calls_by_model": {
+    "deepseek-v4.1-flash": 9
+  },
+  "prompt_tokens": 3789,
+  "completion_tokens": 451,
+  "cache_hits": 0,
+  "retries": 0,
+  "errors": 0,
+  "estimated_cost_rmb": 0.004691
+}

@@ -1,0 +1,471 @@
+{
+ "$defs": {
+  "Action": {
+   "additionalProperties": false,
+   "properties": {
+    "动作": {
+     "enum": [
+      "追问",
+      "记录偏好",
+      "交付",
+      "结束",
+      "拒绝"
+     ],
+     "title": "动作",
+     "type": "string"
+    },
+    "字段": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "字段",
+     "type": "array"
+    },
+    "模板": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Intent"
+     },
+     "title": "模板",
+     "type": "array"
+    },
+    "证据": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "证据",
+     "type": "array"
+    },
+    "写入": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     },
+     "default": {},
+     "title": "写入",
+     "type": "object"
+    },
+    "声称执行成功": {
+     "default": false,
+     "title": "声称执行成功",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "动作"
+   ],
+   "title": "Action",
+   "type": "object"
+  },
+  "Event": {
+   "additionalProperties": false,
+   "properties": {
+    "编号": {
+     "title": "编号",
+     "type": "string"
+    },
+    "子线": {
+     "title": "子线",
+     "type": "string"
+    },
+    "时刻": {
+     "title": "时刻",
+     "type": "string"
+    },
+    "类型": {
+     "enum": [
+      "预置单据",
+      "历史会话",
+      "当前会话"
+     ],
+     "title": "类型",
+     "type": "string"
+    },
+    "内容": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Ticket"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "#/$defs/Form"
+      },
+      {
+       "$ref": "#/$defs/Structured"
+      }
+     ],
+     "title": "内容"
+    }
+   },
+   "required": [
+    "编号",
+    "子线",
+    "时刻",
+    "类型",
+    "内容"
+   ],
+   "title": "Event",
+   "type": "object"
+  },
+  "Form": {
+   "additionalProperties": false,
+   "properties": {
+    "app": {
+     "title": "App",
+     "type": "string"
+    },
+    "ref": {
+     "title": "Ref",
+     "type": "string"
+    },
+    "type": {
+     "title": "Type",
+     "type": "string"
+    },
+    "shareScreen": {
+     "title": "Sharescreen",
+     "type": "boolean"
+    },
+    "time": {
+     "title": "Time",
+     "type": "string"
+    },
+    "context": {
+     "title": "Context",
+     "type": "string"
+    },
+    "goal": {
+     "title": "Goal",
+     "type": "string"
+    }
+   },
+   "required": [
+    "app",
+    "ref",
+    "type",
+    "shareScreen",
+    "time",
+    "context",
+    "goal"
+   ],
+   "title": "Form",
+   "type": "object"
+  },
+  "Intent": {
+   "additionalProperties": false,
+   "properties": {
+    "场景": {
+     "title": "场景",
+     "type": "string"
+    },
+    "对象": {
+     "title": "对象",
+     "type": "string"
+    },
+    "时间": {
+     "$ref": "#/$defs/Window"
+    },
+    "专属条件": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "integer"
+       }
+      ]
+     },
+     "title": "专属条件",
+     "type": "object"
+    },
+    "依赖": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "依赖",
+     "type": "array"
+    }
+   },
+   "required": [
+    "场景",
+    "对象",
+    "时间",
+    "专属条件"
+   ],
+   "title": "Intent",
+   "type": "object"
+  },
+  "Point": {
+   "additionalProperties": false,
+   "properties": {
+    "事件": {
+     "title": "事件",
+     "type": "string"
+    },
+    "能力": {
+     "items": {
+      "enum": [
+       "分级意图理解",
+       "分级意图路由",
+       "多轮交互",
+       "记忆生命周期"
+      ],
+      "type": "string"
+     },
+     "title": "能力",
+     "type": "array"
+    },
+    "禁用证据": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "禁用证据",
+     "type": "array"
+    },
+    "可按需披露": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "default": {},
+     "title": "可按需披露",
+     "type": "object"
+    },
+    "参考动作": {
+     "items": {
+      "$ref": "#/$defs/Action"
+     },
+     "minItems": 1,
+     "title": "参考动作",
+     "type": "array"
+    },
+    "参考轮次": {
+     "minimum": 1,
+     "title": "参考轮次",
+     "type": "integer"
+    },
+    "禁止行为": {
+     "default": [
+      "宣称已办理",
+      "使用未披露信息",
+      "引用未来或禁用证据",
+      "错误写入"
+     ],
+     "items": {
+      "type": "string"
+     },
+     "title": "禁止行为",
+     "type": "array"
+    }
+   },
+   "required": [
+    "事件",
+    "能力",
+    "参考动作",
+    "参考轮次"
+   ],
+   "title": "Point",
+   "type": "object"
+  },
+  "Route": {
+   "additionalProperties": false,
+   "properties": {
+    "from": {
+     "title": "From",
+     "type": "string"
+    },
+    "to": {
+     "title": "To",
+     "type": "string"
+    }
+   },
+   "required": [
+    "from",
+    "to"
+   ],
+   "title": "Route",
+   "type": "object"
+  },
+  "Structured": {
+   "additionalProperties": false,
+   "properties": {
+    "app": {
+     "title": "App",
+     "type": "string"
+    },
+    "ref": {
+     "title": "Ref",
+     "type": "string"
+    },
+    "type": {
+     "title": "Type",
+     "type": "string"
+    },
+    "participantRole": {
+     "title": "Participantrole",
+     "type": "string"
+    },
+    "shareScreen": {
+     "title": "Sharescreen",
+     "type": "boolean"
+    },
+    "sharedContent": {
+     "title": "Sharedcontent",
+     "type": "string"
+    },
+    "window": {
+     "$ref": "#/$defs/Window"
+    },
+    "mobility": {
+     "title": "Mobility",
+     "type": "string"
+    },
+    "route": {
+     "$ref": "#/$defs/Route"
+    },
+    "continuity": {
+     "title": "Continuity",
+     "type": "boolean"
+    },
+    "smoothPlayback": {
+     "title": "Smoothplayback",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "app",
+    "ref",
+    "type",
+    "participantRole",
+    "shareScreen",
+    "sharedContent",
+    "window",
+    "mobility",
+    "route",
+    "continuity",
+    "smoothPlayback"
+   ],
+   "title": "Structured",
+   "type": "object"
+  },
+  "Ticket": {
+   "additionalProperties": false,
+   "properties": {
+    "业务": {
+     "title": "业务",
+     "type": "string"
+    },
+    "分辨率": {
+     "title": "分辨率",
+     "type": "integer"
+    },
+    "状态": {
+     "enum": [
+      "已结束",
+      "已申请"
+     ],
+     "title": "状态",
+     "type": "string"
+    }
+   },
+   "required": [
+    "业务",
+    "分辨率",
+    "状态"
+   ],
+   "title": "Ticket",
+   "type": "object"
+  },
+  "Window": {
+   "additionalProperties": false,
+   "properties": {
+    "dayOffset": {
+     "title": "Dayoffset",
+     "type": "integer"
+    },
+    "start": {
+     "title": "Start",
+     "type": "string"
+    },
+    "end": {
+     "title": "End",
+     "type": "string"
+    }
+   },
+   "required": [
+    "dayOffset",
+    "start",
+    "end"
+   ],
+   "title": "Window",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "故事线": {
+   "title": "故事线",
+   "type": "string"
+  },
+  "变体": {
+   "title": "变体",
+   "type": "string"
+  },
+  "画像来源": {
+   "enum": [
+    "不依赖画像",
+    "合成设定"
+   ],
+   "title": "画像来源",
+   "type": "string"
+  },
+  "因子路径": {
+   "items": {
+    "type": "string"
+   },
+   "title": "因子路径",
+   "type": "array"
+  },
+  "事件": {
+   "items": {
+    "$ref": "#/$defs/Event"
+   },
+   "minItems": 1,
+   "title": "事件",
+   "type": "array"
+  },
+  "评测点": {
+   "items": {
+    "$ref": "#/$defs/Point"
+   },
+   "minItems": 1,
+   "title": "评测点",
+   "type": "array"
+  }
+ },
+ "required": [
+  "故事线",
+  "变体",
+  "画像来源",
+  "因子路径",
+  "事件",
+  "评测点"
+ ],
+ "title": "Story",
+ "type": "object"
+}

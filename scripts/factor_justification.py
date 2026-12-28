@@ -1,4 +1,4 @@
-﻿"""Read-only calibration of the current factor tree. Run as python -m scripts.factor_justification."""
+﻿"""Replay the archived five-method calibration. Run as python -m scripts.factor_justification."""
 import json
 import re
 from collections import Counter, defaultdict
@@ -6,8 +6,9 @@ from itertools import combinations, product
 
 
 from scripts.external_factor_evidence import rows, root
-from scripts.full_tree_review import INDEX, LEAVES, OUT, SEP, memory_check
-from src.assessment_plan.factors import DEFAULT, RULES, TASKS
+from scripts.full_tree_review import OUT, SEP, memory_check
+from scripts.full_tree_evidence import walk
+from src.assessment_plan.factors import DEFAULT, RULES
 from src.assessment_plan.planner import thresholds, matches
 from src.pipeline.memory_state_machine import (init_cold_memory_state, _upsert_preference,
     _expire_ttl_rules, classify_frequency_band)
@@ -18,6 +19,13 @@ DEST = root / "experiments/因子取值校准/五类论证"
 
 def read(p):
     return json.loads(p.read_text(encoding="utf-8-sig"))
+
+
+# 同版回放五类论证。现树校验入口见 scripts.factor_transition。
+ARCHIVE = read(root / "因子树/因子取值五类论证/因子树/因子树.json")
+INDEX = {n["路径"]:n for d in ARCHIVE["维度"] for n in walk(d)}
+LEAVES = [p for p,n in INDEX.items() if not n["子项"]]
+TASKS = read(DEST / "历史任务条件.json")
 
 
 def observations():
@@ -63,16 +71,19 @@ def probe(task, activity="medium", **changes):
     return not list(matches({**f,**changes},task,limits))
 
 
-def contrasts():
+def contrasts(tasks=TASKS, index=INDEX):
     hits = defaultdict(list)
     ok = 0
-    for task in TASKS.values():
+    for task in tasks.values():
         ok += probe(task)
         for path in task["检查路径"]:
             key = path.split(SEP)[-1]
-            if path not in INDEX or key not in task["conditions"]:
+            if path not in index or key not in task["conditions"]:
                 continue
-            options = [x["名称"] for x in INDEX[path]["子项"] if not x["子项"]]
+            options = [x["名称"] for x in index[path]["子项"] if not x["子项"]]
+            if key == "有效重复次数":
+                # 四档同时含叶子和组合，按各任务的数值区间另验。
+                continue
             verdict = {x:probe(task, **{key:x}) for x in options}
             if len(set(verdict.values()))==2:
                 for x,v in verdict.items():

@@ -166,7 +166,7 @@ def exp_run():
   ablation.append([q,t['操作'],t['说明'],len(rows),len(mod),sum(x[3] for x in mod),len({i for x in mod for i in x[4]}),('、'.join(map(N,mod[0][4]))+' → '+('、'.join(map(N,mod[0][5])) or '关闭')) if mod else '只标记或未改变结构'])
  save('规划记录.json',plans)
  save('引导补充.json',guided)
- save('因子路由与取值配置.json',dict(实验目标='四维十六要素中初始状态固定为空，门槛作为独立实验参数，历史次数与规则分开改变。',参数=P,基础规则=base,节点=nodes,叶子=meta,规则=rules,周集合=periods(),路径见证=wit,任务=tasks,档位=bands,业务=biz,执行入口='routing.py'))
+ save('因子路由与取值配置.json',dict(实验目标='四维十六要素中用户使用阶段与频率独立选择，初始预置记忆为空，门槛作为独立实验参数，历史次数与规则分开改变。',参数=P,基础规则=base,节点=nodes,叶子=meta,规则=rules,周集合=periods(),路径见证=wit,任务=tasks,档位=bands,业务=biz,执行入口='routing.py'))
  out=dict(子树=sub,空间=joint,分母=denoms,轨迹=trials,首次=first,补充=add,任务=bytask,消融=ablation,冗余=duplicates,参数=param,敏感=[labels[i] for i,_ in sensitive],异常=defects)
  save('实验记录.json',out)
  print('命中',len(counts),len(freq))

@@ -449,11 +449,13 @@ def build_user_storyline_and_specs(
     tasks: list[dict[str, Any]],
     cfg: dict[str, Any],
     rule_engine: BusinessRuleEngine,
+    *, planned_experiences: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build dimension-driven modular Stage A stream, deterministic memory truth, and Stage B probes."""
     uid = persona["persona_id"]
     rng = _rng_for(int(cfg["seed"]), uid)
-    user_proc_exp = select_procedural_experience(uid)
+    planned_experiences = planned_experiences or {}
+    user_proc_exp = next(iter(planned_experiences.values()), None) or select_procedural_experience(uid)
     active_modules_list, active_mods, mod_dim_map = _plan_dimension_driven_modules(
         tasks, bool(persona.get("e4_enabled", False)), proc_exp=user_proc_exp,
         required_modules=tuple((persona.get("sample_factor_card") or {}).get("required_modules", [])),
@@ -1012,20 +1014,29 @@ def build_user_storyline_and_specs(
     clarify_node = None
     overrule_node = None
     proc_meta: dict[str, Any] = {}
+    experience_contexts = {}
     if "MOD_PROCEDURAL_LEARN" in active_mods:
-        proc_nodes, clarify_node, proc_meta, cursor_dt = build_stage_a_procedural_events(
-            user_proc_exp, uid, cursor_dt,
-            v_main=v_main, v_ent=v_ent, c_main=c_main, cell_main_scope=cell_main_scope,
-            primary_app=primary_app, p_sub=p_sub, p_kqi=p_kqi, pkg=pkg,
-            rule_engine=rule_engine, next_seq=next_seq,
-            build_dialogue_node=_build_dialogue_node,
-            build_ticket_node=_build_ticket_node,
-            tag_node=_tag_node,
-            legal_kqi_fn=legal_kqi_for_user,
-            to_user_facing_kqi_fn=to_user_facing_kqi,
-            rng=rng,
-        )
-        nodes.extend(proc_nodes)
+        for exp in (planned_experiences.values() or [user_proc_exp]):
+            proc_nodes, learned, meta, cursor_dt = build_stage_a_procedural_events(
+                exp, uid, cursor_dt,
+                v_main=v_main, v_ent=v_ent, c_main=c_main, cell_main_scope=cell_main_scope,
+                primary_app=primary_app, p_sub=p_sub, p_kqi=p_kqi, pkg=pkg,
+                rule_engine=rule_engine, next_seq=next_seq,
+                build_dialogue_node=_build_dialogue_node,
+                build_ticket_node=_build_ticket_node,
+                tag_node=_tag_node,
+                legal_kqi_fn=legal_kqi_for_user,
+                to_user_facing_kqi_fn=to_user_facing_kqi,
+                rng=rng,
+            )
+            nodes.extend(proc_nodes)
+            if clarify_node is None:
+                clarify_node, proc_meta = learned, meta
+            experience_contexts[exp["exp_id"]] = dict(
+                procedural_experience=exp, learning_event=learned,
+                proc_formal_ticket_node=meta.get("formal_ticket_node"),
+                proc_temp_ticket_node=meta.get("temp_ticket_node"),
+            )
 
     mig_new_nodes: list[dict[str, Any]] = []
     if "MOD_IMPLICIT_MIGRATION" in active_mods:
@@ -1074,7 +1085,9 @@ def build_user_storyline_and_specs(
     # Ensure minimum realistic ticket density (>= 72% tickets) when user has multiple dialogues
     min_tickets_needed = int(len([n for n in nodes if n["carrier"] == "dialogue"]) * 3) + 2
     cur_tickets = len([n for n in nodes if n["carrier"] == "ticket"])
-    for ex_i in range(max(0, min_tickets_needed - cur_tickets)):
+    # 重建批次单独排布可选使用，不能用对话数决定单据数。
+    budget = fc.get("service_usage_plan")
+    for ex_i in range(0 if budget is not None else max(0, min_tickets_needed - cur_tickets)):
         ex_dt = tail_dt + timedelta(days=2 + noise_extra + ex_i, hours=peak_h, minutes=rng.randint(5, 45))
         ex_t = _tag_node(
             _build_ticket_node(
@@ -1086,6 +1099,18 @@ def build_user_storyline_and_specs(
         nodes.append(ex_t)
         primary_nodes.append(ex_t)
 
+    if budget:
+        # 独立随机流。只在空闲日增加真实运行，不改变业务选择和会话随机序列。
+        extra_rng = random.Random("usage:" + uid)
+        for day in budget["补充使用日期"]:
+            start = datetime.fromisoformat(day).replace(hour=peak_h, minute=extra_rng.randrange(60))
+            ticket = _build_ticket_node(
+                uid, next_seq(), start, extra_rng.randint(45, 90), primary_app, p_sub,
+                c_main, "单次使用", p_kqi, rule_engine, pkg, rng=extra_rng,
+            )
+            ticket["usage_origin"] = "独立使用"
+            nodes.append(_tag_node(ticket, "MOD_BASE_ROUTINE"))
+
     # Sort strictly chronologically and assign stable sequential node_ids
     nodes.sort(key=lambda n: n["timestamp"])
     for idx_n, n in enumerate(nodes):
@@ -1095,6 +1120,11 @@ def build_user_storyline_and_specs(
             n["ticket_payload"]["record_id"] = f"EXP{n['timestamp'].replace('-', '').replace(':', '').replace(' ', '')}{idx_n + 1:02d}"
         else:
             n.setdefault("input_modality", "natural_language")
+
+    # 排序后才有最终编号。预先保存的编号会指向另一个事件。
+    for context in experience_contexts.values():
+        learned = context.pop("learning_event")
+        context["clarify_node_id"] = learned["node_id"] if learned else None
 
     # Assign Stage A semi-structured 3GPP Option-1 modality (~30% of Stage A dialogues on eligible roles)
     sa_semi_ratio = float(fc.get("stage_a_semi_structured_ratio", cfg["ratios"].get("stage_a_semi_structured_ratio", 0.3)))
@@ -1303,7 +1333,7 @@ def build_user_storyline_and_specs(
     }
 
     stage_b_cases = [
-        build_probe_spec(persona, task, t_idx, story_ctx, rule_engine, rng)
+        build_probe_spec(persona, task, t_idx, {**story_ctx, **experience_contexts.get(task.get("planned_experience"), {})}, rule_engine, rng)
         for t_idx, task in enumerate(resolved_tasks)
     ]
 

@@ -278,6 +278,7 @@ export interface UserDetail {
   profile: Record<string, any>;
   factor_paths?: string[];
   profile_derivation?: Record<string, any>;
+  dynamic_stream?: Record<string, any> | null;
   sample_factor_card: Record<string, any>;
   user_config_summary?: Record<string, any>;
   e4_enabled: boolean;

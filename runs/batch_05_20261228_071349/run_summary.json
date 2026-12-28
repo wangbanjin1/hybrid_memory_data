@@ -1,0 +1,18 @@
+{
+  "run_id": "batch_05_20261228_071349",
+  "total_users": 20,
+  "total_sessions": 179,
+  "created_at_utc": "2026-12-27T23:13:49.002170+00:00",
+  "split_user_counts": {
+    "Eval": 20
+  },
+  "schema_version": "rebuilt-1",
+  "all_passed": true,
+  "checks_scope": "逐题组合、可见性、参考动作回放。未对模型进行评分，未完成人工语义验收。",
+  "evidence_repairs": [],
+  "planned_requests": 71,
+  "history_sessions": 108,
+  "tickets": 265,
+  "usage_tickets": 8,
+  "continuous_sessions": 21
+}

@@ -5,7 +5,7 @@ Computes three batch-over-batch value indicators from the SQLite rolling ledger:
      not seen in any previous batch.
   2. 评测任务覆盖率 (task_coverage_rate): cumulative distinct evaluation tasks covered
      out of the 65-task registry.
-  3. 能力验证条件新增率 (capability_condition_novelty_rate): fraction of
+  3. 结构候选条件新增率 (capability_condition_novelty_rate): fraction of
      (task_id, matched_key_factor_conditions) verification pairs in the batch not seen before.
 """
 
@@ -17,6 +17,8 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
+from src.assessment_plan.evidence_paths import canonical, inspect_conditions
+from src.pipeline.evidence_consistency import audit_case
 from src.pipeline.rolling import _connect
 from src.pipeline.rolling_task_planner import TASK_META
 
@@ -181,42 +183,17 @@ def _translate_capability_row(
 
 
 def _extract_key_conditions(task_id: str, factor_paths: list[str]) -> tuple[list[str], bool]:
-    """Extract sorted, deduplicated key factor paths governing ``task_id``.
-
-    Returns ``(conditions, matched)``. If a task declares ``检查路径`` but none appear
-    in ``factor_paths``, returns ``([], False)`` so unmatched cases are tracked separately
-    instead of collapsing into a bogus shared empty-condition bucket.
-    """
-    check_prefixes = TASK_META.get(task_id, {}).get("检查路径") or []
-    if not check_prefixes:
-        fallback = sorted(
-            {
-                p
-                for p in factor_paths
-                if p.startswith(
-                    (
-                        "场景任务 / 业务与应用 / ",
-                        "场景任务 / 业务约束 / ",
-                        "意图表达 / 信息呈现 / 记忆需求形态",
-                    )
-                )
-            }
-        )
-        return fallback, bool(fallback)
-    matched = sorted(
-        {
-            p
-            for p in factor_paths
-            if any(p == pref or p.startswith(pref + " / ") for pref in check_prefixes)
-        }
-    )
-    return matched, bool(matched)
+    """仅在任务必要结构齐全时计入候选。包级命中仍须核验请求证据。"""
+    if task_id not in TASK_META:
+        return [], False
+    found, missing = inspect_conditions(TASK_META[task_id], factor_paths)
+    return (found, True) if not missing else ([], False)
 
 
 def _canonical_combo_sig(factor_paths: list[str]) -> str:
     """Compute a deterministic canonical signature purely from sorted unique factor_paths."""
     return hashlib.sha256(
-        json.dumps(sorted(set(factor_paths)), ensure_ascii=False).encode("utf-8")
+        json.dumps(canonical(factor_paths), ensure_ascii=False).encode("utf-8")
     ).hexdigest()[:16]
 
 
@@ -261,6 +238,7 @@ def compute_incremental_value_metrics(
 
     seen_combos: set[str] = set()
     seen_tasks: set[str] = set()
+    candidate_tasks: set[str] = set()
     seen_cond_pairs: set[str] = set()
     seen_cap_combos: set[str] = set()
     total_missing_gt = 0
@@ -356,9 +334,14 @@ def compute_incremental_value_metrics(
                             }
                         )
                     key_conds, is_matched = _extract_key_conditions(tid, paths)
-                    if not is_matched:
+                    audit = audit_case(gt_row, c, tid)
+                    if (
+                        not is_matched or gt_row.get("is_placeholder")
+                        or audit["规划缺口"] or audit["结论"] != "结构检查通过"
+                    ):
                         unmatched_cond_count += 1
                         continue
+                    candidate_tasks.add(tid)
                     cond_sig = hashlib.sha256(
                         json.dumps([tid, key_conds], ensure_ascii=False).encode("utf-8")
                     ).hexdigest()[:16]
@@ -426,6 +409,7 @@ def compute_incremental_value_metrics(
                 "task_coverage_rate": round(len(seen_tasks) / max(total_target_tasks, 1), 4),
                 "new_task_count": len(batch_new_tasks),
                 "cumulative_tasks": len(seen_tasks),
+                "cumulative_candidate_tasks": len(candidate_tasks),
                 "total_target_tasks": total_target_tasks,
                 "capability_condition_novelty_rate": (
                     round(len(new_cond_items) / b_cond_cnt, 4) if b_cond_cnt else 0.0
@@ -459,6 +443,7 @@ def compute_incremental_value_metrics(
             "cumulative_combos": latest["cumulative_combos"] if latest else 0,
             "latest_combo_novelty_rate": latest["combo_novelty_rate"] if latest else 0.0,
             "cumulative_tasks": latest["cumulative_tasks"] if latest else 0,
+            "cumulative_candidate_tasks": len(candidate_tasks),
             "task_coverage_rate": latest["task_coverage_rate"] if latest else 0.0,
             "cumulative_condition_pairs": latest["cumulative_condition_pairs"] if latest else 0,
             "latest_condition_novelty_rate": (
@@ -524,7 +509,7 @@ def render_value_report_html(metrics: dict[str, Any]) -> str:
   <header>
     <div>
       <h1>评测集增量覆盖与价值量化报告</h1>
-      <div class="sub">按批次对比历史账本，量化组合新增率、评测任务覆盖率与能力验证条件新增率，并支持逐批下钻到新增组合、关联任务与具体评测题。</div>
+      <div class="sub">按批次对比历史账本，量化组合新增率、评测任务覆盖率与结构候选条件新增率，并支持逐批下钻到新增组合、关联任务与具体评测题。</div>
     </div>
     <div>
       <button id="themeBtn" data-lavish-ui="true">切换主题（暖阳米纸 / GitHub 简洁）</button>
@@ -564,8 +549,8 @@ function renderKpis() {{
   const o = DATA.overview;
   const items = [
     ['组合新增率（最新批）', pct(o.latest_combo_novelty_rate), `累计唯一因子组合：${{o.cumulative_combos}}`],
-    ['评测任务覆盖率（累计）', pct(o.task_coverage_rate), `已覆盖 ${{o.cumulative_tasks}} / ${{DATA.total_target_tasks}} 项评测任务`],
-    ['能力验证条件新增率（最新批）', pct(o.latest_condition_novelty_rate), `累计（任务×关键因子条件）：${{o.cumulative_condition_pairs}}`],
+    ['任务标签覆盖率（累计）', pct(o.task_coverage_rate), `标签 ${{o.cumulative_tasks}} 项，联合候选 ${{o.cumulative_candidate_tasks}} 项，共 ${{DATA.total_target_tasks}} 项`],
+    ['结构候选条件新增率（最新批）', pct(o.latest_condition_novelty_rate), `累计（任务×关键因子条件）：${{o.cumulative_condition_pairs}}`],
     ['已入库滚动批次', String(DATA.total_batches), '每批均通过确定性、异构审计与向量去重三道门禁'],
   ];
   document.getElementById('kpis').innerHTML = items.map(([l, v, h]) =>
@@ -584,7 +569,7 @@ function renderChart() {{
   const series = [
     {{ key: 'combo_novelty_rate', name: '组合新增率', color: '#1B6B50' }},
     {{ key: 'task_coverage_rate', name: '评测任务覆盖率', color: '#1D4ED8' }},
-    {{ key: 'capability_condition_novelty_rate', name: '能力验证条件新增率', color: '#B45309' }},
+    {{ key: 'capability_condition_novelty_rate', name: '结构候选条件新增率', color: '#B45309' }},
   ];
   let svg = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;display:block">`;
   for (let g = 0; g <= 4; g++) {{
@@ -612,7 +597,7 @@ function renderBatchTable() {{
   const bs = DATA.batches;
   if (!bs.length) {{ document.getElementById('batchTable').innerHTML = '<div class="empty">暂无批次数据</div>'; return; }}
   document.getElementById('batchTable').innerHTML = `<table><thead><tr>
-    <th>批次</th><th>样本 / 题目</th><th>组合新增率</th><th>累计任务覆盖率</th><th>能力验证条件新增率</th><th>操作</th>
+    <th>批次</th><th>样本 / 题目</th><th>组合新增率</th><th>累计任务覆盖率</th><th>结构候选条件新增率</th><th>操作</th>
   </tr></thead><tbody>` + bs.map((b, i) => `<tr>
     <td><strong>${{b.batch_label}}</strong><div class="sub">${{b.mode}}</div></td>
     <td>${{b.batch_samples}} 样本 / ${{b.batch_cases}} 题</td>
@@ -637,7 +622,7 @@ function renderDrilldown() {{
   const tabs = [
     ['combos', `新增因子组合 (${{d.new_combos.length}})`],
     ['tasks', `新增覆盖任务 (${{d.new_tasks.length}})`],
-    ['conditions', `新增验证条件对 (${{d.new_conditions.length}})`],
+    ['conditions', `新增候选条件对 (${{d.new_conditions.length}})`],
   ];
   document.getElementById('drillTabs').innerHTML = tabs.map(([k, lbl]) =>
     `<button class="${{activeTab === k ? 'active' : ''}}" data-lavish-ui="true" onclick="selectTab('${{k}}')">${{lbl}}</button>`
@@ -663,7 +648,7 @@ function renderDrilldown() {{
       ? `<table><thead><tr><th>评测任务</th><th>新增关键因子验证条件</th><th>具体评测题</th></tr></thead><tbody>` +
         d.new_conditions.map((x) => `<tr><td><strong>${{x.task_title}}</strong></td><td>${{x.key_conditions.map((p) => `<span class="tag">${{p.split(' / ').slice(-2).join(' / ')}}</span>`).join('')}}</td><td><strong>[${{x.case_id}}]</strong> ${{x.user_turn1}}</td></tr>`).join('') +
         `</tbody></table>`
-      : '<div class="empty">本批无新增验证条件对</div>';
+      : '<div class="empty">本批无新增候选条件对</div>';
   }}
 }}
 

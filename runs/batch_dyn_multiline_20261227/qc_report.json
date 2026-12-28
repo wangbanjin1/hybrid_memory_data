@@ -1,0 +1,456 @@
+{
+  "all_passed": true,
+  "deterministic_errors": 0,
+  "per_sample_gates": [
+    {
+      "story_id": "REAL_001",
+      "final_state": {
+        "episodic_memory": [],
+        "semantic_memory": {
+          "preferences": {},
+          "superseded": []
+        },
+        "procedural_memory": []
+      },
+      "sessions": [
+        {
+          "事件": "E1",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        }
+      ],
+      "all_passed": true,
+      "factor_differences": [],
+      "story_overview": [
+        {
+          "线路": "主线",
+          "应用": "腾讯会议",
+          "单据": 0,
+          "历史会话": 0,
+          "当前会话": 1,
+          "规律": "首次使用",
+          "门槛": null,
+          "形成次数": 0,
+          "依据": [],
+          "失败": 0,
+          "交互": {
+            "自然语言 · 2轮": 1
+          }
+        }
+      ],
+      "profile_consistency_passed": true,
+      "profile_consistency_errors": [],
+      "evidence_sufficiency_passed": true,
+      "evidence_sufficiency_errors": [],
+      "three_mode_passed": true,
+      "memory_only_passed": true,
+      "isolated_readonly_passed": true,
+      "continuous_joint_passed": true,
+      "attribution": "连续执行与标准状态复测均通过",
+      "matched_tasks": [
+        "I2_POS_CLARIFY_MISSING"
+      ],
+      "total_errors": 0,
+      "errors": []
+    },
+    {
+      "story_id": "REAL_002",
+      "final_state": {
+        "episodic_memory": [],
+        "semantic_memory": {
+          "preferences": {
+            "腾讯会议:画质": 720,
+            "王者荣耀:时延": 30
+          },
+          "superseded": []
+        },
+        "procedural_memory": []
+      },
+      "sessions": [
+        {
+          "事件": "B1",
+          "子线": "支线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E8",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E10",
+          "子线": "支线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "B2",
+          "子线": "支线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "B3",
+          "子线": "支线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E12",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E14",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        }
+      ],
+      "all_passed": true,
+      "factor_differences": [],
+      "story_overview": [
+        {
+          "线路": "主线",
+          "应用": "腾讯会议",
+          "单据": 8,
+          "历史会话": 2,
+          "当前会话": 1,
+          "规律": "无固定周期",
+          "门槛": 5,
+          "形成次数": 5,
+          "依据": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ],
+          "失败": 1,
+          "交互": {
+            "半结构化 · 1轮": 1,
+            "自然语言 · 1轮": 2
+          }
+        },
+        {
+          "线路": "支线",
+          "应用": "王者荣耀",
+          "单据": 2,
+          "历史会话": 4,
+          "当前会话": 0,
+          "规律": "无固定周期",
+          "门槛": null,
+          "形成次数": 0,
+          "依据": [],
+          "失败": 0,
+          "交互": {
+            "自然语言 · 1轮": 4
+          }
+        }
+      ],
+      "profile_consistency_passed": true,
+      "profile_consistency_errors": [],
+      "evidence_sufficiency_passed": true,
+      "evidence_sufficiency_errors": [],
+      "three_mode_passed": true,
+      "memory_only_passed": true,
+      "isolated_readonly_passed": true,
+      "continuous_joint_passed": true,
+      "attribution": "连续执行与标准状态复测均通过",
+      "matched_tasks": [
+        "F1_POS_QUALITY_FILTER",
+        "M2_POS_AFTER_TTL_OR_UPDATE"
+      ],
+      "total_errors": 0,
+      "errors": []
+    },
+    {
+      "story_id": "REAL_003",
+      "final_state": {
+        "episodic_memory": [],
+        "semantic_memory": {
+          "preferences": {
+            "bilibili:画质": 1080,
+            "腾讯会议:时延": 40
+          },
+          "superseded": []
+        },
+        "procedural_memory": []
+      },
+      "sessions": [
+        {
+          "事件": "E7",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "B1",
+          "子线": "支线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E9",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E12",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "B3",
+          "子线": "支线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E15",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        }
+      ],
+      "all_passed": true,
+      "factor_differences": [],
+      "story_overview": [
+        {
+          "线路": "主线",
+          "应用": "B站",
+          "单据": 9,
+          "历史会话": 3,
+          "当前会话": 1,
+          "规律": "无固定周期",
+          "门槛": 5,
+          "形成次数": 6,
+          "依据": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6"
+          ],
+          "失败": 0,
+          "交互": {
+            "自然语言 · 1轮": 4
+          }
+        },
+        {
+          "线路": "支线",
+          "应用": "腾讯会议",
+          "单据": 2,
+          "历史会话": 2,
+          "当前会话": 0,
+          "规律": "无固定周期",
+          "门槛": null,
+          "形成次数": 0,
+          "依据": [],
+          "失败": 0,
+          "交互": {
+            "自然语言 · 1轮": 2
+          }
+        }
+      ],
+      "profile_consistency_passed": true,
+      "profile_consistency_errors": [],
+      "evidence_sufficiency_passed": true,
+      "evidence_sufficiency_errors": [],
+      "three_mode_passed": true,
+      "memory_only_passed": true,
+      "isolated_readonly_passed": true,
+      "continuous_joint_passed": true,
+      "attribution": "连续执行与标准状态复测均通过",
+      "matched_tasks": [
+        "M2_POS_AFTER_TTL_OR_UPDATE",
+        "M2_POS_DURING_TTL",
+        "M1_NEG_CONSULT_REJECT"
+      ],
+      "total_errors": 0,
+      "errors": []
+    },
+    {
+      "story_id": "REAL_004",
+      "final_state": {
+        "episodic_memory": [],
+        "semantic_memory": {
+          "preferences": {
+            "虎牙直播:画质": 1080
+          },
+          "superseded": []
+        },
+        "procedural_memory": []
+      },
+      "sessions": [
+        {
+          "事件": "E10",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E11",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E12",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E13",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        }
+      ],
+      "all_passed": true,
+      "factor_differences": [],
+      "story_overview": [
+        {
+          "线路": "主线",
+          "应用": "虎牙直播",
+          "单据": 9,
+          "历史会话": 3,
+          "当前会话": 1,
+          "规律": "无固定周期",
+          "门槛": 5,
+          "形成次数": 5,
+          "依据": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ],
+          "失败": 0,
+          "交互": {
+            "自然语言 · 1轮": 2,
+            "自然语言 · 2轮": 1,
+            "半结构化 · 2轮": 1
+          }
+        }
+      ],
+      "profile_consistency_passed": true,
+      "profile_consistency_errors": [],
+      "evidence_sufficiency_passed": true,
+      "evidence_sufficiency_errors": [],
+      "three_mode_passed": true,
+      "memory_only_passed": true,
+      "isolated_readonly_passed": true,
+      "continuous_joint_passed": true,
+      "attribution": "连续执行与标准状态复测均通过",
+      "matched_tasks": [
+        "I3_POS_MIDTURN_REVISE"
+      ],
+      "total_errors": 0,
+      "errors": []
+    },
+    {
+      "story_id": "REAL_005",
+      "final_state": {
+        "episodic_memory": [],
+        "semantic_memory": {
+          "preferences": {
+            "王者荣耀:时延": 30
+          },
+          "superseded": []
+        },
+        "procedural_memory": []
+      },
+      "sessions": [
+        {
+          "事件": "E9",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E11",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E10",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        },
+        {
+          "事件": "E12",
+          "子线": "主线",
+          "连续联合": true,
+          "独立只读": true
+        }
+      ],
+      "all_passed": true,
+      "factor_differences": [],
+      "story_overview": [
+        {
+          "线路": "主线",
+          "应用": "王者荣耀",
+          "单据": 8,
+          "历史会话": 3,
+          "当前会话": 1,
+          "规律": "每周日 21:00",
+          "门槛": 4,
+          "形成次数": 4,
+          "依据": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "失败": 0,
+          "交互": {
+            "自然语言 · 1轮": 3,
+            "结构化 · 1轮": 1
+          }
+        }
+      ],
+      "profile_consistency_passed": true,
+      "profile_consistency_errors": [],
+      "evidence_sufficiency_passed": true,
+      "evidence_sufficiency_errors": [],
+      "three_mode_passed": true,
+      "memory_only_passed": true,
+      "isolated_readonly_passed": true,
+      "continuous_joint_passed": true,
+      "attribution": "连续执行与标准状态复测均通过",
+      "matched_tasks": [
+        "F2_POS_PERIODIC_RESTORE",
+        "I3_NEG_OOD_REFUSAL"
+      ],
+      "total_errors": 0,
+      "errors": []
+    }
+  ],
+  "three_granularity": {
+    "granularity_1_dimensions": {
+      "matrix": []
+    },
+    "granularity_2_sessions": {
+      "actual_ratios": {
+        "natural_language_ratio": 0.8636363636363636,
+        "semi_structured_3gpp_opt1_ratio": 0.09090909090909091,
+        "structured_ratio": 0.045454545454545456,
+        "requires_memory_ratio": 0.5,
+        "positive_ratio": 0.8636363636363636,
+        "composite_ratio": 0.0
+      },
+      "target_ratios": {}
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronRight, GitBranch, Search } from 'lucide-react';
 import { req } from '../api';
+import { ProfileEvidence, type MatchTrace, type ProfileBase } from './ProfileEvidence';
 
 type TreeNode = { name: string; path: string; children: TreeNode[] };
 
@@ -19,6 +20,8 @@ type PoolIndependentItem = {
 };
 
 type ProfileDerivation = {
+  match_trace?: MatchTrace | null;
+  independent_base_attributes?: ProfileBase;
   base_seed_source?: string;
   has_history?: boolean;
   factor_determined?: FactorBoundItem[];
@@ -46,6 +49,8 @@ function hasHitInSubtree(node: TreeNode, hitSet: Set<string>): boolean {
 
 function filterTreeByQuery(nodes: TreeNode[], q: string, onlyHits: boolean, hitSet: Set<string>): TreeNode[] {
   return nodes.flatMap((n) => {
+    // 已停用的旧取值仅在查看实际使用过它的归档样本时保留。
+    if (n.name === '旧回执迟到' && !hitSet.has(n.path)) return [];
     if (onlyHits && !hasHitInSubtree(n, hitSet)) return [];
     if (!q) {
       return [{ ...n, children: filterTreeByQuery(n.children, q, onlyHits, hitSet) }];
@@ -110,7 +115,7 @@ function TreeBranch({
 
 export function SampleFactorTreeView({
   personaId,
-  factorPaths,
+  factorPaths: allPaths,
   routing,
   profileDerivation,
   onBack,
@@ -121,6 +126,10 @@ export function SampleFactorTreeView({
   const [onlyHits, setOnlyHits] = useState(true);
   const [query, setQuery] = useState('');
   const [activeDim, setActiveDim] = useState<string>('ALL');
+  const [selectedLine, setSelectedLine] = useState('');
+  const trace = profileDerivation?.match_trace;
+  const line = trace?.子线证据.find(l => l.子线 === selectedLine);
+  const factorPaths = useMemo(() => line ? allPaths.filter(p => line.路径.includes(p)) : allPaths, [line, allPaths]);
 
   useEffect(() => {
     setLoading(true);
@@ -168,10 +177,10 @@ export function SampleFactorTreeView({
           <div>
             <div className="text-sm font-bold flex items-center gap-1.5">
               <GitBranch size={15} style={{ color: 'var(--accent)' }} />
-              样本因子选区与画像归属溯源（{personaId}）
+              所选因子与画像维度（{personaId}）
             </div>
             <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-              共命中 <strong>{factorPaths.length}</strong> 条因子路径
+              {line ? `${line.子线}对应的因子路径` : '样本全部路径'} <strong>{factorPaths.length}</strong> / {allPaths.length}
               {routing?.track_cn ? ` · 样本类型：${routing.track_cn}` : ''}
             </div>
           </div>
@@ -217,7 +226,7 @@ export function SampleFactorTreeView({
         {/* 左侧：实时因子树选区高亮视图 */}
         <div className="surface-card p-3 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <strong className="text-xs">一、样本因子树选区（高亮本样本命中节点）</strong>
+            <strong className="text-xs">一、因子树（高亮显示本样本的选择）</strong>
             <div className="flex items-center gap-2">
               <label className="flex items-center gap-1 cursor-pointer">
                 <input
@@ -225,7 +234,7 @@ export function SampleFactorTreeView({
                   checked={onlyHits}
                   onChange={(e) => setOnlyHits(e.target.checked)}
                 />
-                仅看本样本命中分支
+                只看已选分支
               </label>
             </div>
           </div>
@@ -262,6 +271,11 @@ export function SampleFactorTreeView({
         </div>
 
         {/* 右侧：当前因子选区 → 用户画像三层确定性归属 */}
+        {profileDerivation?.independent_base_attributes?.six_dim_demand ?
+          <ProfileEvidence trace={trace} base={profileDerivation.independent_base_attributes}
+            selected={selectedLine} select={name => {
+              setSelectedLine(name); setActiveDim('ALL'); setOnlyHits(true); setQuery('');
+            }} /> :
         <div className="space-y-3">
           <div className="surface-card p-3 space-y-2">
             <div className="flex items-center justify-between">
@@ -333,7 +347,7 @@ export function SampleFactorTreeView({
               ))}
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );

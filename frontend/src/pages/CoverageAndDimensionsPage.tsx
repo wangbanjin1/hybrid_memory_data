@@ -152,7 +152,7 @@ export function CoverageAndDimensionsPage({ runId, onJumpQaQuery, compact = fals
             {coveredModes} / {modes.length}
           </div>
           <div className="text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
-            单轮直通与多轮协商闭环
+            单轮处理与多轮确认
           </div>
         </div>
         <div className="surface-card p-3.5">

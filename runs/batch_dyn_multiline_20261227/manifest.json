@@ -1,0 +1,31 @@
+{
+  "schema_version": "4.0",
+  "run_id": "batch_dyn_multiline_20261227",
+  "created_at_utc": "2026-12-27T16:31:25.450199+00:00",
+  "seed": 42,
+  "summary": {
+    "run_id": "batch_dyn_multiline_20261227",
+    "created_at_utc": "2026-12-27T16:31:25.450199+00:00",
+    "dry_run": false,
+    "all_passed": true,
+    "total_users": 5,
+    "total_sessions": 22,
+    "split_user_counts": {
+      "Eval": 5
+    },
+    "avg_ticket_ratio": 0.6974,
+    "actual_ratios": {
+      "natural_language_ratio": 0.8636363636363636,
+      "semi_structured_3gpp_opt1_ratio": 0.09090909090909091,
+      "structured_ratio": 0.045454545454545456,
+      "requires_memory_ratio": 0.5,
+      "positive_ratio": 0.8636363636363636,
+      "composite_ratio": 0.0
+    },
+    "unmapped_sessions": 13,
+    "covered_modes_count": 3,
+    "deterministic_errors": 0,
+    "reload_isolation_errors": 0
+  },
+  "note": "动态评测新架构 5 样本试产测试批（因子树递归路由 + 六维画像匹配/合成 + 独立证据充分性审核 + 真实发布门禁）"
+}

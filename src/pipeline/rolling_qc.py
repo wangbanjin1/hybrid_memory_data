@@ -24,6 +24,8 @@ import unicodedata
 from datetime import datetime
 from typing import Any
 
+from src.pipeline.evidence_consistency import audit_case
+from src.pipeline.habit_evidence import HABIT, audit_habit
 from src.pipeline.llm_client import DashScopeClient, cosine_similarity
 from src.pipeline.llm_generator import (
     _validate_probe_output,
@@ -66,6 +68,7 @@ def find_leaked_tokens(text: str, forbidden_tokens: list[str] | tuple[str, ...])
 def run_gate1_deterministic(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Run strict deterministic structural, isolation, 3GPP-schema, and anti-leakage checks."""
     errors: list[str] = []
+    consistency = []
     for row in rows:
         uid = row.get("persona_id", "<unknown>")
         prev_dt: datetime | None = None
@@ -232,6 +235,26 @@ def run_gate1_deterministic(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
         for case in row.get("stage_b_eval_cases", []):
             cid = case.get("case_id", "<missing_case_id>")
+            for tid in case.get("task_ids") or str(case.get("task_id") or "").split("+"):
+                result = audit_case(row, case, tid)
+                consistency.append({"case_id": cid, "task_id": tid, **result})
+                for issue in result["冲突"]:
+                    errors.append(f"EVIDENCE_CONFLICT:{cid}:{tid}:{issue}")
+            if case.get("task_id") == HABIT:
+                refs = case.get("gold_evidence_node_ids") or []
+                if (not refs or len(set(refs)) != len(refs)
+                        or case.get("prior_occurrence_count") != len(refs)):
+                    errors.append(f"HABIT_HISTORY_COUNT:{cid}")
+                try:
+                    audit = audit_habit(row, case)
+                except (TypeError, KeyError, ValueError, AttributeError):
+                    errors.append(f"HABIT_EVIDENCE_MALFORMED:{cid}")
+                else:
+                    for issue in audit["检查提示"]:
+                        if issue not in {"历史次数不符", "待复核运行质量"}:
+                            errors.append(f"HABIT_EVIDENCE:{cid}:{issue}")
+                    if audit["目标同组单据"] < audit["高频门槛"]:
+                        errors.append(f"HABIT_BELOW_THRESHOLD:{cid}")
             u_txt = str(case.get("user_turn1") or "")
             if case.get("input_modality") == "semi_structured_3gpp_opt1":
                 if validate_3gpp_opt1_payload(u_txt):
@@ -307,7 +330,8 @@ def run_gate1_deterministic(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 if gt.get("required_memory_count") != len(tids):
                     errors.append(f"COMBO_COUNT_MISMATCH:{cid}")
 
-    return {"passed": not errors, "error_count": len(errors), "errors": errors[:50]}
+    return {"passed": not errors, "error_count": len(errors), "errors": errors[:50],
+            "evidence_consistency": consistency}
 
 
 def run_gate2_semantic_audit(
@@ -637,6 +661,7 @@ def run_rolling_qc(
         report["gate3_embedding_dedup"] = gate3
         # 语义修复和去重都可能改写首轮，最终交付前重新检查。
         final_check = run_gate1_deterministic(rows)
+        report["gate1_after_rewrite"] = final_check
         if not final_check["passed"]:
             raise ValueError(f"改写后未通过 Gate 1：{final_check['errors'][:5]}")
         if strict_llm_gates and gate3["near_duplicate_count"] > 0:

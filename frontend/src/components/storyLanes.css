@@ -1,0 +1,33 @@
+.story-lanes { font-size:12px; border:1px solid var(--border); border-radius:12px; padding:14px; scroll-margin-top:155px }
+.sl-top,.sl-evidence { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between }
+.sl-top>strong { font-size:14px }
+.sl-top select { background:var(--card); color:var(--text); border:1px solid var(--border); margin-left:8px; padding:5px 8px; border-radius:6px }
+.sl-hint,.sl-axis { color:var(--muted); font-size:11px; margin-top:4px }
+.sl-scroll { overflow-x:auto; padding-bottom:4px; margin-top:8px }
+.sl-grid { display:grid; align-items:stretch; row-gap:6px }
+.sl-line { display:contents; --lane:#9464d6 }
+.sl-line[data-main=true] { --lane:var(--accent) }
+.sl-axis { text-align:center; font-variant-numeric:tabular-nums }
+.sl-fixed { position:sticky; left:0; z-index:1; background:var(--card); text-align:left }
+.story-lanes button { cursor:pointer }
+.sl-name { padding:5px 8px; line-height:1.5; border-left:3px solid var(--lane); overflow-wrap:anywhere; box-shadow:3px 0 6px #14284a0a }
+.sl-name b,.sl-slot b { display:flex; align-items:center; gap:3px; color:var(--lane) }
+.sl-name small { display:block; color:var(--muted); font-size:11px }
+.sl-name:hover,.sl-preview { background:var(--sub) }
+.sl-slot { display:grid; place-items:center; min-height:64px; position:relative }
+.sl-slot[data-active=true]::before { content:""; position:absolute; width:100%; height:2px; background:var(--lane); opacity:.33 }
+.sl-slot button { position:relative; width:44px; height:46px; background:var(--card); border:1px solid var(--border); border-radius:8px; font-size:11px; font-variant-numeric:tabular-nums }
+.sl-slot b { justify-content:center }
+.sl-slot small { font-size:10px }
+.sl-slot button[data-role="引用"] { background:var(--ok-bg); color:var(--ok-fg); --lane:var(--ok-fg) }
+.sl-slot button:is([data-role="禁用"],[data-role="冲突"]) { background:var(--err-bg); color:var(--err-fg); --lane:var(--err-fg) }
+.sl-slot button[data-role="查看中"] { background:var(--lane); color:white }
+.sl-slot button[data-role="查看中"] b { color:white }
+.sl-slot button:is(:hover,[aria-pressed=true]) { outline:2px solid var(--lane); outline-offset:1px }
+.sl-evidence { justify-content:flex-start; padding:9px 0; color:var(--muted); gap:6px 10px }
+.sl-evidence b:not(:first-child) { margin-left:10px }
+.sl-evidence button,.sl-preview button { color:var(--accent); font-weight:600 }
+.sl-evidence button:hover,.sl-preview button:hover { text-decoration:underline }
+.sl-preview { padding:10px 12px; line-height:1.7; border-radius:8px; overflow-wrap:anywhere }
+.sl-preview strong { font-size:12px }
+@media (max-width:600px) { .sl-fixed { position:static } .story-lanes { padding:9px } }

@@ -1,0 +1,18 @@
+{
+  "run_id": "review_demo_01_03",
+  "created_at_utc": "2026-12-27T16:55:57.519522+00:00",
+  "total_users": 32,
+  "total_sessions": 488,
+  "split_user_counts": {
+    "Dev": 8,
+    "Eval": 14,
+    "Held-out": 10
+  },
+  "schema_version": "legacy-review-1",
+  "review_only": true,
+  "source_runs": [
+    "batch_01_minimal_6u",
+    "batch_02_f3_pool_6u",
+    "batch_03_20u"
+  ]
+}

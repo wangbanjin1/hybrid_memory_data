@@ -9,13 +9,13 @@ routes = [p for p in LEAVES if p.startswith(MEM+" / ")]
 
 
 def test_inventory():
-    assert len(INDEX)==868 and len(LEAVES)==573
+    assert len(INDEX)==858 and len(LEAVES)==572
     assert len(routes)==21
     assert len(set(routes))==len(routes)
     assert sum(p.startswith(MEM) for p in INDEX)==38
     assert set(memory_check())==set(routes)
-    assert len(TREE["约束"])==31
-    list(check_rules())
+    assert len(TREE["约束"])==32
+    assert not list(check_rules())
 
 
 @pytest.mark.parametrize("total",range(7))

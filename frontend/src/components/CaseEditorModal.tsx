@@ -105,7 +105,7 @@ export function CaseEditorModal({ runId, item, reviewer, onClose, onSaved }: Pro
       <div className="surface-card w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
         <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'var(--border)', background: 'var(--sub)' }}>
           <div className="flex items-center gap-2.5">
-            <strong className="text-base">在线编辑与真值校验：{item.case_id}</strong>
+            <strong className="text-base">编辑样本并核对参考答案：{item.case_id}</strong>
             <span className="pill pill-gray">{item.persona_id} · {item.partition}</span>
             <span className="pill pill-blue">{item.mode} {item.mode_cn}</span>
           </div>
@@ -245,7 +245,7 @@ export function CaseEditorModal({ runId, item, reviewer, onClose, onSaved }: Pro
             </span>
             <div className="flex items-center gap-2">
               <button className="btn-soft" disabled={busy} onClick={() => handleValidateOrSave(true)}>
-                <ShieldCheck size={14} /> 实时预检（不落盘）
+                <ShieldCheck size={14} /> 预览检查结果（不保存）
               </button>
               <button className="btn-accent" disabled={busy} onClick={() => handleValidateOrSave(false)}>
                 <Save size={14} /> 保存并双视角同步

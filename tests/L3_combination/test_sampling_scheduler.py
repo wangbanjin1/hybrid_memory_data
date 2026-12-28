@@ -18,7 +18,7 @@ def test_baseline_inventory():
 
     def visit(node):
         if (
-            "初始状态" in node["路径"]
+            node["条件"] == "固定为空，不参与组合"
             or node.get("角色", "").startswith("派生")
             or node.get("状态") in ("待审核", "预留扩展")
             or "预留扩展" in node["依据"]
@@ -34,10 +34,11 @@ def test_baseline_inventory():
     for node in tree["维度"]:
         visit(node)
     rows = scheduler.ROWS
-    assert len(rows) == len(expected) == 197
+    assert len(rows) == len(expected) == 206
     assert set(expected) == {r["路径"] for r in rows}
-    assert Counter(r["类别"] for r in rows) == dict(顶层基准=49, 条件次级基准=49, 平权因子=99)
-    assert len(scheduler.LEAVES) == 517
+    assert Counter(r["类别"] for r in rows) == dict(顶层基准=50, 条件次级基准=49, 平权因子=107)
+    assert len(scheduler.LEAVES) == 545
+    assert scheduler.rt.paths["故事线 / 状态演进 / 回执到达顺序 / 旧回执迟到"] not in scheduler.LEAVES
     assert len(set(scheduler.TASKS)) == 65
     assert len(set(scheduler.PAIRS)) == len(scheduler.PAIRS)
     for pair in scheduler.PAIRS:

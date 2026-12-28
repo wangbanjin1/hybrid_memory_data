@@ -357,7 +357,8 @@ def _extract_scoped_tree_paths(
             story_paths.add("故事线 / 状态演进 / 支线后续变化 / 结束后回归主线")
         else:
             story_paths.add("故事线 / 事件关系 / 主线与支线关系 / 仅主线")
-        story_paths.add("故事线 / 事件关系 / 历史场景范围 / 同大场景多线")
+        if has_side:
+            story_paths.add("故事线 / 事件关系 / 历史场景范围 / 同大场景多线")
         period = rel.get("主线周期粒度", "无固定周期")
         if period in ("日", "周", "月"):
             story_paths.add(f"故事线 / 事件关系 / 周期粒度 / 固定周期 / 重复间隔 / {period}")
@@ -365,11 +366,12 @@ def _extract_scoped_tree_paths(
             story_paths.add("故事线 / 事件关系 / 周期粒度 / 固定周期 / 周期缺失 / 无缺失")
         else:
             story_paths.add("故事线 / 事件关系 / 周期粒度 / 无固定周期")
-        h_thresh = int(st1["达标门槛"]["稳定高频门槛H"])
+        threshold_key = "周期偏好门槛C" if period in ("日", "周", "月") else "稳定高频门槛H"
+        repeat_threshold = int(st1["达标门槛"][threshold_key])
         m_rep = int(rel.get("主线有效重复次数", 0))
         rep_tier = "零次" if not m_rep else "偶发未达门槛"
-        if m_rep >= h_thresh:
-            rep_tier = "刚达门槛" if m_rep == h_thresh else "稳定高频"
+        if m_rep >= repeat_threshold:
+            rep_tier = "刚达门槛" if m_rep == repeat_threshold else "稳定高频"
         repeat = f"故事线 / 事件关系 / 有效重复次数 / {rep_tier}"
         story_paths.add(repeat)
         if m_rep:
@@ -382,10 +384,17 @@ def _extract_scoped_tree_paths(
                 story_paths.add(f"故事线 / 事件关系 / {k} / {v}")
 
         chg_mode = evo.get("偏好变化方式", "保持")
-        if chg_mode == "保持":
-            story_paths.add("故事线 / 状态演进 / 偏好变化方式 / 保持")
-        else:
-            track = f"故事线 / 状态演进 / 偏好变化方式 / 发生变化 / 变化轨迹 / {chg_mode}"
+        states = plan_result["stage4_memory_truth"]["final_by_track"]
+        main = next((s for s in states.values() if s["角色"] == "主线"), None)
+        if main:
+            formed = main["周期已形成"] or main["高频已形成"]
+            lifecycle = "无偏好形成"
+            if formed:
+                branch = "已形成并保持" if chg_mode == "保持" else "已形成后演进"
+                lifecycle = f"{branch} / 形成来源 / 重复归纳"
+            story_paths.add(f"故事线 / 状态演进 / 偏好生命周期 / {lifecycle}")
+        if chg_mode != "保持":
+            track = f"故事线 / 状态演进 / 偏好生命周期 / 已形成后演进 / 变化轨迹 / {chg_mode}"
             story_paths.add(track)
             term = evo.get("变更期限", "限期")
             if term == "限期":
@@ -397,9 +406,9 @@ def _extract_scoped_tree_paths(
                 story_paths.add(f"{track} / 变更期限 / {term}")
             scope = evo.get("变更影响范围", "单一场景")
             if scope != "无":
-                story_paths.add(f"故事线 / 状态演进 / 偏好变化方式 / 发生变化 / 变更影响范围 / {scope}")
+                story_paths.add(f"故事线 / 状态演进 / 偏好生命周期 / 已形成后演进 / 变更影响范围 / {scope}")
         story_paths.add("故事线 / 状态演进 / 回执到达顺序 / 按序")
-        story_paths.add("故事线 / 状态演进 / 处理经验变更 / 保持")
+
 
     # 2. Per history track scope (k tracks -> each strictly 单业务 + 单业务原子定义)
     tracks_scoped: list[dict[str, Any]] = []

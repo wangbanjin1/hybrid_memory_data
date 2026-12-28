@@ -410,7 +410,7 @@ export function CaseCard({
             const gMode = item.memory_guard_mode || (item.requires_memory ? 'use_memory' : 'independent_no_memory');
             const srcCnt = (item.gold_evidence_node_ids || []).length;
             if (gMode === 'use_memory') {
-              return <span className="pill pill-blue">依赖记忆（溯源 {srcCnt} 条）</span>;
+              return <span className="pill pill-blue">引用历史记录（{srcCnt} 条）</span>;
             }
             if (gMode === 'guard_no_overapply') {
               return <span className="pill pill-purple">反例拦截（防误用/误写）</span>;

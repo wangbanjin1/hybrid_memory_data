@@ -147,7 +147,7 @@ export function RollingPage({ readOnly }: { readOnly: boolean }) {
           <button className={viewMode === 'filter' ? 'btn-accent' : 'btn-soft'}
             onClick={() => setViewMode('filter')}>因子筛选与导出</button>
           <button className={viewMode === 'value' ? 'btn-accent' : 'btn-soft'}
-            onClick={() => setViewMode('value')}>增量覆盖与价值看板</button>
+            onClick={() => setViewMode('value')}>新增覆盖与评测价值</button>
         </div>
       </div>
       {!readOnly && <form className="flex gap-2 items-center flex-wrap"
@@ -229,7 +229,7 @@ export function RollingPage({ readOnly }: { readOnly: boolean }) {
             <details><summary className="cursor-pointer text-xs">完整因子路径 ({r.factor_paths.length})</summary>
               <ul className="text-xs leading-6 mt-2">{r.factor_paths.map(p => <li key={p}>{p}</li>)}</ul>
             </details>
-            <details><summary className="cursor-pointer text-xs">结构化真值标签（expected_gt）</summary>
+            <details><summary className="cursor-pointer text-xs">结构化参考答案</summary>
               <pre className="code-panel p-2 text-xs whitespace-pre-wrap break-all">{JSON.stringify(r.expected_gt,null,2)}</pre>
             </details>
           </article>

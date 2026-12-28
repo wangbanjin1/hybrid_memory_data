@@ -1,0 +1,12 @@
+﻿门禁名称,账本类别,测试路径,状态,摘要
+新增门禁·阶段二最小闭环,新增重构门禁,tests/test_dynamic_pilot.py,通过,37 passed in 1.07s
+新增门禁·阶段三画像匹配与绑定,新增重构门禁,tests/test_profile_trial.py,通过,24 passed in 0.75s
+新增门禁·因子版本迁移与任务差分,新增重构门禁,tests/test_factor_transition.py,通过,10 passed in 2.15s
+新增门禁·高频习惯与三方一致性,新增重构门禁,tests/test_habit_evidence.py,通过,11 passed in 0.92s
+新增门禁·证据一致性与联合核对,新增重构门禁,tests/test_evidence_consistency.py,通过,81 passed in 1.80s
+新增门禁·联合审核规则,新增重构门禁,tests/test_joint_review.py,通过,77 passed in 1.11s
+新增门禁·阶段四动态会话与状态演进,新增重构门禁,tests/test_dynamic_stage4.py,通过,9 passed in 0.59s
+新增门禁·阶段五八组实验与五层分账,新增重构门禁,tests/test_stage5_experiments.py,通过,3 passed in 2.35s
+原有门禁·L1因子定义,原有基线门禁,tests/L1_factor_definition/test_factor_definition.py,通过,108 passed in 0.47s
+原有门禁·L2因子树结构,原有基线门禁,tests/L2_tree_structure/test_tree_structure.py,通过,66 passed in 0.37s
+原有门禁·全树证据核查,原有基线门禁,tests/test_full_tree_evidence.py,通过,18 passed in 0.46s

@@ -1,0 +1,21 @@
+{
+  "run_id": "review_batch_07",
+  "created_at_utc": "2026-12-27T16:55:53.658152+00:00",
+  "total_users": 20,
+  "total_sessions": 139,
+  "split_user_counts": {
+    "Eval": 20
+  },
+  "history_count": 345,
+  "source_runs": [
+    "batch_07_20261226_075103"
+  ],
+  "original_cases": 96,
+  "evidence_repairs": [],
+  "migration_checked": true,
+  "added_history_sessions": 43,
+  "rule_lookup": "read_only_env/source_rules/{规则来源}.json",
+  "all_passed": false,
+  "review_only": true,
+  "note": "历史会话保留原对话。原题仅有首轮及交互规则，按快照独立执行，不串联回写。未通过新版全量回放前仅供复核。"
+}

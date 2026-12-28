@@ -1,0 +1,37 @@
+[
+  {
+    "persona_id": "REAL_001",
+    "storyline_name": "首次使用（空白历史·非结构化）· 高铁视频会议缺参澄清",
+    "match_mode": "派生补充",
+    "stage_a_count": 0,
+    "stage_b_count": 1
+  },
+  {
+    "persona_id": "REAL_002",
+    "storyline_name": "会议配置复用与主支线区分 · 王者荣耀支线偏好形成、更新与召回",
+    "match_mode": "派生补充",
+    "stage_a_count": 16,
+    "stage_b_count": 7
+  },
+  {
+    "persona_id": "REAL_003",
+    "storyline_name": "临时偏好有效期内命中与到期回退 · 腾讯会议支线跨线取日期",
+    "match_mode": "派生补充",
+    "stage_a_count": 16,
+    "stage_b_count": 6
+  },
+  {
+    "persona_id": "REAL_004",
+    "storyline_name": "长程连续流（13事件·单据75.0%）· 半结构化当前请求与中途改口",
+    "match_mode": "派生补充",
+    "stage_a_count": 12,
+    "stage_b_count": 4
+  },
+  {
+    "persona_id": "REAL_005",
+    "storyline_name": "长程连续流（12事件·单据72.7%）· 周期节奏、域外拒识与结构化当前输入",
+    "match_mode": "派生补充",
+    "stage_a_count": 11,
+    "stage_b_count": 4
+  }
+]

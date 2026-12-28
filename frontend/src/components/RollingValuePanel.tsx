@@ -88,7 +88,7 @@ export function RollingValuePanel({
   runId?: string;
   onJumpQaCase?: (targetRunId: string, query: string) => void;
 }) {
-  const [subView, setSubView] = useState<'metrics' | 'coverage' | 'extract'>('metrics');
+  const [subView, setSubView] = useState<'metrics' | 'coverage' | 'extract'>(refreshKey === 'standalone' ? 'coverage' : 'metrics');
   const [modeFilter, setModeFilter] = useState<'all' | 'use_llm' | 'dry_run'>('all');
   const [data, setData] = useState<ValueMetricsPayload | null>(() =>
     getCachedSync<ValueMetricsPayload>('value-metrics:all'),
@@ -121,7 +121,7 @@ export function RollingValuePanel({
     >
       {([
         ['metrics', '业务能力覆盖与增量拓展', Layers],
-        ['coverage', '累计评测点覆盖（65 项）', CheckCircle2],
+        ['coverage', 'Agent 能力覆盖', CheckCircle2],
         ['extract', '按标签提取训练数据（历史+评测）', Database],
       ] as const).map(([id, label, Icon]) => {
         const active = subView === id;

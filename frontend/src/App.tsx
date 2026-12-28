@@ -9,6 +9,14 @@ import { DatasetHubPage } from './pages/DatasetHubPage';
 import { ParadigmStudioPage } from './pages/ParadigmStudioPage';
 import { QaWorkbenchPage } from './pages/QaWorkbenchPage';
 
+const previousBatchIds: Record<string,string> = {
+  'rebuilt_01_03': 'batch_01_03_20261228_071344',
+  'rebuilt_04': 'batch_04_20261228_071347',
+  'rebuilt_05': 'batch_05_20261228_071349',
+  'rebuilt_06': 'batch_06_20261228_071350',
+  'rebuilt_07': 'batch_07_20261228_071353',
+};
+
 type NavTab = 'value' | 'qa' | 'coverage' | 'hub' | 'paradigm';
 
 const RELEASE_CN: Record<string, string> = {
@@ -29,7 +37,7 @@ function readInitialUrlParams(): { run: string; tab: NavTab; caseId: string } {
         : 'hub';
     const caseId = sp.get('case') || '';
     return {
-      run: sp.get('run') || '',
+      run: previousBatchIds[sp.get('run') || ''] || sp.get('run') || '',
       tab: caseId ? 'qa' : validTab,
       caseId,
     };
@@ -372,9 +380,9 @@ export function App() {
                 style={{ borderLeftWidth: '3px', borderLeftColor: 'var(--accent)' }}
               >
                 <div>
-                  <h1 className="text-base font-bold m-0 tracking-tight">因子组合新增与评测能力拓展</h1>
+                  <h1 className="text-base font-bold m-0 tracking-tight">Agent 能力覆盖与因子组合</h1>
                   <p className="text-xs text-[var(--muted)] mt-1 mb-0">
-                    追踪多批次增量生成的新增组合、累计 65 项评测点覆盖进度与训练数据按标签提取
+                    按分级意图路由、分级意图理解、多轮会话交互和记忆能力查看 65 项任务的覆盖情况
                   </p>
                 </div>
               </div>

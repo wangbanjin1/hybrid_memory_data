@@ -44,7 +44,7 @@ def scope(i):return set(desc[i])
 desc=[{j for j,c in enumerate(chain) if i in c} for i in range(len(nodes))]
 review={i for i in leaves if nodes[i].get('状态')=='待审核'}
 reserved={i for i in leaves if nodes[i].get('状态')=='预留扩展'}
-fixed=desc[by['初始状态']] & set(leaves)
+fixed={i for i in leaves if under(i,'初始状态') and not under(i,'服务使用阶段') and not under(i,'服务使用频率')}
 inactive=review|reserved
 excluded=inactive|fixed
 derived={i for i,c in enumerate(chain) if any(nodes[j].get('角色') for j in c)}
@@ -78,6 +78,8 @@ def describe(i):
  kind='定性枚举';val=v;src='因子树及原表';how='按当前对象记录所选类别';weight=1
  if i in fixed:kind='固定初态';how='初始记忆为空，不参与选择'
  elif i in derived:kind='派生校验';how='由字段比较结果回填，不重复选择'
+ elif p in ('服务使用阶段','服务使用频率','方案采纳与运行'):
+  kind='逐项模拟' if p=='方案采纳与运行' else '用户属性';src='服务使用模拟配置';how=n['依据']
  elif a:
   kind='数值档位';src='档位映射及任务门槛';val=a.get('minutes') or '、'.join(z+str(a[k]) for k,z in zip(acts,'短中长'));how='按活跃档读取代表值，按任务门槛另行判定'
   if p=='有效重复次数' and v=='刚达门槛':val+='。高频改用短4、中5、长7，周期均为4'
@@ -158,7 +160,7 @@ def apply(z,skip=0,only=None):
  cold='空白' in v
  for j,k in enumerate('事件关系 历史事件与证据 状态演进'.split(),1):
   drop(j,k,cold)
- drop(7,'初始状态',cold)
+ for k in ('初始偏好','初始个人约定','初始处理经验','初始业务状态'):drop(7,k,cold)
  drop(39,'记忆需求形态',cold,'无需记忆')
  placeholder_dom=field(z,'业务与应用') in PLACEHOLDER_DOMAINS
  if placeholder_dom:

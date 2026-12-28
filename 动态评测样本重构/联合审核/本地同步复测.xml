@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="14.986" timestamp="2026-12-27T18:58:15.950963+08:00" hostname="nice-win11-amd"><testcase classname="tests.L7_sample_semantics.test_web_api" name="test_git_pull_and_webhook_sync" time="12.924" /></testsuite></testsuites>

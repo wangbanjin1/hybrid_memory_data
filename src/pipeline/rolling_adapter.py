@@ -9,6 +9,7 @@ from typing import Any
 
 from src.assessment_plan.sampling_scheduler import Sample, rt
 from src.pipeline.config import load_config, resolve_repo_path
+from src.pipeline.habit_evidence import HABIT, audit_habit
 from src.pipeline.llm_generator import realize_samples_with_llm
 from src.pipeline.memory_state_machine import NOISE_ROLES, init_cold_memory_state
 from src.pipeline.probe_builder import build_probe_spec, fill_dry_run_surface, legal_kqi_for_user
@@ -405,6 +406,14 @@ def adapt_route(
         interaction_mode=f["交互模式"],
     )
     _add_labels(row, rules)
+    # 仅记录规划阶段的真实命中状态。后续候选池补入不应冒充规划命中。
+    planned = {
+        t["任务标识"] for i, t in enumerate(rt.tree["任务审核"]) if sample.tasks >> i & 1
+    }
+    for case in row["stage_b_eval_cases"]:
+        case["task_origin"] = "规划命中" if case["task_id"] in planned else "后续补入"
+        if case["task_id"] == HABIT:
+            case["habit_evidence_audit"] = audit_habit(row, case)
     return row if cfg["llm"]["enabled"] else fill_dry_run_surface(row)
 
 

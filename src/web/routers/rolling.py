@@ -27,17 +27,21 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/rolling", tags=["rolling"])
 
 _CACHE_LOCK = threading.Lock()
-_CACHE_SIG: tuple[int, int] | None = None
+_CACHE_SIG: tuple[Path, tuple[tuple[int, int], ...]] | None = None
 _CACHE: dict[tuple[Any, ...], Any] = {}
 
 
-def _ledger_sig(rolling_root: Path) -> tuple[int, int]:
-    for name in ("ledger.sqlite", "rolling.db", "ledger.db"):
-        p = rolling_root / name
-        if p.exists():
-            st = p.stat()
-            return (st.st_mtime_ns, st.st_size)
-    return (0, 0)
+def _ledger_sig(rolling_root: Path) -> tuple[Path, tuple[tuple[int, int], ...]]:
+    # SQLite can commit into the WAL before checkpointing the main database.
+    stamps = []
+    for name in ("index.sqlite3", "index.sqlite3-wal", "ledger.sqlite", "rolling.db", "ledger.db"):
+        try:
+            st = (rolling_root / name).stat()
+        except FileNotFoundError:
+            stamps.append((0, 0))
+        else:
+            stamps.append((st.st_mtime_ns, st.st_size))
+    return rolling_root.resolve(), tuple(stamps)
 
 
 def _cached(rolling_root: Path, key: tuple[Any, ...], builder):

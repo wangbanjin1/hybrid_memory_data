@@ -66,6 +66,39 @@ const RATIO_CN: Record<string, string> = {
   composite_ratio: '一题多考占比',
 };
 
+// 一项任务只计入一个主要能力，保留每项任务的命中数及样例链接。
+function category(id: string): [string,string] {
+  if (id === 'F3_RESOURCE_ROUTE') return ['分级意图路由','知识库与套餐查询'];
+  if (/^I3_NEG_/.test(id)) return ['分级意图路由','域外拒识与闲聊'];
+  if (/^I2_NEG_/.test(id)) return ['分级意图路由','咨询与执行边界'];
+  if (id === 'I2_POS_CLARIFY_MISSING') return ['多轮会话交互','信息补充与澄清'];
+  if (/^I3_POS_/.test(id)) return ['多轮会话交互','协商、改口与规则答疑'];
+  if (/^I1_/.test(id)) return ['分级意图理解','意图拆解与参数理解'];
+  if (/^I2_/.test(id)) return ['分级意图理解','间接诉求与场景推断'];
+  const memory = '记忆萃取、更新与召回';
+  if (/^M1_/.test(id)) return [memory,'记忆萃取'];
+  if (/^M2_/.test(id) || id === 'F3_STOP_OLD') return [memory,'记忆更新'];
+  if (/^(F[123]|E4)_/.test(id)) return [memory,'记忆召回'];
+  return ['待归类','待归类'];
+}
+
+export function capabilityGroups(levels: LevelItem[]) {
+  const groups = new Map<string,Map<string,TaskItem[]>>();
+  for (const level of levels) for (const branch of level.branches) for (const task of branch.tasks) {
+    const [group,name] = category(task.id);
+    if (!groups.has(group)) groups.set(group,new Map());
+    const branches = groups.get(group)!;
+    if (!branches.has(name)) branches.set(name,[]);
+    branches.get(name)!.push(task);
+  }
+  const order = ['分级意图路由','分级意图理解','多轮会话交互','记忆萃取、更新与召回','待归类'];
+  const counts = (tasks: TaskItem[]) => ({ total: tasks.length, covered: tasks.filter(t => t.covered).length });
+  return order.filter(name => groups.has(name)).map(name => {
+    const branches = Array.from(groups.get(name)!, ([name,tasks]) => ({name,tasks,...counts(tasks)}));
+    return {name,branches,...counts(branches.flatMap(b => b.tasks))};
+  });
+}
+
 const MODULE_NUM = ['一', '二', '三', '四'];
 
 export function CumulativeCoveragePanel({
@@ -81,7 +114,7 @@ export function CumulativeCoveragePanel({
   onModeFilterChange: (m: 'all' | 'use_llm' | 'dry_run') => void;
   onJumpQaCase: (targetRunId: string, query: string) => void;
 }) {
-  const [scope, setScope] = useState<'cumulative' | 'single'>('cumulative');
+  const [scope, setScope] = useState<'cumulative' | 'single'>(runId ? 'single' : 'cumulative');
   const [taskFilter, setTaskFilter] = useState<'all' | 'covered' | 'missing'>('all');
   const [cumData, setCumData] = useState<CumulativePayload | null>(() =>
     getCachedSync<CumulativePayload>(`task-coverage:${modeFilter}`),
@@ -100,9 +133,12 @@ export function CumulativeCoveragePanel({
   useEffect(() => {
     if (scope !== 'single' || !runId) return;
     setError('');
+    let cancelled = false;
+    setSingleData(null);
     api
       .getRunOverview(runId)
       .then((ov: Record<string, any>) => {
+        if (cancelled) return;
         setSingleData({
           total_batches: 1,
           batch_labels: [runId],
@@ -123,17 +159,19 @@ export function CumulativeCoveragePanel({
           target_ratios: ov.session_metrics?.target_ratios || {},
         });
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => { if (!cancelled) setError(e.message); });
+    return () => { cancelled = true; };
   }, [runId, scope]);
 
   if (error) return <div role="alert" className="surface-card p-4 text-xs text-red-600">{error}</div>;
 
   const data = scope === 'cumulative' ? cumData : singleData;
   if (!data) {
-    return <div className="surface-card p-8 text-center text-xs text-[var(--muted)]">正在汇总 65 项评测点覆盖情况…</div>;
+    return <div className="surface-card p-8 text-center text-xs text-[var(--muted)]">正在汇总 65 项任务覆盖情况…</div>;
   }
 
   const tc = data.task_coverage_65;
+  const groups = capabilityGroups(tc.levels || []);
   const covPct = tc.total_tasks ? Math.round((tc.covered_tasks / tc.total_tasks) * 1000) / 10 : 0;
   const regPct = tc.regular_total ? Math.round((tc.regular_covered / tc.regular_total) * 1000) / 10 : 0;
   const modes = data.interaction_modes || [];
@@ -217,7 +255,7 @@ export function CumulativeCoveragePanel({
         <div className="surface-card p-4 relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: '#2D8A56' }} />
           <div className="flex items-center justify-between text-xs font-medium" style={{ color: 'var(--muted)' }}>
-            <span>65 项评测点总覆盖</span>
+            <span>65 项任务总覆盖</span>
             <span className="font-semibold" style={{ color: 'var(--ok-fg)' }}>{covPct}%</span>
           </div>
           <div className="flex items-baseline gap-1.5 mt-1.5">
@@ -262,16 +300,28 @@ export function CumulativeCoveragePanel({
         </div>
       </div>
 
-      {/* 65 项评测点覆盖矩阵 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {groups.map(g => <div key={g.name} className="surface-card p-4">
+          <div className="text-xs font-semibold">{g.name}</div>
+          <div className="flex justify-between items-baseline mt-2">
+            <b className="text-xl">{g.covered} / {g.total}</b>
+            <span className="text-xs">{Math.round(1000*g.covered/g.total)/10}%</span>
+          </div>
+          <div className="h-1.5 mt-2 rounded-full overflow-hidden" style={{background:'var(--sub)'}}>
+            <div className="h-full" style={{width: (100*g.covered/g.total)+'%', background:'var(--accent)'}} />
+          </div>
+        </div>)}
+      </div>
+      {/* 65 项任务覆盖矩阵 */}
       <div className="surface-card p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold m-0 flex items-center gap-2">
               <span className="inline-block w-1 h-4 rounded-full" style={{ background: 'var(--accent)' }} />
-              {scope === 'cumulative' ? '累计 65 项评测点覆盖矩阵' : '当前批次 65 项评测点覆盖矩阵'}
+              {scope === 'cumulative' ? '累计 65 项任务覆盖矩阵' : '当前批次 65 项任务覆盖矩阵'}
             </h2>
             <p className="text-[11px] mt-0.5 mb-0" style={{ color: 'var(--muted)' }}>
-              按四大能力模块与九个能力分支展开，绿色为已覆盖、灰色为待补充，点击样例可直接跳转核对
+              每项任务按主要能力归类一次。绿色表示有样例，灰色表示待补充。覆盖率按任务种类计算，不代表模型通过率。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -293,7 +343,7 @@ export function CumulativeCoveragePanel({
         </div>
 
         <div className="space-y-5">
-          {(tc.levels || []).map((lv, lvIdx) => {
+          {groups.map((lv, lvIdx) => {
             const visibleBranches = (lv.branches || [])
               .map((br) => ({
                 ...br,

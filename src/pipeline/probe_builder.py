@@ -824,8 +824,10 @@ def build_probe_spec(
                 "start_time": st, "end_time": et, "duration_min": dur,
                 "use_habit_phrase": assigned_habit or pick_rotated_habit_phrase(habit_phrases, habit_seed + 2),
             }
-            s1_nodes = list(ctx.get("primary_node_ids_stage1") or ctx["primary_node_ids"])
-            prior_count = len(s1_nodes) + 1
+            # 空快照不能回退到后续事件，当前请求自身也不计入历史。
+            source_ids = ctx["primary_node_ids_stage1"] if "primary_node_ids_stage1" in ctx else ctx["primary_node_ids"]
+            s1_nodes = list(dict.fromkeys(source_ids))
+            prior_count = len(s1_nodes)
             gold_ev_ids = list(s1_nodes)
             expression_guidance = "早期累积高频单据后的常用习惯检验：直接说规范应用名与时段，规格只说“按平时老样子来”，绝不提前写出分辨率或毫秒数"
             eval_focus = "M1高频行为沉淀常用习惯（规范应用名+缺省规格单轮直出）"

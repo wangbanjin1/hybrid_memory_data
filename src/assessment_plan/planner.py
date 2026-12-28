@@ -25,6 +25,22 @@ def thresholds(profile):
 
 
 def matches(f, task, limits):
+    # 只检查已明确规划的状态，不从出现次数推断偏好或补造处理经验。
+    preference = task["mutex"].get("偏好")
+    if preference and "偏好生命周期" in f:
+        target = {"稳定": "已形成并保持", "迁移": "已形成后演进", "弱": "无偏好形成"}
+        if f["偏好生命周期"] != target[preference]:
+            yield "偏好生命周期与任务要求不符"
+        if preference == "稳定" and f.get("形成来源") != "重复归纳":
+            yield "直接约定不能充当重复归纳证据"
+    if task.get("观察窗口要求") and "观察窗口" in f and f.get("变更期限") == "限期":
+        window = "有效期内" if task["观察窗口要求"] == "有效期内" else "到期之后"
+        if f["观察窗口"] != window:
+            yield "限期偏好的观察时点不符"
+    if "处理经验生命周期" in f and task["mutex"].get("经验"):
+        target = "已沉淀并保持" if task["mutex"]["经验"] == "有效" else "已沉淀后变更"
+        if f["处理经验生命周期"] != target:
+            yield "处理经验生命周期与任务要求不符"
     if task["mutex"].get("经验") == "有效" and (
         f.get("处理经验变更", "保持") != "保持" or f.get("初始处理经验") == "仅有已停用经验"
     ):
