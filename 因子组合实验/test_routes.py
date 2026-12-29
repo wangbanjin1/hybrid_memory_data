@@ -58,7 +58,7 @@ class Routing(unittest.TestCase):
     total+=1
   print('小树计数交叉验证',total)
  def test_basics(self):
-  self.assertEqual((len(nodes),len(meta),len(rules)),(872,583,32))
+  self.assertEqual((len(nodes),len(meta),len(rules)),(921,622,32))
   self.assertEqual(len(periods()),127)
   self.assertEqual(relative(5)['临界未达'],4)
   self.assertNotIn('偶发',relative(2))
@@ -89,10 +89,10 @@ class Routing(unittest.TestCase):
   self.assertEqual(cfg['规则'],rules)
   self.assertEqual(cfg['任务'],tasks)
   self.assertEqual((len(review),len(reserved),len(fixed)),(3,2,12))
-  self.assertEqual(len(set(leaves)-review-fixed-derived),547)
+  self.assertEqual(len(set(leaves)-review-fixed-derived),586)
   denominator=set(leaves)-excluded
-  self.assertEqual(len(denominator),566)
-  self.assertEqual(len(denominator-derived),545)
+  self.assertEqual(len(denominator),605)
+  self.assertEqual(len(denominator-derived),584)
   for row in read('因子组合实验/实验记录.json')['分母']:
    self.assertEqual(row[1],len(denominator))
   for entry in tree['业务目录']:

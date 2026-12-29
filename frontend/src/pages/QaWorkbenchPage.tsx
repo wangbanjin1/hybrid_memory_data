@@ -1060,6 +1060,7 @@ export function QaWorkbenchPage({
                   key={userDetail.persona_id}
                   personaId={userDetail.persona_id}
                   factorPaths={userDetail.factor_paths || []}
+                  alignment={userDetail.factor_alignment}
                   plannedPaths={userDetail.user_plan?.factor_paths?.length
                     ? userDetail.user_plan.factor_paths
                     : userDetail.dynamic_stream?.rebuilt_plan?.paths}

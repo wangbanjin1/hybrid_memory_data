@@ -4,7 +4,8 @@ from copy import deepcopy
 from itertools import combinations
 
 import pytest
-from scripts.intent_slots import ACTIVE, OUT, load, rows, validate_slots
+from scripts.intent_training import ARCHIVE as OUT
+from scripts.intent_slots import ACTIVE, load, rows, validate_slots
 
 
 def test_slot_batch():

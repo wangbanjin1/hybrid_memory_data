@@ -1,9 +1,10 @@
 from collections import Counter
+from scripts.intent_training import ARCHIVE
 from scripts.network_increment import nt, plan, staged, history_row, make_requests, PATHS
 
 
 def test_two_independent_training_increments():
-    history = nt.rows(nt.OUT/'network.jsonl')
+    history = nt.rows(ARCHIVE/'network.jsonl')
     keys = {history_row(r)[0] for r in history if r['structure']!='域外拒识'}
     counts = Counter()
     for r in history:

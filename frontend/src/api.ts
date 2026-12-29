@@ -272,6 +272,7 @@ export interface LineageRow {
 }
 
 export interface UserDetail {
+  factor_alignment?: import('./components/FactorEvidence').Alignment[];
   run_id: string;
   persona_id: string;
   partition: string;

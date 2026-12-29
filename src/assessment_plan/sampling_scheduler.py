@@ -45,10 +45,10 @@ def validate_config():
     if (
         len(ROWS) != len(RULES)
         or RULES.keys() != DECISIONS
-        or Counter(row["类别"] for row in ROWS) != dict(顶层基准=50, 条件次级基准=49, 平权因子=107)
+        or Counter(row["类别"] for row in ROWS) != dict(顶层基准=50, 条件次级基准=49, 平权因子=116)
     ):
         raise ValueError("决策路径或分类不一致")
-    if len(MULTI) != 16 or {i for i, r in RULES.items() if "调度范围" in r} != MULTI:
+    if len(MULTI) != 21 or {i for i, r in RULES.items() if "调度范围" in r} != MULTI:
         raise ValueError("多选配置不完整")
     for i, row in RULES.items():
         n = rt.nodes[i]

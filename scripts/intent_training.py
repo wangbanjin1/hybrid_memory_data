@@ -8,7 +8,8 @@ from scripts.rebuild_bench import ROOT, load_config, BusinessRuleEngine, load, r
 from src.pipeline.llm_client import DashScopeClient
 
 WORK = ROOT / ".cache" / "intent-training"
-OUT = ROOT / "data" / "intent_training"
+ARCHIVE = ROOT / "data" / "archive" / "intent_training_v1"
+OUT = WORK / "legacy-output"
 # Bracketed surfaces are immutable. Owner numbers refer to intent instances in order.
 PATTERNS = [
  ("共享日期", "新建 新建", "独立并列 共享槽位", "[日期12:D][开始时间1:T]给[应用1:A][操作1:开保障]，另一个是[开始时间2:U]给[应用2:B][操作2:开保障]。"),
@@ -34,8 +35,9 @@ TAG = re.compile(r'\[([^\d:]+)(\d+):([^\]]+)\]')
 APPS = ['tencentmeeting','douyin_live','youku_vod','wangzherongyao_game','weixin_voip',
         'dingtalk_meeting','huya_live','bilibili_vod','tencent_start_cloudgame','baidupan_file','sanjiaozhouxingdong_game']
 SCENES = dict(meeting="视频会议",video="视频点播",openlive="直播",game="手机游戏",cloudgame="云游戏",voip="音视频通话",download="文件传输")
-CLOCKS = {'上午八点半':'08:30','上午十点一刻':'10:15','早上七点':'07:00','上午十一点':'11:00',
-          '晚上七点半':'19:30','下午三点':'15:00','傍晚六点':'18:00','晚上八点一刻':'20:15'}
+CLOCKS = load(ROOT / '素材库/时间/日期与时刻.json')['开始时间']
+
+
 def plans():
     apps = BusinessRuleEngine(load_config()['business_rules']).apps
     tree = load(ROOT/'因子树/因子树.json')

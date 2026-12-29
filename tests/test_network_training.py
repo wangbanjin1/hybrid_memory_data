@@ -1,5 +1,6 @@
 from collections import Counter
-from scripts.network_training import OUT, DOMAINS, TAG, rows, load, plans
+from scripts.intent_training import ARCHIVE as OUT
+from scripts.network_training import DOMAINS, TAG, rows, load, plans
 
 DATA = rows(OUT / 'network.jsonl')
 

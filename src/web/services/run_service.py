@@ -1527,9 +1527,17 @@ class RunService:
             "verbal_habits": prof.get("verbal_habits") or [],
             "behavior_tags": prof.get("behavior_tags") or [],
         }
+        # Keep retrospective evidence separate from both raw planning and agent input.
+        from src.pipeline.stock_factors import evaluation
+        aligned = [
+            {"id": case["case_id"], **evaluation(case)}
+            for case in sample.get("stage_b_eval_cases") or []
+            if isinstance(case.get("user_turn1"), str)
+        ]
         return {
             "run_id": run_id,
             "persona_id": persona_id,
+            "factor_alignment": aligned,
             "partition": sample["partition"],
             "profile": sample["profile"],
             "factor_paths": sample.get("factor_paths") or [],

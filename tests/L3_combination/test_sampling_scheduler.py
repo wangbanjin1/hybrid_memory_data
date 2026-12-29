@@ -34,10 +34,10 @@ def test_baseline_inventory():
     for node in tree["维度"]:
         visit(node)
     rows = scheduler.ROWS
-    assert len(rows) == len(expected) == 206
+    assert len(rows) == len(expected) == 215
     assert set(expected) == {r["路径"] for r in rows}
-    assert Counter(r["类别"] for r in rows) == dict(顶层基准=50, 条件次级基准=49, 平权因子=107)
-    assert len(scheduler.LEAVES) == 545
+    assert Counter(r["类别"] for r in rows) == dict(顶层基准=50, 条件次级基准=49, 平权因子=116)
+    assert len(scheduler.LEAVES) == 584
     assert scheduler.rt.paths["故事线 / 状态演进 / 回执到达顺序 / 旧回执迟到"] not in scheduler.LEAVES
     assert len(set(scheduler.TASKS)) == 65
     assert len(set(scheduler.PAIRS)) == len(scheduler.PAIRS)
@@ -54,7 +54,7 @@ def test_baseline_inventory():
 
 
 def test_multi_limits():
-    assert len(scheduler.MULTI) == 16
+    assert len(scheduler.MULTI) == 21
     for i in scheduler.MULTI:
         row = scheduler.RULES[i]
         n = scheduler.rt.nodes[i]

@@ -5,7 +5,7 @@ from itertools import combinations
 import pytest
 
 from scripts.intent_training import (
-    OUT, BusinessRuleEngine, annotate, expand, features, isolate,
+    ARCHIVE as OUT, BusinessRuleEngine, annotate, expand, features, isolate,
     load, load_config, plans, rows, tokenize,
 )
 

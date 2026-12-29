@@ -9,7 +9,7 @@ ASSURANCE = "意图生成体验保障"
 
 @cache
 def catalogue():
-    spec = json.loads((REPO_ROOT / "因子树/意图场景约束.json").read_text(encoding="utf8"))
+    spec = json.loads((REPO_ROOT / "素材库/业务与应用/意图场景约束.json").read_text(encoding="utf8"))
     materials = json.loads((REPO_ROOT / spec["素材来源"]).read_text(encoding="utf8"))
     index = {}
     for domain, scene in spec["场景"].items():

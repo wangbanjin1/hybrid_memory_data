@@ -1,0 +1,86 @@
+{
+  "日期": {
+    "code": "DATE",
+    "group": "时间"
+  },
+  "开始时间": {
+    "code": "START_TIME",
+    "group": "时间"
+  },
+  "应用": {
+    "code": "APP",
+    "group": "业务与应用"
+  },
+  "操作": {
+    "code": "ACTION",
+    "group": "业务与应用"
+  },
+  "分辨率": {
+    "code": "RESOLUTION",
+    "group": "体验参数"
+  },
+  "时延": {
+    "code": "LATENCY",
+    "group": "体验参数"
+  },
+  "上行速率": {
+    "code": "UPLINK_RATE",
+    "group": "体验参数"
+  },
+  "终端": {
+    "code": "DEVICE",
+    "group": "业务与应用"
+  },
+  "算力": {
+    "code": "COMPUTE_RESOURCE",
+    "group": "业务与应用"
+  },
+  "对象": {
+    "code": "OBJECT",
+    "group": "业务与应用"
+  },
+  "触发条件": {
+    "code": "TRIGGER_CONDITION",
+    "group": "业务与应用"
+  },
+  "触发电量": {
+    "code": "BATTERY_THRESHOLD",
+    "group": "业务与应用"
+  },
+  "保留业务": {
+    "code": "PROTECTED_SERVICE",
+    "group": "体验参数"
+  },
+  "关键业务": {
+    "code": "CRITICAL_SERVICE",
+    "group": "业务与应用"
+  },
+  "额外延迟": {
+    "code": "ADDITIONAL_DELAY",
+    "group": "体验参数"
+  },
+  "接管时间": {
+    "code": "TAKEOVER_TIME",
+    "group": "体验参数"
+  },
+  "摘要篇幅": {
+    "code": "SUMMARY_LENGTH",
+    "group": "体验参数"
+  },
+  "首包响应": {
+    "code": "FIRST_PACKET_LATENCY",
+    "group": "体验参数"
+  },
+  "字幕首字时延": {
+    "code": "SUBTITLE_FIRST_CHAR_LATENCY",
+    "group": "体验参数"
+  },
+  "结束时间": {
+    "code": "END_TIME",
+    "group": "时间"
+  },
+  "持续时长": {
+    "code": "DURATION",
+    "group": "时间"
+  }
+}

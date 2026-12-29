@@ -3,6 +3,8 @@ import { ArrowLeft, ChevronDown, ChevronRight, GitBranch, Search } from 'lucide-
 import { req } from '../api';
 import { ProfileEvidence, type MatchTrace, type ProfileBase } from './ProfileEvidence';
 
+import { FactorEvidence, type Alignment } from './FactorEvidence';
+
 type TreeNode = { name: string; path: string; children: TreeNode[] };
 
 type FactorBoundItem = {
@@ -32,6 +34,7 @@ interface SampleFactorTreeViewProps {
   personaId: string;
   factorPaths: string[];
   plannedPaths?: string[];
+  alignment?: Alignment[];
   routing?: {
     track_cn?: string;
     reason?: string;
@@ -116,7 +119,8 @@ function TreeBranch({
 
 export function SampleFactorTreeView({
   personaId,
-  factorPaths: observedPaths,
+  factorPaths: originalPaths,
+  alignment = [],
   plannedPaths,
   routing,
   profileDerivation,
@@ -130,6 +134,9 @@ export function SampleFactorTreeView({
   const [activeDim, setActiveDim] = useState<string>('ALL');
   const [selectedLine, setSelectedLine] = useState('');
   const [showPlan, setShowPlan] = useState(!!plannedPaths?.length);
+  const observedPaths = useMemo(() => Array.from(new Set([
+    ...originalPaths, ...alignment.flatMap(item => item.mapped_paths ?? item.observed_paths)
+  ])), [originalPaths, alignment]);
   const allPaths = showPlan && plannedPaths?.length ? plannedPaths : observedPaths;
   function switchSource(plan: boolean) {
     setShowPlan(plan);
@@ -235,9 +242,10 @@ export function SampleFactorTreeView({
         </button>
         <span style={{color:'var(--muted)'}}>{showPlan
           ? '显示整条故事线生成前选定的因子，包含取值为“否”的条件。'
-          : (plannedPaths?.length ? '仅显示生成后记录的因子，未记录的项不代表未出现。' : '本样本未保存原始规划，仅显示生成记录。')}</span>
+          : (plannedPaths?.length ? '含生成记录和按原文补标的因子，未识别不代表未出现。' : '本样本未保存原始规划，仅显示生成记录。')}</span>
       </div>
 
+      {!showPlan && !line && <FactorEvidence items={alignment} />}
       {routing?.reason && (
         <div className="surface-sub p-2.5 text-xs space-y-1">
           <div>

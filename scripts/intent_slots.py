@@ -12,7 +12,7 @@ from scripts.intent_training import (
     render, annotate, isolate, distance,
 )
 
-SPEC = load(ROOT / '因子树/意图训练槽位.json')
+SPEC = load(ROOT / '素材库/体验参数/意图训练槽位.json')
 TIME = SPEC['时间']
 PARAMS = SPEC['体验参数']
 BUSINESSES = SPEC['业务参数']

@@ -74,12 +74,12 @@ def test_subtree(case):
 
 @cases(ELEMENTS)
 def test_tree_totals(case):
-    assert len(INDEX) == len(NODES) == len(ROUTER.nodes) == 872
-    assert len(ROUTER.leaves) == 583
+    assert len(INDEX) == len(NODES) == len(ROUTER.nodes) == 921
+    assert len(ROUTER.leaves) == 622
     check_node(ROOTS[case], [])
     items = list(walk(ROOTS[case]))
     assert (len(items), sum(not n["子项"] for n in items)) == {
-        "故事线": (343, 219), "场景任务": (211, 147), "交互过程": (75, 54), "意图表达": (243, 163)
+        "故事线": (343, 219), "场景任务": (213, 149), "交互过程": (75, 54), "意图表达": (290, 200)
     }[case]
 
 
@@ -209,3 +209,48 @@ def test_dependency_topology():
         for name, item in types.items():
             ratio = count == "多条记忆（≥3条）" and name not in single
             assert set(children(item)) == ({"召回配比要求"} if ratio else set())
+
+
+def test_expression_slot_logic_routes():
+    from random import Random
+
+    prefix = "意图表达 / 信息呈现 / 槽位逻辑关系"
+    groups = INDEX[prefix]["子项"]
+    assert {g["名称"]: len(g["子项"]) for g in groups} == {
+        "取值极性": 3, "取值选择关系": 5, "取值变更关系": 5, "条件依赖关系": 4,
+        "槽位关联关系": 5, "约束作用范围": 5, "约束一致性": 5,
+    }
+    rng = Random(409)
+    parent = ROUTER.paths[prefix]
+    assert INDEX[prefix]["下限"] == 0
+    for group in groups:
+        for item in group["子项"]:
+            leaf = ROUTER.paths[item["路径"]]
+            assert item["示例"] and leaf in ROUTER.route(parent, rng, {leaf})
+    choices = {ROUTER.paths[prefix + " / " + key] for key in (
+        "取值极性 / 明确否定", "取值极性 / 肯定指定", "取值变更关系 / 新值替换旧值"
+    )}
+    assert choices <= ROUTER.route(parent, rng, choices)
+
+
+def test_execution_preconditions():
+    from random import Random
+
+    key = "意图表达 / 诉求主干 / 是否附带执行前提条件"
+    options = INDEX[key + " / 是 / 前提条件类型"]["子项"]
+    assert {c["名称"] for c in options} == {
+        "时间条件", "网络状态条件", "终端状态条件", "业务状态条件", "资源可用性条件", "用户确认条件",
+    }
+    rng = Random(409)
+    parent = ROUTER.paths[key]
+    no = ROUTER.paths[key + " / 否"]
+    assert ROUTER.route(parent, rng, {no}) == {no}
+    for item in options:
+        leaf = ROUTER.paths[item["路径"]]
+        active = ROUTER.route(parent, rng, {leaf})
+        assert leaf in active and no not in active
+        assert ROUTER.field(active, "是否附带执行前提条件") == "是"
+    path = "场景任务 / 任务/工具参数 / 已指定参数 / 参数约束形式"
+    assert {c["名称"] for c in INDEX[path]["子项"]} == {
+        "精确值", "上限", "下限", "双向区间", "极限值", "近似值", "排除值"
+    }

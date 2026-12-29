@@ -8,7 +8,7 @@ from scripts.intent_training import (ROOT, OUT, WORK, TAG, MARK, CLOCKS, Busines
     load_config, load, rows, annotate, tokenize, distance, isolate, DashScopeClient)
 from src.pipeline.intent_constraints import catalogue
 
-SPEC=load(ROOT/'因子树/网侧意图训练.json')
+SPEC=load(ROOT/'素材库/业务与应用/网侧意图训练.json')
 DOMAINS=list(SPEC['场景'])
 RULES={d:s['规则'] for d,s in SPEC['场景'].items()}
 RULES['域外']='明确表达域外需求，不添加网络保障或网内智能助手请求。'

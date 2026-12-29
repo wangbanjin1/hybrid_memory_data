@@ -98,11 +98,9 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
 
     @app.get("/api/intent-training")
     def intent_training(batch: str = "network"):
-        if batch not in {"network", "pilot", "slots"}:
-            raise HTTPException(404, "未知训练批次")
-        path = cfg.repo_root / "data" / "intent_training" / f"{batch}.json"
-        if batch == "network" and path.with_name("network_2000.json").is_file():
-            path = path.with_name("network_2000.json")
+        if batch != "network":
+            raise HTTPException(404, "旧版训练集已归档")
+        path = cfg.repo_root / "data" / "intent_training" / "network.json"
         if not path.is_file():
             raise HTTPException(404, "尚未生成意图训练样本")
         return FileResponse(path, media_type="application/json", headers={"Cache-Control": "no-store"})
