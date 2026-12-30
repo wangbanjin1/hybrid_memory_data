@@ -276,9 +276,13 @@ def test_expression_hints_and_three_gate_qc(tmp_path, monkeypatch):
                 if payload["input_modality"] == "natural_language":
                     assert payload["意图表达"]["路径"]
                     response["user_turn1"] = "你好，请问能不能" + response["user_turn1"]
-                    cue = re.search("「(.+?)」", payload.get("方向要求",""))
-                    if cue:
-                        response["user_turn1"] += "，" + cue[1]
+                cue = re.search("「(.+?)」", payload.get("方向要求",""))
+                if cue and payload["input_modality"] == "natural_language":
+                    response["user_turn1"] += "，" + cue[1]
+                elif cue:
+                    form = json.loads(response["user_turn1"])
+                    form["Constraint"] += "；传输方向：" + cue[1]
+                    response["user_turn1"] = json.dumps(form,ensure_ascii=False)
                 results.append(response)
             return results
 

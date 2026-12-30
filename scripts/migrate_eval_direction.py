@@ -44,9 +44,7 @@ def annotate(case, rules, stats):
         if any(intent[k]!=target[k] for k in ('app','business_id')):
             raise ValueError(f'子意图错绑 {cid}')
         policy = rules.assurance_direction(intent['business_id'],'上行' if cue else '未指定')
-        unresolved = policy['effective_policy']=='按传输任务确定'
-        policy.update(source='用户指定' if cue else '方向待定' if unresolved else '业务默认',
-                      evidence=cue, scorable=not unresolved)
+        policy.update(source='用户指定' if cue else '业务默认', evidence=cue, scorable=True)
         for obj in (intent, target):
             obj['direction'] = policy
         stats[policy['effective_policy']] += 1

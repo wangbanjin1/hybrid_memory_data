@@ -25,7 +25,7 @@ from datetime import datetime
 from typing import Any
 
 from src.pipeline.expression_render import expression_errors
-from src.pipeline.eval_direction import render_errors
+from src.pipeline.eval_direction import case_errors, pin_form
 from src.pipeline.rolling_procedures import validate_procedure
 from src.pipeline.evidence_consistency import audit_case
 from src.pipeline.habit_evidence import HABIT, audit_habit
@@ -414,7 +414,7 @@ def run_gate2_semantic_audit(
                 day_word_g2 = ((case.get("probe_spec") or {}).get("explicit_slots") or {}).get("day_word")
                 if (
                     cand
-                    and not render_errors(case.get("direction_plan"),cand)
+                    and not case_errors(case,cand)
                     and not expression_errors(case.get("expression_plan"),cand)
                     and not check_clean_text(cand)
                     and not check_relative_date_consistency(cand, day_word_g2)
@@ -461,8 +461,9 @@ def run_gate2_semantic_audit(
                     tag=f"rolling_qc_repair_3gpp:{case['case_id']}",
                 )
                 if isinstance(rep, dict):
+                    rep = pin_form(case,rep)
                     cand = json.dumps(rep, ensure_ascii=False)
-                    if not validate_3gpp_opt1_payload(cand) and not find_leaked_tokens(
+                    if not case_errors(case,cand) and not validate_3gpp_opt1_payload(cand) and not find_leaked_tokens(
                         cand, gt.get("forbidden_tokens") or []
                     ):
                         case["user_turn1"] = cand
@@ -620,7 +621,7 @@ def run_gate3_embedding_dedup(
             cand = str(rep.get("user_turn1") or "").strip() if isinstance(rep, dict) else ""
             if (
                 cand
-                and not render_errors(case_b.get("direction_plan"),cand)
+                and not case_errors(case_b,cand)
                 and not expression_errors(case_b.get("expression_plan"),cand)
                 and not check_clean_text(cand)
                 and not check_relative_date_consistency(cand, day_word)

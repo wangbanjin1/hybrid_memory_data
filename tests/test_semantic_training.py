@@ -3,15 +3,18 @@ from collections import Counter
 
 import pytest
 from scripts.intent_training import ARCHIVE
-from scripts.semantic_training import BIO_TYPES, OUT, build, export, package, plans, rows
+from scripts.semantic_training import BIO_TYPES, OUT as LIVE, build, export, package, plans, rows
+
+# Frozen v2 cohort for the original generator and its physical coverage contract.
+OUT = LIVE / 'batch_20261230_152701'
 from src.pipeline.stock_factors import load
 
 
-def test_archive_and_active_cohort():
+def test_archive_and_v2_cohort():
     for name, digest in load(ARCHIVE/'sha256.json').items():
         assert hashlib.sha256((ARCHIVE/name).read_bytes()).hexdigest() == digest
     assert len(rows(ARCHIVE/'network_2000.jsonl')) == 2000
-    assert {p.name for p in OUT.glob('*.json*')} == {'network.json','network.jsonl'}
+    assert {p.name for p in LIVE.glob('*.json*')} == {'network.json','network.jsonl'}
     bundle = load(OUT/'network.json')
     data = rows(OUT/'network.jsonl')
     assert data == bundle['samples'] and bundle['version'] == 2

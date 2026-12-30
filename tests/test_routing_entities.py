@@ -1,3 +1,4 @@
+from scripts.semantic_training import OUT
 from collections import Counter
 from copy import deepcopy
 
@@ -10,8 +11,10 @@ from scripts.routing_pool import POOL
 from scripts.training_render import verify
 
 
+V2 = OUT / 'batch_20261230_152701'
+
 def test_entity_and_constraint_coverage():
-    data=current()['samples'][:100]
+    data=current(V2)['samples'][:100]
     for scene,spec in ENTITIES['网络保障'].items():
         own=[(r,i) for r in data for i in r['intents'] if i['scene']==scene]
         assert {i['constraint_mode'] for _,i in own}==set(POOL['业务'][scene])
@@ -28,7 +31,7 @@ def test_entity_and_constraint_coverage():
 
 
 def test_ood_evidence_and_rejection():
-    data=current()['samples'][:100]
+    data=current(V2)['samples'][:100]
     neg=[r for r in data if not r['intents']]
     assert Counter(r['negative_layer'] for r in neg)=={'通用域外':1,'电信相邻越界':1,'高混淆硬负例':2}
     for n,r in enumerate(data):
@@ -56,7 +59,7 @@ def test_generic_and_multiservice_physics():
 
 def test_false_entity_and_link_rejected():
     rules=engine()
-    data=current()['samples']
+    data=current(V2)['samples']
     r=deepcopy(next(r for r in data if any(i.get('constraint_mode')=='改口纠正' for i in r['intents'])))
     r['slot_relations']=[]
     with pytest.raises(ValueError,match='错绑'):

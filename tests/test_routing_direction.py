@@ -1,3 +1,4 @@
+from scripts.semantic_training import OUT
 from copy import deepcopy
 
 import pytest
@@ -10,10 +11,13 @@ from scripts.training_render import verify
 from src.pipeline.traffic_direction import direction_policy
 
 
+V2 = OUT / 'batch_20261230_152701'
+
 @pytest.mark.parametrize("scene,default", [
     ("视频会议","双向均衡"), ("视频点播","下行优先"), ("直播","上行优先"),
     ("文件传输","下行优先"),
 ])
+
 def test_default_is_not_evidence(scene,default):
     obj = truth(engine(),dict(id=1,scene=scene),[])
     assert obj['user_direction']=='未指定' and obj['evidence']==[]
@@ -59,7 +63,7 @@ def test_planned_direction_bio_and_extraneous_render():
     next(s for s in row['slots'] if s['type']=='传输方向')['canonical']='未指定'
     with pytest.raises(ValueError,match='传输方向'):
         check_row(engine(),row)
-    row = deepcopy(next(r for r in current()['samples'] if any(i['scene']=='视频会议' for i in r['intents'])))
+    row = deepcopy(next(r for r in current(V2)['samples'] if any(i['scene']=='视频会议' for i in r['intents'])))
     row['text']+='，再保障下行'
     with pytest.raises(ValueError,match='传输方向'):
         verify(0,row,row['text'])

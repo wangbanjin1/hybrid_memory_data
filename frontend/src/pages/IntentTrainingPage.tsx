@@ -6,10 +6,15 @@ type Slot={id:number;type:string;value:string;normalized:string;owners:number[];
 export type Sample={
   slot_relations:{type:string;source:number;target:number}[];
   factor_paths:string[];
+  entities?:{id:number;text:string;type:string;status:string}[];
+  entity_relations?:{source:number;target:number;type:string}[];
+  understanding?:{state_change:{field:string;operation:string;before:unknown;after:unknown}[]}[];
+  input?:{previous?:Record<string,unknown>};
+  scope?:string;
   render_source:string;negative_layer?:string;negative_id?:string;
   id:string;text:string;pattern:string;domains:string[];structure:string;intent_count:number;intent_labels:string[];
   intents:{id:number;direction?:{user_direction:string;default_policy:string;effective_policy:string;evidence:{slot_id:number;source:string}[]};entity_form?:string;constraint_mode?:string;label:string;scene:string;domain:string;slots:number[];inherited_slots?:number[];status?:string;effective_slots:number[];alternative_slots:number[];excluded_slots:number[];evidence:Record<string,string>}[];
-  tokens:{word:string;bio:string;role_bio:string;role_bio_by_intent:Record<string,string>;owners:number[];slot_id:number|null;start:number;end:number}[];
+  tokens:{mask?:boolean;word:string;bio:string;role_bio:string;role_bio_by_intent:Record<string,string>;owners:number[];slot_id:number|null;start:number;end:number}[];
   slots:Slot[];relations:{source:number;target:number;labels:string[]}[]
 }
 type LightSample={
@@ -179,7 +184,18 @@ function IntentRoutingPage(){
         <div className="mt-3 flex gap-2 flex-wrap">{row.domains.map(d=><span className="pill pill-blue" key={d}>{d}</span>)}</div>
         <small>渲染来源 · {row.render_source}</small>
         </div>
+        {row.input?.previous && <div className="surface-sub p-3 text-xs leading-6">
+          <b>修改前</b>　{Object.entries(row.input.previous).map(([k,v])=>k+' '+String(v)+(k==='持续时间'?' 分钟':k==='时延'?' 毫秒':'')).join(' · ')}
+          {row.understanding?.flatMap(g=>g.state_change).map(c=><div key={c.field}><b>本轮变更</b>　{c.field}　{String(c.before)} → {c.after==null?'解除限制':String(c.after)}　{c.operation}</div>)}
+        </div>}
         <TrainingSemantics key={row.id} row={row}/>
+        {!!row.entity_relations?.length && <details className="surface-sub p-3 text-xs">
+          <summary className="cursor-pointer font-semibold">实体关系 · {row.entity_relations.length} 条</summary>
+          <div className="grid sm:grid-cols-2 gap-2 mt-3">{row.entity_relations.map((e,k)=>
+            <div key={k} className="flex gap-2 items-center flex-wrap">
+              <b>{row.entities?.[e.source-1].text}</b><span className="pill pill-blue">{e.type} →</span><b>{row.entities?.[e.target-1].text}</b>
+            </div>)}</div>
+        </details>}
         {row.intent_count===0&&<p><span className="pill pill-warn">{row.negative_layer??"域外拒识"}</span>　{row.negative_id} · 无需执行业务操作。</p>}
         <div className="flex flex-wrap gap-2">{row.relations.map(r=><span className="pill pill-gray" key={r.source+'-'+r.target}>意图 {r.source} → 意图 {r.target}　{r.labels.join(' · ')}</span>)}</div>
         <div className="grid sm:grid-cols-2 gap-2">{row.intents.map(i=><div key={i.id} className="surface-sub p-3">
@@ -201,10 +217,10 @@ function IntentRoutingPage(){
           <div className="flex flex-wrap gap-1.5 mt-2">{row.tokens.map(t=><div key={t.start}
             title={t.slot_id===null?'非槽位':row.slots[t.slot_id-1].type+' · '+(t.bio.startsWith('B-')?'开始':'延续')}
             className={'pill '+tone(t.owners)} style={{display:'grid',textAlign:'center',borderRadius:6,padding:'6px 8px',gap:3}}>
-            <b className="text-sm">{t.word}</b><span>{t.bio}</span><span>{new Set(Object.values(t.role_bio_by_intent ?? {})).size > 1
+            <b className="text-sm">{t.word}</b><span>{t.mask===false?'不计分':t.bio}</span><span>{new Set(Object.values(t.role_bio_by_intent ?? {})).size > 1
               ? t.owners.map(i => <span className="block" key={i}>意图 {i} · {t.role_bio_by_intent[i]}</span>)
               : t.role_bio}</span><small>{t.owners.length?'意图 '+t.owners.join('、'):'—'}</small></div>)}</div>
-          <p className="mt-2 text-xs" style={{color:'var(--muted)'}}>网络保障细分 KEY 名称、OPERATOR 约束、VALUE 取值、UNIT 单位。其他场景只标 VALUE。B 为开始，I 为延续，O 为非槽位。绿色表示多个意图共享。悬停查看中文释义。</p></div>
+          <p className="mt-2 text-xs" style={{color:'var(--muted)'}}>网络保障细分 KEY 名称、OPERATOR 约束、VALUE 取值、UNIT 单位。其他场景只标 VALUE。B 为开始，I 为延续，O 为非槽位。未确认的词不参与训练损失。绿色表示多个意图共享。悬停查看中文释义。</p></div>
         <TrainingPositions row={row}/>
       </article>}
     </div>

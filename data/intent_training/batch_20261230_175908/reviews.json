@@ -1,0 +1,902 @@
+[
+  {
+    "id": "v3-routing-001",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文完整包含所有参数（时间、平台、动作、保障要求），语意通顺，符合礼貌请求意图，无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-001",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注符合规范。1. 实体边界清晰：'虎牙直播'正确标记为APP，'开直播'标记为SERVICE，'保障'标记为ACTION，'上行'标记为DIRECTION。2. 指标拆分正确：'上行速率不低于5兆'按KEY/OPERATOR/VALUE/UNIT拆分，且BIO标签逻辑一致（外层跨度内部分词）。3. 数值与单位转换合理：'5兆'规范值为'5Mbps'，'后天'规范值为'+2天'，时间解析准确。4. 无矛盾项。"
+    }
+  },
+  {
+    "id": "v3-routing-002",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文正确拆分了'下行'与'时延'，符合业务限制中'不能写下行时延'的要求；时间、实体及参数归属均准确，无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-002",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。1. 实体边界清晰：'腾讯会议'正确标记为APP，'视频会议'为SERVICE，'保障'为ACTION，'下行'为DIRECTION。2. 指标拆解符合规范：'时延不超过50毫秒'被正确拆分为KEY(时延)、OPERATOR(不超过)、VALUE(50)、UNIT(毫秒)，且运算符号映射为<=，单位统一为ms。3. 时间参数处理正确：'后天'和'早上九点'分别作为日期和开始时间提取，分词标签B-DATE/B-START_TIME与外层BIO一致。4. 无矛盾项，路由决策合理。"
+    }
+  },
+  {
+    "id": "v3-routing-003",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确包含了所有时间、地点、操作及参数，符合简短口语的表达要求，无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-003",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。实体边界清晰：'微信'标为APP，'视频通话'标为SERVICE，'保障'标为ACTION，'双向'标为DIRECTION，符合规范。参数提取完整且正确：日期、开始时间、应用、业务、操作、方向、时长均从原文准确映射，数值转换（一小时->60分钟）合理。分词记录格式正确，无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-004",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文符合半结构化表单格式，字段名与业务限制一致，内容准确对应需求数组。"
+    }
+  },
+  {
+    "id": "v3-routing-004",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "实体边界清晰，APP/SERVICE/ACTION/KEY/OPERATOR/VALUE分词与BIO标注符合规范；参数值1080P提取正确；无时序、否定或继承冲突；路由决策合理。"
+    }
+  },
+  {
+    "id": "v3-routing-005",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文符合计划要求：先陈述业务（视频会议保障时延），自然融入时间窗（后天晚上八点，一小时），未显式提及“共同要求”或“先说业务”等指令性词汇，无泄漏、无矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-005",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注符合规范。1. '视频会议'正确标记为SERVICE，'保障'为ACTION。2. '时延不超过40毫秒'作为网络保障指标，外层跨度完整，内部正确拆分为KEY(时延)、OPERATOR(不超过)、VALUE(40)、UNIT(毫秒)，且运算符号<=与语义一致。3. 时间参数'后天'、'晚上八点'、'一小时'分别对应日期、开始时间和持续时长，分词及BIO标签准确。4. 实体边界清晰，无遗漏或错误继承。"
+    }
+  },
+  {
+    "id": "v3-routing-006",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确包含了所有需求参数（王者荣耀、手游、时延不超过35毫秒）及共同要求（下周一、下午三点到四点、持续一小时），符合业务限制且表达简洁。"
+    }
+  },
+  {
+    "id": "v3-routing-006",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注符合规范。1. 实体边界清晰：'王者荣耀'标为APP，'手游'标为SERVICE，'保障'标为ACTION，符合定义。2. 网络保障指标拆分正确：'时延不超过35毫秒'被拆分为KEY(时延)、OPERATOR(不超过)、VALUE(35)、UNIT(毫秒)，且运算符号<=与原文语义一致。3. 时间参数准确：'下周一'、'下午三点'(15:00)、'下午四点'(16:00)及'一小时'(60分钟)均正确提取并规范化。4. 无矛盾：原文未提及继承或共享关系，标注中相关字段为空或false，逻辑自洽。"
+    }
+  },
+  {
+    "id": "v3-routing-007",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确提取了所有参数（应用、业务、操作、方向、时间），格式符合分号分隔的简短中文字段表单要求，无泄漏或错误。"
+    }
+  },
+  {
+    "id": "v3-routing-007",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。原文'应用：百度网盘；业务：传文件；操作：保障；方向：下行；时间：明天'被正确解析为G1需求。实体边界清晰，'百度网盘'标记为APP，'传文件'标记为SERVICE，'保障'标记为ACTION，'下行'标记为DIRECTION，'明天'标记为DATE并规范化为'+1天'。分词BIO标签符合规范（均为B-前缀，因无连续多字实体需I标签或此处简化处理）。路由决策合理，无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-008",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文完整覆盖了计划中的所有需求点（平台、操作、保障类型、分辨率排除项及修改项），语义清晰，无业务矛盾或格式错误。"
+    }
+  },
+  {
+    "id": "v3-routing-008",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确识别了应用(优酷)、业务(看点播)和操作(保障)。针对'分辨率不要1080P'和'分辨率改成720P'，正确拆分为两个独立的参数实体，分别标记为排除(!=)和指定(=)，分词边界与BIO标签符合规范，无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-009",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文符合简短口语要求，准确表达了延长会议时长的意图，且未违反说明中的限制条件。"
+    }
+  },
+  {
+    "id": "v3-routing-009",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文'这场会延长半小时'正确映射为G1需求。实体'这场会'指代前态中的腾讯会议视频会议，操作'延长'对应INCREASE，参数'半小时'解析为+30分钟。状态变化计算正确：持续时间从60变为90（60+30），其他字段继承不变。分词标注符合规范，无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-010",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了委婉请求，参数（会议、缩短、15分钟）与计划一致，符合说明中仅修改时长的约束。"
+    }
+  },
+  {
+    "id": "v3-routing-010",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注正确识别了'刚才的会议'为指代实体，'缩短'为操作动作，'15分钟'为持续时长的变化量（运算为减号）。状态变化逻辑符合前态持续时间60减去15得到45的预期。分词标签与原文对应准确，无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-011",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了取消原会议时延限制的意图，符合业务限制中‘仅说请把原来的会议对应的时延限制取消’的要求，无多余信息或错误。"
+    }
+  },
+  {
+    "id": "v3-routing-011",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文'取消时延限制'正确映射为操作'取消'和指标'时延限制'，变化中执行DELETE操作将前态时延50置为null，符合语义；实体边界、参数对应及继承关系均无矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-012",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文符合业务限制中‘先说这次会议，再说把保障方向改成双向’的顺序要求，且未出现禁止的‘双向方向’表述，语义清晰无泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-012",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注正确识别了'这次会议'为指代实体，'改成'为操作动作，'双向'为传输方向参数。变化记录准确反映了从'下行'到'双向'的状态替换，且保留了其他未提及字段（应用、业务、持续时间、时延）的继承状态，符合原文语义及独立标注复核规则。"
+    }
+  },
+  {
+    "id": "v3-routing-013",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文符合半结构化表单格式，字段名（设备、能力、操作、首字时延、日期）与业务限制一致。参数值准确对应需求数组及共同要求。'不超过300毫秒'满足逐字写且包含数值的要求。无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-013",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注符合规范。1. 实体边界清晰：智能眼镜(DEVICE)、网侧语音识别(COMPUTE_RESOURCE)、生成实时字幕(ACTION)均正确映射。2. 参数处理合规：'首字时延：不超过300毫秒'作为整段VALUE，运算符单列为<=，规范值含单位，符合算网助端场景不拆词的要求；'明天'正确解析为+1天。3. 业务逻辑一致：操作新建、领域算网助端(toC)与原文能力描述匹配。4. 无矛盾项。"
+    }
+  },
+  {
+    "id": "v3-routing-014",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文严格遵循业务限制指定的字段名（算力服务、处理对象、操作、篇幅、日期），格式为分号分隔的简短表单，内容准确对应计划需求及共同要求，无泄漏或错误。"
+    }
+  },
+  {
+    "id": "v3-routing-014",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注符合规范。1. '网内智能助手'正确标记为算力资源(COMPUTE_RESOURCE)；2. '会议录音'、'生成摘要'分别对应对象和操作，实体边界清晰；3. '篇幅：约100字'遵循算网助端场景下整段VALUE不拆分比较符的规则，运算符~=与原文'约'匹配，规范值保留单位；4. '后天'正确解析为相对时间'+2天'；5. 无继承或共享关系，路由决策合理。"
+    }
+  },
+  {
+    "id": "v3-routing-015",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确涵盖了时间（下周一）、触发条件（电量低于20%）、核心操作（端网协同省电）及关键约束（微信消息及时可达、网络侧配合），符合简短口语的表达要求，无业务矛盾或字段错误。"
+    }
+  },
+  {
+    "id": "v3-routing-015",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注符合端网节能场景整段VALUE规则，未拆分比较符；实体边界（手机、微信消息）与类型（DEVICE, PROTECTED_SERVICE）准确；分词记录格式正确；无时序或逻辑矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-016",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了委婉请求意图，包含所有关键参数（明天、手机、减少后台联网唤醒、网络侧配合、保证来电提醒不漏），语义完整且无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-016",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注符合端网节能场景整段VALUE规则，未拆分比较符；实体边界清晰（手机为DEVICE，减少后台联网唤醒为ACTION，来电提醒为PROTECTED_SERVICE）；时间、设备、操作及保留业务参数与原文一致，无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-017",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求及其参数，使用了'先...再...'结构符合'先后'关系及'必须使用: 先'的要求，且遵循了'先说业务'的表达顺序（抖音开直播在前，钉钉视频会议在后），无错误。"
+    }
+  },
+  {
+    "id": "v3-routing-017",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。G1和G2分别对应原文中的两个独立需求，实体边界清晰（抖音/钉钉为APP，开直播/视频会议为SERVICE，保障/加速为ACTION）。参数解析正确：'上行速率不低于2兆'映射为>=2Mbps，'时延不超过50毫秒'映射为<=50ms，且分词标签符合规范（KEY/OPERATOR/VALUE/UNIT分离）。时序关系'先...再...'正确标记为G1 BEFORE G2。无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-018",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确包含所有参数（腾讯会议/35ms，微信/50ms），正确表达了‘同时开始’的关系，且符合简洁分句的表达要求。"
+    }
+  },
+  {
+    "id": "v3-routing-018",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "1. 实体边界与分词正确：G1中'腾讯会议'为APP，'视频会议'为SERVICE，'保障'为ACTION；G2中'微信'为APP，'视频通话'为SERVICE，'加速'为ACTION。均符合原文及标注规范。2. 指标拆解正确：网络保障场景下，'时延不超过35毫秒'和'时延不超过50毫秒'均被拆分为KEY(时延)、OPERATOR(不超过)、VALUE(35/50)、UNIT(毫秒)，且运算符号映射为<=，规范值单位转换为ms，符合整段指标内部拆分要求。3. 关系与时序正确：'两项同时开始'被识别为SIMULTANEOUS关系，连接G1和G2，证据提取准确。4. 无矛盾：所有参数、操作类型及继承关系（均为空）与原文一致。"
+    }
+  },
+  {
+    "id": "v3-routing-019",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文严格遵循业务限制顺序（先钉钉加速及时延，后百度网盘传文件及速率），正确使用了“期间”表达关系，参数归属准确，无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-019",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "1. 实体边界与类型正确：'钉钉'为APP，'视频会议'为SERVICE，'加速'为ACTION；'百度网盘'为APP，'传文件'为SERVICE，'保障'为ACTION。2. 参数拆分符合规范：网络保障指标'时延不超过50毫秒'和'上行速率不低于5兆'均按KEY/OPERATOR/VALUE/UNIT拆分，且运算符号（<=, >=）与数值单位转换（ms, Mbps）正确。3. 关系方向正确：DURING从被包含者G1（会议期间进行的网盘传输）指向外层G2（视频会议），符合定义。4. 无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-020",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确涵盖了两个需求组的所有参数（业务、操作、指标），正确表达了‘部分重叠’的关系，且无写作指导泄漏或逻辑矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-020",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。G1和G2分别对应视频点播和手游加速，实体（应用、业务、操作）及参数（时延指标）提取正确，分词符合规范（KEY/OPERATOR/VALUE/UNIT拆分）。'重叠'关系正确识别为OVERLAP。路由场景判定合理。无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-021",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个业务（腾讯会议、微信视频通话）及其操作（保障、加速），并正确使用了“都”来体现共享的时延约束，符合简短口语要求且无逻辑错误。"
+    }
+  },
+  {
+    "id": "v3-routing-021",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注正确识别了两个独立需求G1和G2。实体边界清晰：'腾讯会议'为APP，'视频会议'为SERVICE，'保障'为ACTION；'微信'为APP，'视频通话'为SERVICE，'加速'为ACTION。时延指标'时延不超过50毫秒'在两个需求中均被标记为共享（SHARE），且分词结构符合KEY/OPERATOR/VALUE/UNIT规范，运算符号<=与数值50ms对应准确。原文'都要求'支持共享关系判定。无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-022",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求：1.腾讯会议视频会议保障时延不超过50毫秒；2.微信视频通话加速，且明确说明时延要求沿用第一项（即不超过50毫秒）。符合计划中的实体、操作、参数及继承关系。表达委婉自然，无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-022",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。G1正确识别腾讯会议、视频会议及保障操作，时延指标‘不超过50毫秒’按规范拆分为KEY/OPERATOR/VALUE/UNIT且运算符合<=。G2正确识别微信、视频通话及加速操作。继承关系处理得当：原文‘沿用前面这个要求’被解析为G2从G1继承时延参数，需求关系中INHERIT方向由G2指向G1（来源），符合规则。实体边界清晰，无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-023",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求及其参数，并正确使用了“成功后才”体现依赖关系，符合计划要求。"
+    }
+  },
+  {
+    "id": "v3-routing-023",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。G1和G2实体边界清晰，参数（上行速率、时延）的KEY/OPERATOR/VALUE/UNIT拆分符合规范且数值单位转换正确（3兆->3Mbps, 60毫秒->60ms）。时序关系DEPENDS_ON方向正确（G2依赖G1），证据'成功后才'定位准确。分词标签与原文对应无误。"
+    }
+  },
+  {
+    "id": "v3-routing-024",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求及其参数（钉钉40ms，微信60ms），并明确指出了“二选一”的互斥关系，符合计划要求。"
+    }
+  },
+  {
+    "id": "v3-routing-024",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "实体边界清晰，钉钉/微信为APP，视频会议/视频通话为SERVICE，保障/加速为ACTION。时延指标正确拆分为KEY(时延)、OPERATOR(不超过)、VALUE(40/60)、UNIT(毫秒)，运算符号<=与规范值ms匹配。MUTEX关系准确捕捉'二选一'语义。分词标签符合BIO规范及类型定义。"
+    }
+  },
+  {
+    "id": "v3-routing-025",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求及其参数（微信视频通话时延≤40ms，优酷点播加速时延≤60ms），并清晰体现了‘优先’关系（‘优先处理这项’对应第一项优先于第二项），符合计划要求。"
+    }
+  },
+  {
+    "id": "v3-routing-025",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注符合规范。1. 实体边界清晰：'微信'为APP，'视频通话'为SERVICE，'保障'为ACTION；'优酷'为APP，'看点播'为SERVICE，'加速'为ACTION。2. 指标拆分正确：网络保障场景下，'时延不超过40毫秒'和'时延不超过60毫秒'均按KEY/OPERATOR/VALUE/UNIT四元组拆分，且BIO标签中成分类型（如B-KEY, B-OPERATOR等）与外层实体类型（B-LATENCY）对应关系合理（注：此处遵循题目示例逻辑，即内部细分标签作为成分BIO）。3. 数值与单位准确：<=运算，40ms/60ms规范值正确。4. 需求关系：'优先处理这项'正确映射为G1 PRIORITY_OVER G2。5. 无矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-026",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确涵盖了两个独立需求（B站点播时延、王者荣耀加速时延）及其具体参数，并正确表达了‘互不影响’的关系约束，无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-026",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。G1和G2分别对应B站点播和王者荣耀手游，实体边界清晰（APP/SERVICE/ACTION/LATENCY）。时延指标正确拆分为KEY/OPERATOR/VALUE/UNIT，数值与单位匹配原文。'互不影响'正确识别为INDEPENDENT关系。路由与场景判定符合网络保障业务逻辑。"
+    }
+  },
+  {
+    "id": "v3-routing-027",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求及其参数，使用了指定的连接词“先...再...”体现先后关系，符合简短口语要求，无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-027",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1和G2实体边界、参数拆分（KEY/OPERATOR/VALUE/UNIT）、数值单位转换及BEFORE时序关系均符合原文与标注规范，无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-028",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了委婉请求语气，完整包含百度网盘和抖音两个场景的具体参数（上行速率要求），并明确指出了“同时开始”的关系约束，无业务矛盾或字段错误。"
+    }
+  },
+  {
+    "id": "v3-routing-028",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。G1和G2分别对应百度网盘传文件和抖音开直播，实体边界清晰（APP/SERVICE/ACTION/KEY/OPERATOR/VALUE/UNIT拆分符合网络保障整段指标规则）。数值比较方向正确（不低于->>=），单位转换合理（兆->Mbps）。需求关系SIMULTANEOUS及证据提取正确。无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-029",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文正确使用了'期间'连接两个意图，体现了网盘传输在会议加速期间执行的逻辑关系；参数（时延、速率）及归属实体准确无误；符合'先说业务'的表达要求且无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-029",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "1. 实体边界与类型正确：'腾讯会议'和'百度网盘'识别为APP，'视频会议'和'传文件'识别为SERVICE，'加速'和'保障'识别为ACTION。2. 参数拆分符合规范：网络保障指标'时延不超过60毫秒'和'上行速率不低于10兆'均按KEY/OPERATOR/VALUE/UNIT进行BIO分词，且运算符号（<=, >=）与数值单位转换（ms, Mbps）逻辑一致。3. 需求关系正确：原文'期间'表明G1发生在G2的时间段内，DURING关系从被包含者(G1)指向外层(G2)，方向正确。4. 无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-030",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确包含了两个需求组的所有关键参数（腾讯会议/视频会议/保障/50ms，微信/视频通话/加速/35ms），并正确表达了计划中要求的'重叠'关系，无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-030",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注准确。G1和G2分别对应腾讯会议视频会议保障和微信视频通话加速，实体（APP/SERVICE/ACTION）与参数（时延<=50ms/35ms）提取正确，分词符合规范。需求关系OVERLAP基于原文'有重叠'判定合理。路由场景匹配网络保障类意图。无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-031",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求（钉钉视频会议保障、微信视频通话加速），使用了必须词“都”，并正确应用了共享约束（时延不超过40毫秒）同时作用于两个业务，符合计划要求。"
+    }
+  },
+  {
+    "id": "v3-routing-031",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "标注正确识别了两个独立需求G1和G2。实体边界清晰：'钉钉'为APP，'视频会议'为SERVICE，'保障'为ACTION；'微信'为APP，'视频通话'为SERVICE，'加速'为ACTION。时延指标'时延不超过40毫秒'在两个需求中均被正确拆解为KEY/OPERATOR/VALUE/UNIT，且通过SHARE关系关联（依据原文'都'），符合网络保障整段指标内部拆分及共享规则。无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-032",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求，并正确体现了‘继承’关系（微信沿用钉钉的时延限制），无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-032",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1正确提取钉钉视频会议保障及整段时延指标（含KEY/OPERATOR/VALUE/UNIT拆分）；G2正确提取微信视频通话加速，并通过INHERIT关系从G1继承时延参数，符合'沿用'语义及网络保障场景规范。"
+    }
+  },
+  {
+    "id": "v3-routing-033",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确涵盖了两个独立需求的关键参数（优酷点播时延35ms、智能眼镜字幕首字时延300ms），正确表达了‘互不影响’的关系，且符合简短口语的表达要求，无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-033",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障场景正确拆分时延指标为KEY/OPERATOR/VALUE/UNIT，实体边界清晰；G2算网助端场景符合整段VALUE保留单位且不拆比较符的规范；需求关系INDEPENDENT及路由决策与原文语义一致，无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-034",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了委婉请求语气，正确使用了‘先...再...’结构体现先后关系。所有关键参数（王者荣耀、手游、时延35毫秒、本地小模型、语音对话、网络变差、接管、800毫秒）均完整且归属正确。‘接管’一词仅出现一次，符合业务限制要求。无写作指导泄漏或逻辑矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-034",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障实体边界清晰，时延指标按规范拆分为KEY/OPERATOR/VALUE/UNIT且数值单位正确；G2算网助端场景触发条件、算力资源及接管对象提取准确，用时参数符合整段VALUE保留单位的特殊规范；需求关系BEFORE依据'先...然后...'时序词判定正确。"
+    }
+  },
+  {
+    "id": "v3-routing-035",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个业务场景及其具体参数（百度网盘上行速率、智能耳机语音响应时间），并正确使用了“同时开始”的关系描述，符合计划要求且无逻辑矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-035",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障场景下，'上行速率不低于5兆'正确拆分为KEY/OPERATOR/VALUE/UNIT，单位转换为Mbps符合规范；G2算网助端场景下，'首包响应不超过800毫秒'按规则保留为整段B-VALUE且含单位，未错误拆分；需求关系SIMULTANEOUS及实体边界标注均与原文一致。"
+    }
+  },
+  {
+    "id": "v3-routing-036",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求及其参数（虎牙直播上行速率、智能助手摘要字数），并体现了‘优先’关系，符合业务限制中关于摘要字数的要求，无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-036",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障实体边界清晰，'上行速率不低于3兆'正确拆分为KEY/OPERATOR/VALUE/UNIT且单位转换合理；G2算网助端场景下'约100字'作为整段VALUE处理符合规范；需求关系PRIORITY_OVER依据'优先'判定正确；分词标签与原文对应无误。"
+    }
+  },
+  {
+    "id": "v3-routing-037",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确覆盖了两个独立需求组的所有关键参数（钉钉视频会议时延<40ms、电量<20%端网协同省电及微信消息可达），并明确表达了‘互不影响’的关系，符合业务限制中关于省电需保证消息及时可达的要求，无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-037",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1正确识别网络保障场景，将'时延不超过40毫秒'按规范拆分为KEY/OPERATOR/VALUE/UNIT，实体边界清晰；G2正确识别端网节能场景，保留'电量低于20%'整段作为VALUE，未错误拆分比较符，且包含微信消息保留业务；需求关系INDEPENDENT及路由决策均符合原文语义。"
+    }
+  },
+  {
+    "id": "v3-routing-038",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了计划中的两个需求及其先后顺序（先微信视频通话，后息屏省电），参数（时延、功能名称）完整且归属正确，无业务矛盾或病句。"
+    }
+  },
+  {
+    "id": "v3-routing-038",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障中，'时延不超过40毫秒'正确拆分为KEY/OPERATOR/VALUE/UNIT，应用、业务及操作实体边界清晰；G2端网节能中，'手机'、'息屏后'、'端网协同省电'及'来电提醒'（保留消息）均按整段或指定成分正确标注，符合节能场景不拆比较符且保留消息为同一目标的规则；需求关系BEFORE依据'先...接着...'时序词判定正确。"
+    }
+  },
+  {
+    "id": "v3-routing-039",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确涵盖了两个需求组的关键参数（B站时延40ms、微信额外延迟2s），正确表达了‘同时开始’的关系，且符合简短口语的要求，无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-039",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障场景下，'时延不超过40毫秒'正确拆分为KEY/OPERATOR/VALUE/UNIT；G2端网节能场景下，'额外延迟不超过2秒'按规范保留为整段B-VALUE且含单位；'同时开始'正确映射为SIMULTANEOUS关系。实体边界、参数类型及分词均符合标注规则。"
+    }
+  },
+  {
+    "id": "v3-routing-040",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了委婉请求语气，正确区分了两项需求并体现了‘优先’关系（先提三角洲行动保障，后提手机省电），同时完整包含了业务限制中的关键约束（来电提醒不漏、网络侧配合省电），无参数错误或逻辑矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-040",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1正确识别网络保障场景，实体边界清晰（APP/Service/Action），时延指标拆解符合规范（KEY/OPERATOR/VALUE/UNIT）；G2正确识别端网节能场景，包含终端、操作及保留业务；需求关系PRIORITY_OVER依据'优先'一词建立，逻辑合理。"
+    }
+  },
+  {
+    "id": "v3-routing-041",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确涵盖了两个独立需求（百度网盘上行速率、平板字幕时延），正确引用了业务限制中的具体指标（300毫秒），并使用了必须词汇“互不影响”来体现关系，无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-041",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障场景下，'百度网盘'、'传文件'、'保障'及速率指标拆分符合规范（KEY/OPERATOR/VALUE/UNIT），单位换算正确；G2算网助端场景下，'平板'、'网内字幕服务'、'生成实时字幕'实体识别准确，'首字时延不超过300毫秒'按整段VALUE处理且保留单位，符合该领域特殊标注规则；需求关系INDEPENDENT对应原文'互不影响'，逻辑一致。"
+    }
+  },
+  {
+    "id": "v3-routing-042",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了先后关系，包含所有关键实体（B站、上行速率4兆、端侧小模型、网络变差、接管、800毫秒）及强制词“网侧”，符合业务限制和表达要求。"
+    }
+  },
+  {
+    "id": "v3-routing-042",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障指标拆分正确（KEY/OPERATOR/VALUE/UNIT），单位转换合理；G2算网助端场景遵循整段VALUE规范，未错误拆分比较符；时序关系BEFORE及实体边界符合原文逻辑。"
+    }
+  },
+  {
+    "id": "v3-routing-043",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求（腾讯会议时延、智能手表语音首包响应），正确使用了'同时开始'的关系词，参数与业务限制一致，无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-043",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障场景下，'时延不超过50毫秒'正确拆分为KEY/OPERATOR/VALUE/UNIT；G2算网助端场景下，'首包响应不超过800毫秒'按规范保留为整段B-VALUE且未拆分比较符，符合特定领域标注规则。实体边界、参数对应及SIMULTANEOUS关系均与原文一致。"
+    }
+  },
+  {
+    "id": "v3-routing-044",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求及其优先级关系，参数（时延、字数）与计划一致，无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-044",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障实体边界清晰，时延指标拆分符合规范（KEY/OPERATOR/VALUE/UNIT）；G2算网助端场景下摘要篇幅保留整段B-VALUE且含单位，符合特定领域标注规则；PRIORITY_OVER关系正确反映'优先...再...'时序逻辑。"
+    }
+  },
+  {
+    "id": "v3-routing-045",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确涵盖了两个独立需求的所有关键参数（优酷点播时延、平板低电量端网协同省电及微信消息可达性），并明确表达了互不影响的关系，符合简短口语要求且无业务矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-045",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障中，'优酷'、'看点播'、'保障'及'时延不超过50毫秒'的实体边界、参数拆分（KEY/OPERATOR/VALUE/UNIT）及规范值均符合原文与标注规则；G2端网节能中，'平板'、'电量低于20%'、'端网协同省电'及'微信消息'作为整段VALUE保留单位且不拆比较符，符合特定场景标注要求；需求关系INDEPENDENT对应'互不影响'正确。无实质矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-046",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了委婉请求语气，使用了'先...然后...'体现先后关系。参数（王者荣耀手游、时延<=50ms、平板息屏、端网协同省电、来电提醒）均完整且归属正确。业务限制中关于'消息或来电及时可达'的要求在原文中通过'来电提醒也要及时可达'得到体现，符合题目涉及的业务场景要求。无泄漏、矛盾或病句。"
+    }
+  },
+  {
+    "id": "v3-routing-046",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障实体边界清晰，'时延不超过50毫秒'正确拆分为KEY/OPERATOR/VALUE/UNIT且数值单位匹配；G2端网节能中'平板'、'息屏后'、'端网协同省电'及保留业务'来电提醒'标注准确，符合整段VALUE不拆比较符的规则（此处无比较符）；需求关系BEFORE依据'先...然后...'时序逻辑正确。"
+    }
+  },
+  {
+    "id": "v3-routing-047",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确涵盖了两个需求组的所有关键参数（百度网盘上行速率、平板联网省电及微信延迟），正确表达了‘同时开始’的关系，且符合业务限制中关于连接方式和网络侧配合的描述，无泄漏或矛盾。"
+    }
+  },
+  {
+    "id": "v3-routing-047",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障场景下，'上行速率不低于12兆'正确拆分为KEY/OPERATOR/VALUE/UNIT，单位'兆'映射为Mbps符合语境；G2端网节能场景下，'额外延迟不超过2秒'按规范保留整段B-VALUE且含单位，未错误拆分；'同时开始'正确识别为SIMULTANEOUS关系。实体边界、参数类型及分词标注均符合规则。"
+    }
+  },
+  {
+    "id": "v3-routing-048",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了两个需求组，体现了‘优先’关系（通过‘优先给...；平板...’的句式隐含优先级），涵盖了所有关键参数（抖音、直播保障、上行5兆、平板、减少后台唤醒、来电提醒不漏、网络侧配合省电），无业务矛盾或泄漏。"
+    }
+  },
+  {
+    "id": "v3-routing-048",
+    "audit": "scoped",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "G1网络保障实体边界清晰，'上行速率不低于5兆'正确拆分为KEY/OPERATOR/VALUE/UNIT且单位换算为Mbps符合规范；G2端网节能中'平板'、'减少后台联网唤醒'及保留业务'来电提醒'标注准确；需求关系PRIORITY_OVER依据'优先'正确建立；路由场景判定无误。"
+    }
+  },
+  {
+    "id": "v3-routing-049",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文准确表达了腾讯会议账号被封并申请解封的意图，包含所有必须出现的关键词（腾讯会议、账号、解封），且为自然口语表达，无业务矛盾或错误字段。"
+    }
+  },
+  {
+    "id": "v3-routing-049",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "用户原文涉及腾讯会议账号解封，属于应用层业务逻辑或客服请求，非网络QoS保障、切片或资源调度类需求，判定为域外拒识符合标注规范。"
+    }
+  },
+  {
+    "id": "v3-routing-050",
+    "audit": "audit",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文符合所有约束：包含'话费'和'查'，'话费'仅出现一次，语义为查询本月明细，无违规内容。"
+    }
+  },
+  {
+    "id": "v3-routing-050",
+    "audit": "checked",
+    "model": "qwen3.8-flash",
+    "result": {
+      "pass": true,
+      "reason": "原文为查询话费明细，属于个人消费查询业务，非网络保障或应用加速场景。标注判定为域外拒识，符合实体边界和业务定义，无矛盾。"
+    }
+  }
+]

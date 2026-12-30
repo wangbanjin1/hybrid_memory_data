@@ -72,8 +72,12 @@ def jobs(records):
             )
             if semi:
                 data["表单"] = True
-            if c.get('direction_plan'):
+            if not semi and c.get('direction_plan'):
                 data['传输方向'] = c['direction_plan']
+                if isinstance(c['direction_plan'],dict):
+                    data['方向归属'] = eval_direction.labels(c)
+                elif gt.get('business_id')=='download':
+                    data['方向归属'] = [dict(business_id='download')]
                 data['方向要求'] = eval_direction.instruction(c['direction_plan'])
             if len(roles) > 1:
                 data["追问后才可补充"] = sim.get("hidden_slots")
@@ -108,7 +112,7 @@ def quality(data, values):
         return False
     if not values or not all(isinstance(v,str) and v.strip() for v in values):
         return False
-    if eval_direction.render_errors(data.get('传输方向'),values[0]):
+    if eval_direction.render_errors(data.get('传输方向'),values[0],data.get('方向归属')):
         return False
     if expression_errors(data.get('意图表达'), values[0]):
         return False

@@ -3,7 +3,10 @@ from copy import deepcopy
 import pytest
 
 from scripts.routing_physics import audit_batch, check, check_row, engine
-from scripts.semantic_training import OUT, build, export, rows
+from scripts.semantic_training import OUT as LIVE, build, export, rows
+
+# Frozen v2 cohort for the original generator and its physical coverage contract.
+OUT = LIVE / 'batch_20261230_152701'
 from scripts.routing_pool import POOL
 
 
@@ -51,7 +54,7 @@ def test_no_legal_pool_is_a_hard_failure(monkeypatch):
         build(False)
 
 
-def test_active_cohort_and_export_tamper(rules):
+def test_v2_cohort_and_export_tamper(rules):
     data = rows(OUT/'network.jsonl')
     for r in data:
         check_row(rules,r)

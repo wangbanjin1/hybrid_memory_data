@@ -97,7 +97,7 @@ def _validate_probe_output(
     sim_rule: str,
     case: dict[str, Any],
 ) -> list[str]:
-    issues = eval_direction.render_errors(case.get("direction_plan"),user_turn1)
+    issues = eval_direction.case_errors(case,user_turn1)
     modality = case.get("input_modality", "natural_language")
     probe_spec = case["probe_spec"]
     explicit = probe_spec.get("explicit_slots") or {}
@@ -412,7 +412,8 @@ def realize_samples_with_llm(
             if not is_semi_b:
                 payload['意图表达'] = case['expression_plan'] = expression_plan(case['case_id'],s.get('factor_paths',[]))
             if case.get('direction_plan'):
-                payload['方向要求'] = eval_direction.instruction(case['direction_plan'])
+                payload['方向要求'] = ('表单方向由程序填入，不额外写方向，不新增字段。' if is_semi_b
+                                       else eval_direction.instruction(case['direction_plan']))
             probe_jobs.append((s, case, payload))
 
     probe_reqs = [
@@ -421,7 +422,7 @@ def realize_samples_with_llm(
     ]
     probe_resps = client.batch_call_json(probe_reqs)
     for (s, case, pl), res in zip(probe_jobs, probe_resps):
-        q_raw = res.get("user_turn1")
+        q_raw = eval_direction.pin_form(case,res.get("user_turn1"))
         q_text = json.dumps(q_raw, ensure_ascii=False) if isinstance(q_raw, dict) else str(q_raw or "").strip()
         sim_rule = str(res.get("simulator_reply_rule") or "").strip()
         issues = _validate_probe_output(q_text, sim_rule, case) + expression_errors(pl.get("意图表达"),q_text)
@@ -439,7 +440,7 @@ def realize_samples_with_llm(
                 tag=f"v322:{case['case_id']}:retry{attempt}",
                 bypass_cache=True,
             )
-            q_raw = res.get("user_turn1")
+            q_raw = eval_direction.pin_form(case,res.get("user_turn1"))
             q_text = json.dumps(q_raw, ensure_ascii=False) if isinstance(q_raw, dict) else str(q_raw or "").strip()
             sim_rule = str(res.get("simulator_reply_rule") or "").strip()
             issues = _validate_probe_output(q_text, sim_rule, case) + expression_errors(pl.get("意图表达"),q_text)
@@ -528,7 +529,7 @@ def _dedup_probes_with_embeddings(
                 tag=f"v322:{case['case_id']}:dedup{tries}",
                 bypass_cache=True,
             )
-            q_raw = res.get("user_turn1")
+            q_raw = eval_direction.pin_form(case,res.get("user_turn1"))
             cand_q = json.dumps(q_raw, ensure_ascii=False) if isinstance(q_raw, dict) else str(q_raw or "").strip()
             cand_sim_rule = str(res.get("simulator_reply_rule") or (case.get("user_simulator_spec") or {}).get("reply_rule") or "").strip()
             if not _validate_probe_output(cand_q, cand_sim_rule, case) and not expression_errors(case.get("expression_plan"),cand_q):

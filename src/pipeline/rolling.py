@@ -351,13 +351,17 @@ def generate(
         state["task_counts"] = task_counts
         state["seed_usage_counts"] = seed_usage_counts
 
+        from src.pipeline.eval_direction import plan, dry_surface
+        state['direction_counts'] = plan(rows,state.get('direction_counts'))
         telemetry = {}
         llm_client: DashScopeClient | None = None
         if mode == "use_llm":
             llm_client = DashScopeClient(cfg["llm"], REPO_ROOT / cfg["paths"]["cache_dir"])
-            from src.pipeline.eval_direction import plan
-            state['direction_counts'] = plan(rows,state.get('direction_counts'))
             telemetry = render_routes(rows, client=llm_client, cfg=cfg, registry=registry)
+        else:
+            for row in rows:
+                for case in row['stage_b_eval_cases']:
+                    dry_surface(case)
 
         qc_report = run_rolling_qc(rows, mode=mode, cfg=cfg, client=llm_client)
 

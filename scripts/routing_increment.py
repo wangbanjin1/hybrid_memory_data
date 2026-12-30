@@ -54,11 +54,15 @@ def select(history):
     return seed,chosen
 
 
-def current():
-    active = json.loads((OUT/'network.json').read_text('utf8'))
+def current(root=OUT):
+    active = json.loads((root/'network.json').read_text('utf8'))
     h = active['samples']
-    if not h or len(h)%50 or h!=rows(OUT/'network.jsonl'):
+    if not h or len(h)%50 or h!=rows(root/'network.jsonl'):
         raise ValueError('历史训练文件不一致')
+    if active.get('routing_schema')=='semantic-v3-pilot':
+        from scripts.intent_v3 import validate_v3
+        validate_v3(h)
+        return active
     if active.get('direction_schema'):
         from scripts.routing_direction import bind
         rules = engine()
@@ -97,6 +101,8 @@ def validate_tokens(row):
 
 
 def accept(active,seed,candidate,publish,baseline=None,revision=None):
+    if any(x and x.get('version')==3 for x in (active,baseline)):
+        raise ValueError('旧版增量不可混入新版训练集')
     history = active['samples']
     offset = len(history)
     model = load_config()['llm']['generator_model']

@@ -1,0 +1,796 @@
+{
+  "schema_version": "1.0-draft",
+  "purpose": "建模示例，非训练记录",
+  "turns": [
+    {
+      "turn": 1,
+      "input": {
+        "text": "用虎牙直播开直播，保障上行，上行速率不低于5兆。",
+        "source": "UE",
+        "form": "自然语言",
+        "previous": null,
+        "history_candidates": []
+      },
+      "scope": "ID",
+      "intent_count": 1,
+      "count_mask": true,
+      "entity_complete": true,
+      "entities": [
+        {
+          "id": 1,
+          "text": "虎牙直播",
+          "start": 1,
+          "end": 5,
+          "type": "APP",
+          "status": "ACTIVE",
+          "role": "VALUE",
+          "group": "G1"
+        },
+        {
+          "id": 2,
+          "text": "开直播",
+          "start": 5,
+          "end": 8,
+          "type": "SERVICE",
+          "status": "ACTIVE",
+          "role": "VALUE",
+          "group": "G1"
+        },
+        {
+          "id": 3,
+          "text": "保障",
+          "start": 9,
+          "end": 11,
+          "type": "ACTION",
+          "status": "ACTIVE",
+          "role": "VALUE",
+          "group": "G1"
+        },
+        {
+          "id": 4,
+          "text": "上行",
+          "start": 11,
+          "end": 13,
+          "type": "DIRECTION",
+          "status": "ACTIVE",
+          "role": "VALUE",
+          "group": "G1"
+        },
+        {
+          "id": 5,
+          "text": "上行速率",
+          "start": 14,
+          "end": 18,
+          "type": "METRIC",
+          "status": "ACTIVE",
+          "role": "KEY",
+          "group": "G1"
+        },
+        {
+          "id": 6,
+          "text": "不低于",
+          "start": 18,
+          "end": 21,
+          "type": "COMPARATOR",
+          "status": "ACTIVE",
+          "role": "OPERATOR",
+          "group": "G1"
+        },
+        {
+          "id": 7,
+          "text": "5",
+          "start": 21,
+          "end": 22,
+          "type": "QUANTITY",
+          "status": "ACTIVE",
+          "role": "VALUE",
+          "group": "G1"
+        },
+        {
+          "id": 8,
+          "text": "兆",
+          "start": 22,
+          "end": 23,
+          "type": "UNIT",
+          "status": "ACTIVE",
+          "role": "UNIT",
+          "group": "G1"
+        }
+      ],
+      "tokens": [
+        {
+          "word": "用",
+          "start": 0,
+          "end": 1,
+          "bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "entity": null
+        },
+        {
+          "word": "虎牙直播",
+          "start": 1,
+          "end": 5,
+          "bio": "B-APP",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "entity": 1
+        },
+        {
+          "word": "开直播",
+          "start": 5,
+          "end": 8,
+          "bio": "B-SERVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "entity": 2
+        },
+        {
+          "word": "，",
+          "start": 8,
+          "end": 9,
+          "bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "entity": null
+        },
+        {
+          "word": "保障",
+          "start": 9,
+          "end": 11,
+          "bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "entity": 3
+        },
+        {
+          "word": "上行",
+          "start": 11,
+          "end": 13,
+          "bio": "B-DIRECTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "entity": 4
+        },
+        {
+          "word": "，",
+          "start": 13,
+          "end": 14,
+          "bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "entity": null
+        },
+        {
+          "word": "上行速率",
+          "start": 14,
+          "end": 18,
+          "bio": "B-UPLINK_RATE",
+          "role_bio": "B-KEY",
+          "mask": true,
+          "role_mask": true,
+          "entity": 5
+        },
+        {
+          "word": "不低于",
+          "start": 18,
+          "end": 21,
+          "bio": "I-UPLINK_RATE",
+          "role_bio": "B-OPERATOR",
+          "mask": true,
+          "role_mask": true,
+          "entity": 6
+        },
+        {
+          "word": "5",
+          "start": 21,
+          "end": 22,
+          "bio": "I-UPLINK_RATE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "entity": 7
+        },
+        {
+          "word": "兆",
+          "start": 22,
+          "end": 23,
+          "bio": "I-UPLINK_RATE",
+          "role_bio": "B-UNIT",
+          "mask": true,
+          "role_mask": true,
+          "entity": 8
+        },
+        {
+          "word": "。",
+          "start": 23,
+          "end": 24,
+          "bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "entity": null
+        }
+      ],
+      "entity_relations": [
+        {
+          "source": 2,
+          "type": "service_of",
+          "target": 1
+        },
+        {
+          "source": 2,
+          "type": "object_of",
+          "target": 3
+        },
+        {
+          "source": 4,
+          "type": "applies_to",
+          "target": 2
+        },
+        {
+          "source": 5,
+          "type": "applies_to",
+          "target": 2
+        },
+        {
+          "source": 7,
+          "type": "value_of",
+          "target": 5
+        },
+        {
+          "source": 6,
+          "type": "operator_of",
+          "target": 7
+        },
+        {
+          "source": 8,
+          "type": "unit_of",
+          "target": 7
+        }
+      ],
+      "unlisted_pair_mask": false,
+      "candidate_targets": [
+        {
+          "id": "T1",
+          "members": [
+            1,
+            2
+          ]
+        }
+      ],
+      "target_pairs": [],
+      "intent_groups": [
+        {
+          "id": "G1",
+          "task": "task-1",
+          "targets": [
+            "T1"
+          ],
+          "members": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ],
+      "slot_assignments": [
+        {
+          "entity": 1,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 2,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 3,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 4,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 5,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 6,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 7,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 8,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        }
+      ],
+      "intent_relations": [],
+      "routing": [
+        {
+          "group": "G1",
+          "scene": "意图生成体验保障",
+          "history": "无需历史",
+          "decision": "确认场景"
+        }
+      ],
+      "understanding": [
+        {
+          "group": "G1",
+          "template": "huya_live/openlive",
+          "state_change": [
+            {
+              "task": "task-1",
+              "field": "app",
+              "operation": "SET",
+              "before": null,
+              "after": "huya_live",
+              "evidence": [
+                1
+              ],
+              "value_source": "本轮原文"
+            },
+            {
+              "task": "task-1",
+              "field": "service",
+              "operation": "SET",
+              "before": null,
+              "after": "openlive",
+              "evidence": [
+                2
+              ],
+              "value_source": "本轮原文"
+            },
+            {
+              "task": "task-1",
+              "field": "action",
+              "operation": "SET",
+              "before": null,
+              "after": "保障",
+              "evidence": [
+                3
+              ],
+              "value_source": "本轮原文"
+            },
+            {
+              "task": "task-1",
+              "field": "direction",
+              "operation": "SET",
+              "before": null,
+              "after": "上行",
+              "evidence": [
+                4
+              ],
+              "value_source": "本轮原文"
+            },
+            {
+              "task": "task-1",
+              "field": "uplink_rate",
+              "operation": "SET",
+              "before": null,
+              "after": {
+                "operator": ">=",
+                "value": 5,
+                "unit": "Mbps"
+              },
+              "evidence": [
+                5,
+                6,
+                7,
+                8
+              ],
+              "value_source": "本轮原文"
+            }
+          ],
+          "expected_state": {
+            "task": "task-1",
+            "app": "huya_live",
+            "service": "openlive",
+            "action": "保障",
+            "direction": "上行",
+            "uplink_rate": {
+              "operator": ">=",
+              "value": 5,
+              "unit": "Mbps"
+            }
+          },
+          "missing": [
+            "开始时间或生效方式",
+            "时长或结束时间",
+            "分辨率",
+            "往返时延"
+          ],
+          "decision": "澄清",
+          "execution": false
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "input": {
+        "text": "这场上行速率改成不低于4兆。",
+        "source": "UE",
+        "form": "自然语言",
+        "previous": {
+          "task": "task-1",
+          "app": "huya_live",
+          "service": "openlive",
+          "action": "保障",
+          "direction": "上行",
+          "uplink_rate": {
+            "operator": ">=",
+            "value": 5,
+            "unit": "Mbps"
+          }
+        },
+        "history_candidates": [
+          "task-1"
+        ]
+      },
+      "scope": "RESUME",
+      "intent_count": 1,
+      "count_mask": true,
+      "entity_complete": true,
+      "entities": [
+        {
+          "id": 1,
+          "text": "这场",
+          "start": 0,
+          "end": 2,
+          "type": "REFERENCE",
+          "status": "ACTIVE",
+          "role": "VALUE",
+          "group": "G1"
+        },
+        {
+          "id": 2,
+          "text": "上行速率",
+          "start": 2,
+          "end": 6,
+          "type": "METRIC",
+          "status": "ACTIVE",
+          "role": "KEY",
+          "group": "G1"
+        },
+        {
+          "id": 3,
+          "text": "改成",
+          "start": 6,
+          "end": 8,
+          "type": "ACTION",
+          "status": "ACTIVE",
+          "role": "VALUE",
+          "group": "G1"
+        },
+        {
+          "id": 4,
+          "text": "不低于",
+          "start": 8,
+          "end": 11,
+          "type": "COMPARATOR",
+          "status": "ACTIVE",
+          "role": "OPERATOR",
+          "group": "G1"
+        },
+        {
+          "id": 5,
+          "text": "4",
+          "start": 11,
+          "end": 12,
+          "type": "QUANTITY",
+          "status": "ACTIVE",
+          "role": "VALUE",
+          "group": "G1"
+        },
+        {
+          "id": 6,
+          "text": "兆",
+          "start": 12,
+          "end": 13,
+          "type": "UNIT",
+          "status": "ACTIVE",
+          "role": "UNIT",
+          "group": "G1"
+        }
+      ],
+      "tokens": [
+        {
+          "word": "这场",
+          "start": 0,
+          "end": 2,
+          "bio": "B-REFERENCE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "entity": 1
+        },
+        {
+          "word": "上行速率",
+          "start": 2,
+          "end": 6,
+          "bio": "B-UPLINK_RATE",
+          "role_bio": "B-KEY",
+          "mask": true,
+          "role_mask": true,
+          "entity": 2
+        },
+        {
+          "word": "改成",
+          "start": 6,
+          "end": 8,
+          "bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "entity": 3
+        },
+        {
+          "word": "不低于",
+          "start": 8,
+          "end": 11,
+          "bio": "I-UPLINK_RATE",
+          "role_bio": "B-OPERATOR",
+          "mask": true,
+          "role_mask": true,
+          "entity": 4
+        },
+        {
+          "word": "4",
+          "start": 11,
+          "end": 12,
+          "bio": "I-UPLINK_RATE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "entity": 5
+        },
+        {
+          "word": "兆",
+          "start": 12,
+          "end": 13,
+          "bio": "I-UPLINK_RATE",
+          "role_bio": "B-UNIT",
+          "mask": true,
+          "role_mask": true,
+          "entity": 6
+        },
+        {
+          "word": "。",
+          "start": 13,
+          "end": 14,
+          "bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "entity": null
+        }
+      ],
+      "entity_relations": [
+        {
+          "source": 2,
+          "type": "object_of",
+          "target": 3
+        },
+        {
+          "source": 5,
+          "type": "value_of",
+          "target": 2
+        },
+        {
+          "source": 4,
+          "type": "operator_of",
+          "target": 5
+        },
+        {
+          "source": 6,
+          "type": "unit_of",
+          "target": 5
+        },
+        {
+          "source": 2,
+          "type": "applies_to",
+          "target": 1
+        }
+      ],
+      "unlisted_pair_mask": false,
+      "candidate_targets": [
+        {
+          "id": "T1",
+          "members": [
+            1
+          ]
+        }
+      ],
+      "target_pairs": [],
+      "intent_groups": [
+        {
+          "id": "G1",
+          "task": "task-1",
+          "targets": [
+            "T1"
+          ],
+          "members": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      ],
+      "slot_assignments": [
+        {
+          "entity": 1,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 2,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 3,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 4,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 5,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        },
+        {
+          "entity": 6,
+          "status": "SINGLE",
+          "groups": [
+            "G1"
+          ],
+          "mask": true
+        }
+      ],
+      "intent_relations": [],
+      "routing": [
+        {
+          "group": "G1",
+          "scene": "意图生成体验保障",
+          "history": "唯一有效候选",
+          "decision": "复用历史场景"
+        }
+      ],
+      "understanding": [
+        {
+          "group": "G1",
+          "template": "huya_live/openlive",
+          "state_change": [
+            {
+              "task": "task-1",
+              "field": "uplink_rate",
+              "operation": "REPLACE",
+              "before": {
+                "operator": ">=",
+                "value": 5,
+                "unit": "Mbps"
+              },
+              "after": {
+                "operator": ">=",
+                "value": 4,
+                "unit": "Mbps"
+              },
+              "evidence": [
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "value_source": "本轮原文"
+            }
+          ],
+          "expected_state": {
+            "task": "task-1",
+            "app": "huya_live",
+            "service": "openlive",
+            "action": "保障",
+            "direction": "上行",
+            "uplink_rate": {
+              "operator": ">=",
+              "value": 4,
+              "unit": "Mbps"
+            }
+          },
+          "missing": [
+            "开始时间或生效方式",
+            "时长或结束时间",
+            "分辨率",
+            "往返时延"
+          ],
+          "decision": "澄清",
+          "execution": false,
+          "undo": {
+            "uplink_rate": {
+              "operator": ">=",
+              "value": 5,
+              "unit": "Mbps"
+            }
+          }
+        }
+      ],
+      "history_links": [
+        {
+          "entity": 1,
+          "task": "task-1",
+          "source_turn": 1,
+          "relation": "refers_to"
+        }
+      ]
+    }
+  ]
+}
