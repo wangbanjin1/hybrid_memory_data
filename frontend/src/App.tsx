@@ -120,9 +120,14 @@ export function App() {
   useEffect(() => {
     if (sessionLoaded && authUser) {
       void loadRuns();
-      prefetchRollingWorkspace();
     }
   }, [sessionLoaded, authUser, loadRuns]);
+
+  useEffect(() => {
+    if (sessionLoaded && authUser && (tab === 'value' || tab === 'qa')) {
+      prefetchRollingWorkspace();
+    }
+  }, [sessionLoaded, authUser, tab]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);

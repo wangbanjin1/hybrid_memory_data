@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import threading
@@ -11,11 +12,12 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 from src.pipeline.logging_setup import configure_logging
 from src.web.db import AppDatabase
@@ -26,12 +28,18 @@ from src.web.services.admin_auth import AdminAuthService
 from src.web.services.edit_service import EditService
 from src.web.services.git_sync_service import GitSyncService
 from src.web.services.github_service import GitHubService
+from src.web.services.intent_training_store import IntentTrainingStore
 from src.web.services.job_service import JobService
 from src.web.services.paradigm_service import ParadigmService
 from src.web.services.run_service import RunService
 from src.web.settings import WebSettings
 
 logger = logging.getLogger(__name__)
+
+
+class TrainingExportRequest(BaseModel):
+    batch: str = "network"
+    ids: list[str] | None = None
 
 
 def create_app(settings: WebSettings | None = None) -> FastAPI:
@@ -99,18 +107,65 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok", "service": "evalbench-studio"}
 
+    training_store = IntentTrainingStore(cfg.repo_root)
+
     @app.get("/api/intent-training")
-    def intent_training(batch: str = "network"):
-        root = cfg.repo_root / "data" / "intent_training"
-        if batch == "network":
-            path = root / "network.json"
-        elif re.fullmatch(r"batch_[0-9]{8}_[0-9]{6}", batch) and (root/batch/"manifest.json").is_file():
-            path = root / batch / "network.json"
-        else:
+    def intent_training(request: Request, batch: str = "network"):
+        path = training_store.resolve_path(batch)
+        if path is None:
+            raise HTTPException(404, "训练批次不存在或尚未生成意图训练样本")
+        stat = path.stat()
+        etag = f'"{stat.st_size}-{stat.st_mtime_ns}"'
+        if request.headers.get("if-none-match") == etag:
+            return Response(status_code=304, headers={"ETag": etag, "Cache-Control": "no-cache"})
+        return FileResponse(
+            path,
+            media_type="application/json",
+            headers={"ETag": etag, "Cache-Control": "no-cache"},
+        )
+
+    @app.get("/api/intent-training/index")
+    def intent_training_index(request: Request, batch: str = "network"):
+        cohort = training_store.get_cohort(batch)
+        if cohort is None:
+            raise HTTPException(404, "训练批次不存在或尚未生成意图训练样本")
+        headers = {"ETag": cohort.etag, "Cache-Control": "no-cache", "Vary": "Accept-Encoding"}
+        if request.headers.get("if-none-match") == cohort.etag:
+            return Response(status_code=304, headers=headers)
+        if "gzip" in (request.headers.get("accept-encoding") or "").lower():
+            return Response(
+                content=cohort.index_gzip,
+                media_type="application/json",
+                headers={**headers, "Content-Encoding": "gzip"},
+            )
+        return Response(content=cohort.index_json, media_type="application/json", headers=headers)
+
+    @app.get("/api/intent-training/sample/{sample_id}")
+    def intent_training_sample(request: Request, sample_id: str, batch: str = "network"):
+        cohort = training_store.get_cohort(batch)
+        if cohort is None:
             raise HTTPException(404, "训练批次不存在")
-        if not path.is_file():
-            raise HTTPException(404, "尚未生成意图训练样本")
-        return FileResponse(path, media_type="application/json", headers={"Cache-Control": "no-store"})
+        sample = cohort.samples_by_id.get(sample_id)
+        if sample is None:
+            raise HTTPException(404, f"样本不存在: {sample_id}")
+        headers = {"ETag": cohort.etag, "Cache-Control": "no-cache"}
+        if request.headers.get("if-none-match") == cohort.etag:
+            return Response(status_code=304, headers=headers)
+        return JSONResponse(content=sample, headers=headers)
+
+    @app.post("/api/intent-training/export")
+    def intent_training_export(payload: TrainingExportRequest):
+        cohort = training_store.get_cohort(payload.batch)
+        if cohort is None:
+            raise HTTPException(404, "训练批次不存在")
+        ids = payload.ids if payload.ids is not None else list(cohort.sample_order)
+        lines = [
+            json.dumps(cohort.samples_by_id[sid], ensure_ascii=False)
+            for sid in ids
+            if sid in cohort.samples_by_id
+        ]
+        body = ("\n".join(lines) + ("\n" if lines else "")).encode("utf-8")
+        return Response(content=body, media_type="application/x-ndjson")
 
     app.include_router(auth.router)
     app.include_router(github.router)

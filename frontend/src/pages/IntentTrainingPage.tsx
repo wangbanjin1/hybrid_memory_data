@@ -12,6 +12,12 @@ export type Sample={
   tokens:{word:string;bio:string;role_bio:string;role_bio_by_intent:Record<string,string>;owners:number[];slot_id:number|null;start:number;end:number}[];
   slots:Slot[];relations:{source:number;target:number;labels:string[]}[]
 }
+type LightSample={
+  id:string;text:string;structure:string;domains:string[];pattern:string;intent_count:number;
+  negative_layer?:string;negative_id?:string;relation_labels:string[];search_text:string;
+}
+export type IndexData={batch_id?:string;quality?:{unique_combinations:number};batches?:{number:number;size:number;added:number;distinct:number;cumulative:number;assurance_added:number}[];version:number;stage:string;samples:LightSample[];model:string;tokenizer:string;
+  isolation:{reference_count:number;threshold:number;max_similarity:Record<string,number>}}
 export type Data={batch_id?:string;quality?:{unique_combinations:number};batches?:{number:number;size:number;added:number;distinct:number;cumulative:number;assurance_added:number}[];version:number;stage:string;samples:Sample[];model:string;tokenizer:string;
   isolation:{reference_count:number;threshold:number;max_similarity:Record<string,number>}}
 const pct=(n:number)=>(n*100).toFixed(1)+'%';
@@ -20,9 +26,16 @@ function Category({name}:{name:string}){
   return <span className={'pill '+categoryColors[name]}>{name}</span>;
 }
 const tone=(ids:number[])=>ids.length>1?'pill-ok':(['pill-gray','pill-blue','pill-warn','pill-err'][ids[0]||0]);
-function save(rows:Sample[],release?:string){
-  const url=URL.createObjectURL(new Blob(rows.map(r=>JSON.stringify(r)+'\n'),{type:'application/x-ndjson'}));
-  const a=document.createElement('a');a.href=url;a.download=(release??'intent-train')+'_'+rows.length+'.jsonl';a.click();
+async function exportSelected(ids:string[],release?:string){
+  const resp=await fetch('/api/intent-training/export',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({batch:'network',ids}),
+  });
+  if(!resp.ok)return;
+  const blob=await resp.blob();
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=(release??'intent-train')+'_'+ids.length+'.jsonl';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
@@ -66,7 +79,7 @@ function IntentUnderstandingPage(){
 }
 
 function IntentRoutingPage(){
-  const [data,setData]=useState<Data>();
+  const [data,setData]=useState<IndexData>();
   const [error,setError]=useState(false);
   const [query,setQuery]=useState('');
   const [filter,setFilter]=useState('');
@@ -75,25 +88,54 @@ function IntentRoutingPage(){
   const [domain,setDomain]=useState('');
   const [pattern,setPattern]=useState('');
   const [id,setId]=useState(()=>new URLSearchParams(window.location.search).get('sample')||'');
-  useEffect(()=>{fetch('/api/intent-training').then(r=>{if(!r.ok)throw Error();return r.json()})
+  const [visibleCount,setVisibleCount]=useState(80);
+  const [detailCache,setDetailCache]=useState<Record<string,Sample>>({});
+  const [detailLoading,setDetailLoading]=useState(false);
+  const [exporting,setExporting]=useState(false);
+
+  useEffect(()=>{fetch('/api/intent-training/index').then(r=>{if(!r.ok)throw Error();return r.json()})
     .then(r=>{if(!r.samples)throw Error();setData(r)}).catch(()=>setError(true))},[]);
+
+  const samples=data?.samples??[];
+  const scope=samples.filter(r=>(!structure||r.structure===structure)&&(!domain||r.domains.includes(domain)));
+  const qLower=query.trim().toLowerCase();
+  const shown=scope.filter(r=>(!pattern||r.pattern===pattern)&&(!count||count===r.intent_count)&&(!filter||r.relation_labels.includes(filter))&&(!qLower||r.search_text.includes(qLower)));
+  const activeLight=shown.find(r=>r.id===id)??shown[0];
+  const activeId=activeLight?.id??'';
+  const row=activeId?detailCache[activeId]:undefined;
+
+  useEffect(()=>{
+    setVisibleCount(80);
+  },[structure,domain,pattern,count,filter,query]);
+
+  useEffect(()=>{
+    if(!activeId||detailCache[activeId])return;
+    let cancelled=false;
+    setDetailLoading(true);
+    fetch('/api/intent-training/sample/'+encodeURIComponent(activeId))
+      .then(r=>{if(!r.ok)throw Error();return r.json()})
+      .then((s:Sample)=>{
+        if(!cancelled){
+          setDetailCache(prev=>({...prev,[activeId]:s}));
+        }
+      })
+      .catch(()=>{})
+      .finally(()=>{if(!cancelled)setDetailLoading(false)});
+    return ()=>{cancelled=true};
+  },[activeId,detailCache]);
+
   if(!data)return <p className="p-5">{error?'训练样本暂不可用，请检查数据文件。':'正在读取训练样本…'}</p>;
   const {isolation:check}=data;
-  const samples=data.samples;
-  const labels=(r:Sample)=>Array.from(new Set([...r.relations.flatMap(x=>x.labels),...r.slot_relations.map(x=>x.type)]));
-  const relations=Array.from(new Set(samples.flatMap(labels)));
+  const relations=Array.from(new Set(samples.flatMap(r=>r.relation_labels)));
   const structures=['',...Object.keys(categoryColors).filter(k=>samples.some(s=>s.structure===k))];
   const businessCount=samples.filter(r=>r.structure!=='域外拒识').length;
   const groups=Array.from(new Set(samples.flatMap(s=>s.domains)));
-  const scope=samples.filter(r=>(!structure||r.structure===structure)&&(!domain||r.domains.includes(domain)));
-  const shown=scope.filter(r=>(!pattern||r.pattern===pattern)&&(!count||count===r.intent_count)&&(!filter||labels(r).includes(filter))&&
-    [r.text,r.id,r.pattern,...r.intent_labels,...r.factor_paths,...r.domains,r.negative_layer,...r.intents.flatMap(i=>[i.scene,i.entity_form,i.constraint_mode]),...r.slots.map(s=>s.type)].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
-  const row=shown.find(r=>r.id===id)??shown[0];
+  const visibleShown=shown.slice(0,visibleCount);
   return <section className="space-y-3 pb-8 text-sm max-w-[1500px] mx-auto">
     <div className="flex justify-between items-center gap-3 flex-wrap pt-2">
       <div><h2 className="text-base font-semibold">路由训练样本 <span className="pill pill-ok">双层 BIO · {data.stage}</span></h2>
         <p className="text-xs mt-1" style={{color:'var(--muted)'}}>场景任务 × 意图表达 · {data.model} · {data.tokenizer} · 不计入评测批次</p></div>
-      <button className="btn-accent flex gap-2 items-center" disabled={!shown.length} onClick={()=>save(shown,data.batch_id)}><Download size={15}/>导出 {shown.length} 条 JSONL</button>
+      <button className="btn-accent flex gap-2 items-center" disabled={!shown.length||exporting} onClick={async()=>{setExporting(true);try{await exportSelected(shown.map(s=>s.id),data.batch_id)}finally{setExporting(false)}}}><Download size={15}/>{exporting?'正在导出…':`导出 ${shown.length} 条 JSONL`}</button>
     </div>
     {data.batch_id && <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs">训练批次</span><strong className="font-mono">{data.batch_id}</strong>
@@ -121,15 +163,17 @@ function IntentRoutingPage(){
       <strong>仅用于训练</strong>　每个意图分别标注业务与应用、时间、体验参数。参数是用户请求的目标，不代表系统承诺。
       与 {check.reference_count} 段评测首轮的最高字面相似度为 {pct(check.max_similarity['评测集'])}，未验证语义隔离。
     </div>
-    <div className="flex gap-1.5 flex-wrap">{['',...relations].map(l=><button key={l} className={filter===l?'btn-accent':'btn-soft'} onClick={()=>setFilter(l)}>{l||'全部关系'} {scope.filter(r=>!l||labels(r).includes(l)).length}</button>)}</div>
+    <div className="flex gap-1.5 flex-wrap">{['',...relations].map(l=><button key={l} className={filter===l?'btn-accent':'btn-soft'} onClick={()=>setFilter(l)}>{l||'全部关系'} {scope.filter(r=>!l||r.relation_labels.includes(l)).length}</button>)}</div>
     <div className="grid lg:grid-cols-[280px_minmax(0,1fr)] gap-3 items-start">
       <aside className="surface-card overflow-hidden">
         <label className="flex gap-2 items-center p-3"><Search size={15}/><input className="min-w-0 flex-1" placeholder="搜索应用、意图、槽位…" value={query} onChange={e=>setQuery(e.target.value)}/><small>{shown.length} 条</small></label>
-        <div className="overflow-y-auto max-h-60 lg:max-h-[65vh]">{shown.map(s=><button key={s.id} onClick={()=>setId(s.id)}
-          className="block p-3 w-full text-left cursor-pointer border-t" style={{borderColor:'var(--border)',background:s.id===row.id?'var(--accent-soft)':'transparent'}}>
-          <span className="flex items-center gap-2 flex-wrap text-xs"><Category name={s.structure}/>{s.negative_layer??s.pattern} · {s.intent_count} 意图</span><p className="mt-1 text-xs leading-5">{s.text}</p><small style={{color:'var(--muted)'}}>{s.id}</small></button>)}</div>
+        <div className="overflow-y-auto max-h-60 lg:max-h-[65vh]">{visibleShown.map(s=><button key={s.id} onClick={()=>setId(s.id)}
+          className="block p-3 w-full text-left cursor-pointer border-t" style={{borderColor:'var(--border)',background:s.id===activeId?'var(--accent-soft)':'transparent'}}>
+          <span className="flex items-center gap-2 flex-wrap text-xs"><Category name={s.structure}/>{s.negative_layer??s.pattern} · {s.intent_count} 意图</span><p className="mt-1 text-xs leading-5">{s.text}</p><small style={{color:'var(--muted)'}}>{s.id}</small></button>)}
+          {visibleShown.length < shown.length && <button type="button" className="w-full py-2.5 text-xs font-semibold border-t cursor-pointer" style={{borderColor:'var(--border)',color:'var(--accent)'}} onClick={()=>setVisibleCount(c=>c+100)}>加载更多（剩余 {shown.length - visibleShown.length} 条）</button>}
+        </div>
       </aside>
-      {!row?<button className="btn-soft" onClick={()=>{setStructure('');setDomain('');setPattern('');setFilter('');setCount(0);setQuery('')}}>没有匹配样本，重置筛选</button>:
+      {!activeLight?<button className="btn-soft" onClick={()=>{setStructure('');setDomain('');setPattern('');setFilter('');setCount(0);setQuery('')}}>没有匹配样本，重置筛选</button>:!row?<article className="surface-card p-6 text-xs" style={{color:'var(--muted)'}}>{detailLoading?'正在加载样本详情…':'正在读取样本…'}</article>:
       <article className="surface-card p-4 space-y-4 min-w-0">
         <div><div className="flex flex-wrap gap-2 items-center text-xs"><Category name={row.structure}/><b>{row.id} · {row.pattern}</b><span>{row.intent_count} 个意图实例 · {row.intent_labels.length} 种意图类别 · {row.slots.length} 个槽位</span></div>
         <div className="mt-3 flex gap-2 flex-wrap">{row.domains.map(d=><span className="pill pill-blue" key={d}>{d}</span>)}</div>
