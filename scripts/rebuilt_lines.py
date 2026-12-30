@@ -15,9 +15,9 @@ TOPICS = {
 }
 
 
-def expand(s, rules, answers):
+def expand(s, rules):
     hist = s["stage_a_events"]
-    if not hist:
+    if not hist or any(e.get("branch") for e in hist):
         return
     uid = s["persona_id"]
     rng = Random(uid)
@@ -86,24 +86,15 @@ def expand(s, rules, answers):
                 title = "按最新约定补全参数，排除旧值" if update else "按指定用途召回约定"
                 refs = [prefix + str(j - 1)]
                 banned = [prefix + "1"] if update else []
-                user = rng.choice(
-                    [
-                        f"今天{start}到{end}用{name}{topic}，按咱们上次定的规格来。",
-                        f"{topic}还是用{name}，今晚{hour}点开始，一个小时。保障要求照旧。",
-                    ]
-                )
-                reply = f"已生成{name}的保障意图方案，今天{start}至{end}，{specs}。"
+                goal = dict(动作='按原约定请求生成保障方案，不能说出画质和时延', 日期='今天', 开始=start, 结束=end)
                 ops = []
             else:
                 title = "更新指定用途的偏好" if j == 2 else "记住指定用途的偏好"
-                user = (
-                    f"{name}的{topic}以后改成{specs}，之前那套就不用了。"
-                    if j == 2
-                    else f"以后用{name}{topic}，请记住我想要{specs}。只限这个用途，今天不用安排。"
-                )
-                reply = f"记下了，{name}的{topic}按{specs}，其他用途不变。"
+                goal = dict(动作=title, 范围='仅限这个用途，不办理当次任务', 指标=specs)
                 ops = [dict(op="SET_ACTIVE_PREF", key=scope, ts=ts, kpi=tpl["参数"])]
-            answers[node] = [user, reply]
+            goal.update(应用=name, 用途=topic)
+            confirmation = dict(动作='提供方案' if recall else '确认已记住专项偏好，其他用途不变',
+                                指标=specs, 应用=name, 用途=topic)
             extra.append(
                 dict(
                     node_id=node,
@@ -118,7 +109,7 @@ def expand(s, rules, answers):
                     scope=scope,
                     kpi=tpl["参数"],
                     venue="",
-                    dialogue_spec=dict(turn_count=2),
+                    dialogue_spec=dict(turn_count=2, user_spec={'goal':goal}, agent_spec=confirmation),
                     module_id="SCOPED_BRANCH",
                     input_modality="natural_language",
                     memory_events=ops,

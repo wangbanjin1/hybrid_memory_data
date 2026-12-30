@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from src.pipeline.expression_render import expression_plan, expression_errors
 import logging
 import re
 from typing import Any
@@ -270,6 +271,8 @@ def _generate_stage_a_dialogue_dual_agent(
                 "history": turns,
                 "style_rules": style_rules,
             }
+            if not is_semi_t1:
+                payload['意图表达'] = ev.get('expression_plan') or expression_plan(ev['node_id'],history=True)
             sys_prompt = STAGE_A_SEMI_STRUCTURED_TURN_SYSTEM if is_semi_t1 else STAGE_A_USER_TURN_SYSTEM
         else:
             is_semi_t1 = False
@@ -325,6 +328,8 @@ def _generate_stage_a_dialogue_dual_agent(
                     allow_live_words=allow_live if is_user else True,
                     is_final_agent=is_final_agent,
                 )
+            if is_user and not is_semi_t1:
+                issues.extend(expression_errors(payload.get("意图表达"),content))
             if is_user and any(w in content for w in ("已为您", "请问您需要", "遵照您的要求")):
                 issues.append("user turn sounded like assistant")
             content_for_forbid = content.replace(str(ev.get("venue") or ""), "")
@@ -371,6 +376,7 @@ def realize_samples_with_llm(
         for ev in s["stage_a_events"]:
             if ev["carrier"] != "dialogue":
                 continue
+            ev['expression_plan'] = expression_plan(ev['node_id'],s.get('factor_paths',[]),history=True)
             turns, errs = _generate_stage_a_dialogue_dual_agent(p, ev, cfg, client, style_rules, telemetry)
             if not errs:
                 ev["dialogue_turns"] = turns
@@ -400,6 +406,8 @@ def realize_samples_with_llm(
                 "probe_spec": case["probe_spec"],
                 "style_rules": style_rules,
             }
+            if not is_semi_b:
+                payload['意图表达'] = case['expression_plan'] = expression_plan(case['case_id'],s.get('factor_paths',[]))
             probe_jobs.append((s, case, payload))
 
     probe_reqs = [
@@ -411,7 +419,7 @@ def realize_samples_with_llm(
         q_raw = res.get("user_turn1")
         q_text = json.dumps(q_raw, ensure_ascii=False) if isinstance(q_raw, dict) else str(q_raw or "").strip()
         sim_rule = str(res.get("simulator_reply_rule") or "").strip()
-        issues = _validate_probe_output(q_text, sim_rule, case)
+        issues = _validate_probe_output(q_text, sim_rule, case) + expression_errors(pl.get("意图表达"),q_text)
         attempt = 0
         while issues and attempt < max_retries:
             attempt += 1
@@ -429,7 +437,7 @@ def realize_samples_with_llm(
             q_raw = res.get("user_turn1")
             q_text = json.dumps(q_raw, ensure_ascii=False) if isinstance(q_raw, dict) else str(q_raw or "").strip()
             sim_rule = str(res.get("simulator_reply_rule") or "").strip()
-            issues = _validate_probe_output(q_text, sim_rule, case)
+            issues = _validate_probe_output(q_text, sim_rule, case) + expression_errors(pl.get("意图表达"),q_text)
 
         if not issues:
             case["user_turn1"] = q_text
@@ -444,6 +452,8 @@ def realize_samples_with_llm(
             telemetry["probes_failed"] += 1
             logger.error("Probe generation failed (%s): %s", case["case_id"], issues)
 
+    if telemetry['dialogues_failed'] or telemetry['probes_failed']:
+        raise ValueError(f"自然语言渲染不完整，禁止导出 {telemetry}")
     _dedup_probes_with_embeddings(samples, cfg, client, telemetry)
     return telemetry
 
@@ -501,6 +511,7 @@ def _dedup_probes_with_embeddings(
                 "archetype": p["archetype"],
                 "persona_style": p["speaking_style"],
                 "probe_spec": case["probe_spec"],
+                "意图表达":case.get("expression_plan"),
                 "diversity_requirement": f"请彻底换一种口语句式与切入角度重写，严禁与以下已有问句雷同：{avoid_examples}",
             }
             res = client.call_json_sync(
@@ -515,7 +526,7 @@ def _dedup_probes_with_embeddings(
             q_raw = res.get("user_turn1")
             cand_q = json.dumps(q_raw, ensure_ascii=False) if isinstance(q_raw, dict) else str(q_raw or "").strip()
             cand_sim_rule = str(res.get("simulator_reply_rule") or (case.get("user_simulator_spec") or {}).get("reply_rule") or "").strip()
-            if not _validate_probe_output(cand_q, cand_sim_rule, case):
+            if not _validate_probe_output(cand_q, cand_sim_rule, case) and not expression_errors(case.get("expression_plan"),cand_q):
                 cand_embed_txt = cand_q
                 if case.get("input_modality") == "semi_structured_3gpp_opt1":
                     obj = json.loads(cand_q)

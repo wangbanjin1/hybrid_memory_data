@@ -1,18 +1,18 @@
 import { TrainingSemantics, TrainingPositions } from '../components/TrainingSemantics';
 import { useEffect, useState } from 'react';
-import { Download, Search } from 'lucide-react';
+import { Download, Search, Workflow, ScanText } from 'lucide-react';
 
 type Slot={id:number;type:string;value:string;normalized:string;owners:number[];start:number;end:number;group?:string;operator:string;role:string}
 export type Sample={
   slot_relations:{type:string;source:number;target:number}[];
   factor_paths:string[];
-  render_source:string;
+  render_source:string;negative_layer?:string;negative_id?:string;
   id:string;text:string;pattern:string;domains:string[];structure:string;intent_count:number;intent_labels:string[];
-  intents:{id:number;label:string;scene:string;domain:string;slots:number[];inherited_slots?:number[];status?:string;effective_slots:number[];alternative_slots:number[];excluded_slots:number[];evidence:Record<string,string>}[];
-  tokens:{word:string;bio:string;owners:number[];slot_id:number|null;start:number;end:number}[];
+  intents:{id:number;entity_form?:string;constraint_mode?:string;label:string;scene:string;domain:string;slots:number[];inherited_slots?:number[];status?:string;effective_slots:number[];alternative_slots:number[];excluded_slots:number[];evidence:Record<string,string>}[];
+  tokens:{word:string;bio:string;role_bio:string;role_bio_by_intent:Record<string,string>;owners:number[];slot_id:number|null;start:number;end:number}[];
   slots:Slot[];relations:{source:number;target:number;labels:string[]}[]
 }
-export type Data={version:number;stage:string;samples:Sample[];model:string;tokenizer:string;
+export type Data={batch_id?:string;quality?:{unique_combinations:number};batches?:{number:number;size:number;added:number;distinct:number;cumulative:number;assurance_added:number}[];version:number;stage:string;samples:Sample[];model:string;tokenizer:string;
   isolation:{reference_count:number;threshold:number;max_similarity:Record<string,number>}}
 const pct=(n:number)=>(n*100).toFixed(1)+'%';
 const categoryColors:Record<string,string>={'单场景单意图':'pill-blue','单场景多意图':'pill-ok','多场景多意图':'pill-warn','域外拒识':'pill-gray'};
@@ -20,13 +20,52 @@ function Category({name}:{name:string}){
   return <span className={'pill '+categoryColors[name]}>{name}</span>;
 }
 const tone=(ids:number[])=>ids.length>1?'pill-ok':(['pill-gray','pill-blue','pill-warn','pill-err'][ids[0]||0]);
-function save(rows:Sample[]){
+function save(rows:Sample[],release?:string){
   const url=URL.createObjectURL(new Blob(rows.map(r=>JSON.stringify(r)+'\n'),{type:'application/x-ndjson'}));
-  const a=document.createElement('a');a.href=url;a.download='intent-train-'+rows.length+'.jsonl';a.click();
+  const a=document.createElement('a');a.href=url;a.download=(release??'intent-train')+'_'+rows.length+'.jsonl';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-export function IntentTrainingPage(){
+const trainingPages = [
+  ['routing', '分级意图路由', Workflow],
+  ['understanding', '分级意图理解', ScanText],
+] as const;
+type TrainingPage = typeof trainingPages[number][0];
+
+export function IntentTrainingPage({page, onChange}: {
+  page: TrainingPage;
+  onChange: (page: TrainingPage) => void;
+}){
+  const [routingVisited, setRoutingVisited] = useState(page === 'routing');
+  useEffect(() => {
+    if (page === 'routing') setRoutingVisited(true);
+  }, [page]);
+  return <div className="space-y-4 max-w-[1500px] mx-auto">
+    <h1 className="text-xl font-bold">训练集</h1>
+    <nav aria-label="训练集类型" className="flex gap-4 border-b" style={{borderColor:'var(--border)'}}>
+      {trainingPages.map(([key, label, Icon]) =>
+        <button key={key} type="button" aria-current={page === key ? 'page' : undefined}
+          onClick={() => onChange(key)}
+          className="flex gap-1.5 items-center text-sm font-semibold px-1 pb-2.5 border-b-2 cursor-pointer"
+          style={{color:page === key ? 'var(--accent)' : 'var(--muted)',
+            borderColor:page === key ? 'var(--accent)' : 'transparent'}}>
+          <Icon size={16} aria-hidden="true"/>{label}
+        </button>)}
+    </nav>
+    {(routingVisited || page === 'routing') &&
+      <div hidden={page !== 'routing'}><IntentRoutingPage /></div>}
+    {page === 'understanding' && <IntentUnderstandingPage />}
+  </div>;
+}
+
+function IntentUnderstandingPage(){
+  return <section aria-label="分级意图理解" className="surface-card flex flex-col items-center py-16 gap-3">
+    <ScanText size={30} style={{color:'var(--muted)'}} aria-hidden="true"/>
+    <h2 className="text-base font-semibold">暂无分级意图理解训练样本</h2>
+  </section>;
+}
+
+function IntentRoutingPage(){
   const [data,setData]=useState<Data>();
   const [error,setError]=useState(false);
   const [query,setQuery]=useState('');
@@ -39,7 +78,8 @@ export function IntentTrainingPage(){
   useEffect(()=>{fetch('/api/intent-training').then(r=>{if(!r.ok)throw Error();return r.json()})
     .then(r=>{if(!r.samples)throw Error();setData(r)}).catch(()=>setError(true))},[]);
   if(!data)return <p className="p-5">{error?'训练样本暂不可用，请检查数据文件。':'正在读取训练样本…'}</p>;
-  const {samples,isolation:check}=data;
+  const {isolation:check}=data;
+  const samples=data.samples;
   const labels=(r:Sample)=>Array.from(new Set([...r.relations.flatMap(x=>x.labels),...r.slot_relations.map(x=>x.type)]));
   const relations=Array.from(new Set(samples.flatMap(labels)));
   const structures=['',...Object.keys(categoryColors).filter(k=>samples.some(s=>s.structure===k))];
@@ -47,14 +87,19 @@ export function IntentTrainingPage(){
   const groups=Array.from(new Set(samples.flatMap(s=>s.domains)));
   const scope=samples.filter(r=>(!structure||r.structure===structure)&&(!domain||r.domains.includes(domain)));
   const shown=scope.filter(r=>(!pattern||r.pattern===pattern)&&(!count||count===r.intent_count)&&(!filter||labels(r).includes(filter))&&
-    [r.text,r.id,r.pattern,...r.intent_labels,...r.factor_paths,...r.domains,...r.intents.map(i=>i.scene),...r.slots.map(s=>s.type)].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+    [r.text,r.id,r.pattern,...r.intent_labels,...r.factor_paths,...r.domains,r.negative_layer,...r.intents.flatMap(i=>[i.scene,i.entity_form,i.constraint_mode]),...r.slots.map(s=>s.type)].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const row=shown.find(r=>r.id===id)??shown[0];
   return <section className="space-y-3 pb-8 text-sm max-w-[1500px] mx-auto">
     <div className="flex justify-between items-center gap-3 flex-wrap pt-2">
-      <div><h1 className="text-xl font-bold">意图理解训练集 <span className="pill pill-ok">第二版 · 待验收</span></h1>
+      <div><h2 className="text-base font-semibold">路由训练样本 <span className="pill pill-ok">双层 BIO · {data.stage}</span></h2>
         <p className="text-xs mt-1" style={{color:'var(--muted)'}}>场景任务 × 意图表达 · {data.model} · {data.tokenizer} · 不计入评测批次</p></div>
-      <button className="btn-accent flex gap-2 items-center" disabled={!shown.length} onClick={()=>save(shown)}><Download size={15}/>导出 {shown.length} 条 JSONL</button>
+      <button className="btn-accent flex gap-2 items-center" disabled={!shown.length} onClick={()=>save(shown,data.batch_id)}><Download size={15}/>导出 {shown.length} 条 JSONL</button>
     </div>
+    {data.batch_id && <div className="flex flex-wrap items-center gap-2">
+      <span className="text-xs">训练批次</span><strong className="font-mono">{data.batch_id}</strong>
+      <span className="pill pill-blue">{data.samples.length} 条样本</span>
+      <span className="pill pill-gray" title="按单个意图的业务、应用、操作和非时间参数去重。任选顺序互换只计一次。">{data.quality?.unique_combinations} 种组合</span>
+    </div>}
     <div className="flex flex-wrap items-center gap-3"><h2 className="font-semibold">一级分类</h2>
       <span className="text-xs" style={{color:'var(--muted)'}}>占比按 {businessCount} 条业务样本计算，域外拒识单独统计</span>
     </div>
@@ -82,7 +127,7 @@ export function IntentTrainingPage(){
         <label className="flex gap-2 items-center p-3"><Search size={15}/><input className="min-w-0 flex-1" placeholder="搜索应用、意图、槽位…" value={query} onChange={e=>setQuery(e.target.value)}/><small>{shown.length} 条</small></label>
         <div className="overflow-y-auto max-h-60 lg:max-h-[65vh]">{shown.map(s=><button key={s.id} onClick={()=>setId(s.id)}
           className="block p-3 w-full text-left cursor-pointer border-t" style={{borderColor:'var(--border)',background:s.id===row.id?'var(--accent-soft)':'transparent'}}>
-          <span className="flex items-center gap-2 flex-wrap text-xs"><Category name={s.structure}/>{s.pattern} · {s.intent_count} 意图</span><p className="mt-1 text-xs leading-5">{s.text}</p><small style={{color:'var(--muted)'}}>{s.id}</small></button>)}</div>
+          <span className="flex items-center gap-2 flex-wrap text-xs"><Category name={s.structure}/>{s.negative_layer??s.pattern} · {s.intent_count} 意图</span><p className="mt-1 text-xs leading-5">{s.text}</p><small style={{color:'var(--muted)'}}>{s.id}</small></button>)}</div>
       </aside>
       {!row?<button className="btn-soft" onClick={()=>{setStructure('');setDomain('');setPattern('');setFilter('');setCount(0);setQuery('')}}>没有匹配样本，重置筛选</button>:
       <article className="surface-card p-4 space-y-4 min-w-0">
@@ -91,10 +136,10 @@ export function IntentTrainingPage(){
         <small>渲染来源 · {row.render_source}</small>
         </div>
         <TrainingSemantics key={row.id} row={row}/>
-        {row.intent_count===0&&<p>域外拒识，无需执行业务操作。</p>}
+        {row.intent_count===0&&<p><span className="pill pill-warn">{row.negative_layer??"域外拒识"}</span>　{row.negative_id} · 无需执行业务操作。</p>}
         <div className="flex flex-wrap gap-2">{row.relations.map(r=><span className="pill pill-gray" key={r.source+'-'+r.target}>意图 {r.source} → 意图 {r.target}　{r.labels.join(' · ')}</span>)}</div>
         <div className="grid sm:grid-cols-2 gap-2">{row.intents.map(i=><div key={i.id} className="surface-sub p-3">
-          <b><span className={'pill '+tone([i.id])}>意图 {i.id}</span>　{i.label} · {i.scene} {i.status}</b><div className="mt-1 text-xs" style={{color:'var(--muted)'}}>{i.domain}</div>
+          <b><span className={'pill '+tone([i.id])}>意图 {i.id}</span>　{i.label} · {i.scene} {i.status}</b><div className="mt-1 text-xs" style={{color:'var(--muted)'}}>{i.domain}{i.entity_form && <> · {i.entity_form} · {i.constraint_mode}</>}</div>
           <div className="mt-2 text-xs leading-6">
             {([['有效要求',i.effective_slots],['候选及备选',i.alternative_slots],['排除',i.excluded_slots]] as [string,number[]][]).map(([label,ids])=>ids.length>0&&<p key={label}><b>{label}</b>　{ids.map(id=>{const s=row.slots[id-1];return s.type+' '+s.operator+' '+s.normalized}).join('、')}</p>)}
           </div>
@@ -107,8 +152,10 @@ export function IntentTrainingPage(){
           <div className="flex flex-wrap gap-1.5 mt-2">{row.tokens.map(t=><div key={t.start}
             title={t.slot_id===null?'非槽位':row.slots[t.slot_id-1].type+' · '+(t.bio.startsWith('B-')?'开始':'延续')}
             className={'pill '+tone(t.owners)} style={{display:'grid',textAlign:'center',borderRadius:6,padding:'6px 8px',gap:3}}>
-            <b className="text-sm">{t.word}</b><span>{t.bio}</span><small>{t.owners.length?'意图 '+t.owners.join('、'):'—'}</small></div>)}</div>
-          <p className="mt-2 text-xs" style={{color:'var(--muted)'}}>B 为开始，I 为延续，O 为非槽位。绿色表示多个意图共享。悬停查看中文释义。</p></div>
+            <b className="text-sm">{t.word}</b><span>{t.bio}</span><span>{new Set(Object.values(t.role_bio_by_intent ?? {})).size > 1
+              ? t.owners.map(i => <span className="block" key={i}>意图 {i} · {t.role_bio_by_intent[i]}</span>)
+              : t.role_bio}</span><small>{t.owners.length?'意图 '+t.owners.join('、'):'—'}</small></div>)}</div>
+          <p className="mt-2 text-xs" style={{color:'var(--muted)'}}>网络保障细分 KEY 名称、OPERATOR 约束、VALUE 取值、UNIT 单位。其他场景只标 VALUE。B 为开始，I 为延续，O 为非槽位。绿色表示多个意图共享。悬停查看中文释义。</p></div>
         <TrainingPositions row={row}/>
       </article>}
     </div>

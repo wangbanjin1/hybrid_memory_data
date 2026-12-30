@@ -10,6 +10,7 @@ Strict rules:
 from __future__ import annotations
 
 import json
+from src.pipeline.expression_render import expression_plan, expression_errors
 import logging
 import time
 from typing import Any
@@ -130,6 +131,7 @@ def _render_stage_a_event(
                 "user_experience_req": kqi_desc,
                 "turn_forbidden": ["MOS", "KQI", "46000", "rtt_ms", "loss_ratio", "bitrate_kbps", "反例", "程序记忆"],
                 "seed_hint": ev["node_id"],
+                "意图表达":ev.get("expression_plan"),
             }
             resp = client.call_json_sync(
                 model=model,
@@ -140,7 +142,7 @@ def _render_stage_a_event(
                 tag=f"hier_a_user:{ev['node_id']}:a{attempt}",
             )
             cand = str(resp.get("content") or "").strip()
-            errs = check_clean_text(cand)
+            errs = check_clean_text(cand) + expression_errors(ev.get("expression_plan"),cand)
             if not errs:
                 user_content = cand
                 break
@@ -297,6 +299,8 @@ def _render_stage_b_case(
     if modality == "semi_structured_3gpp_opt1":
         payload["semi_structured_3gpp_opt1"] = json.loads(case["user_turn1"])
 
+    if modality != "semi_structured_3gpp_opt1":
+        payload["意图表达"] = case.get("expression_plan")
     last_errs: list[str] = []
     for attempt in range(3):
         resp = client.call_json_sync(
@@ -324,7 +328,7 @@ def _render_stage_b_case(
         if modality == "semi_structured_3gpp_opt1":
             errs = validate_3gpp_opt1_payload(cand)
         else:
-            errs = check_clean_text(cand)
+            errs = check_clean_text(cand) + expression_errors(case.get("expression_plan"),cand)
             if tid != "I3_NEG_OOD_REFUSAL" and not case.get("rewrite_only"):
                 errs.extend(check_relative_date_consistency(cand, day_word))
             for tok in find_leaked_tokens(cand, forbidden_tokens):
@@ -357,13 +361,6 @@ def _render_stage_b_case(
         retries += 1
         logger.warning("Stage B render retry %d for %s: %s", attempt + 1, case["case_id"], errs)
 
-    if case.get("rewrite_only"):
-        logger.warning(
-            "Stage B rewrite %s kept validated GT-first base text after 3 retries: %s",
-            case["case_id"],
-            last_errs,
-        )
-        return {"case_id": case["case_id"], "modality": modality, "retries": retries}
     raise RuntimeError(f"Stage B 渲染 3 次仍未通过校验 ({case['case_id']}): {last_errs}")
 
 
@@ -384,8 +381,10 @@ def render_samples_with_llm(
         anchor_date = s["materials_used"]["anchor_date"]
         for ev in s["stage_a_events"]:
             if ev["carrier"] == "dialogue":
+                ev["expression_plan"] = expression_plan(ev["node_id"],s.get("factor_paths", []),history=True)
                 stage_a_stats.append(_render_stage_a_event(ev, tone, client, model, temp))
         for case in s["stage_b_eval_cases"]:
+            case["expression_plan"] = expression_plan(case["case_id"],s.get("factor_paths", []))
             stage_b_stats.append(_render_stage_b_case(case, tone, anchor_date, client, model, temp))
 
     return {

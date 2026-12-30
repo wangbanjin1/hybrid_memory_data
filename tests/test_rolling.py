@@ -269,7 +269,15 @@ def test_expression_hints_and_three_gate_qc(tmp_path, monkeypatch):
 
         def batch_call_json(self, requests):
             captured_payloads.extend(json.loads(req["user"]) for req in requests)
-            return [responses[req["tag"].split(":")[1]] for req in requests]
+            results = []
+            for req in requests:
+                payload = json.loads(req["user"])
+                response = dict(responses[req["tag"].split(":")[1]])
+                if payload["input_modality"] == "natural_language":
+                    assert payload["意图表达"]["路径"]
+                    response["user_turn1"] = "你好，请问能不能" + response["user_turn1"]
+                results.append(response)
+            return results
 
         def call_json_sync(self, **kwargs):
             tag = kwargs.get("tag", "")

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import json
+from src.pipeline.expression_render import expression_plan, expression_errors
 import logging
 from datetime import datetime, timedelta
 from typing import Any
@@ -630,24 +631,6 @@ def _describe_action(act: SessionAction) -> str:
     return "仅咨询或无需建单，直接回复结束且不污染记忆"
 
 
-def _fallback_agent_reply(act: SessionAction) -> str:
-    if act.动作 == "追问":
-        fields = "、".join(act.字段) if act.字段 else "具体参数"
-        return f"好的，请问您方便确认一下「{fields}」吗？确认后我立即为您生成保障方案。"
-    if act.动作 in ("闭环", "交付"):
-        if act.模板:
-            t = act.模板[0]
-            return f"收到，已为您生成{t.对象}（{t.用途}，{t.时间窗}）的体验保障意图方案并提交审核。"
-        return "收到，已为您生成对应的体验保障意图方案。"
-    if act.动作 == "记录偏好":
-        return "好的，已为您记录这次偏好设置，后续匹配场景将按此生效。"
-    if act.动作 == "撤销":
-        return "明白，已为您取消本次保障安排，不会生成保障单。"
-    if act.动作 == "拒绝":
-        return "抱歉，目前我仅支持网络体验保障相关服务，暂无法处理该类域外查询。"
-    return "了解，本次仅为您解答，不会创建保障单或改动您的默认设置。"
-
-
 def _assemble_reference_dialogue(
     ev: DynamicEvent,
     agent_replies: list[str],
@@ -669,11 +652,9 @@ def _assemble_reference_dialogue(
 
     for step_idx, act in enumerate(ev.参考动作):
         turn_no = step_idx + 1
-        a_txt = (
-            agent_replies[step_idx].strip()
-            if step_idx < len(agent_replies) and str(agent_replies[step_idx]).strip()
-            else _fallback_agent_reply(act)
-        )
+        if step_idx >= len(agent_replies) or not agent_replies[step_idx].strip():
+            raise ValueError(f"缺少大模型助手回复 {ev.编号}")
+        a_txt = agent_replies[step_idx].strip()
         turns.append(
             ReferenceTurn(
                 轮次=turn_no,
@@ -740,7 +721,8 @@ def render_stories_with_llm(
                 {
                     "model": model,
                     "system": DYNAMIC_SESSION_SYSTEM_PROMPT,
-                    "user": prompt,
+                    "user": prompt + "\n意图表达要求：" + json.dumps(
+                        expression_plan(str(ev.编号),history=ev.类型=="历史会话"), ensure_ascii=False),
                     "max_tokens": 900,
                     "temperature": 0.5,
                     "tag": f"{story.故事线编号}_{ev.编号}",
@@ -754,16 +736,23 @@ def render_stories_with_llm(
     for (s_idx, e_idx), resp in zip(targets, responses, strict=True):
         ev = rendered[s_idx].事件[e_idx]
         utt = str(resp.get("user_utterance") or "").strip()
-        if utt and ev.输入形态 == "自然语言":
+        if ev.输入形态 == "自然语言":
+            if expression_errors(expression_plan(str(ev.编号),history=ev.类型=="历史会话"),utt):
+                raise ValueError(f"表达校验失败 {ev.编号}")
             ev.内容 = utt
         disc_map = resp.get("disclosure_replies") or {}
-        if isinstance(disc_map, dict):
+        if not isinstance(disc_map, dict):
+            raise ValueError(f"补充回复格式错误 {ev.编号}")
+        if ev.可按需披露:
             for rule in ev.可按需披露:
                 r_txt = str(disc_map.get(rule.字段) or "").strip()
-                if r_txt:
-                    rule.回复值 = r_txt
+                if not r_txt:
+                    raise ValueError(f"缺少大模型补充回复 {ev.编号}")
+                rule.回复值 = r_txt
         raw_replies = resp.get("agent_turn_replies") or []
-        agent_replies = [str(x) for x in raw_replies] if isinstance(raw_replies, list) else []
+        if not isinstance(raw_replies,list) or not all(isinstance(x,str) and x.strip() for x in raw_replies):
+            raise ValueError(f"助手发言格式错误 {ev.编号}")
+        agent_replies = raw_replies
         ev.参考对话 = _assemble_reference_dialogue(ev, agent_replies)
         if str(resp.get("design_intent") or "").strip():
             ev.题目设计用意 = str(resp["design_intent"]).strip()

@@ -3,14 +3,21 @@
 from __future__ import annotations
 import json, re, sys
 from collections import Counter
+from src.pipeline.expression_render import expression_plan, expression_errors
 from scripts.rebuild_bench import WORK, rows, load, dump, load_config
 from src.pipeline.llm_client import DashScopeClient
 
-SYSTEM = """严禁复述写作指导，如“像平时发微信”“随口说一句”。助手目标里的预约均指整理预约需求，改说“生成意图方案”。根据每个编号独立编写中文网络意图理解测试对话。返回JSON对象，键是序号，值是字符串数组。严格遵守每条的发言顺序和数量。各句简明、口语自然，切换用词，避免套话，不用编号或动作前缀。用户只说该轮要求，不要输出内部规则、字段名、提示或答案。严格保留时间、业务、别名、画质、时延、要求的笔误、否定和省略。首轮只允许透露首轮字段，特别是要求照旧时不得补出旧参数或真实名称。追问只针对未说明的内容，禁止提前泄露下一轮答案。用户补充要回答追问或按规定改口。表单表示已提供首轮用户输入，数组只输出其后发言。助手只能澄清、确认意图、记录偏好、生成保障意图模板或提供咨询，不能声称网络已保障、已开通、已预约、已提交或已执行，不代办网络操作。"""
+SYSTEM = """按本轮意图表达计划独立组织用户发言，禁止复述提示。专项偏好中应用和用途原样出现，指标按原始数字写，召回时不能在用户发言中泄露。严禁复述写作指导，如“像平时发微信”“随口说一句”。助手目标里的预约均指整理预约需求，改说“生成意图方案”。根据每个编号独立编写中文网络意图理解测试对话。返回JSON对象，键是序号，值是字符串数组。严格遵守每条的发言顺序和数量。各句简明、口语自然，切换用词，避免套话，不用编号或动作前缀。用户只说该轮要求，不要输出内部规则、字段名、提示或答案。严格保留时间、业务、别名、画质、时延、要求的笔误、否定和省略。首轮只允许透露首轮字段，特别是要求照旧时不得补出旧参数或真实名称。追问只针对未说明的内容，禁止提前泄露下一轮答案。用户补充要回答追问或按规定改口。表单表示已提供首轮用户输入，数组只输出其后发言。助手只能澄清、确认意图、记录偏好、生成保障意图模板或提供咨询，不能声称网络已保障、已开通、已预约、已提交或已执行，不代办网络操作。"""
 
 
 def jobs(records):
+    from scripts.rebuilt_lines import expand
+    from src.pipeline.rule_engine import BusinessRuleEngine
+    rules = BusinessRuleEngine(load_config()['business_rules'])
     for r in records:
+        if r.get("stage_a_events") and "topology" in r.get("sample_factor_card", {}):
+            expand(r, rules)
+        paths = r.get('factor_paths', [])
         for e in r["stage_a_events"]:
             if e["carrier"] != "dialogue":
                 continue
@@ -28,6 +35,13 @@ def jobs(records):
                 data["表单"] = True
             if u.get("turn3_goal"):
                 data["用户补充"] = u["turn3_goal"]
+            if not semi:
+                data['意图表达'] = e['expression_plan'] = expression_plan(e['node_id'], paths, history=True)
+            if e.get('branch'):
+                data['专项偏好'] = True
+            if "用户" in data['发言顺序'][1:] or "用户补充" in data:
+                data['补充表达'] = e['followup_expression_plan'] = expression_plan(
+                    e['node_id']+':followup',['意图表达 / 句式修饰 / 语言变体 / 中性无情绪色彩'],history=True)
             yield e["node_id"], data
         for c in r["stage_b_eval_cases"]:
             sp = c["probe_spec"]
@@ -36,6 +50,19 @@ def jobs(records):
             roles = [] if semi else ["用户"]
             if sim["expected_ideal_turns"] > 1:
                 roles += ["助手追问", "用户补充"]
+            # Generate the final assistant reply separately so its parameters
+            # can never condition the user's first turn.
+            gt = c.get('gold_intent_template') or {}
+            offers = []
+            for offer in gt.get('multi_intents') or ([gt] if gt else []):
+                keys = offer.get('required_kqi_keys', []) + offer.get('optional_kqi_keys', [])
+                offers.append(dict(应用=offer.get('app_cn'),用途=offer.get('sub_service'),
+                                   日期=offer.get('target_date'),开始=offer.get('start_time'),
+                                   结束=offer.get('end_time'),参数={k:offer['kqi'][k] for k in keys}))
+            yield c['case_id']+'#reply', dict(发言顺序=['助手'], 方案=offers,
+                助手目标='简短确认已生成意图方案，保留日期、时段和各项参数，禁止声称已经办理' if offers else
+                ('只解答咨询，不办理' if c['expected_interaction_mode']=='I1.5' else '说明能力范围，婉拒越界请求'),
+                表达方式=expression_plan(c['case_id'],paths)['组织方式'])
             if not roles:
                 continue
             data = dict(
@@ -46,6 +73,14 @@ def jobs(records):
             if len(roles) > 1:
                 data["追问后才可补充"] = sim.get("hidden_slots")
                 data["后续行为"] = sim.get("persona_behavior")
+            if not semi:
+                data['意图表达'] = c['expression_plan'] = expression_plan(c['case_id'], paths)
+            if len(roles)>1 and c.get('expected_interaction_mode') == 'I3.4':
+                roles[1 if not semi else 0:1 if not semi else 0] = ['助手追问','用户反问套餐限制']
+                target = c['gold_intent_template']['business_id']
+                data['咨询后解答再追问'] = rules.packages[r['profile']['package_tier']]['max_resolution_by_business'].get(target)
+            if len(roles)>1:
+                data['补充表达'] = c['followup_expression_plan'] = expression_plan(c['case_id']+':followup',['意图表达 / 句式修饰 / 语言变体 / 中性无情绪色彩'],history=True)
             yield c["case_id"], data
 
 
@@ -66,7 +101,25 @@ def key(data):
 def quality(data, values):
     if not isinstance(values, list) or len(values) != len(data["发言顺序"]):
         return False
-    for role, text in zip(data["发言顺序"], values):
+    if not values or not all(isinstance(v,str) and v.strip() for v in values):
+        return False
+    if expression_errors(data.get('意图表达'), values[0]):
+        return False
+    for offer in data.get('方案', []):
+        if offer['应用'] and offer['应用'] not in values[0]:
+            return False
+    if data.get('专项偏好'):
+        goal = data['首轮要求']
+        if not all(value in values[0] for value in (goal['应用'],goal['用途'])):
+            return False
+        if '指标' not in goal and re.search(r'毫秒|时延|720[Pp]|分辨率',values[0]):
+            return False
+        for word in re.findall(r'\d+', data['助手目标']['指标']):
+            if word not in values[1] or ('指标' in goal and word not in values[0]):
+                return False
+    for turn, (role, text) in enumerate(zip(data["发言顺序"], values)):
+        if turn and role.startswith("用户") and expression_errors(data.get("补充表达"),text):
+            return False
         if not isinstance(text, str) or not text.strip() or len(text) > 650:
             return False
         if re.search(r"参考答案|标准答案|隐藏槽|金标|turn[1-4]_|^用户[：:]|^助手[：:]", text):
@@ -94,7 +147,10 @@ def run(limit=None, work=WORK):
     bill = Counter(load(stats) if stats.exists() else {})
     for attempt in range(3):
         group = (5, 2, 1)[attempt]
-        todo = [tasks[i : i + group] for i in range(0, len(tasks), group)]
+        todo = []
+        for replies_only in (False, True):
+            subset = [t for t in tasks if t[0].endswith('#reply') == replies_only]
+            todo.extend(subset[i:i+group] for i in range(0, len(subset), group))
         for start in range(0, len(todo), 4):
             packs = todo[start : start + 4]
             replies = client.batch_call_json(

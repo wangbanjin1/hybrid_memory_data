@@ -26,41 +26,6 @@ from src.pipeline.dynamic_engine import (
 from src.pipeline.exporter import build_clean_agent_input_record, build_unidirectional_eval_stream
 
 
-def describe(t):
-    labels = {
-        "buffer_ms": "缓冲时间≤{}毫秒",
-        "stall_ratio": "卡顿占比≤{}",
-        "resolution": "{}P",
-        "rtt_ms": "时延≤{}毫秒",
-        "bitrate_kbps": "码率≥{}千比特/秒",
-        "jitter_ms": "抖动≤{}毫秒",
-        "loss_ratio": "丢包率≤{}",
-    }
-    specs = []
-    for k in t["required_kqi_keys"] + t.get("optional_kqi_keys", []):
-        x = t["参数"].get(k)
-        if x is not None:
-            specs.append(labels[k].format(f"{x:g}" if isinstance(x, float) else x))
-    return f"{t['对象']}（{t['用途']}）{t.get('target_date', '')} {t['时间窗']}，" + "、".join(
-        specs
-    )
-
-
-def final_reply(c, templates):
-    if templates:
-        prefix = ""
-        if c.get("subtype_id") == "F3_RESOURCE_ROUTE":
-            prefix = "已按约定核对您的套餐。" if c["read_only_sources_needed"] == ["user_packages"] else "已按约定核对业务规则。"
-        elif c.get("subtype_id") == "F3_STOP_OLD":
-            prefix = "按本次时间安排，不再提前。"
-        return prefix + "已生成体验保障意图方案，" + "。".join(map(describe, templates)) + "。"
-    if c["expected_interaction_mode"] == "I1.5":
-        return (
-            "高画质和低时延是否可用，取决于应用支持的规格和套餐权限。这里只做咨询，不会发起保障。"
-        )
-    return "我能帮你整理移动网络体验保障需求，这件事超出了我的服务范围。"
-
-
 def align_booking_day(text, slots):
     # 同日多场的历史日期保持不变，只校正句首的新预约日期。
     day = slots.get("day_word")
@@ -85,10 +50,6 @@ def render(s, answers):
             dict(role=["user", "assistant"][i % 2], content=v) for i, v in enumerate(lines)
         ]
     for c in s["stage_b_eval_cases"]:
-        if c["case_id"] == "N07_R063_T03_I1_NEG_PROTECT_UNTOUCHED":
-            answers[c["case_id"]][0] = answers[c["case_id"]][0].replace(
-                "别改优酷那边已有的安排", "只给B站做，优酷那边别动"
-            )
         form = c.get("user_turn1_structured_opt1")
         if not form:
             lines = answers[c["case_id"]]
@@ -175,7 +136,7 @@ def assemble(s, answers, changes, rules, runs):
                 t["时间窗"] = t["start_time"] + "至" + t["end_time"]
                 last["模板"][i] = {k: v for k, v in t.items() if k in IntentTemplate.model_fields}
             align(lines, c, ev, s["profile"], packages)
-            lines.append(final_reply(c, last["模板"]))
+            lines.append(answers[cid+"#reply"][0])
             last["动作"] = (
                 "交付"
                 if last["模板"]
@@ -344,9 +305,6 @@ def publish(work=WORK, names=BATCH_NAMES, expected=(112, 655)):
                         not any(x in answers[cid][0] for x in c["probe_spec"]["forbidden_tokens"]),
                         cid,
                     )
-            from scripts.rebuilt_lines import expand
-
-            expand(s, rules, answers)
             from scripts.service_usage import plan_runs
             runs = plan_runs(s, rules)
             p["service_usage_plan"]["运行安排"] = {cid:[d for d,e in outcomes] for cid,outcomes in runs.items()}

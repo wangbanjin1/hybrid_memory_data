@@ -24,6 +24,7 @@ import unicodedata
 from datetime import datetime
 from typing import Any
 
+from src.pipeline.expression_render import expression_errors
 from src.pipeline.rolling_procedures import validate_procedure
 from src.pipeline.evidence_consistency import audit_case
 from src.pipeline.habit_evidence import HABIT, audit_habit
@@ -42,7 +43,7 @@ _ROLLING_JUDGE_SYSTEM = (
     "你是严谨的评测集质量审计员。给定一条用户评测请求文本（user_turn1）、目标任务标题（task_title）、"
     "本轮发言要求（expression_guidance）、核对规则（check_rule）、预期动作（expected_action）"
     "与禁止提前泄露的参数词（forbidden_tokens），请以 expression_guidance 与 expected_action 为准，"
-    "判断该请求是否自然合理、贴合本轮考察要求且未泄露禁止词（注意：历史防误写类反例任务如纯咨询不写入、"
+    "同时核实本轮意图表达计划中的表达要求是否在实际文本中体现。判断该请求是否自然合理、贴合本轮考察要求且未泄露禁止词（注意：历史防误写类反例任务如纯咨询不写入、"
     "偶发防误提炼等，其本轮请求本来就是正常发起保障以检验模型是否误用历史，不应误判为必须是纯咨询）。"
     '严格返回 JSON 对象：{"passed": true或false, "reason": "不超过40字的客观判定理由"}。'
 )
@@ -361,6 +362,7 @@ def run_gate2_semantic_audit(
                 "task_title": case.get("task_title", ""),
                 "case_kind": case.get("case_kind", ""),
                 "expected_action": gt.get("expected_action", ""),
+                "意图表达": case.get("expression_plan"),
                 "expression_guidance": (case.get("probe_spec") or {}).get(
                     "expression_guidance", ""
                 ),
@@ -387,6 +389,7 @@ def run_gate2_semantic_audit(
                     "original": case.get("user_turn1", ""),
                     "task_title": case.get("task_title", ""),
                     "check_rule": gt.get("check_rule", ""),
+                    "意图表达": case.get("expression_plan"),
                     "judge_feedback": first_reason,
                     "expression_guidance": (case.get("probe_spec") or {}).get(
                         "expression_guidance"
@@ -409,6 +412,7 @@ def run_gate2_semantic_audit(
                 day_word_g2 = ((case.get("probe_spec") or {}).get("explicit_slots") or {}).get("day_word")
                 if (
                     cand
+                    and not expression_errors(case.get("expression_plan"),cand)
                     and not check_clean_text(cand)
                     and not check_relative_date_consistency(cand, day_word_g2)
                     and not find_leaked_tokens(cand, gt.get("forbidden_tokens") or [])
@@ -591,6 +595,7 @@ def run_gate3_embedding_dedup(
             div_payload = {
                 "original": case_b.get("user_turn1", ""),
                 "task_title": case_b.get("task_title", ""),
+                "意图表达": case_b.get("expression_plan"),
                 "avoid_similar_phrasing": case_a.get("user_turn1", ""),
                 "expression_guidance": (case_b.get("probe_spec") or {}).get("expression_guidance"),
                 "required_day_word": day_word,
@@ -612,6 +617,7 @@ def run_gate3_embedding_dedup(
             cand = str(rep.get("user_turn1") or "").strip() if isinstance(rep, dict) else ""
             if (
                 cand
+                and not expression_errors(case_b.get("expression_plan"),cand)
                 and not check_clean_text(cand)
                 and not check_relative_date_consistency(cand, day_word)
                 and not find_leaked_tokens(cand, gt_b.get("forbidden_tokens") or [])

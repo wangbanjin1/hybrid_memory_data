@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 import uuid
@@ -98,9 +99,13 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
 
     @app.get("/api/intent-training")
     def intent_training(batch: str = "network"):
-        if batch != "network":
-            raise HTTPException(404, "旧版训练集已归档")
-        path = cfg.repo_root / "data" / "intent_training" / "network.json"
+        root = cfg.repo_root / "data" / "intent_training"
+        if batch == "network":
+            path = root / "network.json"
+        elif re.fullmatch(r"batch_[0-9]{8}_[0-9]{6}", batch) and (root/batch/"manifest.json").is_file():
+            path = root / batch / "network.json"
+        else:
+            raise HTTPException(404, "训练批次不存在")
         if not path.is_file():
             raise HTTPException(404, "尚未生成意图训练样本")
         return FileResponse(path, media_type="application/json", headers={"Cache-Control": "no-store"})

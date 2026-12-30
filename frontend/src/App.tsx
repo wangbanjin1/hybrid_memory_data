@@ -51,6 +51,9 @@ function readInitialUrlParams(): { run: string; tab: NavTab; caseId: string } {
 export function App() {
   const initialParams = readInitialUrlParams();
   const [tab, setTab] = useState<NavTab>(initialParams.tab);
+  const [trainingPage, setTrainingPage] = useState<'routing' | 'understanding'>(() =>
+    new URLSearchParams(window.location.search).get('training') === 'understanding' ? 'understanding' : 'routing'
+  );
   const [theme, setTheme] = useState<'parchment' | 'github'>('github');
   const [authUser, setAuthUser] = useState<AuthUser | null>(() => {
     try {
@@ -132,12 +135,13 @@ export function App() {
       if (activeRunId) sp.set('run', activeRunId);
       if (tab) sp.set('tab', tab);
       if (tab === 'qa' && urlCaseId) sp.set('case', urlCaseId);
+      if (tab === 'training') sp.set('training', trainingPage);
       const next = `${window.location.pathname}?${sp.toString()}`;
       window.history.replaceState(null, '', next);
     } catch {
       // ignore history errors
     }
-  }, [authUser, activeRunId, tab, urlCaseId]);
+  }, [authUser, activeRunId, tab, urlCaseId, trainingPage]);
 
   async function handleLoginSuccess(user: AuthUser, isAdminLogin: boolean) {
     if (!isAdminLogin) {
@@ -177,7 +181,7 @@ export function App() {
     ['hub', `批次下载与管理 (${runs.length})`, Database],
     ['qa', isAdmin ? '质检与编辑' : '数据浏览与反馈', Wrench],
     ['value', '因子组合新增与能力拓展', TrendingUp],
-    ['training', '意图理解训练集', Tags],
+    ['training', '训练集', Tags],
     ['paradigm', '范式与规则', BookOpen],
   ] as const;
 
@@ -326,7 +330,7 @@ export function App() {
         </header>}
 
         <main className="flex-1 w-full px-4 py-3">
-          {tab === 'training' && <IntentTrainingPage />}
+          {tab === 'training' && <IntentTrainingPage page={trainingPage} onChange={setTrainingPage} />}
           {tab === 'qa' && (
             <QaWorkbenchPage
               runId={activeRunId}

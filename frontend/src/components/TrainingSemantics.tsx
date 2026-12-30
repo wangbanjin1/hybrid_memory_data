@@ -91,9 +91,10 @@ export function TrainingPositions({row}:{row:Sample}){
     <summary className="cursor-pointer">查看分词位置、BIO 标签与意图归属</summary>
     <p className="text-xs my-2" style={muted}>字符从 0 开始计数，包含起点，不含终点。标点也占位置。{row.slots[0]&&<>例如「{row.slots[0].value}」位于 [{row.slots[0].start}, {row.slots[0].end})。</>}</p>
     <div className="overflow-auto max-h-80"><table className="w-full text-xs text-left">
-      <thead className="sticky top-0" style={{background:'var(--card)'}}><tr>{['原文','字符区间','BIO 标签','槽位','意图'].map(c=><th className="p-2" key={c}>{c}</th>)}</tr></thead>
+      <thead className="sticky top-0" style={{background:'var(--card)'}}><tr>{['原文','字符区间','槽位 BIO','角色 BIO（按意图）','槽位','意图'].map(c=><th className="p-2" key={c}>{c}</th>)}</tr></thead>
       <tbody>{row.tokens.map(t=><tr key={t.start} className="border-t" style={{borderColor:'var(--border)'}}>
         <td className="p-2">{t.word}</td><td className="p-2 whitespace-nowrap">[{t.start}, {t.end})</td><td className="p-2 font-mono">{t.bio}</td>
+        <td className="p-2 font-mono">{t.owners.map(i=>i+' · '+(t.role_bio_by_intent?.[i]??t.role_bio)).join(' / ')||'O'}</td>
         <td className="p-2">{t.slot_id===null?'—':row.slots[t.slot_id-1].type}</td><td className="p-2">{t.owners.join('、')||'—'}</td>
       </tr>)}</tbody>
     </table></div>

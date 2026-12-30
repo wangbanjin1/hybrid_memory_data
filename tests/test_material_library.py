@@ -42,3 +42,26 @@ def test_ood_is_a_user_request():
     for text in (plan[2] + '这件事我没法处理。', '先别执行，' + plan[2]):
         with pytest.raises(ValueError, match='域外请求'):
             package(0, plan, text, 'test')
+
+
+def test_independent_parameter_combinations(monkeypatch):
+    from scripts.routing_pool import POOL, options
+    from collections import defaultdict
+    by_scene = defaultdict(set)
+    assert list(plans()) == list(plans())
+    assert list(plans(seed=99)) != list(plans())
+    for ids, _, _, _, clauses in plans():
+        for j,c in zip(ids,clauses,strict=True):
+            by_scene[MATERIAL[j][1]].add(c)
+    assert len(by_scene)==14
+    assert all(len(by_scene[m[1]])>=3 for m in MATERIAL[:6])
+    for a,b in options('速率区间'):
+        assert int(a.split('|')[3]) < int(b.split('|')[3])
+    for a,b in options('画质选择'):
+        assert a.split('|')[1]!=b.split('|')[1]
+    monkeypatch.setitem(POOL['参数'],'时延',[42,45])
+    assert all('{时延|50毫秒' not in c for p in plans() for c in p[4])
+    assert any('42毫秒' in p[2] for p in plans())
+    monkeypatch.setitem(POOL['参数'],'时延',[0,45])
+    with pytest.raises(ValueError,match='正整数'):
+        list(plans())
