@@ -153,6 +153,45 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
             return Response(status_code=304, headers=headers)
         return JSONResponse(content=sample, headers=headers)
 
+    @app.get("/api/intent-training/batches")
+    def intent_training_batches():
+        return {"items": training_store.list_batches()}
+
+    @app.get("/api/intent-training/download")
+    def intent_training_download(batch: str = "network", fmt: str = "jsonl"):
+        folder = training_store.resolve_dir(batch)
+        if folder is None:
+            raise HTTPException(404, "训练批次不存在")
+        cohort = training_store.get_cohort(batch)
+        label = cohort.batch_id if cohort and cohort.batch_id else batch
+        if fmt == "jsonl":
+            fpath = folder / "network.jsonl"
+            if not fpath.is_file():
+                raise HTTPException(404, "未找到 JSONL 文件")
+            return FileResponse(
+                fpath,
+                media_type="application/x-ndjson",
+                filename=f"{label}.jsonl",
+            )
+        if fmt == "json":
+            fpath = folder / "network.json"
+            return FileResponse(
+                fpath,
+                media_type="application/json",
+                filename=f"{label}.json",
+            )
+        if fmt == "zip":
+            built = training_store.build_zip_bytes(batch)
+            if built is None:
+                raise HTTPException(404, "打包失败")
+            zip_name, zip_bytes = built
+            return Response(
+                content=zip_bytes,
+                media_type="application/zip",
+                headers={"Content-Disposition": f'attachment; filename="{zip_name}"'},
+            )
+        raise HTTPException(400, "不支持的下载格式，仅支持 jsonl / json / zip")
+
     @app.post("/api/intent-training/export")
     def intent_training_export(payload: TrainingExportRequest):
         cohort = training_store.get_cohort(payload.batch)

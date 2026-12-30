@@ -382,6 +382,10 @@ export function App() {
                 setActiveRunId(rid);
                 setTab('coverage');
               }}
+              onOpenTraining={() => {
+                setTrainingPage('routing');
+                setTab('training');
+              }}
               onRequestReviewer={handleLogout}
               onOpenAdminUnlock={handleLogout}
             />

@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import gzip
+import io
 import json
 import logging
 import re
 import threading
+import zipfile
+from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +37,90 @@ class IntentTrainingStore:
         self._root = repo_root / "data" / "intent_training"
         self._lock = threading.Lock()
         self._cache: dict[Path, tuple[int, int, CachedTrainingCohort]] = {}
+
+    def resolve_dir(self, batch: str = "network") -> Path | None:
+        if batch == "network":
+            return self._root if (self._root / "network.json").is_file() else None
+        if _BATCH_RE.fullmatch(batch) and (self._root / batch / "network.json").is_file():
+            return self._root / batch
+        return None
+
+    def list_batches(self) -> list[dict[str, Any]]:
+        """List active and archived training batches with lightweight metadata."""
+        if not self._root.is_dir():
+            return []
+        items: list[dict[str, Any]] = []
+        seen_batch_ids: set[str] = set()
+
+        def _describe(batch_key: str, folder: Path, is_active: bool) -> dict[str, Any] | None:
+            json_path = folder / "network.json"
+            jsonl_path = folder / "network.jsonl"
+            manifest_path = folder / "manifest.json"
+            if not json_path.is_file():
+                return None
+            stat = json_path.stat()
+            updated_at = datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M:%S")
+            meta: dict[str, Any] = {}
+            if manifest_path.is_file():
+                try:
+                    meta = json.loads(manifest_path.read_text(encoding="utf-8"))
+                except Exception:
+                    meta = {}
+
+            cohort = self.get_cohort(batch_key)
+            if cohort is None:
+                return None
+            index_obj = json.loads(cohort.index_json.decode("utf-8"))
+            samples = index_obj.get("samples") or []
+            structures = Counter(s.get("structure", "未分类") for s in samples)
+            batch_id = str(index_obj.get("batch_id") or meta.get("batch_id") or batch_key)
+            return {
+                "batch_key": batch_key,
+                "batch_id": batch_id,
+                "is_active": is_active,
+                "category": "分级意图路由",
+                "stage": index_obj.get("stage", ""),
+                "model": index_obj.get("model", ""),
+                "tokenizer": index_obj.get("tokenizer", ""),
+                "sample_count": len(samples),
+                "unique_combinations": (index_obj.get("quality") or {}).get("unique_combinations", 0),
+                "structure_counts": dict(structures),
+                "eval_max_similarity": ((index_obj.get("isolation") or {}).get("max_similarity") or {}).get("评测集"),
+                "json_bytes": stat.st_size,
+                "jsonl_bytes": jsonl_path.stat().st_size if jsonl_path.is_file() else 0,
+                "has_jsonl": jsonl_path.is_file(),
+                "updated_at": updated_at,
+            }
+
+        active_item = _describe("network", self._root, True)
+        if active_item:
+            items.append(active_item)
+            seen_batch_ids.add(active_item["batch_id"])
+
+        for sub in sorted(self._root.iterdir(), reverse=True):
+            if not sub.is_dir() or not _BATCH_RE.fullmatch(sub.name):
+                continue
+            if sub.name in seen_batch_ids:
+                continue
+            desc = _describe(sub.name, sub, False)
+            if desc:
+                items.append(desc)
+                seen_batch_ids.add(desc["batch_id"])
+        return items
+
+    def build_zip_bytes(self, batch: str = "network") -> tuple[str, bytes] | None:
+        folder = self.resolve_dir(batch)
+        if folder is None:
+            return None
+        cohort = self.get_cohort(batch)
+        label = (cohort.batch_id if cohort and cohort.batch_id else batch)
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for fname in ("network.jsonl", "network.json", "manifest.json"):
+                fpath = folder / fname
+                if fpath.is_file():
+                    zf.write(fpath, arcname=f"{label}/{fname}")
+        return f"{label}.zip", buf.getvalue()
 
     def resolve_path(self, batch: str = "network") -> Path | None:
         if batch == "network":

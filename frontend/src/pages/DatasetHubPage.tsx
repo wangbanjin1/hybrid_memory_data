@@ -20,6 +20,24 @@ import {
 import { api, DownloadInfo, GitHubIssueRecord, GitPushResult, GitSyncResult, GitSyncStatus, RunListItem } from '../api';
 import { GitHubIssueModal } from '../components/GitHubIssueModal';
 
+interface TrainingBatchItem {
+  batch_key: string;
+  batch_id: string;
+  is_active: boolean;
+  category: string;
+  stage: string;
+  model: string;
+  tokenizer: string;
+  sample_count: number;
+  unique_combinations: number;
+  structure_counts: Record<string, number>;
+  eval_max_similarity: number | null;
+  json_bytes: number;
+  jsonl_bytes: number;
+  has_jsonl: boolean;
+  updated_at: string;
+}
+
 interface Props {
   runs: RunListItem[];
   reviewer: string;
@@ -30,6 +48,7 @@ interface Props {
   onRefresh: () => void;
   onOpenQa: (runId: string) => void;
   onOpenCoverage: (runId: string) => void;
+  onOpenTraining?: () => void;
   onRequestReviewer?: () => void;
   onOpenAdminUnlock?: () => void;
 }
@@ -57,9 +76,13 @@ export function DatasetHubPage({
   onRefresh,
   onOpenQa,
   onOpenCoverage,
+  onOpenTraining,
   onRequestReviewer,
   onOpenAdminUnlock,
 }: Props) {
+  const [hubSection, setHubSection] = useState<'eval' | 'train'>('eval');
+  const [trainingBatches, setTrainingBatches] = useState<TrainingBatchItem[]>([]);
+  const [trainingLoading, setTrainingLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'Draft' | 'Verified' | 'Released'>('all');
   const [q, setQ] = useState('');
   const [cardData, setCardData] = useState<Record<string, any> | null>(null);
@@ -96,6 +119,15 @@ export function DatasetHubPage({
   const [customJudgeModel, setCustomJudgeModel] = useState('');
   const [launching, setLaunching] = useState(false);
   const [launchErr, setLaunchErr] = useState('');
+
+  useEffect(() => {
+    setTrainingLoading(true);
+    fetch('/api/intent-training/batches')
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d) => setTrainingBatches(Array.isArray(d.items) ? d.items : []))
+      .catch(() => setTrainingBatches([]))
+      .finally(() => setTrainingLoading(false));
+  }, []);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -286,6 +318,161 @@ export function DatasetHubPage({
         </div>
       )}
 
+      {/* 顶层分区切换：评测集批次与训练集批次严格隔离 */}
+      <div className="surface-card p-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className={hubSection === 'eval' ? 'btn-accent text-xs' : 'btn-soft text-xs'}
+            onClick={() => setHubSection('eval')}
+          >
+            评测集批次（{runs.length}）
+          </button>
+          <button
+            type="button"
+            className={hubSection === 'train' ? 'btn-accent text-xs' : 'btn-soft text-xs'}
+            onClick={() => setHubSection('train')}
+          >
+            训练集批次（{trainingBatches.length}）
+          </button>
+        </div>
+        <span className="text-xs" style={{ color: 'var(--muted)' }}>
+          {hubSection === 'eval'
+            ? '评测集分区：用于模型能力验收与人工质检，与训练集严格隔离'
+            : '训练集分区：用于分级意图路由等模型训练，不计入评测批次'}
+        </span>
+      </div>
+
+      {hubSection === 'train' && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="surface-card p-3.5">
+              <div className="text-xs" style={{ color: 'var(--muted)' }}>已纳管训练批次</div>
+              <div className="text-2xl font-bold mt-0.5">{trainingBatches.length} 个</div>
+            </div>
+            <div className="surface-card p-3.5">
+              <div className="text-xs" style={{ color: 'var(--muted)' }}>当前活跃样本量</div>
+              <div className="text-2xl font-bold mt-0.5" style={{ color: 'var(--accent)' }}>
+                {trainingBatches[0]?.sample_count ?? 0} 条
+              </div>
+            </div>
+            <div className="surface-card p-3.5">
+              <div className="text-xs" style={{ color: 'var(--muted)' }}>覆盖唯一业务组合</div>
+              <div className="text-2xl font-bold mt-0.5" style={{ color: 'var(--ok-fg)' }}>
+                {trainingBatches[0]?.unique_combinations ?? 0} 种
+              </div>
+            </div>
+            <div className="surface-card p-3.5">
+              <div className="text-xs" style={{ color: 'var(--muted)' }}>与评测集最高字面相似度</div>
+              <div className="text-2xl font-bold mt-0.5">
+                {trainingBatches[0]?.eval_max_similarity != null
+                  ? `${(trainingBatches[0].eval_max_similarity * 100).toFixed(1)}%`
+                  : '—'}
+              </div>
+            </div>
+          </div>
+
+          <div className="surface-card overflow-hidden">
+            <div className="px-4 py-3 border-b flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
+              <div>
+                <h2 className="text-sm font-bold m-0">分级意图路由训练集批次</h2>
+                <p className="text-xs m-0 mt-0.5" style={{ color: 'var(--muted)' }}>
+                  支持一键直接下载 JSONL、完整 JSON 或打包 ZIP，与上方评测集批次完全隔离管理。
+                </p>
+              </div>
+              {onOpenTraining && (
+                <button type="button" className="btn-soft text-xs" onClick={onOpenTraining}>
+                  前往训练集浏览 →
+                </button>
+              )}
+            </div>
+
+            {trainingLoading ? (
+              <div className="p-6 text-xs" style={{ color: 'var(--muted)' }}>正在加载训练批次列表…</div>
+            ) : trainingBatches.length === 0 ? (
+              <div className="p-6 text-xs" style={{ color: 'var(--muted)' }}>当前暂无可下载的训练集批次。</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs border-collapse">
+                  <thead>
+                    <tr className="text-left border-b" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
+                      <th className="py-2.5 px-4">训练批次</th>
+                      <th className="py-2.5 px-3">任务类型 / 状态</th>
+                      <th className="py-2.5 px-3">样本量与结构分布</th>
+                      <th className="py-2.5 px-3">模型与体积</th>
+                      <th className="py-2.5 px-4 text-right">直接下载与查看</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {trainingBatches.map((tb) => (
+                      <tr key={tb.batch_key} className="border-b" style={{ borderColor: 'var(--border)' }}>
+                        <td className="py-3 px-4 align-top">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <strong className="font-mono">{tb.batch_id}</strong>
+                            {tb.is_active && <span className="pill pill-ok">当前活跃</span>}
+                          </div>
+                          <div className="mt-1" style={{ color: 'var(--muted)' }}>{tb.updated_at}</div>
+                        </td>
+                        <td className="py-3 px-3 align-top">
+                          <div><span className="pill pill-blue">{tb.category}</span></div>
+                          {tb.stage && <div className="mt-1" style={{ color: 'var(--muted)' }}>{tb.stage}</div>}
+                        </td>
+                        <td className="py-3 px-3 align-top">
+                          <div>
+                            <strong>{tb.sample_count} 条</strong> · {tb.unique_combinations} 种唯一组合
+                          </div>
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {Object.entries(tb.structure_counts).map(([k, v]) => (
+                              <span key={k} className="pill pill-gray">{k} {v}</span>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 align-top">
+                          <div className="font-mono">{tb.model || '—'}</div>
+                          <div className="mt-1" style={{ color: 'var(--muted)' }}>
+                            JSONL {(tb.jsonl_bytes / 1048576).toFixed(1)} MB · JSON {(tb.json_bytes / 1048576).toFixed(1)} MB
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 align-top">
+                          <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                            {tb.has_jsonl && (
+                              <a
+                                className="btn-accent py-1 px-2.5 text-xs no-underline inline-flex items-center gap-1"
+                                href={`/api/intent-training/download?batch=${encodeURIComponent(tb.batch_key)}&fmt=jsonl`}
+                              >
+                                <Download size={12} /> JSONL
+                              </a>
+                            )}
+                            <a
+                              className="btn-soft py-1 px-2.5 text-xs no-underline inline-flex items-center gap-1"
+                              href={`/api/intent-training/download?batch=${encodeURIComponent(tb.batch_key)}&fmt=json`}
+                            >
+                              <Download size={12} /> JSON
+                            </a>
+                            <a
+                              className="btn-soft py-1 px-2.5 text-xs no-underline inline-flex items-center gap-1"
+                              href={`/api/intent-training/download?batch=${encodeURIComponent(tb.batch_key)}&fmt=zip`}
+                            >
+                              <Download size={12} /> ZIP
+                            </a>
+                            {onOpenTraining && tb.is_active && (
+                              <button type="button" className="btn-soft py-1 px-2 text-xs" onClick={onOpenTraining}>
+                                浏览
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {hubSection === 'eval' && <>
       {!isAdmin && adminRequired && runs.length === 0 && (
         <div className="surface-card p-6 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
@@ -773,6 +960,7 @@ export function DatasetHubPage({
           onClose={() => setIssueRunId(null)}
         />
       )}
+      </>}
     </div>
   );
 }
