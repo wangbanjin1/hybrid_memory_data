@@ -959,6 +959,8 @@ def publish_batch5_to_studio(*, bundle=None, run_id=TARGET_RUN_ID, runs_dir=ROOT
         }
         semantic = gt_row["final_gold_memory_state"]["semantic_memory"]
         semantic["preferences"] = _studio_preferences(semantic["preferences"], uid, prior + [cur_ev])
+        from src.pipeline.eval_direction import bind_story
+        bind_story(gt_row,rule_engine)
         gt_rows.append(gt_row)
 
         # Agent-visible view (strip GT & hidden fields)

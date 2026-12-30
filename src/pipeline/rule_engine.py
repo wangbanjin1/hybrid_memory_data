@@ -14,6 +14,8 @@ import copy
 import math
 from typing import Any
 
+from .traffic_direction import direction_policy
+
 
 def _clip(x: float, lo: float = 1.0, hi: float = 5.0) -> float:
     return max(lo, min(hi, x))
@@ -61,6 +63,11 @@ class BusinessRuleEngine:
         if sub_service and sub_service in overrides:
             return overrides[sub_service]
         return app_spec["business_id"]
+
+    def assurance_direction(self, business_id: str, requested: str = "未指定",
+                            transfer: str | None = None) -> dict[str, Any]:
+        """Resolve the recommended policy without changing package entitlements."""
+        return direction_policy(self.businesses[business_id]["traffic_dir"], requested, transfer)
 
     def package_baseline(self, package_tier: str) -> float:
         return float(self.mos_cfg["baseline_by_package"][package_tier])

@@ -53,3 +53,11 @@
 正式版本位于 `data/intent_training/batch_YYYYMMDD_HHMMSS/`，时间采用本机发布时间。每次发布保存一份完整快照，包括 Bench 读取的 network.json、供训练的 network.jsonl 和记录数量与校验值的 manifest.json。根目录两个同名文件是当前版本的兼容入口，统计和训练时只读取一个版本，避免重复。
 
 Bench 默认展示当前完整发布批次。network.json 的 batch_id 标识发布版本，batches 保存内部每 50 条的生成记录。增量发布自动保存快照。已有正式数据可用 `python -m scripts.routing_snapshot` 归档，内容未变化时复用已有版本。
+
+### 网络保障传输方向
+
+每个网络保障意图单独记录 `direction`。用户方向 `user_direction` 取上行、下行、双向或未指定。证据来自同一意图的操作、速率、显式方向或通话体验描述，按槽位编号追溯。新增方向素材见 [传输方向.json](体验参数/传输方向.json)，独立方向槽位使用 `DIRECTION`，存量操作和速率保留原始 BIO 标签。
+
+业务规则引擎从 `traffic_dir` 读取默认策略 `default_policy`。用户方向明确时据此推导建议策略 `effective_policy`，未指定时沿用默认。文件传输按上传或下载判定。上下行均纳入考虑，策略不承诺具体带宽，也不代表已执行。训练标签只取用户方向，默认和建议策略供业务校验使用。
+
+发布版本通过 `direction_schema` 标识方向模型，首次迁移保留原批次和原生成计划。存量评测样本不回填。

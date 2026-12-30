@@ -1,4 +1,5 @@
 {
+  "传输方向": {"code": "DIRECTION", "group": "业务与应用"},
   "日期": {
     "code": "DATE",
     "group": "时间"

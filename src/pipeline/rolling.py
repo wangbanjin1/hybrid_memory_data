@@ -355,10 +355,14 @@ def generate(
         llm_client: DashScopeClient | None = None
         if mode == "use_llm":
             llm_client = DashScopeClient(cfg["llm"], REPO_ROOT / cfg["paths"]["cache_dir"])
+            from src.pipeline.eval_direction import plan
+            state['direction_counts'] = plan(rows,state.get('direction_counts'))
             telemetry = render_routes(rows, client=llm_client, cfg=cfg, registry=registry)
 
         qc_report = run_rolling_qc(rows, mode=mode, cfg=cfg, client=llm_client)
 
+        from src.pipeline.eval_direction import bind_story
+        qc_report['direction_counts'] = [bind_story(row,rules) for row in rows]
         checks = [validate_sample_deterministic(row, cfg, rules) for row in rows]
         errors = [err for check in checks for err in check["errors"]]
         if errors:

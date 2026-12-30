@@ -276,6 +276,9 @@ def test_expression_hints_and_three_gate_qc(tmp_path, monkeypatch):
                 if payload["input_modality"] == "natural_language":
                     assert payload["意图表达"]["路径"]
                     response["user_turn1"] = "你好，请问能不能" + response["user_turn1"]
+                    cue = re.search("「(.+?)」", payload.get("方向要求",""))
+                    if cue:
+                        response["user_turn1"] += "，" + cue[1]
                 results.append(response)
             return results
 
@@ -306,6 +309,8 @@ def test_expression_hints_and_three_gate_qc(tmp_path, monkeypatch):
     assert qc["gate2_semantic_audit"]["pass_rate"] == 1.0
     assert qc["gate3_embedding_dedup"]["near_duplicate_count"] == 0
     assert captured_payloads and dialogues
+    assert any("方向要求" in p for p in captured_payloads)
+    assert any(qc["direction_counts"])
     assert all(p["probe_spec"]["expression_guidance"] for p in captured_payloads)
 
     # Gate 1 rejects normalized forbidden tokens and missing fields.

@@ -234,6 +234,8 @@ def assemble(s, answers, changes, rules, runs):
     require(
         sum(card["stage_a_carrier_counts"].values()) == len(s["stage_a_events"]), s["persona_id"]
     )
+    from src.pipeline.eval_direction import bind_story
+    bind_story(s,rules)
     replay(s, inputs)
     return public, inputs
 

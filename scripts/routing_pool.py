@@ -4,6 +4,7 @@ from collections import Counter
 from itertools import combinations, permutations, product
 from pathlib import Path
 from scripts.routing_entities import ENTITIES,variations
+from scripts.routing_direction import CALLS, CUES
 from scripts.routing_physics import check_candidate, engine, combinations_of, signature
 
 POOL = json.loads((Path(__file__).resolve().parents[1]/'素材库/体验参数/路由参数池.json').read_text('utf8'))
@@ -63,7 +64,8 @@ def validate_pool():
 
 
 class Planner:
-    def __init__(self,rng,history=()):
+    def __init__(self,rng,history=(),*,directions=True):
+        self.directions = directions
         validate_pool()
         self.rules = engine()
         self.rng = rng
@@ -82,12 +84,27 @@ class Planner:
     def network(self,scene,occupied):
         cfg=ENTITIES['网络保障'][scene]
         choices=[]
+        cue = None
+        if self.directions and (scene in CALLS or scene == '手机游戏'):
+            options = [None]+[w for w,(_,kind) in CUES.items() if scene in CALLS or kind=='显式']
+            def usage(word):
+                direction, kind = CUES[word] if word else (None,None)
+                return (word in occupied, self.counts[scene,'方向类别',direction],
+                        self.counts[scene,'方向形式',kind], self.counts[scene,'传输方向',word],
+                        self.recent[scene,'传输方向',word])
+            cue = min(options,key=usage)
+            self.counts[scene,'方向形式',CUES[cue][1] if cue else None] += 1
+            self.counts[scene,'传输方向',cue] += 1
+            self.counts[scene,'方向类别',CUES[cue][0] if cue else None] += 1
+        direction = [f'传输方向|{cue}|=|{CUES[cue][0]}'] if cue else []
         for mode in POOL['业务'][scene]:
             for params in variations(scene,mode,POOL):
+                if cue and CUES[cue][1]=='体验描述' and any(p.startswith('分辨率|') for p in params):
+                    continue
                 for app in [*cfg['应用'],None]:
                     forms = cfg['操作'] if app else cfg['泛称']
                     action=min(forms,key=lambda a:(self.counts[scene,'操作',a],self.recent[scene,'操作',a]))
-                    fields=([f'应用|{app}'] if app else [])+[f'操作|{action}',*params]
+                    fields=([f'应用|{app}'] if app else [])+[f'操作|{action}',*direction,*params]
                     try:
                         check_candidate(self.rules,scene,fields)
                     except ValueError:

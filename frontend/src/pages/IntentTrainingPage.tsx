@@ -8,7 +8,7 @@ export type Sample={
   factor_paths:string[];
   render_source:string;negative_layer?:string;negative_id?:string;
   id:string;text:string;pattern:string;domains:string[];structure:string;intent_count:number;intent_labels:string[];
-  intents:{id:number;entity_form?:string;constraint_mode?:string;label:string;scene:string;domain:string;slots:number[];inherited_slots?:number[];status?:string;effective_slots:number[];alternative_slots:number[];excluded_slots:number[];evidence:Record<string,string>}[];
+  intents:{id:number;direction?:{user_direction:string;default_policy:string;effective_policy:string;evidence:{slot_id:number;source:string}[]};entity_form?:string;constraint_mode?:string;label:string;scene:string;domain:string;slots:number[];inherited_slots?:number[];status?:string;effective_slots:number[];alternative_slots:number[];excluded_slots:number[];evidence:Record<string,string>}[];
   tokens:{word:string;bio:string;role_bio:string;role_bio_by_intent:Record<string,string>;owners:number[];slot_id:number|null;start:number;end:number}[];
   slots:Slot[];relations:{source:number;target:number;labels:string[]}[]
 }
@@ -185,6 +185,11 @@ function IntentRoutingPage(){
         <div className="grid sm:grid-cols-2 gap-2">{row.intents.map(i=><div key={i.id} className="surface-sub p-3">
           <b><span className={'pill '+tone([i.id])}>意图 {i.id}</span>　{i.label} · {i.scene} {i.status}</b><div className="mt-1 text-xs" style={{color:'var(--muted)'}}>{i.domain}{i.entity_form && <> · {i.entity_form} · {i.constraint_mode}</>}</div>
           <div className="mt-2 text-xs leading-6">
+            {i.direction && <div className="mb-2">
+              <p><b>用户方向</b>　{i.direction.user_direction}　{[...new Set(i.direction.evidence.map(e=>e.source))].join('、')}</p>
+              <p><b>业务默认</b>　{i.direction.default_policy}　<b>建议策略</b>　{i.direction.effective_policy}</p>
+              <p style={{color:'var(--muted)'}}>上下行均纳入保障考虑</p>
+            </div>}
             {([['有效要求',i.effective_slots],['候选及备选',i.alternative_slots],['排除',i.excluded_slots]] as [string,number[]][]).map(([label,ids])=>ids.length>0&&<p key={label}><b>{label}</b>　{ids.map(id=>{const s=row.slots[id-1];return s.type+' '+s.operator+' '+s.normalized}).join('、')}</p>)}
           </div>
           {(i.domain!=='域外'?['业务与应用','时间','体验参数']:['']).map(group=><div key={group}>

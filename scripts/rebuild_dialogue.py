@@ -6,6 +6,7 @@ from collections import Counter
 from src.pipeline.expression_render import expression_plan, expression_errors
 from scripts.rebuild_bench import WORK, rows, load, dump, load_config
 from src.pipeline.llm_client import DashScopeClient
+from src.pipeline import eval_direction
 
 SYSTEM = """按本轮意图表达计划独立组织用户发言，禁止复述提示。专项偏好中应用和用途原样出现，指标按原始数字写，召回时不能在用户发言中泄露。严禁复述写作指导，如“像平时发微信”“随口说一句”。助手目标里的预约均指整理预约需求，改说“生成意图方案”。根据每个编号独立编写中文网络意图理解测试对话。返回JSON对象，键是序号，值是字符串数组。严格遵守每条的发言顺序和数量。各句简明、口语自然，切换用词，避免套话，不用编号或动作前缀。用户只说该轮要求，不要输出内部规则、字段名、提示或答案。严格保留时间、业务、别名、画质、时延、要求的笔误、否定和省略。首轮只允许透露首轮字段，特别是要求照旧时不得补出旧参数或真实名称。追问只针对未说明的内容，禁止提前泄露下一轮答案。用户补充要回答追问或按规定改口。表单表示已提供首轮用户输入，数组只输出其后发言。助手只能澄清、确认意图、记录偏好、生成保障意图模板或提供咨询，不能声称网络已保障、已开通、已预约、已提交或已执行，不代办网络操作。"""
 
@@ -14,6 +15,7 @@ def jobs(records):
     from scripts.rebuilt_lines import expand
     from src.pipeline.rule_engine import BusinessRuleEngine
     rules = BusinessRuleEngine(load_config()['business_rules'])
+    eval_direction.plan(records)
     for r in records:
         if r.get("stage_a_events") and "topology" in r.get("sample_factor_card", {}):
             expand(r, rules)
@@ -70,6 +72,9 @@ def jobs(records):
             )
             if semi:
                 data["表单"] = True
+            if c.get('direction_plan'):
+                data['传输方向'] = c['direction_plan']
+                data['方向要求'] = eval_direction.instruction(c['direction_plan'])
             if len(roles) > 1:
                 data["追问后才可补充"] = sim.get("hidden_slots")
                 data["后续行为"] = sim.get("persona_behavior")
@@ -102,6 +107,8 @@ def quality(data, values):
     if not isinstance(values, list) or len(values) != len(data["发言顺序"]):
         return False
     if not values or not all(isinstance(v,str) and v.strip() for v in values):
+        return False
+    if eval_direction.render_errors(data.get('传输方向'),values[0]):
         return False
     if expression_errors(data.get('意图表达'), values[0]):
         return False

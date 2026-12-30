@@ -99,7 +99,7 @@ def check_candidate(rules,scene,fields):
         raise ValueError('必须明确一个保障应用')
     params = []
     for r in records:
-        if r[0] in ('应用','操作'):
+        if r[0] in ('应用','操作','传输方向'):
             continue
         key,_,op,v,u = r[:5]
         params.append((key,op,int(v) if v.isdigit() else v,u))
@@ -107,6 +107,9 @@ def check_candidate(rules,scene,fields):
 
 
 def check_row(rules,row):
+    if any('direction' in i for i in row['intents']) or any(s['type']=='传输方向' for s in row['slots']):
+        from scripts.routing_direction import bind
+        bind(rules,row,validate=True)
     for intent in row['intents']:
         scene = intent['scene']
         if intent['domain']!=DOMAIN:
@@ -147,7 +150,7 @@ def check_row(rules,row):
         for s in own:
             if row['text'][s['start']:s['end']]!=s['value']:
                 raise ValueError('保障槽位原文错绑')
-            if s['type'] in ('应用','操作'):
+            if s['type'] in ('应用','操作','传输方向'):
                 continue
             v = s['canonical']
             suffix = {'ms':'毫秒','Mbps':'兆','':''}.get(s['unit'])

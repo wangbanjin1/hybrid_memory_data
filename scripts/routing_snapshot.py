@@ -12,6 +12,13 @@ FILES = ('network.jsonl', 'network.json')
 def publish_snapshot(root: Path, bundle: dict, *, now=None):
     root.mkdir(parents=True, exist_ok=True)
     samples = bundle['samples']
+    if any('direction' in i for r in samples for i in r.get('intents',[])) or bundle.get('direction_schema'):
+        from scripts.routing_direction import bind, VERSION
+        from scripts.routing_physics import engine
+        rules = engine()
+        for row in samples:
+            bind(rules,row,validate=True)
+        bundle = dict(bundle,direction_schema=VERSION)
     count = len(samples)
     if not count or len({r['id'] for r in samples}) != count or len({r['text'] for r in samples}) != count:
         raise ValueError('训练集为空或存在重复样本')
@@ -39,7 +46,7 @@ def publish_snapshot(root: Path, bundle: dict, *, now=None):
         with (candidate/'network.jsonl').open('w',encoding='utf8') as stream:
             for row in samples:
                 stream.write(json.dumps(row,ensure_ascii=False)+'\n')
-        manifest=dict(batch_id=name,created_at=instant.isoformat(timespec='seconds'),sample_count=count,
+        manifest=dict(batch_id=name,direction_schema=bundle.get("direction_schema"),migrated_from=bundle.get("migrated_from"),created_at=instant.isoformat(timespec='seconds'),sample_count=count,
                       generation_count=len(bundle.get('batches',[])),structure=dict(Counter(r['structure'] for r in samples)),
                       quality=bundle.get('quality'),isolation=bundle.get('isolation'),
                       sha256={f:hashlib.sha256((candidate/f).read_bytes()).hexdigest() for f in FILES})

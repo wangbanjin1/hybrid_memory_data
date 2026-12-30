@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from src.pipeline.expression_render import expression_plan, expression_errors
+from src.pipeline import eval_direction
 import logging
 import re
 from typing import Any
@@ -96,7 +97,7 @@ def _validate_probe_output(
     sim_rule: str,
     case: dict[str, Any],
 ) -> list[str]:
-    issues: list[str] = []
+    issues = eval_direction.render_errors(case.get("direction_plan"),user_turn1)
     modality = case.get("input_modality", "natural_language")
     probe_spec = case["probe_spec"]
     explicit = probe_spec.get("explicit_slots") or {}
@@ -388,6 +389,8 @@ def realize_samples_with_llm(
                 logger.error("Stage A dialogue failed (%s): %s", ev["node_id"], errs)
 
     probe_jobs: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
+    if not any('direction_plan' in c for s in samples for c in s['stage_b_eval_cases']):
+        eval_direction.plan(samples)
     for s in samples:
         p = s["profile"]
         for case in s["stage_b_eval_cases"]:
@@ -408,6 +411,8 @@ def realize_samples_with_llm(
             }
             if not is_semi_b:
                 payload['意图表达'] = case['expression_plan'] = expression_plan(case['case_id'],s.get('factor_paths',[]))
+            if case.get('direction_plan'):
+                payload['方向要求'] = eval_direction.instruction(case['direction_plan'])
             probe_jobs.append((s, case, payload))
 
     probe_reqs = [

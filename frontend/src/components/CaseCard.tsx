@@ -563,6 +563,12 @@ export function CaseCard({
                             </td>
                             <td>
                               <span className="pill pill-blue">{fmtKqi(sub)}</span>
+                              {sub.direction && <div className="mt-1 text-xs">
+                                <strong>{sub.direction.scorable ? sub.direction.effective_policy : '传输方向待定'}</strong>
+                                <span style={{ color: 'var(--muted)' }}> · {sub.direction.scorable
+                                  ? sub.direction.source + (sub.direction.evidence ? '「' + sub.direction.evidence + '」' : '')
+                                  : '未说明上传或下载，方向不计分'}</span>
+                              </div>}
                             </td>
                           </tr>
                         );

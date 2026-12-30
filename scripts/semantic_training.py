@@ -75,8 +75,8 @@ def schedule(seed, history):
         yield indexes, time, time_shape
 
 
-def plans(seed=1291, history=()):
-    planner = Planner(Random(seed),history)
+def plans(seed=1291, history=(), *, directions=True):
+    planner = Planner(Random(seed),history,directions=directions)
     for i,(indexes,time,_) in enumerate(schedule(seed,history)):
         shape, k = i%3, i//3
         occupied = set()
@@ -367,6 +367,8 @@ def package(index, plan, rendered, source):
                 render_source=source)
     if not ids:
         row.update(negative_id=negative['id'],negative_layer=negative['layer'],negative_hint=negative['hint'])
+    from scripts.routing_direction import bind
+    bind(PHYSICS,row)
     check_row(PHYSICS,row)
     row['expression_plan'] = surface_plan(index, row)
     row['factor_paths'] = sorted(set(row['factor_paths']) | set(row['expression_plan']['路径']))

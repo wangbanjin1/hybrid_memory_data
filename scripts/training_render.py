@@ -32,6 +32,10 @@ def guidance(row, intent):
     own = [s for s in row['slots'] if intent['id'] in s['owners'] and s['group']!='时间']
     scene = intent['scene']
     hints = [GUIDANCE.get(scene, scene)]
+    if 'direction' in intent:
+        hints.append('仅按给定槽位呈现方向，不补充默认策略，不改变方向或否定方向')
+        if any(e['source']=='体验描述' for e in intent['direction']['evidence']):
+            hints.append('原样保留通话体验描述，不说上行或下行')
     for s in own:
         if s['type']=='分辨率':
             hints.append(dict(排除='不要',指定='改用',首选='优先',备选='不行再用',候选='两项用或者连接')[s['role']])
@@ -64,6 +68,17 @@ def job(index, row):
 def verify(index, row, rendered):
     text = row['text']
     errors = expression_errors(surface_plan(index,row),text)
+    if any('direction' in i for i in row['intents']):
+        # Direction words in another intent cannot substitute for the planned span.
+        masked = list(text)
+        for s in row['slots']:
+            if s['type'] in ('操作','传输方向'):
+                masked[s['start']:s['end']] = ' ' * len(s['value'])
+                if s['type']=='传输方向' and re.search(r'(不要|不用|别|取消|排除|不需要)(优先|保障|优先保障)?$', text[:s['start']]):
+                    errors.append('用户否定了计划的传输方向')
+        rest = ''.join(masked)
+        if re.search(r'上下行|双向|下行|上行(?!速率)',rest):
+            errors.append('渲染新增了未标注的传输方向')
     if not row['intent_count']:
         item=NEGATIVES[row['negative_id']]
         if re.search('包含|关键词|关键字|必须出现|务必|保留全部|请变化|原话|以上词|逐字|只改写|拒识|域外|答复用户|要求中|字样|高混淆|业务诉求',text):

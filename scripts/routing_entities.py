@@ -50,7 +50,7 @@ def variations(scene,mode,pool):
 
 
 def relation(fields):
-    params=[f.split('|') for f in fields if f.split('|')[0] not in ('应用','操作')]
+    params=[f.split('|') for f in fields if f.split('|')[0] not in ('应用','操作','传输方向')]
     if not params:
         return '无体验参数'
     if len(params)==1:

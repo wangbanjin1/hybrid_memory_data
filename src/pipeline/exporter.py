@@ -200,6 +200,9 @@ def export_run_artifacts(
     user_plans: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Export dual-view JSONL splits, frozen read_only_env, per-user plans, manifest, and summary."""
+    from src.pipeline.eval_direction import bind_story
+    for sample in samples:
+        bind_story(sample,rule_engine)
     run_dir.mkdir(parents=True, exist_ok=True)
     _atomic_write_json(run_dir / "resolved_config.json", resolved_cfg)
     if user_plans is not None:

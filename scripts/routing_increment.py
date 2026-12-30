@@ -59,6 +59,11 @@ def current():
     h = active['samples']
     if not h or len(h)%50 or h!=rows(OUT/'network.jsonl'):
         raise ValueError('历史训练文件不一致')
+    if active.get('direction_schema'):
+        from scripts.routing_direction import bind
+        rules = engine()
+        for row in h:
+            bind(rules,row,validate=True)
     for start in range(0,len(h),50):
         audit_batch(h[start:start+50])
     return active
