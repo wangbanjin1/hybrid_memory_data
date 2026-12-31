@@ -1,0 +1,37 @@
+{
+  "batch_id": "batch_20261231_083744",
+  "direction_schema": "direction-v1",
+  "migrated_from": null,
+  "created_at": "2026-12-31T08:37:44+08:00",
+  "sample_count": 2057,
+  "generation_count": 13,
+  "structure": {
+    "单场景单意图": 659,
+    "单场景多意图": 658,
+    "多场景多意图": 658,
+    "域外拒识": 82
+  },
+  "quality": {
+    "total_intents": 3291,
+    "unique_combinations": 1066,
+    "relation_types": 10,
+    "entity_count": 19802,
+    "supervised_tokens": 36052,
+    "total_tokens": 53001,
+    "judge_model": "qwen3.8-flash",
+    "semantic_passed": 2057,
+    "annotation_passed": 2057
+  },
+  "isolation": {
+    "reference_count": 2044,
+    "threshold": 0.8,
+    "max_similarity": {
+      "评测集": 0.7714,
+      "训练集内部": 0.7971
+    }
+  },
+  "sha256": {
+    "network.jsonl": "48f32471945561dfe18f8cc58a834c541f187dfbc10e1a2398ba085171b53a3d",
+    "network.json": "46a26833d0104daba7b3f875fc2cfaab5a6710733594266f791c7cdf8d73d835"
+  }
+}

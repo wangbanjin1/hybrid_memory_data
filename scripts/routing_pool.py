@@ -64,13 +64,14 @@ def validate_pool():
 
 
 class Planner:
-    def __init__(self,rng,history=(),*,directions=True):
+    def __init__(self,rng,history=(),*,directions=True,history_key=None):
         self.directions = directions
         validate_pool()
         self.rules = engine()
         self.rng = rng
         self.counts = Counter()
-        self.history = Counter(combinations_of(history))
+        self.history_key = history_key or (lambda sig:sig)
+        self.history = Counter(self.history_key(sig) for sig in combinations_of(history))
 
         self.recent=Counter()
         for row in history:
@@ -81,7 +82,7 @@ class Planner:
                     if intent['id'] in slot['owners']:
                         self.recent[scene,slot['type'],slot['value']]+=1
 
-    def network(self,scene,occupied):
+    def network(self,scene,occupied,*,modes=None):
         cfg=ENTITIES['网络保障'][scene]
         choices=[]
         cue = None
@@ -98,6 +99,8 @@ class Planner:
             self.counts[scene,'方向类别',CUES[cue][0] if cue else None] += 1
         direction = [f'传输方向|{cue}|=|{CUES[cue][0]}'] if cue else []
         for mode in POOL['业务'][scene]:
+            if modes is not None and mode not in modes:
+                continue
             for params in variations(scene,mode,POOL):
                 if cue and CUES[cue][1]=='体验描述' and any(p.startswith('分辨率|') for p in params):
                     continue
@@ -117,7 +120,7 @@ class Planner:
                     keys=[sig,(scene,mode),(scene,bool(app)),(scene,'应用',app),(scene,'操作',action),('mode',mode)]
                     score=(self.counts[sig], self.counts[scene,mode],
                            int(self.counts[scene,bool(app)]>0 and not self.counts[scene,not bool(app)]),
-                           self.history[sig],self.recent[scene,mode],self.counts['mode',mode],
+                           self.history[self.history_key(sig)],self.recent[scene,mode],self.counts['mode',mode],
                            self.counts[scene,bool(app)]/(2 if app else 1),
                            self.counts[scene,'应用',app],self.recent[scene,'应用',app],
                            sum(f.split('|')[1] in occupied for f in fields),self.rng.random())
@@ -129,9 +132,9 @@ class Planner:
         occupied.update(f.split('|')[1] for f in fields)
         return ''.join('{'+f+'}' for f in fields)
 
-    def choose(self,scene,fields,occupied):
+    def choose(self,scene,fields,occupied,*,modes=None):
         if scene in ENTITIES['网络保障']:
-            return self.network(scene,occupied)
+            return self.network(scene,occupied,modes=modes)
         entities=ENTITIES['其他业务'][scene]
         for i,field in enumerate(fields):
             key=field.split('|')[0]

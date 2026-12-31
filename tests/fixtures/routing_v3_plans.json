@@ -1,0 +1,2539 @@
+[
+  {
+    "number": 1,
+    "group": [
+      {
+        "scene": "直播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "虎牙直播"
+          },
+          {
+            "kind": "业务",
+            "value": "开直播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "传输方向",
+            "value": "上行"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于5兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "5",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "后天"
+      },
+      {
+        "kind": "开始时间",
+        "value": "上午八点半"
+      }
+    ],
+    "relation": null,
+    "style": "礼貌请求"
+  },
+  {
+    "number": 2,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "腾讯会议"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "传输方向",
+            "value": "下行"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "后天"
+      },
+      {
+        "kind": "开始时间",
+        "value": "早上九点"
+      }
+    ],
+    "relation": null,
+    "style": "直接说明"
+  },
+  {
+    "number": 3,
+    "group": [
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "传输方向",
+            "value": "双向"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "下周一"
+      },
+      {
+        "kind": "开始时间",
+        "value": "晚上八点"
+      },
+      {
+        "kind": "持续时长",
+        "value": "一小时"
+      }
+    ],
+    "relation": null,
+    "style": "简短口语"
+  },
+  {
+    "number": 4,
+    "group": [
+      {
+        "scene": "直播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "抖音"
+          },
+          {
+            "kind": "业务",
+            "value": "开直播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "分辨率",
+            "value": "分辨率用1080P",
+            "key": "分辨率",
+            "op": "用",
+            "num": "1080P",
+            "unit": ""
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": null,
+    "style": "半结构化表单"
+  },
+  {
+    "number": 5,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "后天"
+      },
+      {
+        "kind": "开始时间",
+        "value": "晚上八点"
+      },
+      {
+        "kind": "持续时长",
+        "value": "一小时"
+      }
+    ],
+    "relation": null,
+    "style": "先说业务"
+  },
+  {
+    "number": 6,
+    "group": [
+      {
+        "scene": "手机游戏",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "王者荣耀"
+          },
+          {
+            "kind": "业务",
+            "value": "手游"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过35毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "35",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "下周一"
+      },
+      {
+        "kind": "开始时间",
+        "value": "下午三点"
+      },
+      {
+        "kind": "结束时间",
+        "value": "下午四点"
+      },
+      {
+        "kind": "持续时长",
+        "value": "一小时"
+      }
+    ],
+    "relation": null,
+    "style": "简洁分句"
+  },
+  {
+    "number": 7,
+    "group": [
+      {
+        "scene": "文件传输",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "百度网盘"
+          },
+          {
+            "kind": "业务",
+            "value": "传文件"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "传输方向",
+            "value": "下行"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "明天"
+      }
+    ],
+    "relation": null,
+    "style": "半结构化表单"
+  },
+  {
+    "number": 8,
+    "group": [
+      {
+        "scene": "视频点播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "优酷"
+          },
+          {
+            "kind": "业务",
+            "value": "看点播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "分辨率",
+            "value": "分辨率不要1080P",
+            "key": "分辨率",
+            "op": "不要",
+            "num": "1080P",
+            "unit": ""
+          },
+          {
+            "kind": "分辨率",
+            "value": "分辨率改成720P",
+            "key": "分辨率",
+            "op": "改成",
+            "num": "720P",
+            "unit": ""
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": null,
+    "style": "直接说明"
+  },
+  {
+    "number": 9,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "指代",
+            "value": "这场会"
+          },
+          {
+            "kind": "操作",
+            "value": "延长"
+          },
+          {
+            "kind": "持续时长",
+            "value": "半小时"
+          }
+        ],
+        "prior": {
+          "应用": "腾讯会议",
+          "业务": "视频会议",
+          "持续时间": 60,
+          "时延": 50,
+          "传输方向": "下行"
+        },
+        "label": "修改",
+        "change": "INCREASE"
+      }
+    ],
+    "shared": [],
+    "relation": null,
+    "style": "简短口语"
+  },
+  {
+    "number": 10,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "指代",
+            "value": "刚才的会议"
+          },
+          {
+            "kind": "操作",
+            "value": "缩短"
+          },
+          {
+            "kind": "持续时长",
+            "value": "15分钟"
+          }
+        ],
+        "prior": {
+          "应用": "腾讯会议",
+          "业务": "视频会议",
+          "持续时间": 60,
+          "时延": 50,
+          "传输方向": "下行"
+        },
+        "label": "修改",
+        "change": "DECREASE"
+      }
+    ],
+    "shared": [],
+    "relation": null,
+    "style": "委婉请求"
+  },
+  {
+    "number": 11,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "指代",
+            "value": "原来的会议"
+          },
+          {
+            "kind": "操作",
+            "value": "取消"
+          },
+          {
+            "kind": "指标",
+            "value": "时延限制"
+          }
+        ],
+        "prior": {
+          "应用": "腾讯会议",
+          "业务": "视频会议",
+          "持续时间": 60,
+          "时延": 50,
+          "传输方向": "下行"
+        },
+        "label": "修改",
+        "change": "DELETE"
+      }
+    ],
+    "shared": [],
+    "relation": null,
+    "style": "先说业务"
+  },
+  {
+    "number": 12,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "指代",
+            "value": "这次会议"
+          },
+          {
+            "kind": "操作",
+            "value": "改成"
+          },
+          {
+            "kind": "传输方向",
+            "value": "双向"
+          }
+        ],
+        "prior": {
+          "应用": "腾讯会议",
+          "业务": "视频会议",
+          "持续时间": 60,
+          "时延": 50,
+          "传输方向": "下行"
+        },
+        "label": "修改",
+        "change": "REPLACE"
+      }
+    ],
+    "shared": [],
+    "relation": null,
+    "style": "简洁分句"
+  },
+  {
+    "number": 13,
+    "group": [
+      {
+        "scene": "实时字幕",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "智能眼镜"
+          },
+          {
+            "kind": "算力",
+            "value": "网侧语音识别"
+          },
+          {
+            "kind": "操作",
+            "value": "生成实时字幕"
+          },
+          {
+            "kind": "字幕首字时延",
+            "value": "300毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "明天"
+      }
+    ],
+    "relation": null,
+    "style": "半结构化表单，字段名依照业务限制"
+  },
+  {
+    "number": 14,
+    "group": [
+      {
+        "scene": "智能摘要",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "算力",
+            "value": "网内智能助手"
+          },
+          {
+            "kind": "对象",
+            "value": "会议录音"
+          },
+          {
+            "kind": "操作",
+            "value": "生成摘要"
+          },
+          {
+            "kind": "摘要篇幅",
+            "value": "100字"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "后天"
+      }
+    ],
+    "relation": null,
+    "style": "半结构化表单，字段名依照业务限制"
+  },
+  {
+    "number": 15,
+    "group": [
+      {
+        "scene": "低电量触发",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "手机"
+          },
+          {
+            "kind": "触发电量",
+            "value": "电量低于20%"
+          },
+          {
+            "kind": "操作",
+            "value": "端网协同省电"
+          },
+          {
+            "kind": "保留业务",
+            "value": "微信消息"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "下周一"
+      }
+    ],
+    "relation": null,
+    "style": "简短口语"
+  },
+  {
+    "number": 16,
+    "group": [
+      {
+        "scene": "后台通信节能",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "手机"
+          },
+          {
+            "kind": "操作",
+            "value": "减少后台联网唤醒"
+          },
+          {
+            "kind": "保留业务",
+            "value": "来电提醒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "日期",
+        "value": "明天"
+      }
+    ],
+    "relation": null,
+    "style": "委婉请求"
+  },
+  {
+    "number": 17,
+    "group": [
+      {
+        "scene": "直播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "抖音"
+          },
+          {
+            "kind": "业务",
+            "value": "开直播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于2兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "2",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "钉钉"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "BEFORE",
+    "style": "先说业务"
+  },
+  {
+    "number": 18,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "腾讯会议"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过35毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "35",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "SIMULTANEOUS",
+    "style": "简洁分句"
+  },
+  {
+    "number": 19,
+    "group": [
+      {
+        "scene": "文件传输",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "百度网盘"
+          },
+          {
+            "kind": "业务",
+            "value": "传文件"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于5兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "5",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "钉钉"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "DURING",
+    "style": "礼貌请求"
+  },
+  {
+    "number": 20,
+    "group": [
+      {
+        "scene": "视频点播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "优酷"
+          },
+          {
+            "kind": "业务",
+            "value": "看点播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过35毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "35",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "手机游戏",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "三角洲行动"
+          },
+          {
+            "kind": "业务",
+            "value": "手游"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "OVERLAP",
+    "style": "直接说明"
+  },
+  {
+    "number": 21,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "腾讯会议"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "时延",
+        "value": "时延不超过50毫秒",
+        "key": "时延",
+        "op": "不超过",
+        "num": "50",
+        "unit": "毫秒"
+      }
+    ],
+    "relation": "SHARE",
+    "style": "简短口语"
+  },
+  {
+    "number": 22,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "腾讯会议"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "INHERIT",
+    "style": "委婉请求"
+  },
+  {
+    "number": 23,
+    "group": [
+      {
+        "scene": "直播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "虎牙直播"
+          },
+          {
+            "kind": "业务",
+            "value": "开直播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于3兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "3",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "腾讯会议"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过60毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "60",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "DEPENDS_ON",
+    "style": "先说业务"
+  },
+  {
+    "number": 24,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "钉钉"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过60毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "60",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "MUTEX",
+    "style": "简洁分句"
+  },
+  {
+    "number": 25,
+    "group": [
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "视频点播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "优酷"
+          },
+          {
+            "kind": "业务",
+            "value": "看点播"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过60毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "60",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "PRIORITY_OVER",
+    "style": "礼貌请求"
+  },
+  {
+    "number": 26,
+    "group": [
+      {
+        "scene": "视频点播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "B站"
+          },
+          {
+            "kind": "业务",
+            "value": "看点播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "手机游戏",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "王者荣耀"
+          },
+          {
+            "kind": "业务",
+            "value": "手游"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过60毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "60",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "INDEPENDENT",
+    "style": "直接说明"
+  },
+  {
+    "number": 27,
+    "group": [
+      {
+        "scene": "手机游戏",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "三角洲行动"
+          },
+          {
+            "kind": "业务",
+            "value": "手游"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "文件传输",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "百度网盘"
+          },
+          {
+            "kind": "业务",
+            "value": "传文件"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于20兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "20",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "BEFORE",
+    "style": "简短口语"
+  },
+  {
+    "number": 28,
+    "group": [
+      {
+        "scene": "文件传输",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "百度网盘"
+          },
+          {
+            "kind": "业务",
+            "value": "传文件"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于10兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "10",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "直播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "抖音"
+          },
+          {
+            "kind": "业务",
+            "value": "开直播"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于6兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "6",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "SIMULTANEOUS",
+    "style": "委婉请求"
+  },
+  {
+    "number": 29,
+    "group": [
+      {
+        "scene": "文件传输",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "百度网盘"
+          },
+          {
+            "kind": "业务",
+            "value": "传文件"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于10兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "10",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "腾讯会议"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过60毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "60",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "DURING",
+    "style": "先说业务"
+  },
+  {
+    "number": 30,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "腾讯会议"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过35毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "35",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "OVERLAP",
+    "style": "简洁分句"
+  },
+  {
+    "number": 31,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "钉钉"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [
+      {
+        "kind": "时延",
+        "value": "时延不超过40毫秒",
+        "key": "时延",
+        "op": "不超过",
+        "num": "40",
+        "unit": "毫秒"
+      }
+    ],
+    "relation": "SHARE",
+    "style": "礼貌请求"
+  },
+  {
+    "number": 32,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "钉钉"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "加速"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "INHERIT",
+    "style": "直接说明"
+  },
+  {
+    "number": 33,
+    "group": [
+      {
+        "scene": "视频点播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "优酷"
+          },
+          {
+            "kind": "业务",
+            "value": "看点播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过35毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "35",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "实时字幕",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "智能眼镜"
+          },
+          {
+            "kind": "算力",
+            "value": "网侧语音识别"
+          },
+          {
+            "kind": "操作",
+            "value": "生成实时字幕"
+          },
+          {
+            "kind": "字幕首字时延",
+            "value": "300毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "INDEPENDENT",
+    "style": "简短口语"
+  },
+  {
+    "number": 34,
+    "group": [
+      {
+        "scene": "手机游戏",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "王者荣耀"
+          },
+          {
+            "kind": "业务",
+            "value": "手游"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过35毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "35",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "弱网本地接管",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "算力",
+            "value": "本地小模型"
+          },
+          {
+            "kind": "对象",
+            "value": "语音对话"
+          },
+          {
+            "kind": "触发条件",
+            "value": "网络变差时"
+          },
+          {
+            "kind": "操作",
+            "value": "接管"
+          },
+          {
+            "kind": "接管时间",
+            "value": "800毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "BEFORE",
+    "style": "委婉请求"
+  },
+  {
+    "number": 35,
+    "group": [
+      {
+        "scene": "文件传输",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "百度网盘"
+          },
+          {
+            "kind": "业务",
+            "value": "传文件"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于5兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "5",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "网内语音交互",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "智能耳机"
+          },
+          {
+            "kind": "算力",
+            "value": "网内语音助手"
+          },
+          {
+            "kind": "操作",
+            "value": "语音对话"
+          },
+          {
+            "kind": "首包响应",
+            "value": "800毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "SIMULTANEOUS",
+    "style": "先说业务"
+  },
+  {
+    "number": 36,
+    "group": [
+      {
+        "scene": "直播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "虎牙直播"
+          },
+          {
+            "kind": "业务",
+            "value": "开直播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于3兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "3",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "智能摘要",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "算力",
+            "value": "网内智能助手"
+          },
+          {
+            "kind": "对象",
+            "value": "会议录音"
+          },
+          {
+            "kind": "操作",
+            "value": "生成摘要"
+          },
+          {
+            "kind": "摘要篇幅",
+            "value": "100字"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "PRIORITY_OVER",
+    "style": "简洁分句"
+  },
+  {
+    "number": 37,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "钉钉"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "低电量触发",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "手机"
+          },
+          {
+            "kind": "触发电量",
+            "value": "电量低于20%"
+          },
+          {
+            "kind": "操作",
+            "value": "端网协同省电"
+          },
+          {
+            "kind": "保留业务",
+            "value": "微信消息"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "INDEPENDENT",
+    "style": "礼貌请求"
+  },
+  {
+    "number": 38,
+    "group": [
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "息屏信令节能",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "手机"
+          },
+          {
+            "kind": "触发条件",
+            "value": "息屏后"
+          },
+          {
+            "kind": "操作",
+            "value": "端网协同省电"
+          },
+          {
+            "kind": "保留业务",
+            "value": "来电提醒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "BEFORE",
+    "style": "直接说明"
+  },
+  {
+    "number": 39,
+    "group": [
+      {
+        "scene": "视频点播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "B站"
+          },
+          {
+            "kind": "业务",
+            "value": "看点播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "关键消息可达",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "手机"
+          },
+          {
+            "kind": "操作",
+            "value": "联网省电"
+          },
+          {
+            "kind": "关键业务",
+            "value": "微信消息"
+          },
+          {
+            "kind": "额外延迟",
+            "value": "2秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "SIMULTANEOUS",
+    "style": "简短口语"
+  },
+  {
+    "number": 40,
+    "group": [
+      {
+        "scene": "手机游戏",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "三角洲行动"
+          },
+          {
+            "kind": "业务",
+            "value": "手游"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过40毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "40",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "后台通信节能",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "手机"
+          },
+          {
+            "kind": "操作",
+            "value": "减少后台联网唤醒"
+          },
+          {
+            "kind": "保留业务",
+            "value": "来电提醒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "PRIORITY_OVER",
+    "style": "委婉请求"
+  },
+  {
+    "number": 41,
+    "group": [
+      {
+        "scene": "文件传输",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "百度网盘"
+          },
+          {
+            "kind": "业务",
+            "value": "传文件"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于10兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "10",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "实时字幕",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "平板"
+          },
+          {
+            "kind": "算力",
+            "value": "网内字幕服务"
+          },
+          {
+            "kind": "操作",
+            "value": "生成实时字幕"
+          },
+          {
+            "kind": "字幕首字时延",
+            "value": "300毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "INDEPENDENT",
+    "style": "先说业务"
+  },
+  {
+    "number": 42,
+    "group": [
+      {
+        "scene": "直播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "B站"
+          },
+          {
+            "kind": "业务",
+            "value": "开直播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于4兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "4",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "弱网本地接管",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "算力",
+            "value": "端侧小模型"
+          },
+          {
+            "kind": "对象",
+            "value": "语音助手会话"
+          },
+          {
+            "kind": "触发条件",
+            "value": "网络变差时"
+          },
+          {
+            "kind": "操作",
+            "value": "接管"
+          },
+          {
+            "kind": "接管时间",
+            "value": "800毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "BEFORE",
+    "style": "简洁分句"
+  },
+  {
+    "number": 43,
+    "group": [
+      {
+        "scene": "视频会议",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "腾讯会议"
+          },
+          {
+            "kind": "业务",
+            "value": "视频会议"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "网内语音交互",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "智能手表"
+          },
+          {
+            "kind": "算力",
+            "value": "网侧语音服务"
+          },
+          {
+            "kind": "操作",
+            "value": "语音对话"
+          },
+          {
+            "kind": "首包响应",
+            "value": "800毫秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "SIMULTANEOUS",
+    "style": "礼貌请求"
+  },
+  {
+    "number": 44,
+    "group": [
+      {
+        "scene": "音视频通话",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "微信"
+          },
+          {
+            "kind": "业务",
+            "value": "视频通话"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "智能摘要",
+        "domain": "算网助端(toC)",
+        "fields": [
+          {
+            "kind": "算力",
+            "value": "网侧摘要服务"
+          },
+          {
+            "kind": "对象",
+            "value": "访谈录音"
+          },
+          {
+            "kind": "操作",
+            "value": "生成摘要"
+          },
+          {
+            "kind": "摘要篇幅",
+            "value": "100字"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "PRIORITY_OVER",
+    "style": "直接说明"
+  },
+  {
+    "number": 45,
+    "group": [
+      {
+        "scene": "视频点播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "优酷"
+          },
+          {
+            "kind": "业务",
+            "value": "看点播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "低电量触发",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "平板"
+          },
+          {
+            "kind": "触发电量",
+            "value": "电量低于20%"
+          },
+          {
+            "kind": "操作",
+            "value": "端网协同省电"
+          },
+          {
+            "kind": "保留业务",
+            "value": "微信消息"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "INDEPENDENT",
+    "style": "简短口语"
+  },
+  {
+    "number": 46,
+    "group": [
+      {
+        "scene": "手机游戏",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "王者荣耀"
+          },
+          {
+            "kind": "业务",
+            "value": "手游"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "时延",
+            "value": "时延不超过50毫秒",
+            "key": "时延",
+            "op": "不超过",
+            "num": "50",
+            "unit": "毫秒"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "息屏信令节能",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "平板"
+          },
+          {
+            "kind": "触发条件",
+            "value": "息屏后"
+          },
+          {
+            "kind": "操作",
+            "value": "端网协同省电"
+          },
+          {
+            "kind": "保留业务",
+            "value": "来电提醒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "BEFORE",
+    "style": "委婉请求"
+  },
+  {
+    "number": 47,
+    "group": [
+      {
+        "scene": "文件传输",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "百度网盘"
+          },
+          {
+            "kind": "业务",
+            "value": "传文件"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于12兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "12",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "关键消息可达",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "平板"
+          },
+          {
+            "kind": "操作",
+            "value": "联网省电"
+          },
+          {
+            "kind": "关键业务",
+            "value": "微信消息"
+          },
+          {
+            "kind": "额外延迟",
+            "value": "2秒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "SIMULTANEOUS",
+    "style": "先说业务"
+  },
+  {
+    "number": 48,
+    "group": [
+      {
+        "scene": "直播",
+        "domain": "意图生成体验保障",
+        "fields": [
+          {
+            "kind": "应用",
+            "value": "抖音"
+          },
+          {
+            "kind": "业务",
+            "value": "开直播"
+          },
+          {
+            "kind": "操作",
+            "value": "保障"
+          },
+          {
+            "kind": "上行速率",
+            "value": "上行速率不低于5兆",
+            "key": "上行速率",
+            "op": "不低于",
+            "num": "5",
+            "unit": "兆"
+          }
+        ],
+        "label": "新建"
+      },
+      {
+        "scene": "后台通信节能",
+        "domain": "端网意图节能",
+        "fields": [
+          {
+            "kind": "终端",
+            "value": "平板"
+          },
+          {
+            "kind": "操作",
+            "value": "减少后台联网唤醒"
+          },
+          {
+            "kind": "保留业务",
+            "value": "来电提醒"
+          }
+        ],
+        "label": "新建"
+      }
+    ],
+    "shared": [],
+    "relation": "PRIORITY_OVER",
+    "style": "简洁分句"
+  },
+  {
+    "number": 49,
+    "group": [],
+    "shared": [],
+    "relation": null,
+    "style": "礼貌请求",
+    "negative_id": "OOD_HARD_01"
+  },
+  {
+    "number": 50,
+    "group": [],
+    "shared": [],
+    "relation": null,
+    "style": "直接说明",
+    "negative_id": "OOD_GEN_01",
+    "require": "只查本月话费明细，不查询其他业务。"
+  }
+]

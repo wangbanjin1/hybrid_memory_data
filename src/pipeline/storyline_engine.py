@@ -136,7 +136,7 @@ def _build_ticket_node(
     mos_obs = rule_engine.evaluate_mos(safe_kqi, biz_id)
 
     ticket_payload = {
-        "record_id": f"EXP{start_dt.strftime('%Y%m%d%H%M%S')}{seq:02d}",
+        "record_id": f"EXP_{uid}_{start_dt.strftime('%Y%m%d%H%M%S')}_{seq:02d}",
         "gpsi": uid,
         "app_id": app_id,
         "business_id": biz_id,
@@ -1123,7 +1123,9 @@ def build_user_storyline_and_specs(
         n["node_id"] = f"{uid}_n{idx_n + 1:02d}"
         if n["carrier"] == "ticket":
             n["input_modality"] = "structured_ticket"
-            n["ticket_payload"]["record_id"] = f"EXP{n['timestamp'].replace('-', '').replace(':', '').replace(' ', '')}{idx_n + 1:02d}"
+            n["ticket_payload"]["record_id"] = (
+                f"EXP_{uid}_{n['timestamp'].replace('-', '').replace(':', '').replace(' ', '')}_{idx_n + 1:02d}"
+            )
         else:
             n.setdefault("input_modality", "natural_language")
 

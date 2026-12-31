@@ -57,11 +57,16 @@ def select(history):
 def current(root=OUT):
     active = json.loads((root/'network.json').read_text('utf8'))
     h = active['samples']
-    if not h or len(h)%50 or h!=rows(root/'network.jsonl'):
+    if not h or (active.get("version")!=3 and len(h)%50) or h!=rows(root/'network.jsonl'):
         raise ValueError('历史训练文件不一致')
-    if active.get('routing_schema')=='semantic-v3-pilot':
+    if active.get('version')==3:
         from scripts.intent_v3 import validate_v3
-        validate_v3(h)
+        if active['routing_schema']=='semantic-v3-pilot':
+            # 冻结的旧版只核对发布快照，不能按已修正规范认定旧标签合格。
+            original=json.loads((root/active['batch_id']/'network.json').read_text('utf8'))
+            if active!=original:raise ValueError('试点快照被修改')
+        else:
+            validate_v3(h,active['plans'])
         return active
     if active.get('direction_schema'):
         from scripts.routing_direction import bind
@@ -188,8 +193,16 @@ def main():
     parser.add_argument('--stage',action='store_true')
     parser.add_argument('--publish',action='store_true')
     parser.add_argument('--rebuild-two',action='store_true',help='从独立实体池重建两批并归档先前版本')
+    parser.add_argument('--count',type=int,default=50)
+    parser.add_argument('--seed',type=int,default=1291)
     args = parser.parse_args()
     active = current()
+    if active.get('version')==3:
+        if args.rebuild_two:raise ValueError('新版不支持旧版两批重建')
+        from scripts.routing_v3_batch import run
+        for mode,enabled in [('plan',not any((args.render,args.stage,args.publish))),('render',args.render),('review',args.render),('stage',args.stage),('publish',args.publish)]:
+            if enabled:run(mode,args.count,args.seed)
+        return
     baseline=None
     if args.rebuild_two:
         baseline=active

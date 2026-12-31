@@ -26,7 +26,9 @@ def test_release_and_word_roles():
 
 @pytest.mark.parametrize('part', ['owners','span','state','bio','unit','mask'])
 def test_corrupted_label_blocked(part):
-    data = deepcopy(load(OUT/'network.json')['samples'])
+    from scripts.routing_v3_batch import corrected
+    plans, data = corrected()
+    validate_v3(data,plans)
     row = data[0]
     if part == 'owners':
         data[32]['entities'][0]['owners'] = [99]

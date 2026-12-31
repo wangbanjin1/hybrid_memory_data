@@ -1,0 +1,7002 @@
+{
+  "samples": [
+    {
+      "id": "v3-routing-051",
+      "text": "看点播，要保障时延低于50毫秒。",
+      "input": {
+        "text": "看点播，要保障时延低于50毫秒。",
+        "source": "UE",
+        "form": "自然语言",
+        "previous": null,
+        "history_candidates": []
+      },
+      "scope": "ID",
+      "count_mask": true,
+      "intents": [
+        {
+          "id": 1,
+          "domain": "意图生成体验保障",
+          "scene": "视频点播",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "effective_slots": [
+            1,
+            2,
+            3
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "业务": "看点播",
+            "操作": "保障"
+          },
+          "direction": {
+            "user_direction": "未指定",
+            "default_policy": "下行优先",
+            "effective_policy": "下行优先",
+            "considered_directions": [
+              "上行",
+              "下行"
+            ],
+            "evidence": []
+          }
+        }
+      ],
+      "domains": [
+        "意图生成体验保障"
+      ],
+      "intent_count": 1,
+      "structure": "单场景单意图",
+      "pattern": "直接说明",
+      "intent_labels": [
+        "新建"
+      ],
+      "tokens": [
+        {
+          "word": "看点播",
+          "bio": "B-SERVICE",
+          "value_bio": "B-SERVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 1,
+          "start": 0,
+          "end": 3
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 3,
+          "end": 4
+        },
+        {
+          "word": "要",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 4,
+          "end": 5
+        },
+        {
+          "word": "保障",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 2,
+          "start": 5,
+          "end": 7
+        },
+        {
+          "word": "时延",
+          "bio": "B-LATENCY",
+          "value_bio": "B-LATENCY",
+          "role_bio": "B-KEY",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-KEY"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 7,
+          "end": 9
+        },
+        {
+          "word": "低于",
+          "bio": "I-LATENCY",
+          "value_bio": "I-LATENCY",
+          "role_bio": "B-OPERATOR",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-OPERATOR"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 9,
+          "end": 11
+        },
+        {
+          "word": "50",
+          "bio": "I-LATENCY",
+          "value_bio": "I-LATENCY",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 11,
+          "end": 13
+        },
+        {
+          "word": "毫秒",
+          "bio": "I-LATENCY",
+          "value_bio": "I-LATENCY",
+          "role_bio": "B-UNIT",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-UNIT"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 13,
+          "end": 15
+        },
+        {
+          "word": "。",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 15,
+          "end": 16
+        }
+      ],
+      "slots": [
+        {
+          "id": 1,
+          "type": "业务",
+          "value": "看点播",
+          "canonical": "看点播",
+          "operator": "=",
+          "unit": "",
+          "normalized": "看点播",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "id": 2,
+          "type": "操作",
+          "value": "保障",
+          "canonical": "保障",
+          "operator": "=",
+          "unit": "",
+          "normalized": "保障",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 5,
+          "end": 7
+        },
+        {
+          "id": 3,
+          "type": "时延",
+          "value": "时延低于50毫秒",
+          "canonical": 50,
+          "operator": "<",
+          "unit": "ms",
+          "normalized": "50ms",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "体验参数",
+          "start": 7,
+          "end": 15
+        }
+      ],
+      "entities": [
+        {
+          "id": 1,
+          "text": "看点播",
+          "start": 0,
+          "end": 3,
+          "type": "SERVICE",
+          "role": "VALUE",
+          "slot_id": 1,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 2,
+          "text": "保障",
+          "start": 5,
+          "end": 7,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 2,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 3,
+          "text": "时延",
+          "start": 7,
+          "end": 9,
+          "type": "METRIC",
+          "role": "KEY",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 4,
+          "text": "低于",
+          "start": 9,
+          "end": 11,
+          "type": "COMPARATOR",
+          "role": "OPERATOR",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 5,
+          "text": "50",
+          "start": 11,
+          "end": 13,
+          "type": "QUANTITY",
+          "role": "VALUE",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 6,
+          "text": "毫秒",
+          "start": 13,
+          "end": 15,
+          "type": "UNIT",
+          "role": "UNIT",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        }
+      ],
+      "entity_complete": true,
+      "slot_relations": [
+        {
+          "source": 1,
+          "type": "作用于操作",
+          "target": 2
+        },
+        {
+          "source": 3,
+          "type": "约束目标",
+          "target": 1
+        }
+      ],
+      "entity_relations": [
+        {
+          "source": 5,
+          "type": "value_of",
+          "target": 3
+        },
+        {
+          "source": 4,
+          "type": "operator_of",
+          "target": 5
+        },
+        {
+          "source": 6,
+          "type": "unit_of",
+          "target": 5
+        },
+        {
+          "source": 1,
+          "type": "object_of",
+          "target": 2
+        },
+        {
+          "source": 5,
+          "type": "applies_to",
+          "target": 1
+        }
+      ],
+      "candidate_targets": [
+        {
+          "id": "T1",
+          "members": [
+            1
+          ]
+        }
+      ],
+      "target_pairs": [],
+      "intent_groups": [
+        {
+          "id": "G1",
+          "targets": [
+            "T1"
+          ],
+          "members": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "task": "G1"
+        }
+      ],
+      "slot_assignments": [
+        {
+          "entity": 1,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 2,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 3,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 4,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 5,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 6,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        }
+      ],
+      "intent_relations": [],
+      "relations": [],
+      "relation_masks": {
+        "BEFORE": null,
+        "SIMULTANEOUS": null,
+        "DURING": null,
+        "OVERLAP": null,
+        "SHARE": null,
+        "INHERIT": null,
+        "DEPENDS_ON": null,
+        "MUTEX": null,
+        "PRIORITY_OVER": null,
+        "INDEPENDENT": null
+      },
+      "unlisted_pair_mask": false,
+      "routing": [
+        {
+          "group": "G1",
+          "scene": "意图生成体验保障",
+          "history": "无需历史",
+          "decision": "确认场景"
+        }
+      ],
+      "understanding": [],
+      "factor_paths": [
+        "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / 视频",
+        "场景任务 / 业务与应用 / 意图生成体验保障 / 传输方向 / 未指定",
+        "意图表达 / 信息呈现 / 业务对象 / 是否提及应用 / 否",
+        "意图表达 / 信息呈现 / 输入形态 / 自然语言",
+        "意图表达 / 诉求主干 / 核心操作 / 新建"
+      ],
+      "render_source": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "v3-routing-052",
+      "text": "我想在B站看点播，加速一下，分辨率不要540P，分辨率改成360P，成功后才进行视频通话保障。",
+      "input": {
+        "text": "我想在B站看点播，加速一下，分辨率不要540P，分辨率改成360P，成功后才进行视频通话保障。",
+        "source": "UE",
+        "form": "自然语言",
+        "previous": null,
+        "history_candidates": []
+      },
+      "scope": "ID",
+      "count_mask": true,
+      "intents": [
+        {
+          "id": 1,
+          "domain": "意图生成体验保障",
+          "scene": "视频点播",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "effective_slots": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "excluded_slots": [
+            4
+          ],
+          "alternative_slots": [],
+          "evidence": {
+            "应用": "B站",
+            "业务": "看点播",
+            "操作": "加速"
+          },
+          "direction": {
+            "user_direction": "未指定",
+            "default_policy": "下行优先",
+            "effective_policy": "下行优先",
+            "considered_directions": [
+              "上行",
+              "下行"
+            ],
+            "evidence": []
+          }
+        },
+        {
+          "id": 2,
+          "domain": "意图生成体验保障",
+          "scene": "音视频通话",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            6,
+            7
+          ],
+          "effective_slots": [
+            6,
+            7
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "业务": "视频通话",
+            "操作": "保障"
+          },
+          "direction": {
+            "user_direction": "未指定",
+            "default_policy": "双向均衡",
+            "effective_policy": "双向均衡",
+            "considered_directions": [
+              "上行",
+              "下行"
+            ],
+            "evidence": []
+          }
+        }
+      ],
+      "domains": [
+        "意图生成体验保障"
+      ],
+      "intent_count": 2,
+      "structure": "单场景多意图",
+      "pattern": "简短口语",
+      "intent_labels": [
+        "新建"
+      ],
+      "tokens": [
+        {
+          "word": "我",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 0,
+          "end": 1
+        },
+        {
+          "word": "想",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 1,
+          "end": 2
+        },
+        {
+          "word": "在",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 2,
+          "end": 3
+        },
+        {
+          "word": "B站",
+          "bio": "B-APP",
+          "value_bio": "B-APP",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 1,
+          "start": 3,
+          "end": 5
+        },
+        {
+          "word": "看点播",
+          "bio": "B-SERVICE",
+          "value_bio": "B-SERVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 2,
+          "start": 5,
+          "end": 8
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 8,
+          "end": 9
+        },
+        {
+          "word": "加速",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 9,
+          "end": 11
+        },
+        {
+          "word": "一",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 11,
+          "end": 12
+        },
+        {
+          "word": "下",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 12,
+          "end": 13
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 13,
+          "end": 14
+        },
+        {
+          "word": "分辨率",
+          "bio": "B-RESOLUTION",
+          "value_bio": "B-RESOLUTION",
+          "role_bio": "B-KEY",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-KEY"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 4,
+          "start": 14,
+          "end": 17
+        },
+        {
+          "word": "不要",
+          "bio": "I-RESOLUTION",
+          "value_bio": "I-RESOLUTION",
+          "role_bio": "B-OPERATOR",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-OPERATOR"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 4,
+          "start": 17,
+          "end": 19
+        },
+        {
+          "word": "540P",
+          "bio": "I-RESOLUTION",
+          "value_bio": "I-RESOLUTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 4,
+          "start": 19,
+          "end": 23
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 23,
+          "end": 24
+        },
+        {
+          "word": "分辨率",
+          "bio": "B-RESOLUTION",
+          "value_bio": "B-RESOLUTION",
+          "role_bio": "B-KEY",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-KEY"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 24,
+          "end": 27
+        },
+        {
+          "word": "改成",
+          "bio": "I-RESOLUTION",
+          "value_bio": "I-RESOLUTION",
+          "role_bio": "B-OPERATOR",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-OPERATOR"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 27,
+          "end": 29
+        },
+        {
+          "word": "360P",
+          "bio": "I-RESOLUTION",
+          "value_bio": "I-RESOLUTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 29,
+          "end": 33
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 33,
+          "end": 34
+        },
+        {
+          "word": "成功后才",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 34,
+          "end": 38
+        },
+        {
+          "word": "进",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 38,
+          "end": 39
+        },
+        {
+          "word": "行",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 39,
+          "end": 40
+        },
+        {
+          "word": "视频通话",
+          "bio": "B-SERVICE",
+          "value_bio": "B-SERVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 6,
+          "start": 40,
+          "end": 44
+        },
+        {
+          "word": "保障",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 7,
+          "start": 44,
+          "end": 46
+        },
+        {
+          "word": "。",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 46,
+          "end": 47
+        }
+      ],
+      "slots": [
+        {
+          "id": 1,
+          "type": "应用",
+          "value": "B站",
+          "canonical": "B站",
+          "operator": "=",
+          "unit": "",
+          "normalized": "B站",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 3,
+          "end": 5
+        },
+        {
+          "id": 2,
+          "type": "业务",
+          "value": "看点播",
+          "canonical": "看点播",
+          "operator": "=",
+          "unit": "",
+          "normalized": "看点播",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 5,
+          "end": 8
+        },
+        {
+          "id": 3,
+          "type": "操作",
+          "value": "加速",
+          "canonical": "加速",
+          "operator": "=",
+          "unit": "",
+          "normalized": "加速",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 9,
+          "end": 11
+        },
+        {
+          "id": 4,
+          "type": "分辨率",
+          "value": "分辨率不要540P",
+          "canonical": "540P",
+          "operator": "!=",
+          "unit": "",
+          "normalized": "540P",
+          "role": "排除",
+          "owners": [
+            1
+          ],
+          "group": "体验参数",
+          "start": 14,
+          "end": 23
+        },
+        {
+          "id": 5,
+          "type": "分辨率",
+          "value": "分辨率改成360P",
+          "canonical": "360P",
+          "operator": "=",
+          "unit": "",
+          "normalized": "360P",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "体验参数",
+          "start": 24,
+          "end": 33
+        },
+        {
+          "id": 6,
+          "type": "业务",
+          "value": "视频通话",
+          "canonical": "视频通话",
+          "operator": "=",
+          "unit": "",
+          "normalized": "视频通话",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 40,
+          "end": 44
+        },
+        {
+          "id": 7,
+          "type": "操作",
+          "value": "保障",
+          "canonical": "保障",
+          "operator": "=",
+          "unit": "",
+          "normalized": "保障",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 44,
+          "end": 46
+        }
+      ],
+      "entities": [
+        {
+          "id": 1,
+          "text": "B站",
+          "start": 3,
+          "end": 5,
+          "type": "APP",
+          "role": "VALUE",
+          "slot_id": 1,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 2,
+          "text": "看点播",
+          "start": 5,
+          "end": 8,
+          "type": "SERVICE",
+          "role": "VALUE",
+          "slot_id": 2,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 3,
+          "text": "加速",
+          "start": 9,
+          "end": 11,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 4,
+          "text": "分辨率",
+          "start": 14,
+          "end": 17,
+          "type": "METRIC",
+          "role": "KEY",
+          "slot_id": 4,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 5,
+          "text": "不要",
+          "start": 17,
+          "end": 19,
+          "type": "NEGATION",
+          "role": "OPERATOR",
+          "slot_id": 4,
+          "owners": [
+            1
+          ],
+          "status": "EXCLUDED"
+        },
+        {
+          "id": 6,
+          "text": "540P",
+          "start": 19,
+          "end": 23,
+          "type": "RESOLUTION",
+          "role": "VALUE",
+          "slot_id": 4,
+          "owners": [
+            1
+          ],
+          "status": "EXCLUDED"
+        },
+        {
+          "id": 7,
+          "text": "分辨率",
+          "start": 24,
+          "end": 27,
+          "type": "METRIC",
+          "role": "KEY",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 8,
+          "text": "改成",
+          "start": 27,
+          "end": 29,
+          "type": "ACTION",
+          "role": "OPERATOR",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 9,
+          "text": "360P",
+          "start": 29,
+          "end": 33,
+          "type": "RESOLUTION",
+          "role": "VALUE",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 10,
+          "text": "视频通话",
+          "start": 40,
+          "end": 44,
+          "type": "SERVICE",
+          "role": "VALUE",
+          "slot_id": 6,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 11,
+          "text": "保障",
+          "start": 44,
+          "end": 46,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 7,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        }
+      ],
+      "entity_complete": false,
+      "slot_relations": [
+        {
+          "source": 2,
+          "type": "作用于操作",
+          "target": 3
+        },
+        {
+          "source": 2,
+          "type": "业务所属应用",
+          "target": 1
+        },
+        {
+          "source": 5,
+          "type": "新值替换旧值",
+          "target": 4
+        },
+        {
+          "source": 5,
+          "type": "约束目标",
+          "target": 2
+        },
+        {
+          "source": 6,
+          "type": "作用于操作",
+          "target": 7
+        }
+      ],
+      "entity_relations": [
+        {
+          "source": 6,
+          "type": "value_of",
+          "target": 4
+        },
+        {
+          "source": 5,
+          "type": "negates",
+          "target": 6
+        },
+        {
+          "source": 9,
+          "type": "value_of",
+          "target": 7
+        },
+        {
+          "source": 8,
+          "type": "operator_of",
+          "target": 9
+        },
+        {
+          "source": 2,
+          "type": "service_of",
+          "target": 1
+        },
+        {
+          "source": 2,
+          "type": "object_of",
+          "target": 3
+        },
+        {
+          "source": 6,
+          "target": 2,
+          "type": "none",
+          "mask": 0,
+          "excluded_relation": "applies_to",
+          "evidence": "明确排除"
+        },
+        {
+          "source": 9,
+          "type": "replaces",
+          "target": 6
+        },
+        {
+          "source": 9,
+          "type": "applies_to",
+          "target": 2
+        },
+        {
+          "source": 10,
+          "type": "object_of",
+          "target": 11
+        }
+      ],
+      "candidate_targets": [
+        {
+          "id": "T1",
+          "members": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "T2",
+          "members": [
+            10
+          ]
+        }
+      ],
+      "target_pairs": [
+        {
+          "source": "T1",
+          "target": "T2",
+          "label": "DIFFERENT_GROUP"
+        }
+      ],
+      "intent_groups": [
+        {
+          "id": "G1",
+          "targets": [
+            "T1"
+          ],
+          "members": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "task": "G1"
+        },
+        {
+          "id": "G2",
+          "targets": [
+            "T2"
+          ],
+          "members": [
+            10,
+            11
+          ],
+          "task": "G2"
+        }
+      ],
+      "slot_assignments": [
+        {
+          "entity": 1,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 2,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 3,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 4,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 5,
+          "groups": [
+            "G1"
+          ],
+          "status": "EXCLUDED",
+          "mask": true
+        },
+        {
+          "entity": 6,
+          "groups": [
+            "G1"
+          ],
+          "status": "EXCLUDED",
+          "mask": true
+        },
+        {
+          "entity": 7,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 8,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 9,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 10,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 11,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        }
+      ],
+      "intent_relations": [
+        {
+          "source": "G2",
+          "target": "G1",
+          "type": "DEPENDS_ON",
+          "start": 34,
+          "end": 38,
+          "evidence": "成功后才"
+        }
+      ],
+      "relations": [
+        {
+          "source": 2,
+          "target": 1,
+          "labels": [
+            "依赖"
+          ]
+        }
+      ],
+      "relation_masks": {
+        "BEFORE": null,
+        "SIMULTANEOUS": null,
+        "DURING": null,
+        "OVERLAP": null,
+        "SHARE": null,
+        "INHERIT": null,
+        "DEPENDS_ON": 1,
+        "MUTEX": null,
+        "PRIORITY_OVER": null,
+        "INDEPENDENT": 0
+      },
+      "unlisted_pair_mask": false,
+      "routing": [
+        {
+          "group": "G1",
+          "scene": "意图生成体验保障",
+          "history": "无需历史",
+          "decision": "确认场景"
+        },
+        {
+          "group": "G2",
+          "scene": "意图生成体验保障",
+          "history": "无需历史",
+          "decision": "确认场景"
+        }
+      ],
+      "understanding": [],
+      "factor_paths": [
+        "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / 视频",
+        "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / 视频通话",
+        "场景任务 / 业务与应用 / 意图生成体验保障 / 传输方向 / 未指定",
+        "意图表达 / 信息呈现 / 业务对象 / 是否提及应用 / 否",
+        "意图表达 / 信息呈现 / 业务对象 / 是否提及应用 / 是",
+        "意图表达 / 信息呈现 / 输入形态 / 自然语言",
+        "意图表达 / 诉求主干 / 核心操作 / 新建"
+      ],
+      "render_source": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "v3-routing-053",
+      "text": "麻烦帮我看看传文件方案：上行加速，上行速率不低于5兆且上行速率低于10兆；智能耳机方案：网侧语音服务回答问题，首包响应不超过500毫秒。两个方案都到周五上午十一点一刻结束，共一小时。这两个方案二选一。",
+      "input": {
+        "text": "麻烦帮我看看传文件方案：上行加速，上行速率不低于5兆且上行速率低于10兆；智能耳机方案：网侧语音服务回答问题，首包响应不超过500毫秒。两个方案都到周五上午十一点一刻结束，共一小时。这两个方案二选一。",
+        "source": "UE",
+        "form": "自然语言",
+        "previous": null,
+        "history_candidates": []
+      },
+      "scope": "ID",
+      "count_mask": true,
+      "intents": [
+        {
+          "id": 1,
+          "domain": "意图生成体验保障",
+          "scene": "文件传输",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            10,
+            11,
+            12
+          ],
+          "effective_slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            10,
+            11,
+            12
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "业务": "传文件",
+            "传输方向": "上行",
+            "操作": "加速"
+          },
+          "direction": {
+            "user_direction": "上行",
+            "default_policy": "下行优先",
+            "effective_policy": "上行优先",
+            "considered_directions": [
+              "上行",
+              "下行"
+            ],
+            "evidence": [
+              {
+                "slot_id": 2,
+                "source": "显式",
+                "direction": "上行"
+              },
+              {
+                "slot_id": 4,
+                "source": "速率参数",
+                "direction": "上行"
+              },
+              {
+                "slot_id": 5,
+                "source": "速率参数",
+                "direction": "上行"
+              }
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "domain": "算网助端(toC)",
+          "scene": "网内语音交互",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "effective_slots": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "终端": "智能耳机",
+            "算力": "网侧语音服务",
+            "操作": "回答问题"
+          }
+        }
+      ],
+      "domains": [
+        "意图生成体验保障",
+        "算网助端(toC)"
+      ],
+      "intent_count": 2,
+      "structure": "多场景多意图",
+      "pattern": "礼貌请求",
+      "intent_labels": [
+        "新建"
+      ],
+      "tokens": [
+        {
+          "word": "麻烦",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 0,
+          "end": 2
+        },
+        {
+          "word": "帮我",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 2,
+          "end": 4
+        },
+        {
+          "word": "看",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 4,
+          "end": 5
+        },
+        {
+          "word": "看",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 5,
+          "end": 6
+        },
+        {
+          "word": "传文件",
+          "bio": "B-SERVICE",
+          "value_bio": "B-SERVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 1,
+          "start": 6,
+          "end": 9
+        },
+        {
+          "word": "方",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 9,
+          "end": 10
+        },
+        {
+          "word": "案",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 10,
+          "end": 11
+        },
+        {
+          "word": "：",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 11,
+          "end": 12
+        },
+        {
+          "word": "上行",
+          "bio": "B-DIRECTION",
+          "value_bio": "B-DIRECTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 2,
+          "start": 12,
+          "end": 14
+        },
+        {
+          "word": "加速",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 14,
+          "end": 16
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 16,
+          "end": 17
+        },
+        {
+          "word": "上行速率",
+          "bio": "B-UPLINK_RATE",
+          "value_bio": "B-UPLINK_RATE",
+          "role_bio": "B-KEY",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-KEY"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 4,
+          "start": 17,
+          "end": 21
+        },
+        {
+          "word": "不低于",
+          "bio": "I-UPLINK_RATE",
+          "value_bio": "I-UPLINK_RATE",
+          "role_bio": "B-OPERATOR",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-OPERATOR"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 4,
+          "start": 21,
+          "end": 24
+        },
+        {
+          "word": "5",
+          "bio": "I-UPLINK_RATE",
+          "value_bio": "I-UPLINK_RATE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 4,
+          "start": 24,
+          "end": 25
+        },
+        {
+          "word": "兆",
+          "bio": "I-UPLINK_RATE",
+          "value_bio": "I-UPLINK_RATE",
+          "role_bio": "B-UNIT",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-UNIT"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 4,
+          "start": 25,
+          "end": 26
+        },
+        {
+          "word": "且",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 26,
+          "end": 27
+        },
+        {
+          "word": "上行速率",
+          "bio": "B-UPLINK_RATE",
+          "value_bio": "B-UPLINK_RATE",
+          "role_bio": "B-KEY",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-KEY"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 27,
+          "end": 31
+        },
+        {
+          "word": "低于",
+          "bio": "I-UPLINK_RATE",
+          "value_bio": "I-UPLINK_RATE",
+          "role_bio": "B-OPERATOR",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-OPERATOR"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 31,
+          "end": 33
+        },
+        {
+          "word": "10",
+          "bio": "I-UPLINK_RATE",
+          "value_bio": "I-UPLINK_RATE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 33,
+          "end": 35
+        },
+        {
+          "word": "兆",
+          "bio": "I-UPLINK_RATE",
+          "value_bio": "I-UPLINK_RATE",
+          "role_bio": "B-UNIT",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-UNIT"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 35,
+          "end": 36
+        },
+        {
+          "word": "；",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 36,
+          "end": 37
+        },
+        {
+          "word": "智能耳机",
+          "bio": "B-DEVICE",
+          "value_bio": "B-DEVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 6,
+          "start": 37,
+          "end": 41
+        },
+        {
+          "word": "方",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 41,
+          "end": 42
+        },
+        {
+          "word": "案",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 42,
+          "end": 43
+        },
+        {
+          "word": "：",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 43,
+          "end": 44
+        },
+        {
+          "word": "网侧语音服务",
+          "bio": "B-COMPUTE_RESOURCE",
+          "value_bio": "B-COMPUTE_RESOURCE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 7,
+          "start": 44,
+          "end": 50
+        },
+        {
+          "word": "回答问题",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 8,
+          "start": 50,
+          "end": 54
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 54,
+          "end": 55
+        },
+        {
+          "word": "首包响应不超过500毫秒",
+          "bio": "B-FIRST_PACKET_LATENCY",
+          "value_bio": "B-FIRST_PACKET_LATENCY",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 9,
+          "start": 55,
+          "end": 67
+        },
+        {
+          "word": "。",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 67,
+          "end": 68
+        },
+        {
+          "word": "两",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 68,
+          "end": 69
+        },
+        {
+          "word": "个",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 69,
+          "end": 70
+        },
+        {
+          "word": "方",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 70,
+          "end": 71
+        },
+        {
+          "word": "案",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 71,
+          "end": 72
+        },
+        {
+          "word": "都",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 72,
+          "end": 73
+        },
+        {
+          "word": "到",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 73,
+          "end": 74
+        },
+        {
+          "word": "周五",
+          "bio": "B-DATE",
+          "value_bio": "B-DATE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE",
+            "2": "B-VALUE"
+          },
+          "owners": [
+            1,
+            2
+          ],
+          "slot_id": 10,
+          "start": 74,
+          "end": 76
+        },
+        {
+          "word": "上午十一点一刻",
+          "bio": "B-END_TIME",
+          "value_bio": "B-END_TIME",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE",
+            "2": "B-VALUE"
+          },
+          "owners": [
+            1,
+            2
+          ],
+          "slot_id": 11,
+          "start": 76,
+          "end": 83
+        },
+        {
+          "word": "结",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 83,
+          "end": 84
+        },
+        {
+          "word": "束",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 84,
+          "end": 85
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 85,
+          "end": 86
+        },
+        {
+          "word": "共",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 86,
+          "end": 87
+        },
+        {
+          "word": "一小时",
+          "bio": "B-DURATION",
+          "value_bio": "B-DURATION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE",
+            "2": "B-VALUE"
+          },
+          "owners": [
+            1,
+            2
+          ],
+          "slot_id": 12,
+          "start": 87,
+          "end": 90
+        },
+        {
+          "word": "。",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 90,
+          "end": 91
+        },
+        {
+          "word": "这",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 91,
+          "end": 92
+        },
+        {
+          "word": "两",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 92,
+          "end": 93
+        },
+        {
+          "word": "个",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 93,
+          "end": 94
+        },
+        {
+          "word": "方",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 94,
+          "end": 95
+        },
+        {
+          "word": "案",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 95,
+          "end": 96
+        },
+        {
+          "word": "二选一",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 96,
+          "end": 99
+        },
+        {
+          "word": "。",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 99,
+          "end": 100
+        }
+      ],
+      "slots": [
+        {
+          "id": 1,
+          "type": "业务",
+          "value": "传文件",
+          "canonical": "传文件",
+          "operator": "=",
+          "unit": "",
+          "normalized": "传文件",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 6,
+          "end": 9
+        },
+        {
+          "id": 2,
+          "type": "传输方向",
+          "value": "上行",
+          "canonical": "上行",
+          "operator": "=",
+          "unit": "",
+          "normalized": "上行",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 12,
+          "end": 14
+        },
+        {
+          "id": 3,
+          "type": "操作",
+          "value": "加速",
+          "canonical": "加速",
+          "operator": "=",
+          "unit": "",
+          "normalized": "加速",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 14,
+          "end": 16
+        },
+        {
+          "id": 4,
+          "type": "上行速率",
+          "value": "上行速率不低于5兆",
+          "canonical": 5,
+          "operator": ">=",
+          "unit": "Mbps",
+          "normalized": "5Mbps",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "体验参数",
+          "start": 17,
+          "end": 26
+        },
+        {
+          "id": 5,
+          "type": "上行速率",
+          "value": "上行速率低于10兆",
+          "canonical": 10,
+          "operator": "<",
+          "unit": "Mbps",
+          "normalized": "10Mbps",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "体验参数",
+          "start": 27,
+          "end": 36
+        },
+        {
+          "id": 6,
+          "type": "终端",
+          "value": "智能耳机",
+          "canonical": "智能耳机",
+          "operator": "=",
+          "unit": "",
+          "normalized": "智能耳机",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 37,
+          "end": 41
+        },
+        {
+          "id": 7,
+          "type": "算力",
+          "value": "网侧语音服务",
+          "canonical": "网侧语音服务",
+          "operator": "=",
+          "unit": "",
+          "normalized": "网侧语音服务",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 44,
+          "end": 50
+        },
+        {
+          "id": 8,
+          "type": "操作",
+          "value": "回答问题",
+          "canonical": "回答问题",
+          "operator": "=",
+          "unit": "",
+          "normalized": "回答问题",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 50,
+          "end": 54
+        },
+        {
+          "id": 9,
+          "type": "首包响应",
+          "value": "首包响应不超过500毫秒",
+          "canonical": 500,
+          "operator": "<=",
+          "unit": "ms",
+          "normalized": "500ms",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "体验参数",
+          "start": 55,
+          "end": 67
+        },
+        {
+          "id": 10,
+          "type": "日期",
+          "value": "周五",
+          "canonical": "星期五",
+          "operator": "=",
+          "unit": "",
+          "normalized": "星期五",
+          "role": "指定",
+          "owners": [
+            1,
+            2
+          ],
+          "group": "时间",
+          "start": 74,
+          "end": 76
+        },
+        {
+          "id": 11,
+          "type": "结束时间",
+          "value": "上午十一点一刻",
+          "canonical": "11:15",
+          "operator": "=",
+          "unit": "",
+          "normalized": "11:15",
+          "role": "指定",
+          "owners": [
+            1,
+            2
+          ],
+          "group": "时间",
+          "start": 76,
+          "end": 83
+        },
+        {
+          "id": 12,
+          "type": "持续时长",
+          "value": "一小时",
+          "canonical": 60,
+          "operator": "=",
+          "unit": "分钟",
+          "normalized": "60分钟",
+          "role": "指定",
+          "owners": [
+            1,
+            2
+          ],
+          "group": "时间",
+          "start": 87,
+          "end": 90
+        }
+      ],
+      "entities": [
+        {
+          "id": 1,
+          "text": "传文件",
+          "start": 6,
+          "end": 9,
+          "type": "SERVICE",
+          "role": "VALUE",
+          "slot_id": 1,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 2,
+          "text": "上行",
+          "start": 12,
+          "end": 14,
+          "type": "DIRECTION",
+          "role": "VALUE",
+          "slot_id": 2,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 3,
+          "text": "加速",
+          "start": 14,
+          "end": 16,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 4,
+          "text": "上行速率",
+          "start": 17,
+          "end": 21,
+          "type": "METRIC",
+          "role": "KEY",
+          "slot_id": 4,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 5,
+          "text": "不低于",
+          "start": 21,
+          "end": 24,
+          "type": "COMPARATOR",
+          "role": "OPERATOR",
+          "slot_id": 4,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 6,
+          "text": "5",
+          "start": 24,
+          "end": 25,
+          "type": "QUANTITY",
+          "role": "VALUE",
+          "slot_id": 4,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 7,
+          "text": "兆",
+          "start": 25,
+          "end": 26,
+          "type": "UNIT",
+          "role": "UNIT",
+          "slot_id": 4,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 8,
+          "text": "上行速率",
+          "start": 27,
+          "end": 31,
+          "type": "METRIC",
+          "role": "KEY",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 9,
+          "text": "低于",
+          "start": 31,
+          "end": 33,
+          "type": "COMPARATOR",
+          "role": "OPERATOR",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 10,
+          "text": "10",
+          "start": 33,
+          "end": 35,
+          "type": "QUANTITY",
+          "role": "VALUE",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 11,
+          "text": "兆",
+          "start": 35,
+          "end": 36,
+          "type": "UNIT",
+          "role": "UNIT",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 12,
+          "text": "智能耳机",
+          "start": 37,
+          "end": 41,
+          "type": "DEVICE",
+          "role": "VALUE",
+          "slot_id": 6,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 13,
+          "text": "网侧语音服务",
+          "start": 44,
+          "end": 50,
+          "type": "COMPUTE_RESOURCE",
+          "role": "VALUE",
+          "slot_id": 7,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 14,
+          "text": "回答问题",
+          "start": 50,
+          "end": 54,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 8,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 15,
+          "text": "首包响应不超过500毫秒",
+          "start": 55,
+          "end": 67,
+          "type": "FIRST_PACKET_LATENCY",
+          "role": "VALUE",
+          "slot_id": 9,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 16,
+          "text": "周五",
+          "start": 74,
+          "end": 76,
+          "type": "DATE",
+          "role": "VALUE",
+          "slot_id": 10,
+          "owners": [
+            1,
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 17,
+          "text": "上午十一点一刻",
+          "start": 76,
+          "end": 83,
+          "type": "END_TIME",
+          "role": "VALUE",
+          "slot_id": 11,
+          "owners": [
+            1,
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 18,
+          "text": "一小时",
+          "start": 87,
+          "end": 90,
+          "type": "DURATION",
+          "role": "VALUE",
+          "slot_id": 12,
+          "owners": [
+            1,
+            2
+          ],
+          "status": "ACTIVE"
+        }
+      ],
+      "entity_complete": false,
+      "slot_relations": [
+        {
+          "source": 1,
+          "type": "作用于操作",
+          "target": 3
+        },
+        {
+          "source": 2,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 4,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 5,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 10,
+          "type": "共同生效",
+          "target": 1
+        },
+        {
+          "source": 11,
+          "type": "共同生效",
+          "target": 1
+        },
+        {
+          "source": 12,
+          "type": "共同生效",
+          "target": 1
+        },
+        {
+          "source": 7,
+          "type": "作用于操作",
+          "target": 8
+        },
+        {
+          "source": 9,
+          "type": "约束目标",
+          "target": 7
+        },
+        {
+          "source": 10,
+          "type": "共同生效",
+          "target": 7
+        },
+        {
+          "source": 11,
+          "type": "共同生效",
+          "target": 7
+        },
+        {
+          "source": 12,
+          "type": "共同生效",
+          "target": 7
+        }
+      ],
+      "entity_relations": [
+        {
+          "source": 6,
+          "type": "value_of",
+          "target": 4
+        },
+        {
+          "source": 5,
+          "type": "operator_of",
+          "target": 6
+        },
+        {
+          "source": 7,
+          "type": "unit_of",
+          "target": 6
+        },
+        {
+          "source": 10,
+          "type": "value_of",
+          "target": 8
+        },
+        {
+          "source": 9,
+          "type": "operator_of",
+          "target": 10
+        },
+        {
+          "source": 11,
+          "type": "unit_of",
+          "target": 10
+        },
+        {
+          "source": 1,
+          "type": "object_of",
+          "target": 3
+        },
+        {
+          "source": 2,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 6,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 10,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 16,
+          "type": "shared_by",
+          "target": 1
+        },
+        {
+          "source": 17,
+          "type": "shared_by",
+          "target": 1
+        },
+        {
+          "source": 18,
+          "type": "shared_by",
+          "target": 1
+        },
+        {
+          "source": 13,
+          "type": "object_of",
+          "target": 14
+        },
+        {
+          "source": 15,
+          "type": "applies_to",
+          "target": 13
+        },
+        {
+          "source": 16,
+          "type": "shared_by",
+          "target": 13
+        },
+        {
+          "source": 17,
+          "type": "shared_by",
+          "target": 13
+        },
+        {
+          "source": 18,
+          "type": "shared_by",
+          "target": 13
+        }
+      ],
+      "candidate_targets": [
+        {
+          "id": "T1",
+          "members": [
+            1
+          ]
+        },
+        {
+          "id": "T2",
+          "members": [
+            13
+          ]
+        }
+      ],
+      "target_pairs": [
+        {
+          "source": "T1",
+          "target": "T2",
+          "label": "DIFFERENT_GROUP"
+        }
+      ],
+      "intent_groups": [
+        {
+          "id": "G1",
+          "targets": [
+            "T1"
+          ],
+          "members": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            16,
+            17,
+            18
+          ],
+          "task": "G1"
+        },
+        {
+          "id": "G2",
+          "targets": [
+            "T2"
+          ],
+          "members": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "task": "G2"
+        }
+      ],
+      "slot_assignments": [
+        {
+          "entity": 1,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 2,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 3,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 4,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 5,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 6,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 7,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 8,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 9,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 10,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 11,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 12,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 13,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 14,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 15,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 16,
+          "groups": [
+            "G1",
+            "G2"
+          ],
+          "status": "SHARED",
+          "mask": true
+        },
+        {
+          "entity": 17,
+          "groups": [
+            "G1",
+            "G2"
+          ],
+          "status": "SHARED",
+          "mask": true
+        },
+        {
+          "entity": 18,
+          "groups": [
+            "G1",
+            "G2"
+          ],
+          "status": "SHARED",
+          "mask": true
+        }
+      ],
+      "intent_relations": [
+        {
+          "source": "G1",
+          "target": "G2",
+          "type": "MUTEX",
+          "start": 96,
+          "end": 99,
+          "evidence": "二选一"
+        }
+      ],
+      "relations": [
+        {
+          "source": 1,
+          "target": 2,
+          "labels": [
+            "互斥备选"
+          ]
+        }
+      ],
+      "relation_masks": {
+        "BEFORE": null,
+        "SIMULTANEOUS": 0,
+        "DURING": null,
+        "OVERLAP": null,
+        "SHARE": null,
+        "INHERIT": null,
+        "DEPENDS_ON": null,
+        "MUTEX": 1,
+        "PRIORITY_OVER": null,
+        "INDEPENDENT": null
+      },
+      "unlisted_pair_mask": false,
+      "routing": [
+        {
+          "group": "G1",
+          "scene": "意图生成体验保障",
+          "history": "无需历史",
+          "decision": "确认场景"
+        },
+        {
+          "group": "G2",
+          "scene": "算网助端(toC)",
+          "history": "无需历史",
+          "decision": "确认场景"
+        }
+      ],
+      "understanding": [],
+      "factor_paths": [
+        "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / 大文件传输",
+        "场景任务 / 业务与应用 / 意图生成体验保障 / 传输方向 / 上行",
+        "场景任务 / 业务与应用 / 算网助端(toC)",
+        "意图表达 / 信息呈现 / 业务对象 / 是否提及应用 / 否",
+        "意图表达 / 信息呈现 / 输入形态 / 自然语言",
+        "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+        "意图表达 / 诉求主干 / 核心操作 / 新建"
+      ],
+      "render_source": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "v3-routing-054",
+      "text": "网侧摘要服务帮我把访谈录音整理成摘要，约200字，从下周一上午十点一刻开始。",
+      "input": {
+        "text": "网侧摘要服务帮我把访谈录音整理成摘要，约200字，从下周一上午十点一刻开始。",
+        "source": "UE",
+        "form": "自然语言",
+        "previous": null,
+        "history_candidates": []
+      },
+      "scope": "ID",
+      "count_mask": true,
+      "intents": [
+        {
+          "id": 1,
+          "domain": "算网助端(toC)",
+          "scene": "智能摘要",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "effective_slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "算力": "网侧摘要服务",
+            "对象": "访谈录音",
+            "操作": "整理成摘要"
+          }
+        }
+      ],
+      "domains": [
+        "算网助端(toC)"
+      ],
+      "intent_count": 1,
+      "structure": "单场景单意图",
+      "pattern": "简短口语",
+      "intent_labels": [
+        "新建"
+      ],
+      "tokens": [
+        {
+          "word": "网侧摘要服务",
+          "bio": "B-COMPUTE_RESOURCE",
+          "value_bio": "B-COMPUTE_RESOURCE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 1,
+          "start": 0,
+          "end": 6
+        },
+        {
+          "word": "帮我",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 6,
+          "end": 8
+        },
+        {
+          "word": "把",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 8,
+          "end": 9
+        },
+        {
+          "word": "访谈录音",
+          "bio": "B-OBJECT",
+          "value_bio": "B-OBJECT",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 2,
+          "start": 9,
+          "end": 13
+        },
+        {
+          "word": "整理成摘要",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 13,
+          "end": 18
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 18,
+          "end": 19
+        },
+        {
+          "word": "约200字",
+          "bio": "B-SUMMARY_LENGTH",
+          "value_bio": "B-SUMMARY_LENGTH",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 4,
+          "start": 19,
+          "end": 24
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 24,
+          "end": 25
+        },
+        {
+          "word": "从",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 25,
+          "end": 26
+        },
+        {
+          "word": "下周一",
+          "bio": "B-DATE",
+          "value_bio": "B-DATE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 26,
+          "end": 29
+        },
+        {
+          "word": "上午十点一刻",
+          "bio": "B-START_TIME",
+          "value_bio": "B-START_TIME",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 6,
+          "start": 29,
+          "end": 35
+        },
+        {
+          "word": "开",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 35,
+          "end": 36
+        },
+        {
+          "word": "始",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 36,
+          "end": 37
+        },
+        {
+          "word": "。",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 37,
+          "end": 38
+        }
+      ],
+      "slots": [
+        {
+          "id": 1,
+          "type": "算力",
+          "value": "网侧摘要服务",
+          "canonical": "网侧摘要服务",
+          "operator": "=",
+          "unit": "",
+          "normalized": "网侧摘要服务",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 0,
+          "end": 6
+        },
+        {
+          "id": 2,
+          "type": "对象",
+          "value": "访谈录音",
+          "canonical": "访谈录音",
+          "operator": "=",
+          "unit": "",
+          "normalized": "访谈录音",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 9,
+          "end": 13
+        },
+        {
+          "id": 3,
+          "type": "操作",
+          "value": "整理成摘要",
+          "canonical": "整理成摘要",
+          "operator": "=",
+          "unit": "",
+          "normalized": "整理成摘要",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 13,
+          "end": 18
+        },
+        {
+          "id": 4,
+          "type": "摘要篇幅",
+          "value": "约200字",
+          "canonical": 200,
+          "operator": "~=",
+          "unit": "字",
+          "normalized": "200字",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "体验参数",
+          "start": 19,
+          "end": 24
+        },
+        {
+          "id": 5,
+          "type": "日期",
+          "value": "下周一",
+          "canonical": "下周一",
+          "operator": "=",
+          "unit": "",
+          "normalized": "下周一",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "时间",
+          "start": 26,
+          "end": 29
+        },
+        {
+          "id": 6,
+          "type": "开始时间",
+          "value": "上午十点一刻",
+          "canonical": "10:15",
+          "operator": "=",
+          "unit": "",
+          "normalized": "10:15",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "时间",
+          "start": 29,
+          "end": 35
+        }
+      ],
+      "entities": [
+        {
+          "id": 1,
+          "text": "网侧摘要服务",
+          "start": 0,
+          "end": 6,
+          "type": "COMPUTE_RESOURCE",
+          "role": "VALUE",
+          "slot_id": 1,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 2,
+          "text": "访谈录音",
+          "start": 9,
+          "end": 13,
+          "type": "OBJECT",
+          "role": "VALUE",
+          "slot_id": 2,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 3,
+          "text": "整理成摘要",
+          "start": 13,
+          "end": 18,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 4,
+          "text": "约200字",
+          "start": 19,
+          "end": 24,
+          "type": "SUMMARY_LENGTH",
+          "role": "VALUE",
+          "slot_id": 4,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 5,
+          "text": "下周一",
+          "start": 26,
+          "end": 29,
+          "type": "DATE",
+          "role": "VALUE",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 6,
+          "text": "上午十点一刻",
+          "start": 29,
+          "end": 35,
+          "type": "START_TIME",
+          "role": "VALUE",
+          "slot_id": 6,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        }
+      ],
+      "entity_complete": false,
+      "slot_relations": [
+        {
+          "source": 1,
+          "type": "作用于操作",
+          "target": 3
+        },
+        {
+          "source": 2,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 4,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 5,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 6,
+          "type": "约束目标",
+          "target": 1
+        }
+      ],
+      "entity_relations": [
+        {
+          "source": 1,
+          "type": "object_of",
+          "target": 3
+        },
+        {
+          "source": 2,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 4,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 5,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 6,
+          "type": "applies_to",
+          "target": 1
+        }
+      ],
+      "candidate_targets": [
+        {
+          "id": "T1",
+          "members": [
+            1
+          ]
+        }
+      ],
+      "target_pairs": [],
+      "intent_groups": [
+        {
+          "id": "G1",
+          "targets": [
+            "T1"
+          ],
+          "members": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "task": "G1"
+        }
+      ],
+      "slot_assignments": [
+        {
+          "entity": 1,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 2,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 3,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 4,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 5,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 6,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        }
+      ],
+      "intent_relations": [],
+      "relations": [],
+      "relation_masks": {
+        "BEFORE": null,
+        "SIMULTANEOUS": null,
+        "DURING": null,
+        "OVERLAP": null,
+        "SHARE": null,
+        "INHERIT": null,
+        "DEPENDS_ON": null,
+        "MUTEX": null,
+        "PRIORITY_OVER": null,
+        "INDEPENDENT": null
+      },
+      "unlisted_pair_mask": false,
+      "routing": [
+        {
+          "group": "G1",
+          "scene": "算网助端(toC)",
+          "history": "无需历史",
+          "decision": "确认场景"
+        }
+      ],
+      "understanding": [],
+      "factor_paths": [
+        "场景任务 / 业务与应用 / 算网助端(toC)",
+        "意图表达 / 信息呈现 / 输入形态 / 自然语言",
+        "意图表达 / 诉求主干 / 核心操作 / 新建"
+      ],
+      "render_source": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "v3-routing-055",
+      "text": "智能手表上用网内语音助手回答问题，首包响应不超过600毫秒，期间在平板上用网内字幕服务生成实时字幕，首字时延不超过250毫秒。",
+      "input": {
+        "text": "智能手表上用网内语音助手回答问题，首包响应不超过600毫秒，期间在平板上用网内字幕服务生成实时字幕，首字时延不超过250毫秒。",
+        "source": "UE",
+        "form": "自然语言",
+        "previous": null,
+        "history_candidates": []
+      },
+      "scope": "ID",
+      "count_mask": true,
+      "intents": [
+        {
+          "id": 1,
+          "domain": "算网助端(toC)",
+          "scene": "实时字幕",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "effective_slots": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "终端": "平板",
+            "算力": "网内字幕服务",
+            "操作": "生成实时字幕"
+          }
+        },
+        {
+          "id": 2,
+          "domain": "算网助端(toC)",
+          "scene": "网内语音交互",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "effective_slots": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "终端": "智能手表",
+            "算力": "网内语音助手",
+            "操作": "回答问题"
+          }
+        }
+      ],
+      "domains": [
+        "算网助端(toC)"
+      ],
+      "intent_count": 2,
+      "structure": "单场景多意图",
+      "pattern": "简短口语",
+      "intent_labels": [
+        "新建"
+      ],
+      "tokens": [
+        {
+          "word": "智能手表",
+          "bio": "B-DEVICE",
+          "value_bio": "B-DEVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 1,
+          "start": 0,
+          "end": 4
+        },
+        {
+          "word": "上",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 4,
+          "end": 5
+        },
+        {
+          "word": "用",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 5,
+          "end": 6
+        },
+        {
+          "word": "网内语音助手",
+          "bio": "B-COMPUTE_RESOURCE",
+          "value_bio": "B-COMPUTE_RESOURCE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 2,
+          "start": 6,
+          "end": 12
+        },
+        {
+          "word": "回答问题",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 3,
+          "start": 12,
+          "end": 16
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 16,
+          "end": 17
+        },
+        {
+          "word": "首包响应不超过600毫秒",
+          "bio": "B-FIRST_PACKET_LATENCY",
+          "value_bio": "B-FIRST_PACKET_LATENCY",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 4,
+          "start": 17,
+          "end": 29
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 29,
+          "end": 30
+        },
+        {
+          "word": "期间",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 30,
+          "end": 32
+        },
+        {
+          "word": "在",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 32,
+          "end": 33
+        },
+        {
+          "word": "平板",
+          "bio": "B-DEVICE",
+          "value_bio": "B-DEVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 33,
+          "end": 35
+        },
+        {
+          "word": "上",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 35,
+          "end": 36
+        },
+        {
+          "word": "用",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 36,
+          "end": 37
+        },
+        {
+          "word": "网内字幕服务",
+          "bio": "B-COMPUTE_RESOURCE",
+          "value_bio": "B-COMPUTE_RESOURCE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 6,
+          "start": 37,
+          "end": 43
+        },
+        {
+          "word": "生成实时字幕",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 7,
+          "start": 43,
+          "end": 49
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 49,
+          "end": 50
+        },
+        {
+          "word": "首字时延不超过250毫秒",
+          "bio": "B-SUBTITLE_FIRST_CHAR_LATENCY",
+          "value_bio": "B-SUBTITLE_FIRST_CHAR_LATENCY",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 8,
+          "start": 50,
+          "end": 62
+        },
+        {
+          "word": "。",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 62,
+          "end": 63
+        }
+      ],
+      "slots": [
+        {
+          "id": 1,
+          "type": "终端",
+          "value": "智能手表",
+          "canonical": "智能手表",
+          "operator": "=",
+          "unit": "",
+          "normalized": "智能手表",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "id": 2,
+          "type": "算力",
+          "value": "网内语音助手",
+          "canonical": "网内语音助手",
+          "operator": "=",
+          "unit": "",
+          "normalized": "网内语音助手",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 6,
+          "end": 12
+        },
+        {
+          "id": 3,
+          "type": "操作",
+          "value": "回答问题",
+          "canonical": "回答问题",
+          "operator": "=",
+          "unit": "",
+          "normalized": "回答问题",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 12,
+          "end": 16
+        },
+        {
+          "id": 4,
+          "type": "首包响应",
+          "value": "首包响应不超过600毫秒",
+          "canonical": 600,
+          "operator": "<=",
+          "unit": "ms",
+          "normalized": "600ms",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "体验参数",
+          "start": 17,
+          "end": 29
+        },
+        {
+          "id": 5,
+          "type": "终端",
+          "value": "平板",
+          "canonical": "平板",
+          "operator": "=",
+          "unit": "",
+          "normalized": "平板",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 33,
+          "end": 35
+        },
+        {
+          "id": 6,
+          "type": "算力",
+          "value": "网内字幕服务",
+          "canonical": "网内字幕服务",
+          "operator": "=",
+          "unit": "",
+          "normalized": "网内字幕服务",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 37,
+          "end": 43
+        },
+        {
+          "id": 7,
+          "type": "操作",
+          "value": "生成实时字幕",
+          "canonical": "生成实时字幕",
+          "operator": "=",
+          "unit": "",
+          "normalized": "生成实时字幕",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 43,
+          "end": 49
+        },
+        {
+          "id": 8,
+          "type": "字幕首字时延",
+          "value": "首字时延不超过250毫秒",
+          "canonical": 250,
+          "operator": "<=",
+          "unit": "ms",
+          "normalized": "250ms",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "体验参数",
+          "start": 50,
+          "end": 62
+        }
+      ],
+      "entities": [
+        {
+          "id": 1,
+          "text": "智能手表",
+          "start": 0,
+          "end": 4,
+          "type": "DEVICE",
+          "role": "VALUE",
+          "slot_id": 1,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 2,
+          "text": "网内语音助手",
+          "start": 6,
+          "end": 12,
+          "type": "COMPUTE_RESOURCE",
+          "role": "VALUE",
+          "slot_id": 2,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 3,
+          "text": "回答问题",
+          "start": 12,
+          "end": 16,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 3,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 4,
+          "text": "首包响应不超过600毫秒",
+          "start": 17,
+          "end": 29,
+          "type": "FIRST_PACKET_LATENCY",
+          "role": "VALUE",
+          "slot_id": 4,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 5,
+          "text": "平板",
+          "start": 33,
+          "end": 35,
+          "type": "DEVICE",
+          "role": "VALUE",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 6,
+          "text": "网内字幕服务",
+          "start": 37,
+          "end": 43,
+          "type": "COMPUTE_RESOURCE",
+          "role": "VALUE",
+          "slot_id": 6,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 7,
+          "text": "生成实时字幕",
+          "start": 43,
+          "end": 49,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 7,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 8,
+          "text": "首字时延不超过250毫秒",
+          "start": 50,
+          "end": 62,
+          "type": "SUBTITLE_FIRST_CHAR_LATENCY",
+          "role": "VALUE",
+          "slot_id": 8,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        }
+      ],
+      "entity_complete": false,
+      "slot_relations": [
+        {
+          "source": 6,
+          "type": "作用于操作",
+          "target": 7
+        },
+        {
+          "source": 8,
+          "type": "约束目标",
+          "target": 6
+        },
+        {
+          "source": 2,
+          "type": "作用于操作",
+          "target": 3
+        },
+        {
+          "source": 4,
+          "type": "约束目标",
+          "target": 2
+        }
+      ],
+      "entity_relations": [
+        {
+          "source": 6,
+          "type": "object_of",
+          "target": 7
+        },
+        {
+          "source": 8,
+          "type": "applies_to",
+          "target": 6
+        },
+        {
+          "source": 2,
+          "type": "object_of",
+          "target": 3
+        },
+        {
+          "source": 4,
+          "type": "applies_to",
+          "target": 2
+        }
+      ],
+      "candidate_targets": [
+        {
+          "id": "T1",
+          "members": [
+            6
+          ]
+        },
+        {
+          "id": "T2",
+          "members": [
+            2
+          ]
+        }
+      ],
+      "target_pairs": [
+        {
+          "source": "T1",
+          "target": "T2",
+          "label": "DIFFERENT_GROUP"
+        }
+      ],
+      "intent_groups": [
+        {
+          "id": "G1",
+          "targets": [
+            "T1"
+          ],
+          "members": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "task": "G1"
+        },
+        {
+          "id": "G2",
+          "targets": [
+            "T2"
+          ],
+          "members": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "task": "G2"
+        }
+      ],
+      "slot_assignments": [
+        {
+          "entity": 1,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 2,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 3,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 4,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 5,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 6,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 7,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 8,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        }
+      ],
+      "intent_relations": [
+        {
+          "source": "G1",
+          "target": "G2",
+          "type": "DURING",
+          "start": 30,
+          "end": 32,
+          "evidence": "期间"
+        }
+      ],
+      "relations": [
+        {
+          "source": 1,
+          "target": 2,
+          "labels": [
+            "期间执行"
+          ]
+        }
+      ],
+      "relation_masks": {
+        "BEFORE": null,
+        "SIMULTANEOUS": null,
+        "DURING": 1,
+        "OVERLAP": null,
+        "SHARE": null,
+        "INHERIT": null,
+        "DEPENDS_ON": null,
+        "MUTEX": null,
+        "PRIORITY_OVER": null,
+        "INDEPENDENT": null
+      },
+      "unlisted_pair_mask": false,
+      "routing": [
+        {
+          "group": "G1",
+          "scene": "算网助端(toC)",
+          "history": "无需历史",
+          "decision": "确认场景"
+        },
+        {
+          "group": "G2",
+          "scene": "算网助端(toC)",
+          "history": "无需历史",
+          "decision": "确认场景"
+        }
+      ],
+      "understanding": [],
+      "factor_paths": [
+        "场景任务 / 业务与应用 / 算网助端(toC)",
+        "意图表达 / 信息呈现 / 输入形态 / 自然语言",
+        "意图表达 / 诉求主干 / 核心操作 / 新建"
+      ],
+      "render_source": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "v3-routing-056",
+      "text": "麻烦帮我安排一下视频会议加速，时延不超过35毫秒；另外请让平板在息屏后减少非必要信令唤醒，重要来电别漏掉，这两项业务的使用时段有一部分重叠。",
+      "input": {
+        "text": "麻烦帮我安排一下视频会议加速，时延不超过35毫秒；另外请让平板在息屏后减少非必要信令唤醒，重要来电别漏掉，这两项业务的使用时段有一部分重叠。",
+        "source": "UE",
+        "form": "自然语言",
+        "previous": null,
+        "history_candidates": []
+      },
+      "scope": "ID",
+      "count_mask": true,
+      "intents": [
+        {
+          "id": 1,
+          "domain": "意图生成体验保障",
+          "scene": "视频会议",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "effective_slots": [
+            1,
+            2,
+            3
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "业务": "视频会议",
+            "操作": "加速"
+          },
+          "direction": {
+            "user_direction": "未指定",
+            "default_policy": "双向均衡",
+            "effective_policy": "双向均衡",
+            "considered_directions": [
+              "上行",
+              "下行"
+            ],
+            "evidence": []
+          }
+        },
+        {
+          "id": 2,
+          "domain": "端网意图节能",
+          "scene": "息屏信令节能",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "effective_slots": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "终端": "平板",
+            "触发条件": "息屏后",
+            "操作": "减少非必要信令唤醒",
+            "保留业务": "重要来电"
+          }
+        }
+      ],
+      "domains": [
+        "意图生成体验保障",
+        "端网意图节能"
+      ],
+      "intent_count": 2,
+      "structure": "多场景多意图",
+      "pattern": "礼貌请求",
+      "intent_labels": [
+        "新建"
+      ],
+      "tokens": [
+        {
+          "word": "麻烦",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 0,
+          "end": 2
+        },
+        {
+          "word": "帮我",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 2,
+          "end": 4
+        },
+        {
+          "word": "安",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 4,
+          "end": 5
+        },
+        {
+          "word": "排",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 5,
+          "end": 6
+        },
+        {
+          "word": "一",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 6,
+          "end": 7
+        },
+        {
+          "word": "下",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 7,
+          "end": 8
+        },
+        {
+          "word": "视频会议",
+          "bio": "B-SERVICE",
+          "value_bio": "B-SERVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 1,
+          "start": 8,
+          "end": 12
+        },
+        {
+          "word": "加速",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 2,
+          "start": 12,
+          "end": 14
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 14,
+          "end": 15
+        },
+        {
+          "word": "时延",
+          "bio": "B-LATENCY",
+          "value_bio": "B-LATENCY",
+          "role_bio": "B-KEY",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-KEY"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 15,
+          "end": 17
+        },
+        {
+          "word": "不超过",
+          "bio": "I-LATENCY",
+          "value_bio": "I-LATENCY",
+          "role_bio": "B-OPERATOR",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-OPERATOR"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 17,
+          "end": 20
+        },
+        {
+          "word": "35",
+          "bio": "I-LATENCY",
+          "value_bio": "I-LATENCY",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 20,
+          "end": 22
+        },
+        {
+          "word": "毫秒",
+          "bio": "I-LATENCY",
+          "value_bio": "I-LATENCY",
+          "role_bio": "B-UNIT",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-UNIT"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 22,
+          "end": 24
+        },
+        {
+          "word": "；",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 24,
+          "end": 25
+        },
+        {
+          "word": "另外",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 25,
+          "end": 27
+        },
+        {
+          "word": "请",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 27,
+          "end": 28
+        },
+        {
+          "word": "让",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 28,
+          "end": 29
+        },
+        {
+          "word": "平板",
+          "bio": "B-DEVICE",
+          "value_bio": "B-DEVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 4,
+          "start": 29,
+          "end": 31
+        },
+        {
+          "word": "在",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 31,
+          "end": 32
+        },
+        {
+          "word": "息屏后",
+          "bio": "B-TRIGGER_CONDITION",
+          "value_bio": "B-TRIGGER_CONDITION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 5,
+          "start": 32,
+          "end": 35
+        },
+        {
+          "word": "减少非必要信令唤醒",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 6,
+          "start": 35,
+          "end": 44
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 44,
+          "end": 45
+        },
+        {
+          "word": "重要来电",
+          "bio": "B-PROTECTED_SERVICE",
+          "value_bio": "B-PROTECTED_SERVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "2": "B-VALUE"
+          },
+          "owners": [
+            2
+          ],
+          "slot_id": 7,
+          "start": 45,
+          "end": 49
+        },
+        {
+          "word": "别",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 49,
+          "end": 50
+        },
+        {
+          "word": "漏",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 50,
+          "end": 51
+        },
+        {
+          "word": "掉",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 51,
+          "end": 52
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 52,
+          "end": 53
+        },
+        {
+          "word": "这",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 53,
+          "end": 54
+        },
+        {
+          "word": "两",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 54,
+          "end": 55
+        },
+        {
+          "word": "项",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 55,
+          "end": 56
+        },
+        {
+          "word": "业",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 56,
+          "end": 57
+        },
+        {
+          "word": "务",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 57,
+          "end": 58
+        },
+        {
+          "word": "的",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 58,
+          "end": 59
+        },
+        {
+          "word": "使",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 59,
+          "end": 60
+        },
+        {
+          "word": "用",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 60,
+          "end": 61
+        },
+        {
+          "word": "时",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 61,
+          "end": 62
+        },
+        {
+          "word": "段",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 62,
+          "end": 63
+        },
+        {
+          "word": "有",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 63,
+          "end": 64
+        },
+        {
+          "word": "一",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 64,
+          "end": 65
+        },
+        {
+          "word": "部",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 65,
+          "end": 66
+        },
+        {
+          "word": "分",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 66,
+          "end": 67
+        },
+        {
+          "word": "重叠",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 67,
+          "end": 69
+        },
+        {
+          "word": "。",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 69,
+          "end": 70
+        }
+      ],
+      "slots": [
+        {
+          "id": 1,
+          "type": "业务",
+          "value": "视频会议",
+          "canonical": "视频会议",
+          "operator": "=",
+          "unit": "",
+          "normalized": "视频会议",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 8,
+          "end": 12
+        },
+        {
+          "id": 2,
+          "type": "操作",
+          "value": "加速",
+          "canonical": "加速",
+          "operator": "=",
+          "unit": "",
+          "normalized": "加速",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 12,
+          "end": 14
+        },
+        {
+          "id": 3,
+          "type": "时延",
+          "value": "时延不超过35毫秒",
+          "canonical": 35,
+          "operator": "<=",
+          "unit": "ms",
+          "normalized": "35ms",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "体验参数",
+          "start": 15,
+          "end": 24
+        },
+        {
+          "id": 4,
+          "type": "终端",
+          "value": "平板",
+          "canonical": "平板",
+          "operator": "=",
+          "unit": "",
+          "normalized": "平板",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 29,
+          "end": 31
+        },
+        {
+          "id": 5,
+          "type": "触发条件",
+          "value": "息屏后",
+          "canonical": "息屏后",
+          "operator": "=",
+          "unit": "",
+          "normalized": "息屏后",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 32,
+          "end": 35
+        },
+        {
+          "id": 6,
+          "type": "操作",
+          "value": "减少非必要信令唤醒",
+          "canonical": "减少非必要信令唤醒",
+          "operator": "=",
+          "unit": "",
+          "normalized": "减少非必要信令唤醒",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 35,
+          "end": 44
+        },
+        {
+          "id": 7,
+          "type": "保留业务",
+          "value": "重要来电",
+          "canonical": "重要来电",
+          "operator": "=",
+          "unit": "",
+          "normalized": "重要来电",
+          "role": "指定",
+          "owners": [
+            2
+          ],
+          "group": "业务与应用",
+          "start": 45,
+          "end": 49
+        }
+      ],
+      "entities": [
+        {
+          "id": 1,
+          "text": "视频会议",
+          "start": 8,
+          "end": 12,
+          "type": "SERVICE",
+          "role": "VALUE",
+          "slot_id": 1,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 2,
+          "text": "加速",
+          "start": 12,
+          "end": 14,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 2,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 3,
+          "text": "时延",
+          "start": 15,
+          "end": 17,
+          "type": "METRIC",
+          "role": "KEY",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 4,
+          "text": "不超过",
+          "start": 17,
+          "end": 20,
+          "type": "COMPARATOR",
+          "role": "OPERATOR",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 5,
+          "text": "35",
+          "start": 20,
+          "end": 22,
+          "type": "QUANTITY",
+          "role": "VALUE",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 6,
+          "text": "毫秒",
+          "start": 22,
+          "end": 24,
+          "type": "UNIT",
+          "role": "UNIT",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 7,
+          "text": "平板",
+          "start": 29,
+          "end": 31,
+          "type": "DEVICE",
+          "role": "VALUE",
+          "slot_id": 4,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 8,
+          "text": "息屏后",
+          "start": 32,
+          "end": 35,
+          "type": "TRIGGER_CONDITION",
+          "role": "VALUE",
+          "slot_id": 5,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 9,
+          "text": "减少非必要信令唤醒",
+          "start": 35,
+          "end": 44,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 6,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 10,
+          "text": "重要来电",
+          "start": 45,
+          "end": 49,
+          "type": "PROTECTED_SERVICE",
+          "role": "VALUE",
+          "slot_id": 7,
+          "owners": [
+            2
+          ],
+          "status": "ACTIVE"
+        }
+      ],
+      "entity_complete": false,
+      "slot_relations": [
+        {
+          "source": 1,
+          "type": "作用于操作",
+          "target": 2
+        },
+        {
+          "source": 3,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 4,
+          "type": "作用于操作",
+          "target": 6
+        },
+        {
+          "source": 5,
+          "type": "约束目标",
+          "target": 4
+        },
+        {
+          "source": 7,
+          "type": "约束目标",
+          "target": 4
+        }
+      ],
+      "entity_relations": [
+        {
+          "source": 5,
+          "type": "value_of",
+          "target": 3
+        },
+        {
+          "source": 4,
+          "type": "operator_of",
+          "target": 5
+        },
+        {
+          "source": 6,
+          "type": "unit_of",
+          "target": 5
+        },
+        {
+          "source": 1,
+          "type": "object_of",
+          "target": 2
+        },
+        {
+          "source": 5,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 7,
+          "type": "object_of",
+          "target": 9
+        },
+        {
+          "source": 8,
+          "type": "applies_to",
+          "target": 7
+        },
+        {
+          "source": 10,
+          "type": "applies_to",
+          "target": 7
+        }
+      ],
+      "candidate_targets": [
+        {
+          "id": "T1",
+          "members": [
+            1
+          ]
+        },
+        {
+          "id": "T2",
+          "members": [
+            7
+          ]
+        }
+      ],
+      "target_pairs": [
+        {
+          "source": "T1",
+          "target": "T2",
+          "label": "DIFFERENT_GROUP"
+        }
+      ],
+      "intent_groups": [
+        {
+          "id": "G1",
+          "targets": [
+            "T1"
+          ],
+          "members": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "task": "G1"
+        },
+        {
+          "id": "G2",
+          "targets": [
+            "T2"
+          ],
+          "members": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "task": "G2"
+        }
+      ],
+      "slot_assignments": [
+        {
+          "entity": 1,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 2,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 3,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 4,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 5,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 6,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 7,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 8,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 9,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 10,
+          "groups": [
+            "G2"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        }
+      ],
+      "intent_relations": [
+        {
+          "source": "G1",
+          "target": "G2",
+          "type": "OVERLAP",
+          "start": 67,
+          "end": 69,
+          "evidence": "重叠"
+        }
+      ],
+      "relations": [
+        {
+          "source": 1,
+          "target": 2,
+          "labels": [
+            "部分重叠"
+          ]
+        }
+      ],
+      "relation_masks": {
+        "BEFORE": null,
+        "SIMULTANEOUS": null,
+        "DURING": null,
+        "OVERLAP": 1,
+        "SHARE": null,
+        "INHERIT": null,
+        "DEPENDS_ON": null,
+        "MUTEX": null,
+        "PRIORITY_OVER": null,
+        "INDEPENDENT": null
+      },
+      "unlisted_pair_mask": false,
+      "routing": [
+        {
+          "group": "G1",
+          "scene": "意图生成体验保障",
+          "history": "无需历史",
+          "decision": "确认场景"
+        },
+        {
+          "group": "G2",
+          "scene": "端网意图节能",
+          "history": "无需历史",
+          "decision": "确认场景"
+        }
+      ],
+      "understanding": [],
+      "factor_paths": [
+        "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / 会议",
+        "场景任务 / 业务与应用 / 意图生成体验保障 / 传输方向 / 未指定",
+        "场景任务 / 业务与应用 / 端网意图节能",
+        "意图表达 / 信息呈现 / 业务对象 / 是否提及应用 / 否",
+        "意图表达 / 信息呈现 / 输入形态 / 自然语言",
+        "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+        "意图表达 / 诉求主干 / 核心操作 / 新建"
+      ],
+      "render_source": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "v3-routing-057",
+      "text": "帮我给手机开启联网省电，微信消息额外延迟不超过1秒，截至明天中午十二点。",
+      "input": {
+        "text": "帮我给手机开启联网省电，微信消息额外延迟不超过1秒，截至明天中午十二点。",
+        "source": "UE",
+        "form": "自然语言",
+        "previous": null,
+        "history_candidates": []
+      },
+      "scope": "ID",
+      "count_mask": true,
+      "intents": [
+        {
+          "id": 1,
+          "domain": "端网意图节能",
+          "scene": "关键消息可达",
+          "label": "新建",
+          "status": "请求办理",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "effective_slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "excluded_slots": [],
+          "alternative_slots": [],
+          "evidence": {
+            "终端": "手机",
+            "操作": "开启联网省电",
+            "关键业务": "微信消息"
+          }
+        }
+      ],
+      "domains": [
+        "端网意图节能"
+      ],
+      "intent_count": 1,
+      "structure": "单场景单意图",
+      "pattern": "简短口语",
+      "intent_labels": [
+        "新建"
+      ],
+      "tokens": [
+        {
+          "word": "帮我",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 0,
+          "end": 2
+        },
+        {
+          "word": "给",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 2,
+          "end": 3
+        },
+        {
+          "word": "手机",
+          "bio": "B-DEVICE",
+          "value_bio": "B-DEVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 1,
+          "start": 3,
+          "end": 5
+        },
+        {
+          "word": "开启联网省电",
+          "bio": "B-ACTION",
+          "value_bio": "B-ACTION",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 2,
+          "start": 5,
+          "end": 11
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 11,
+          "end": 12
+        },
+        {
+          "word": "微信消息",
+          "bio": "B-CRITICAL_SERVICE",
+          "value_bio": "B-CRITICAL_SERVICE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 3,
+          "start": 12,
+          "end": 16
+        },
+        {
+          "word": "额外延迟不超过1秒",
+          "bio": "B-ADDITIONAL_DELAY",
+          "value_bio": "B-ADDITIONAL_DELAY",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 4,
+          "start": 16,
+          "end": 25
+        },
+        {
+          "word": "，",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 25,
+          "end": 26
+        },
+        {
+          "word": "截",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 26,
+          "end": 27
+        },
+        {
+          "word": "至",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": false,
+          "role_mask": false,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 27,
+          "end": 28
+        },
+        {
+          "word": "明天",
+          "bio": "B-DATE",
+          "value_bio": "B-DATE",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 5,
+          "start": 28,
+          "end": 30
+        },
+        {
+          "word": "中午十二点",
+          "bio": "B-END_TIME",
+          "value_bio": "B-END_TIME",
+          "role_bio": "B-VALUE",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {
+            "1": "B-VALUE"
+          },
+          "owners": [
+            1
+          ],
+          "slot_id": 6,
+          "start": 30,
+          "end": 35
+        },
+        {
+          "word": "。",
+          "bio": "O",
+          "value_bio": "O",
+          "role_bio": "O",
+          "mask": true,
+          "role_mask": true,
+          "role_bio_by_intent": {},
+          "owners": [],
+          "slot_id": null,
+          "start": 35,
+          "end": 36
+        }
+      ],
+      "slots": [
+        {
+          "id": 1,
+          "type": "终端",
+          "value": "手机",
+          "canonical": "手机",
+          "operator": "=",
+          "unit": "",
+          "normalized": "手机",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 3,
+          "end": 5
+        },
+        {
+          "id": 2,
+          "type": "操作",
+          "value": "开启联网省电",
+          "canonical": "开启联网省电",
+          "operator": "=",
+          "unit": "",
+          "normalized": "开启联网省电",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 5,
+          "end": 11
+        },
+        {
+          "id": 3,
+          "type": "关键业务",
+          "value": "微信消息",
+          "canonical": "微信消息",
+          "operator": "=",
+          "unit": "",
+          "normalized": "微信消息",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "业务与应用",
+          "start": 12,
+          "end": 16
+        },
+        {
+          "id": 4,
+          "type": "额外延迟",
+          "value": "额外延迟不超过1秒",
+          "canonical": 1000,
+          "operator": "<=",
+          "unit": "ms",
+          "normalized": "1000ms",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "体验参数",
+          "start": 16,
+          "end": 25
+        },
+        {
+          "id": 5,
+          "type": "日期",
+          "value": "明天",
+          "canonical": "+1天",
+          "operator": "=",
+          "unit": "",
+          "normalized": "+1天",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "时间",
+          "start": 28,
+          "end": 30
+        },
+        {
+          "id": 6,
+          "type": "结束时间",
+          "value": "中午十二点",
+          "canonical": "12:00",
+          "operator": "=",
+          "unit": "",
+          "normalized": "12:00",
+          "role": "指定",
+          "owners": [
+            1
+          ],
+          "group": "时间",
+          "start": 30,
+          "end": 35
+        }
+      ],
+      "entities": [
+        {
+          "id": 1,
+          "text": "手机",
+          "start": 3,
+          "end": 5,
+          "type": "DEVICE",
+          "role": "VALUE",
+          "slot_id": 1,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 2,
+          "text": "开启联网省电",
+          "start": 5,
+          "end": 11,
+          "type": "ACTION",
+          "role": "VALUE",
+          "slot_id": 2,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 3,
+          "text": "微信消息",
+          "start": 12,
+          "end": 16,
+          "type": "CRITICAL_SERVICE",
+          "role": "VALUE",
+          "slot_id": 3,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 4,
+          "text": "额外延迟不超过1秒",
+          "start": 16,
+          "end": 25,
+          "type": "ADDITIONAL_DELAY",
+          "role": "VALUE",
+          "slot_id": 4,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 5,
+          "text": "明天",
+          "start": 28,
+          "end": 30,
+          "type": "DATE",
+          "role": "VALUE",
+          "slot_id": 5,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        },
+        {
+          "id": 6,
+          "text": "中午十二点",
+          "start": 30,
+          "end": 35,
+          "type": "END_TIME",
+          "role": "VALUE",
+          "slot_id": 6,
+          "owners": [
+            1
+          ],
+          "status": "ACTIVE"
+        }
+      ],
+      "entity_complete": false,
+      "slot_relations": [
+        {
+          "source": 1,
+          "type": "作用于操作",
+          "target": 2
+        },
+        {
+          "source": 3,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 4,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 5,
+          "type": "约束目标",
+          "target": 1
+        },
+        {
+          "source": 6,
+          "type": "约束目标",
+          "target": 1
+        }
+      ],
+      "entity_relations": [
+        {
+          "source": 1,
+          "type": "object_of",
+          "target": 2
+        },
+        {
+          "source": 3,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 4,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 5,
+          "type": "applies_to",
+          "target": 1
+        },
+        {
+          "source": 6,
+          "type": "applies_to",
+          "target": 1
+        }
+      ],
+      "candidate_targets": [
+        {
+          "id": "T1",
+          "members": [
+            1
+          ]
+        }
+      ],
+      "target_pairs": [],
+      "intent_groups": [
+        {
+          "id": "G1",
+          "targets": [
+            "T1"
+          ],
+          "members": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "task": "G1"
+        }
+      ],
+      "slot_assignments": [
+        {
+          "entity": 1,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 2,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 3,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 4,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 5,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        },
+        {
+          "entity": 6,
+          "groups": [
+            "G1"
+          ],
+          "status": "SINGLE",
+          "mask": true
+        }
+      ],
+      "intent_relations": [],
+      "relations": [],
+      "relation_masks": {
+        "BEFORE": null,
+        "SIMULTANEOUS": null,
+        "DURING": null,
+        "OVERLAP": null,
+        "SHARE": null,
+        "INHERIT": null,
+        "DEPENDS_ON": null,
+        "MUTEX": null,
+        "PRIORITY_OVER": null,
+        "INDEPENDENT": null
+      },
+      "unlisted_pair_mask": false,
+      "routing": [
+        {
+          "group": "G1",
+          "scene": "端网意图节能",
+          "history": "无需历史",
+          "decision": "确认场景"
+        }
+      ],
+      "understanding": [],
+      "factor_paths": [
+        "场景任务 / 业务与应用 / 端网意图节能",
+        "意图表达 / 信息呈现 / 输入形态 / 自然语言",
+        "意图表达 / 诉求主干 / 核心操作 / 新建"
+      ],
+      "render_source": "deepseek-v4.1-flash"
+    }
+  ],
+  "plans": [
+    {
+      "number": 51,
+      "group": [
+        {
+          "scene": "视频点播",
+          "domain": "意图生成体验保障",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "业务",
+              "value": "看点播"
+            },
+            {
+              "kind": "操作",
+              "value": "保障"
+            },
+            {
+              "kind": "时延",
+              "value": "时延低于50毫秒",
+              "key": "时延",
+              "op": "低于",
+              "num": "50",
+              "unit": "毫秒"
+            }
+          ]
+        }
+      ],
+      "shared": [],
+      "relation": null,
+      "style": "直接说明",
+      "time_phrase": "",
+      "generic": true
+    },
+    {
+      "number": 52,
+      "group": [
+        {
+          "scene": "视频点播",
+          "domain": "意图生成体验保障",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "应用",
+              "value": "B站",
+              "canonical": "B站",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "业务",
+              "value": "看点播"
+            },
+            {
+              "kind": "操作",
+              "value": "加速"
+            },
+            {
+              "kind": "分辨率",
+              "value": "分辨率不要540P",
+              "key": "分辨率",
+              "op": "不要",
+              "num": "540P",
+              "unit": ""
+            },
+            {
+              "kind": "分辨率",
+              "value": "分辨率改成360P",
+              "key": "分辨率",
+              "op": "改成",
+              "num": "360P",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "scene": "音视频通话",
+          "domain": "意图生成体验保障",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "业务",
+              "value": "视频通话"
+            },
+            {
+              "kind": "操作",
+              "value": "保障"
+            }
+          ]
+        }
+      ],
+      "shared": [],
+      "relation": "DEPENDS_ON",
+      "style": "简短口语",
+      "time_phrase": "",
+      "generic": true
+    },
+    {
+      "number": 53,
+      "group": [
+        {
+          "scene": "文件传输",
+          "domain": "意图生成体验保障",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "业务",
+              "value": "传文件"
+            },
+            {
+              "kind": "操作",
+              "value": "加速"
+            },
+            {
+              "kind": "传输方向",
+              "value": "上行"
+            },
+            {
+              "kind": "上行速率",
+              "value": "上行速率不低于5兆",
+              "key": "上行速率",
+              "op": "不低于",
+              "num": "5",
+              "unit": "兆"
+            },
+            {
+              "kind": "上行速率",
+              "value": "上行速率低于10兆",
+              "key": "上行速率",
+              "op": "低于",
+              "num": "10",
+              "unit": "兆"
+            }
+          ]
+        },
+        {
+          "scene": "网内语音交互",
+          "domain": "算网助端(toC)",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "终端",
+              "value": "智能耳机",
+              "canonical": "智能耳机",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "算力",
+              "value": "网侧语音服务",
+              "canonical": "网侧语音服务",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "操作",
+              "value": "回答问题",
+              "canonical": "回答问题",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "首包响应",
+              "value": "首包响应不超过500毫秒",
+              "canonical": "500",
+              "comparison": "<=",
+              "norm_unit": "ms",
+              "role": "指定",
+              "whole": true
+            }
+          ]
+        }
+      ],
+      "shared": [
+        {
+          "kind": "日期",
+          "value": "周五",
+          "canonical": "星期五",
+          "comparison": "=",
+          "norm_unit": "",
+          "role": "指定"
+        },
+        {
+          "kind": "结束时间",
+          "value": "上午十一点一刻",
+          "canonical": "11:15",
+          "comparison": "=",
+          "norm_unit": "",
+          "role": "指定"
+        },
+        {
+          "kind": "持续时长",
+          "value": "一小时",
+          "canonical": "60",
+          "comparison": "=",
+          "norm_unit": "分钟",
+          "role": "指定"
+        }
+      ],
+      "relation": "MUTEX",
+      "style": "礼貌请求",
+      "time_phrase": "到周五上午十一点一刻结束，共一小时",
+      "generic": true
+    },
+    {
+      "number": 54,
+      "group": [
+        {
+          "scene": "智能摘要",
+          "domain": "算网助端(toC)",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "算力",
+              "value": "网侧摘要服务",
+              "canonical": "网侧摘要服务",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "对象",
+              "value": "访谈录音",
+              "canonical": "访谈录音",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "操作",
+              "value": "整理成摘要",
+              "canonical": "整理成摘要",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "摘要篇幅",
+              "value": "约200字",
+              "canonical": "200",
+              "comparison": "~=",
+              "norm_unit": "字",
+              "role": "指定",
+              "whole": true
+            }
+          ]
+        }
+      ],
+      "shared": [
+        {
+          "kind": "日期",
+          "value": "下周一",
+          "canonical": "下周一",
+          "comparison": "=",
+          "norm_unit": "",
+          "role": "指定"
+        },
+        {
+          "kind": "开始时间",
+          "value": "上午十点一刻",
+          "canonical": "10:15",
+          "comparison": "=",
+          "norm_unit": "",
+          "role": "指定"
+        }
+      ],
+      "relation": null,
+      "style": "简短口语",
+      "time_phrase": "从下周一上午十点一刻开始",
+      "generic": true
+    },
+    {
+      "number": 55,
+      "group": [
+        {
+          "scene": "实时字幕",
+          "domain": "算网助端(toC)",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "算力",
+              "value": "网内字幕服务",
+              "canonical": "网内字幕服务",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "终端",
+              "value": "平板",
+              "canonical": "平板",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "操作",
+              "value": "生成实时字幕",
+              "canonical": "生成实时字幕",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "字幕首字时延",
+              "value": "首字时延不超过250毫秒",
+              "canonical": "250",
+              "comparison": "<=",
+              "norm_unit": "ms",
+              "role": "指定",
+              "whole": true
+            }
+          ]
+        },
+        {
+          "scene": "网内语音交互",
+          "domain": "算网助端(toC)",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "终端",
+              "value": "智能手表",
+              "canonical": "智能手表",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "算力",
+              "value": "网内语音助手",
+              "canonical": "网内语音助手",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "操作",
+              "value": "回答问题",
+              "canonical": "回答问题",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "首包响应",
+              "value": "首包响应不超过600毫秒",
+              "canonical": "600",
+              "comparison": "<=",
+              "norm_unit": "ms",
+              "role": "指定",
+              "whole": true
+            }
+          ]
+        }
+      ],
+      "shared": [],
+      "relation": "DURING",
+      "style": "简短口语",
+      "time_phrase": "",
+      "generic": true
+    },
+    {
+      "number": 56,
+      "group": [
+        {
+          "scene": "视频会议",
+          "domain": "意图生成体验保障",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "业务",
+              "value": "视频会议"
+            },
+            {
+              "kind": "操作",
+              "value": "加速"
+            },
+            {
+              "kind": "时延",
+              "value": "时延不超过35毫秒",
+              "key": "时延",
+              "op": "不超过",
+              "num": "35",
+              "unit": "毫秒"
+            }
+          ]
+        },
+        {
+          "scene": "息屏信令节能",
+          "domain": "端网意图节能",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "触发条件",
+              "value": "息屏后",
+              "canonical": "息屏后",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "终端",
+              "value": "平板",
+              "canonical": "平板",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "操作",
+              "value": "减少非必要信令唤醒",
+              "canonical": "减少非必要信令唤醒",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "保留业务",
+              "value": "重要来电",
+              "canonical": "重要来电",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            }
+          ]
+        }
+      ],
+      "shared": [],
+      "relation": "OVERLAP",
+      "style": "礼貌请求",
+      "time_phrase": "",
+      "generic": true
+    },
+    {
+      "number": 57,
+      "group": [
+        {
+          "scene": "关键消息可达",
+          "domain": "端网意图节能",
+          "label": "新建",
+          "fields": [
+            {
+              "kind": "终端",
+              "value": "手机",
+              "canonical": "手机",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "操作",
+              "value": "开启联网省电",
+              "canonical": "开启联网省电",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "关键业务",
+              "value": "微信消息",
+              "canonical": "微信消息",
+              "comparison": "=",
+              "norm_unit": "",
+              "role": "指定"
+            },
+            {
+              "kind": "额外延迟",
+              "value": "额外延迟不超过1秒",
+              "canonical": "1000",
+              "comparison": "<=",
+              "norm_unit": "ms",
+              "role": "指定",
+              "whole": true
+            }
+          ]
+        }
+      ],
+      "shared": [
+        {
+          "kind": "日期",
+          "value": "明天",
+          "canonical": "+1天",
+          "comparison": "=",
+          "norm_unit": "",
+          "role": "指定"
+        },
+        {
+          "kind": "结束时间",
+          "value": "中午十二点",
+          "canonical": "12:00",
+          "comparison": "=",
+          "norm_unit": "",
+          "role": "指定"
+        }
+      ],
+      "relation": null,
+      "style": "简短口语",
+      "time_phrase": "截至明天中午十二点",
+      "generic": true
+    }
+  ],
+  "reviews": [
+    {
+      "id": "v3-routing-051",
+      "audit": "audit",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "原文准确表达了计划中的意图和参数，符合直接说明的要求，无泄漏或矛盾。"
+      }
+    },
+    {
+      "id": "v3-routing-051",
+      "audit": "checked",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "原文'看点播，要保障时延低于50毫秒'被正确拆解。业务实体'看点播'标记为SERVICE/VALUE；操作'保障'标记为ACTION/VALUE；指标'时延低于50毫秒'作为网络保障整段跨度，内部正确拆分为KEY(时延)、OPERATOR(低于)、VALUE(50)、UNIT(毫秒)，且运算关系映射为<和50ms符合规范。实体间关系（value_of, operator_of等）逻辑自洽，无矛盾。"
+      }
+    },
+    {
+      "id": "v3-routing-052",
+      "audit": "audit",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "原文准确表达了两个需求组，第一组包含B站、点播、加速及分辨率修改（排除540P改为360P），第二组为视频通话保障。通过“成功后才”清晰体现了依赖关系和触发条件，符合简短口语风格，无字段归属错误或业务矛盾。"
+      }
+    },
+    {
+      "id": "v3-routing-052",
+      "audit": "checked",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "1. 实体边界与分词正确：'B站'识别为APP，'看点播'和'视频通话'识别为SERVICE，'加速'和'保障'识别为ACTION。2. 参数解析准确：'分辨率不要540P'正确拆解为KEY/OPERATOR(!=)/VALUE，'分辨率改成360P'正确拆解为KEY/OPERATOR(=)/VALUE，且通过REPLACES关系体现状态变化。3. 需求关系正确：'成功后才进行'明确G2依赖G1，DEPENDS_ON方向由G2指向G1符合规范。4. 无实质矛盾，标注逻辑自洽。"
+      }
+    },
+    {
+      "id": "v3-routing-053",
+      "audit": "audit",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "原文严格遵循了计划要求：1. 语气以“麻烦”开头，符合礼貌请求；2. 两个方案分别完整表达，字段相邻且未混淆（传文件对应上行速率，耳机对应首包响应）；3. 速率上下限同时满足（不低于5兆且低于10兆）；4. 共同时间要求（周五上午十一点一刻结束，共一小时）在说完两个方案后统一陈述；5. 明确表达了互斥备选关系（二选一）；6. 方向表达符合“先写上行加速，再写完整速率短语”的要求。无泄漏、无矛盾、无语病。"
+      }
+    },
+    {
+      "id": "v3-routing-053",
+      "audit": "scoped",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "1. G1网络保障：'传文件'识别为SERVICE，'上行加速'正确拆解为DIRECTION和ACTION；速率指标'不低于5兆'和'低于10兆'均按规范拆分为KEY/OPERATOR/VALUE/UNIT，外层B/I标记正确，数值与单位（Mbps）转换无误。2. G2算网助端：'智能耳机'为DEVICE，'网侧语音服务'为COMPUTE_RESOURCE；'首包响应不超过500毫秒'符合该领域整段VALUE不拆分的要求。3. 共享参数：日期、结束时间、时长在两个需求中均标记为shared=true，且实体关系中存在shared_by连接，符合原文'两个方案都...'的描述。4. 互斥关系：'二选一'正确映射为G1与G2之间的MUTEX关系。5. 分词与类型标注均符合给定规范。"
+      }
+    },
+    {
+      "id": "v3-routing-054",
+      "audit": "audit",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "原文准确表达了计划中的单一需求组（网侧摘要服务、访谈录音、整理成摘要、约200字），并正确应用了共同要求的时间约束（从下周一上午十点一刻开始）。表达简短口语化，符合所有约束条件，无业务矛盾或格式错误。"
+      }
+    },
+    {
+      "id": "v3-routing-054",
+      "audit": "scoped",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "标注符合规范。1. 实体边界清晰：'网侧摘要服务'正确识别为算力资源，'访谈录音'为对象，'整理成摘要'为操作。2. 参数处理正确：'约200字'遵循算网助端场景整段VALUE规则，未拆分单位与数值，运算符'~='准确反映'约'的语义；时间参数'下周一'和'上午十点一刻'分别提取并规范化。3. 关系逻辑合理：实体间依赖关系（如篇幅、时间应用于任务）通过applies_to正确表达。4. 无矛盾点，路由决策确认场景无误。"
+      }
+    },
+    {
+      "id": "v3-routing-055",
+      "audit": "audit",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "原文正确使用了'期间'连接两个需求，先描述第二组（智能手表/语音助手），再在第一组（平板/字幕服务）执行时嵌入，参数归属准确，符合简短口语要求。"
+      }
+    },
+    {
+      "id": "v3-routing-055",
+      "audit": "scoped",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "1. 实体边界与参数：G2对应智能手表/网内语音助手/回答问题，首包响应600ms；G1对应平板/网内字幕服务/生成实时字幕，首字时延250ms。原文中‘期间’表明G1发生在G2执行过程中，DURING关系从被包含者(G1)指向外层(G2)，方向正确。2. 数值与单位：算网助端场景下，指标采用整段VALUE标注（如'首包响应不超过600毫秒'），规范值含单位(600ms)，运算符单列(<=)，符合给定规则。3. 分词记录：BIO标签准确对应原文片段及类型。4. 无矛盾项。"
+      }
+    },
+    {
+      "id": "v3-routing-056",
+      "audit": "audit",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "原文以'麻烦'开头符合语气要求；准确表达了视频会议加速（时延<35ms）和平板息屏省电（减少信令、保留重要来电）两组需求；明确指出了两项业务时段部分重叠的关系；字段归属清晰，无跨组混淆或业务矛盾。"
+      }
+    },
+    {
+      "id": "v3-routing-056",
+      "audit": "scoped",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "G1正确识别视频会议加速及网络保障指标，时延参数拆分符合规范（KEY/OPERATOR/VALUE/UNIT）；G2正确识别平板息屏节能意图，包含触发条件、操作及保留业务；需求关系OVERLAP准确对应原文'时段有一部分重叠'；实体关系与分词标注逻辑自洽，无实质矛盾。"
+      }
+    },
+    {
+      "id": "v3-routing-057",
+      "audit": "audit",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "原文准确表达了开启联网省电、微信消息延迟限制及截止时间，符合简短口语要求，无业务矛盾或字段错误。"
+      }
+    },
+    {
+      "id": "v3-routing-057",
+      "audit": "scoped",
+      "model": "qwen3.8-flash",
+      "result": {
+        "pass": true,
+        "reason": "1. 场景判定正确：原文包含'开启联网省电'及'微信消息额外延迟'，符合端网意图节能中关键消息可达的定义。2. 实体与参数提取准确：'手机'、'开启联网省电'、'微信消息'均正确识别并标注为VALUE；时间约束'明天中午十二点'拆分为日期和结束时间，规范值合理。3. 指标处理合规：根据规则，端网节能场景下的整段指标（如'额外延迟不超过1秒'）保留单位且不拆分比较符，标注中将其整体作为B-VALUE且运算列为<=，规范值为1000ms，符合'仅整段B-VALUE...无需拆词'的特殊规定。4. 关系逻辑自洽：实体间通过applies_to关联到核心操作/终端，无矛盾。"
+      }
+    }
+  ]
+}

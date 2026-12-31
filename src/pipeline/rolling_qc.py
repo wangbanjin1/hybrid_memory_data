@@ -72,6 +72,7 @@ def run_gate1_deterministic(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Run strict deterministic structural, isolation, 3GPP-schema, and anti-leakage checks."""
     errors: list[str] = []
     consistency = []
+    seen_record_ids: set[str] = set()
     for row in rows:
         uid = row.get("persona_id", "<unknown>")
         prev_dt: datetime | None = None
@@ -92,8 +93,17 @@ def run_gate1_deterministic(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
             carrier = ev.get("carrier")
             if carrier == "ticket":
-                if not ev.get("ticket_payload"):
+                tp = ev.get("ticket_payload")
+                if not tp:
                     errors.append(f"TICKET_MISSING_PAYLOAD:{nid}")
+                else:
+                    rid = str(tp.get("record_id") or "").strip()
+                    if not rid:
+                        errors.append(f"TICKET_MISSING_RECORD_ID:{nid}")
+                    elif rid in seen_record_ids:
+                        errors.append(f"DUPLICATE_TICKET_RECORD_ID:{nid}:{rid}")
+                    else:
+                        seen_record_ids.add(rid)
                 if ev.get("dialogue_turns"):
                     errors.append(f"TICKET_HAS_DIALOGUE:{nid}")
                 if ev.get("venue"):

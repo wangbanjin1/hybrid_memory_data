@@ -1,0 +1,304 @@
+[
+  {
+    "count": 7,
+    "seed": 77,
+    "selected_seed": 78,
+    "history_size": 50,
+    "quality": {
+      "total_intents": 11,
+      "unique_combinations": 11,
+      "relation_types": 4,
+      "entity_count": 65,
+      "supervised_tokens": 122,
+      "total_tokens": 126
+    },
+    "candidate_scores": [
+      {
+        "seed": 77,
+        "score": [
+          8,
+          4,
+          11,
+          3,
+          -2
+        ]
+      },
+      {
+        "seed": 78,
+        "score": [
+          9,
+          4,
+          11,
+          2,
+          -2
+        ]
+      },
+      {
+        "seed": 79,
+        "score": [
+          8,
+          3,
+          11,
+          4,
+          -3
+        ]
+      }
+    ],
+    "delta": {
+      "previous": 65,
+      "distinct": 11,
+      "added": 11,
+      "reused": 0,
+      "cumulative": 76,
+      "new_pairs": 2,
+      "added_by_scene": {
+        "关键消息可达": 1,
+        "实时字幕": 1,
+        "息屏信令节能": 1,
+        "文件传输": 1,
+        "智能摘要": 1,
+        "网内语音交互": 2,
+        "视频会议": 1,
+        "视频点播": 2,
+        "音视频通话": 1
+      },
+      "assurance_added": 5
+    },
+    "structure": {
+      "单场景单意图": 3,
+      "单场景多意图": 2,
+      "多场景多意图": 2
+    }
+  },
+  {
+    "count": 53,
+    "seed": 12,
+    "selected_seed": 13,
+    "history_size": 50,
+    "quality": {
+      "total_intents": 85,
+      "unique_combinations": 67,
+      "relation_types": 10,
+      "entity_count": 498,
+      "supervised_tokens": 976,
+      "total_tokens": 1065
+    },
+    "candidate_scores": [
+      {
+        "seed": 12,
+        "score": [
+          13,
+          10,
+          73,
+          24,
+          -11
+        ]
+      },
+      {
+        "seed": 13,
+        "score": [
+          14,
+          10,
+          67,
+          23,
+          -14
+        ]
+      },
+      {
+        "seed": 14,
+        "score": [
+          14,
+          10,
+          67,
+          22,
+          -10
+        ]
+      }
+    ],
+    "delta": {
+      "previous": 65,
+      "distinct": 67,
+      "added": 67,
+      "reused": 0,
+      "cumulative": 132,
+      "new_pairs": 23,
+      "added_by_scene": {
+        "低电量触发": 5,
+        "关键消息可达": 4,
+        "后台通信节能": 3,
+        "实时字幕": 6,
+        "弱网本地接管": 4,
+        "息屏信令节能": 2,
+        "手机游戏": 6,
+        "文件传输": 4,
+        "智能摘要": 1,
+        "直播": 5,
+        "网内语音交互": 9,
+        "视频会议": 7,
+        "视频点播": 6,
+        "音视频通话": 5
+      },
+      "assurance_added": 33
+    },
+    "structure": {
+      "单场景单意图": 17,
+      "单场景多意图": 17,
+      "多场景多意图": 17,
+      "域外拒识": 2
+    }
+  },
+  {
+    "count": 121,
+    "seed": 312,
+    "selected_seed": 314,
+    "history_size": 50,
+    "quality": {
+      "total_intents": 194,
+      "unique_combinations": 118,
+      "relation_types": 10,
+      "entity_count": 1137,
+      "supervised_tokens": 2252,
+      "total_tokens": 2441
+    },
+    "candidate_scores": [
+      {
+        "seed": 312,
+        "score": [
+          14,
+          10,
+          110,
+          35,
+          -24
+        ]
+      },
+      {
+        "seed": 313,
+        "score": [
+          14,
+          10,
+          117,
+          35,
+          -23
+        ]
+      },
+      {
+        "seed": 314,
+        "score": [
+          14,
+          10,
+          118,
+          37,
+          -24
+        ]
+      }
+    ],
+    "delta": {
+      "previous": 65,
+      "distinct": 118,
+      "added": 118,
+      "reused": 0,
+      "cumulative": 183,
+      "new_pairs": 37,
+      "added_by_scene": {
+        "低电量触发": 6,
+        "关键消息可达": 5,
+        "后台通信节能": 4,
+        "实时字幕": 6,
+        "弱网本地接管": 11,
+        "息屏信令节能": 4,
+        "手机游戏": 16,
+        "文件传输": 6,
+        "智能摘要": 2,
+        "直播": 11,
+        "网内语音交互": 12,
+        "视频会议": 12,
+        "视频点播": 11,
+        "音视频通话": 12
+      },
+      "assurance_added": 68
+    },
+    "structure": {
+      "单场景单意图": 38,
+      "单场景多意图": 39,
+      "多场景多意图": 39,
+      "域外拒识": 5
+    }
+  },
+  {
+    "count": 250,
+    "seed": 440,
+    "selected_seed": 442,
+    "history_size": 50,
+    "quality": {
+      "total_intents": 400,
+      "unique_combinations": 201,
+      "relation_types": 10,
+      "entity_count": 2411,
+      "supervised_tokens": 4762,
+      "total_tokens": 5157
+    },
+    "candidate_scores": [
+      {
+        "seed": 440,
+        "score": [
+          14,
+          10,
+          197,
+          48,
+          -46
+        ]
+      },
+      {
+        "seed": 441,
+        "score": [
+          14,
+          10,
+          194,
+          47,
+          -46
+        ]
+      },
+      {
+        "seed": 442,
+        "score": [
+          14,
+          10,
+          200,
+          52,
+          -46
+        ]
+      }
+    ],
+    "delta": {
+      "previous": 65,
+      "distinct": 201,
+      "added": 200,
+      "reused": 1,
+      "cumulative": 265,
+      "new_pairs": 52,
+      "added_by_scene": {
+        "低电量触发": 6,
+        "关键消息可达": 6,
+        "后台通信节能": 4,
+        "实时字幕": 6,
+        "弱网本地接管": 12,
+        "息屏信令节能": 4,
+        "手机游戏": 25,
+        "文件传输": 19,
+        "智能摘要": 4,
+        "直播": 22,
+        "网内语音交互": 12,
+        "视频会议": 30,
+        "视频点播": 26,
+        "音视频通话": 24
+      },
+      "assurance_added": 146
+    },
+    "structure": {
+      "单场景单意图": 80,
+      "单场景多意图": 80,
+      "多场景多意图": 80,
+      "域外拒识": 10
+    }
+  }
+]
