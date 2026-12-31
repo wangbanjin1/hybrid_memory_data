@@ -1,0 +1,95 @@
+{
+  "release": {
+    "samples.json": "8a98ee5e29210d7b9701af38fbea35b2f8964b9f0b88470e3ba18b95b70ce3a4",
+    "references.json": "e0b22923baea816d4074a4966af56aa970fd30fa617c7dc1ee8ef1cae966155d",
+    "ood_extra.json": "4cd4bbe145d72abadc456f69c2724c6d67234fd5d7044acc8338c627e7cddd02"
+  },
+  "matcher": "d77aad62336fa66dad7a3127f8908499808795c5d13f60af893bbdcecec032b5",
+  "index": "4e8871b310d5f6db9976fdf6a2829b12ae3ca8b9040de86cb7c2a19c0c9c463b",
+  "model": "BAAI/bge-small-zh-v1.5",
+  "thresholds": "4f81e831b36e0a3c3400ff592a18023fcf1ac9415c2a3f2b82166b7c1ba7c6ad",
+  "development": {
+    "before": {
+      "actions": {
+        "ESCALATE": 65,
+        "CONFIRMED": 95,
+        "OOD": 10
+      },
+      "correct": 99,
+      "wrong_direct": 6
+    },
+    "after": {
+      "actions": {
+        "ESCALATE": 65,
+        "CONFIRMED": 95,
+        "OOD": 10
+      },
+      "correct": 99,
+      "wrong_direct": 6
+    },
+    "regressions": [],
+    "changes": []
+  },
+  "probes": {
+    "before": {
+      "actions": {
+        "CONFIRMED": 4,
+        "ESCALATE": 6,
+        "OOD": 2
+      },
+      "correct": 5,
+      "wrong_direct": 1
+    },
+    "after": {
+      "actions": {
+        "CONFIRMED": 5,
+        "ESCALATE": 5,
+        "OOD": 2
+      },
+      "correct": 7,
+      "wrong_direct": 0
+    },
+    "regressions": [],
+    "changes": [
+      {
+        "id": "P05",
+        "before": {
+          "action": "ESCALATE",
+          "domain": null,
+          "reason": "insufficient_semantic_evidence"
+        },
+        "after": {
+          "action": "CONFIRMED",
+          "domain": "computing_network_assistance",
+          "reason": "semantic_supported"
+        }
+      },
+      {
+        "id": "P07",
+        "before": {
+          "action": "ESCALATE",
+          "domain": null,
+          "reason": "insufficient_semantic_evidence"
+        },
+        "after": {
+          "action": "CONFIRMED",
+          "domain": "computing_network_assistance",
+          "reason": "semantic_supported"
+        }
+      },
+      {
+        "id": "P10",
+        "before": {
+          "action": "CONFIRMED",
+          "domain": "experience_assurance",
+          "reason": "semantic_supported"
+        },
+        "after": {
+          "action": "ESCALATE",
+          "domain": null,
+          "reason": "insufficient_semantic_evidence"
+        }
+      }
+    ]
+  }
+}

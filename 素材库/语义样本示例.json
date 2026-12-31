@@ -1,0 +1,374 @@
+[
+  {
+    "sample_id": "示例1",
+    "group_id": "示例1",
+    "text": "明天晚上八点在虎牙开直播，帮我保障两小时，上行速率至少5兆。",
+    "source": "建模示例",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "意图1",
+        "domain": "体验保障",
+        "action": "新建",
+        "goal": "保障直播推流上行速率",
+        "evidence": {
+          "start": 21,
+          "end": 29,
+          "text": "上行速率至少5兆"
+        },
+        "slot_ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "日期",
+        "operator": "=",
+        "value": "明天",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 2,
+          "text": "明天"
+        }
+      },
+      {
+        "id": "2",
+        "key": "开始时间",
+        "operator": "=",
+        "value": "20:00",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 2,
+          "end": 6,
+          "text": "晚上八点"
+        }
+      },
+      {
+        "id": "3",
+        "key": "应用",
+        "operator": "=",
+        "value": "虎牙直播",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 7,
+          "end": 9,
+          "text": "虎牙"
+        }
+      },
+      {
+        "id": "4",
+        "key": "业务",
+        "operator": "=",
+        "value": "开直播",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 9,
+          "end": 12,
+          "text": "开直播"
+        }
+      },
+      {
+        "id": "5",
+        "key": "持续时长",
+        "operator": "=",
+        "value": 120,
+        "unit": "min",
+        "status": "有效",
+        "evidence": {
+          "start": 17,
+          "end": 20,
+          "text": "两小时"
+        }
+      },
+      {
+        "id": "6",
+        "key": "传输方向",
+        "operator": "=",
+        "value": "上行",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 21,
+          "end": 23,
+          "text": "上行"
+        }
+      },
+      {
+        "id": "7",
+        "key": "上行速率",
+        "operator": ">=",
+        "value": 5,
+        "unit": "Mbps",
+        "status": "有效",
+        "evidence": {
+          "start": 21,
+          "end": 29,
+          "text": "上行速率至少5兆"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "示例2",
+    "group_id": "示例2",
+    "text": "开直播的时候别老卡。",
+    "source": "建模示例",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "意图1",
+        "domain": "体验保障",
+        "action": "申请保障",
+        "goal": "直播流畅",
+        "evidence": {
+          "start": 6,
+          "end": 9,
+          "text": "别老卡"
+        },
+        "slot_ids": [
+          "1",
+          "2"
+        ],
+        "missing": [
+          "应用",
+          "开始时间"
+        ]
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "业务",
+        "operator": "=",
+        "value": "开直播",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 3,
+          "text": "开直播"
+        }
+      },
+      {
+        "id": "2",
+        "key": "体验要求",
+        "operator": "定性",
+        "value": "流畅",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 6,
+          "end": 9,
+          "text": "别老卡"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "示例3",
+    "group_id": "示例3",
+    "text": "虎牙直播账号被封了，帮我解封。",
+    "source": "建模示例",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "意图1",
+        "domain": "域外",
+        "action": "账号解封",
+        "goal": "恢复账号使用",
+        "evidence": {
+          "start": 10,
+          "end": 14,
+          "text": "帮我解封"
+        },
+        "slot_ids": [
+          "1"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "应用",
+        "operator": "=",
+        "value": "虎牙直播",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 4,
+          "text": "虎牙直播"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "示例4",
+    "group_id": "示例4",
+    "text": "明天给腾讯会议的视频会议开保障，时延不要80毫秒，改成50毫秒以内，同时用网侧算力生成实时字幕。",
+    "source": "建模示例",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "意图1",
+        "domain": "体验保障",
+        "action": "新建",
+        "goal": "控制会议时延",
+        "evidence": {
+          "start": 8,
+          "end": 15,
+          "text": "视频会议开保障"
+        },
+        "slot_ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "missing": []
+      },
+      {
+        "id": "意图2",
+        "domain": "算网助端",
+        "action": "生成",
+        "goal": "网侧实时字幕",
+        "evidence": {
+          "start": 36,
+          "end": 47,
+          "text": "用网侧算力生成实时字幕"
+        },
+        "slot_ids": [
+          "1",
+          "6"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "日期",
+        "operator": "=",
+        "value": "明天",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 2,
+          "text": "明天"
+        }
+      },
+      {
+        "id": "2",
+        "key": "应用",
+        "operator": "=",
+        "value": "腾讯会议",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 3,
+          "end": 7,
+          "text": "腾讯会议"
+        }
+      },
+      {
+        "id": "3",
+        "key": "业务",
+        "operator": "=",
+        "value": "视频会议",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 8,
+          "end": 12,
+          "text": "视频会议"
+        }
+      },
+      {
+        "id": "4",
+        "key": "时延",
+        "operator": "=",
+        "value": 80,
+        "unit": "ms",
+        "status": "被替换",
+        "evidence": {
+          "start": 20,
+          "end": 24,
+          "text": "80毫秒"
+        }
+      },
+      {
+        "id": "5",
+        "key": "时延",
+        "operator": "<=",
+        "value": 50,
+        "unit": "ms",
+        "status": "有效",
+        "evidence": {
+          "start": 27,
+          "end": 33,
+          "text": "50毫秒以内"
+        }
+      },
+      {
+        "id": "6",
+        "key": "算力服务",
+        "operator": "=",
+        "value": "实时字幕",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 37,
+          "end": 47,
+          "text": "网侧算力生成实时字幕"
+        }
+      }
+    ],
+    "slot_relations": [
+      {
+        "source": "5",
+        "target": "4",
+        "kind": "替换",
+        "evidence": {
+          "start": 25,
+          "end": 27,
+          "text": "改成"
+        }
+      }
+    ],
+    "intent_relations": [
+      {
+        "source": "意图1",
+        "target": "意图2",
+        "kind": "同时执行",
+        "evidence": {
+          "start": 34,
+          "end": 36,
+          "text": "同时"
+        }
+      }
+    ]
+  }
+]

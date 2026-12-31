@@ -1,0 +1,14 @@
+{
+  "version": "domain-extension-20261231",
+  "experimental": true,
+  "baseline": 500,
+  "added": 12,
+  "structured": 412,
+  "indexed_rows": 512,
+  "extra_ood": 12,
+  "sha256": {
+    "samples.json": "8a98ee5e29210d7b9701af38fbea35b2f8964b9f0b88470e3ba18b95b70ce3a4",
+    "references.json": "e0b22923baea816d4074a4966af56aa970fd30fa617c7dc1ee8ef1cae966155d",
+    "ood_extra.json": "4cd4bbe145d72abadc456f69c2724c6d67234fd5d7044acc8338c627e7cddd02"
+  }
+}

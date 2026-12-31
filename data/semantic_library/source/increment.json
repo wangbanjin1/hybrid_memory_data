@@ -1,0 +1,704 @@
+[
+  {
+    "sample_id": "EXT-20261231-01",
+    "group_id": "EXT-20261231-01",
+    "text": "把眼镜收到的外语交给网侧实时生成字幕",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "算网助端",
+        "action": "生成字幕",
+        "goal": "把眼镜收到的外语交给网侧实时生成字幕",
+        "evidence": {
+          "start": 0,
+          "end": 18,
+          "text": "把眼镜收到的外语交给网侧实时生成字幕"
+        },
+        "slot_ids": [
+          "1",
+          "2",
+          "3"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "终端",
+        "operator": "=",
+        "value": "眼镜",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 1,
+          "end": 3,
+          "text": "眼镜"
+        }
+      },
+      {
+        "id": "2",
+        "key": "算力服务",
+        "operator": "=",
+        "value": "实时生成字幕",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 12,
+          "end": 18,
+          "text": "实时生成字幕"
+        }
+      },
+      {
+        "id": "3",
+        "key": "计算位置",
+        "operator": "=",
+        "value": "网侧",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 10,
+          "end": 12,
+          "text": "网侧"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-02",
+    "group_id": "EXT-20261231-02",
+    "text": "请用网络侧的智能助手帮我概括录音",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "算网助端",
+        "action": "摘要",
+        "goal": "请用网络侧的智能助手帮我概括录音",
+        "evidence": {
+          "start": 0,
+          "end": 16,
+          "text": "请用网络侧的智能助手帮我概括录音"
+        },
+        "slot_ids": [
+          "1",
+          "2"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "算力服务",
+        "operator": "=",
+        "value": "概括录音",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 12,
+          "end": 16,
+          "text": "概括录音"
+        }
+      },
+      {
+        "id": "2",
+        "key": "计算位置",
+        "operator": "=",
+        "value": "网络侧",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 2,
+          "end": 5,
+          "text": "网络侧"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-03",
+    "group_id": "EXT-20261231-03",
+    "text": "手机信号转差时让本地模型接手边缘推理",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "算网助端",
+        "action": "接管",
+        "goal": "手机信号转差时让本地模型接手边缘推理",
+        "evidence": {
+          "start": 0,
+          "end": 18,
+          "text": "手机信号转差时让本地模型接手边缘推理"
+        },
+        "slot_ids": [
+          "1",
+          "2",
+          "3"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "触发条件",
+        "operator": "=",
+        "value": "手机信号转差时",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 7,
+          "text": "手机信号转差时"
+        }
+      },
+      {
+        "id": "2",
+        "key": "接管方",
+        "operator": "=",
+        "value": "本地模型",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 8,
+          "end": 12,
+          "text": "本地模型"
+        }
+      },
+      {
+        "id": "3",
+        "key": "任务",
+        "operator": "=",
+        "value": "边缘推理",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 14,
+          "end": 18,
+          "text": "边缘推理"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-04",
+    "group_id": "EXT-20261231-04",
+    "text": "耳机想用网侧的语音对话服务",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "算网助端",
+        "action": "语音交互",
+        "goal": "耳机想用网侧的语音对话服务",
+        "evidence": {
+          "start": 0,
+          "end": 13,
+          "text": "耳机想用网侧的语音对话服务"
+        },
+        "slot_ids": [
+          "1",
+          "2",
+          "3"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "终端",
+        "operator": "=",
+        "value": "耳机",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 2,
+          "text": "耳机"
+        }
+      },
+      {
+        "id": "2",
+        "key": "计算位置",
+        "operator": "=",
+        "value": "网侧",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 4,
+          "end": 6,
+          "text": "网侧"
+        }
+      },
+      {
+        "id": "3",
+        "key": "算力服务",
+        "operator": "=",
+        "value": "语音对话服务",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 7,
+          "end": 13,
+          "text": "语音对话服务"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-05",
+    "group_id": "EXT-20261231-05",
+    "text": "算力恢复后把推理切回边缘大模型",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "算网助端",
+        "action": "回切",
+        "goal": "算力恢复后把推理切回边缘大模型",
+        "evidence": {
+          "start": 0,
+          "end": 15,
+          "text": "算力恢复后把推理切回边缘大模型"
+        },
+        "slot_ids": [
+          "1",
+          "2",
+          "3"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "触发条件",
+        "operator": "=",
+        "value": "算力恢复后",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 5,
+          "text": "算力恢复后"
+        }
+      },
+      {
+        "id": "2",
+        "key": "任务",
+        "operator": "=",
+        "value": "推理",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 6,
+          "end": 8,
+          "text": "推理"
+        }
+      },
+      {
+        "id": "3",
+        "key": "回切目标",
+        "operator": "=",
+        "value": "边缘大模型",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 10,
+          "end": 15,
+          "text": "边缘大模型"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-06",
+    "group_id": "EXT-20261231-06",
+    "text": "让网络侧帮随身设备处理语音识别",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "算网助端",
+        "action": "语音识别",
+        "goal": "让网络侧帮随身设备处理语音识别",
+        "evidence": {
+          "start": 0,
+          "end": 15,
+          "text": "让网络侧帮随身设备处理语音识别"
+        },
+        "slot_ids": [
+          "1",
+          "2",
+          "3"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "终端",
+        "operator": "=",
+        "value": "随身设备",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 5,
+          "end": 9,
+          "text": "随身设备"
+        }
+      },
+      {
+        "id": "2",
+        "key": "算力服务",
+        "operator": "=",
+        "value": "语音识别",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 11,
+          "end": 15,
+          "text": "语音识别"
+        }
+      },
+      {
+        "id": "3",
+        "key": "计算位置",
+        "operator": "=",
+        "value": "网络侧",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 1,
+          "end": 4,
+          "text": "网络侧"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-07",
+    "group_id": "EXT-20261231-07",
+    "text": "开直播的账号被封了，帮我申诉",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "域外",
+        "action": "申诉",
+        "goal": "开直播的账号被封了，帮我申诉",
+        "evidence": {
+          "start": 0,
+          "end": 14,
+          "text": "开直播的账号被封了，帮我申诉"
+        },
+        "slot_ids": [
+          "1",
+          "2"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "业务",
+        "operator": "=",
+        "value": "开直播",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 3,
+          "text": "开直播"
+        }
+      },
+      {
+        "id": "2",
+        "key": "对象",
+        "operator": "=",
+        "value": "账号",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 4,
+          "end": 6,
+          "text": "账号"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-08",
+    "group_id": "EXT-20261231-08",
+    "text": "腾讯会议给我退会员费",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "域外",
+        "action": "退费",
+        "goal": "腾讯会议给我退会员费",
+        "evidence": {
+          "start": 0,
+          "end": 10,
+          "text": "腾讯会议给我退会员费"
+        },
+        "slot_ids": [
+          "1",
+          "2"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "应用",
+        "operator": "=",
+        "value": "腾讯会议",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 4,
+          "text": "腾讯会议"
+        }
+      },
+      {
+        "id": "2",
+        "key": "对象",
+        "operator": "=",
+        "value": "会员费",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 7,
+          "end": 10,
+          "text": "会员费"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-09",
+    "group_id": "EXT-20261231-09",
+    "text": "玩游戏手机卡死了，想约个硬件维修",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "域外",
+        "action": "预约维修",
+        "goal": "玩游戏手机卡死了，想约个硬件维修",
+        "evidence": {
+          "start": 0,
+          "end": 16,
+          "text": "玩游戏手机卡死了，想约个硬件维修"
+        },
+        "slot_ids": [
+          "1",
+          "2"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "业务",
+        "operator": "=",
+        "value": "玩游戏",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 0,
+          "end": 3,
+          "text": "玩游戏"
+        }
+      },
+      {
+        "id": "2",
+        "key": "对象",
+        "operator": "=",
+        "value": "手机",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 3,
+          "end": 5,
+          "text": "手机"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-10",
+    "group_id": "EXT-20261231-10",
+    "text": "看看这月话费为什么多扣钱了",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "域外",
+        "action": "查询扣费",
+        "goal": "看看这月话费为什么多扣钱了",
+        "evidence": {
+          "start": 0,
+          "end": 13,
+          "text": "看看这月话费为什么多扣钱了"
+        },
+        "slot_ids": [
+          "1",
+          "2"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "对象",
+        "operator": "=",
+        "value": "话费",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 4,
+          "end": 6,
+          "text": "话费"
+        }
+      },
+      {
+        "id": "2",
+        "key": "时间",
+        "operator": "=",
+        "value": "这月",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 2,
+          "end": 4,
+          "text": "这月"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-11",
+    "group_id": "EXT-20261231-11",
+    "text": "我要取消自动续费的增值业务",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "域外",
+        "action": "取消",
+        "goal": "我要取消自动续费的增值业务",
+        "evidence": {
+          "start": 0,
+          "end": 13,
+          "text": "我要取消自动续费的增值业务"
+        },
+        "slot_ids": [
+          "1"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "对象",
+        "operator": "=",
+        "value": "自动续费的增值业务",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 4,
+          "end": 13,
+          "text": "自动续费的增值业务"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  },
+  {
+    "sample_id": "EXT-20261231-12",
+    "group_id": "EXT-20261231-12",
+    "text": "家里宽带断了，帮我报修",
+    "source": "独立试写 2026-12-31",
+    "review_status": "待审核",
+    "intents": [
+      {
+        "id": "1",
+        "domain": "域外",
+        "action": "报修",
+        "goal": "家里宽带断了，帮我报修",
+        "evidence": {
+          "start": 0,
+          "end": 11,
+          "text": "家里宽带断了，帮我报修"
+        },
+        "slot_ids": [
+          "1"
+        ],
+        "missing": []
+      }
+    ],
+    "slots": [
+      {
+        "id": "1",
+        "key": "对象",
+        "operator": "=",
+        "value": "宽带",
+        "unit": null,
+        "status": "有效",
+        "evidence": {
+          "start": 2,
+          "end": 4,
+          "text": "宽带"
+        }
+      }
+    ],
+    "slot_relations": [],
+    "intent_relations": []
+  }
+]

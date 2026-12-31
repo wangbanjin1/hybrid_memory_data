@@ -1,0 +1,98 @@
+[
+  {
+    "id": "P01",
+    "text": "开会时我听对面总是断断续续，帮我保一下下行",
+    "expected": {
+      "domain_id": "experience_assurance",
+      "decision": "CONFIRMED"
+    }
+  },
+  {
+    "id": "P02",
+    "text": "今晚我要在虎牙开直播，帮我把上传稳住",
+    "expected": {
+      "domain_id": "experience_assurance",
+      "decision": "CONFIRMED"
+    }
+  },
+  {
+    "id": "P03",
+    "text": "给微信视频通话加速，上行时延低于50毫秒",
+    "expected": {
+      "domain_id": "experience_assurance",
+      "decision": "CONFIRMED"
+    }
+  },
+  {
+    "id": "P04",
+    "text": "开会时帮我用网侧算力做实时字幕",
+    "expected": {
+      "domain_id": "computing_network_assistance",
+      "decision": "CONFIRMED"
+    }
+  },
+  {
+    "id": "P05",
+    "text": "信号变差了，请把边缘推理切到手机本地",
+    "expected": {
+      "domain_id": "computing_network_assistance",
+      "decision": "CONFIRMED"
+    }
+  },
+  {
+    "id": "P06",
+    "text": "让网侧助手把刚才的谈话整理成摘要",
+    "expected": {
+      "domain_id": "computing_network_assistance",
+      "decision": "CONFIRMED"
+    }
+  },
+  {
+    "id": "P07",
+    "text": "我希望耳机能通过网络侧的模型和我聊天",
+    "expected": {
+      "domain_id": "computing_network_assistance",
+      "decision": "CONFIRMED"
+    }
+  },
+  {
+    "id": "P08",
+    "text": "手机快没电了，少唤醒几次，微信消息别漏",
+    "expected": {
+      "domain_id": "network_device_energy_saving",
+      "decision": "CONFIRMED"
+    }
+  },
+  {
+    "id": "P09",
+    "text": "锁屏后减少联网耗电",
+    "expected": {
+      "domain_id": "network_device_energy_saving",
+      "decision": "CONFIRMED"
+    }
+  },
+  {
+    "id": "P10",
+    "text": "虎牙直播账号被封了，帮忙解封",
+    "expected": {
+      "domain_id": null,
+      "decision": "OOD"
+    }
+  },
+  {
+    "id": "P11",
+    "text": "腾讯会议开不了会员，帮我申请退款",
+    "expected": {
+      "domain_id": null,
+      "decision": "OOD"
+    }
+  },
+  {
+    "id": "P12",
+    "text": "帮我预约师傅维修路由器",
+    "expected": {
+      "domain_id": null,
+      "decision": "OOD"
+    }
+  }
+]
