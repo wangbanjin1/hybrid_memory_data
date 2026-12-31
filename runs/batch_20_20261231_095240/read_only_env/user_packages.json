@@ -1,0 +1,42 @@
+{
+  "R211": {
+    "package_tier": "normal",
+    "package_cn": "标准档",
+    "mos_target": 2.5,
+    "mos_baseline": 2.5,
+    "allow_low_latency_boost": false,
+    "allow_uplink_boost": false
+  },
+  "R212": {
+    "package_tier": "super_vip",
+    "package_cn": "钻石SVIP档",
+    "mos_target": 4.5,
+    "mos_baseline": 4.5,
+    "allow_low_latency_boost": true,
+    "allow_uplink_boost": true
+  },
+  "R213": {
+    "package_tier": "super_vip",
+    "package_cn": "钻石SVIP档",
+    "mos_target": 4.5,
+    "mos_baseline": 4.5,
+    "allow_low_latency_boost": true,
+    "allow_uplink_boost": true
+  },
+  "R214": {
+    "package_tier": "super_vip",
+    "package_cn": "钻石SVIP档",
+    "mos_target": 4.5,
+    "mos_baseline": 4.5,
+    "allow_low_latency_boost": true,
+    "allow_uplink_boost": true
+  },
+  "R215": {
+    "package_tier": "normal",
+    "package_cn": "标准档",
+    "mos_target": 2.5,
+    "mos_baseline": 2.5,
+    "allow_low_latency_boost": false,
+    "allow_uplink_boost": false
+  }
+}

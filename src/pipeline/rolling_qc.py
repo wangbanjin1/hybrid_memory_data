@@ -25,7 +25,7 @@ from datetime import datetime
 from typing import Any
 
 from src.pipeline.expression_render import expression_errors
-from src.pipeline.eval_direction import case_errors, pin_form
+from src.pipeline.eval_direction import case_errors, instruction as direction_instruction, pin_form
 from src.pipeline.rolling_procedures import validate_procedure
 from src.pipeline.evidence_consistency import audit_case
 from src.pipeline.habit_evidence import HABIT, audit_habit
@@ -404,34 +404,46 @@ def run_gate2_semantic_audit(
                     "task_title": case.get("task_title", ""),
                     "check_rule": gt.get("check_rule", ""),
                     "意图表达": case.get("expression_plan"),
+                    "方向要求": (
+                        direction_instruction(case["direction_plan"])
+                        if case.get("direction_plan")
+                        else None
+                    ),
                     "judge_feedback": first_reason,
                     "expression_guidance": (case.get("probe_spec") or {}).get(
                         "expression_guidance"
                     ),
                     "forbidden_tokens": gt.get("forbidden_tokens") or [],
                 }
-                rep = client.call_json_sync(
-                    model=gen_model,
-                    system=(
-                        "按 judge_feedback 改写口语请求，符合 task_title 与 check_rule，"
-                        "禁用 forbidden_tokens 和“反例/正例/任务/规则”等元词。"
-                        '严格返回 JSON 对象：{"user_turn1": "修改后的自然口语请求"}。'
-                    ),
-                    user=json.dumps(repair_payload, ensure_ascii=False),
-                    max_tokens=260,
-                    temperature=0.45,
-                    tag=f"rolling_qc_repair:{case['case_id']}",
-                )
-                cand = str(rep.get("user_turn1") or "").strip() if isinstance(rep, dict) else ""
                 day_word_g2 = ((case.get("probe_spec") or {}).get("explicit_slots") or {}).get("day_word")
-                if (
-                    cand
-                    and not case_errors(case,cand)
-                    and not expression_errors(case.get("expression_plan"),cand)
-                    and not check_clean_text(cand)
-                    and not check_relative_date_consistency(cand, day_word_g2)
-                    and not find_leaked_tokens(cand, gt.get("forbidden_tokens") or [])
-                ):
+                for rep_try in range(2):
+                    rep = client.call_json_sync(
+                        model=gen_model,
+                        system=(
+                            "按 judge_feedback、意图表达与方向要求改写口语请求，符合 task_title 与 check_rule，"
+                            "禁用 forbidden_tokens 和“反例/正例/任务/规则”等元词。"
+                            '严格返回 JSON 对象：{"user_turn1": "修改后的自然口语请求"}。'
+                        ),
+                        user=json.dumps(repair_payload, ensure_ascii=False),
+                        max_tokens=260,
+                        temperature=0.45 + 0.15 * rep_try,
+                        tag=f"rolling_qc_repair:{case['case_id']}:t{rep_try}",
+                        bypass_cache=True,
+                    )
+                    cand = str(rep.get("user_turn1") or "").strip() if isinstance(rep, dict) else ""
+                    local_errs = []
+                    if not cand:
+                        local_errs.append("empty")
+                    else:
+                        local_errs.extend(case_errors(case, cand))
+                        local_errs.extend(expression_errors(case.get("expression_plan"), cand))
+                        local_errs.extend(check_clean_text(cand))
+                        local_errs.extend(check_relative_date_consistency(cand, day_word_g2))
+                        if find_leaked_tokens(cand, gt.get("forbidden_tokens") or []):
+                            local_errs.append("leaked_forbidden_tokens")
+                    if local_errs:
+                        repair_payload["previous_repair_errors"] = local_errs
+                        continue
                     case["user_turn1"] = cand
                     payload["user_turn1"] = cand
                     resp = client.call_json_sync(
@@ -440,9 +452,13 @@ def run_gate2_semantic_audit(
                         user=json.dumps(payload, ensure_ascii=False),
                         max_tokens=160,
                         temperature=0.1,
-                        tag=f"rolling_qc_judge_retry:{case['case_id']}",
+                        tag=f"rolling_qc_judge_retry:{case['case_id']}:t{rep_try}",
+                        bypass_cache=True,
                     )
                     ok = isinstance(resp, dict) and resp.get("passed") is True
+                    if ok:
+                        break
+                    repair_payload["judge_feedback"] = str(resp.get("reason") or "judge_rejected") if isinstance(resp, dict) else "invalid_judge_payload"
             elif not ok and case.get("input_modality") == "semi_structured_3gpp_opt1":
                 first_reason = (
                     str(resp.get("reason") or "judge_rejected")
