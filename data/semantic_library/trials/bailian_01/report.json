@@ -1,0 +1,210 @@
+{
+  "sizes": {
+    "original": 512,
+    "deduplicated": 292,
+    "expanded": 327,
+    "guarded": 333
+  },
+  "added": 35,
+  "by_domain": {
+    "experience_assurance": 10,
+    "computing_network_assistance": 10,
+    "network_device_energy_saving": 8,
+    "OOD": 7
+  },
+  "model": "BAAI/bge-small-zh-v1.5",
+  "thresholds": "4f81e831b36e0a3c3400ff592a18023fcf1ac9415c2a3f2b82166b7c1ba7c6ad",
+  "matcher": "d77aad62336fa66dad7a3127f8908499808795c5d13f60af893bbdcecec032b5",
+  "dev": {
+    "original": {
+      "n": 170,
+      "top_n": 150,
+      "top_hits": 140,
+      "correct": 99,
+      "wrong": 6,
+      "actions": {
+        "ESCALATE": 65,
+        "CONFIRMED": 95,
+        "OOD": 10
+      }
+    },
+    "deduplicated": {
+      "n": 170,
+      "top_n": 150,
+      "top_hits": 140,
+      "correct": 90,
+      "wrong": 5,
+      "actions": {
+        "ESCALATE": 75,
+        "CONFIRMED": 85,
+        "OOD": 10
+      }
+    },
+    "expanded": {
+      "n": 170,
+      "top_n": 150,
+      "top_hits": 140,
+      "correct": 90,
+      "wrong": 5,
+      "actions": {
+        "ESCALATE": 75,
+        "CONFIRMED": 85,
+        "OOD": 10
+      }
+    },
+    "guarded": {
+      "n": 170,
+      "top_n": 150,
+      "top_hits": 140,
+      "correct": 99,
+      "wrong": 5,
+      "actions": {
+        "ESCALATE": 66,
+        "CONFIRMED": 94,
+        "OOD": 10
+      }
+    }
+  },
+  "probes": {
+    "original": {
+      "n": 12,
+      "top_n": 12,
+      "top_hits": 12,
+      "correct": 7,
+      "wrong": 0,
+      "actions": {
+        "CONFIRMED": 5,
+        "ESCALATE": 5,
+        "OOD": 2
+      }
+    },
+    "deduplicated": {
+      "n": 12,
+      "top_n": 12,
+      "top_hits": 12,
+      "correct": 7,
+      "wrong": 0,
+      "actions": {
+        "CONFIRMED": 5,
+        "ESCALATE": 5,
+        "OOD": 2
+      }
+    },
+    "expanded": {
+      "n": 12,
+      "top_n": 12,
+      "top_hits": 12,
+      "correct": 9,
+      "wrong": 0,
+      "actions": {
+        "CONFIRMED": 7,
+        "ESCALATE": 3,
+        "OOD": 2
+      }
+    },
+    "guarded": {
+      "n": 12,
+      "top_n": 12,
+      "top_hits": 12,
+      "correct": 9,
+      "wrong": 0,
+      "actions": {
+        "CONFIRMED": 7,
+        "ESCALATE": 3,
+        "OOD": 2
+      }
+    }
+  },
+  "validation": {
+    "original": {
+      "n": 110,
+      "top_n": 100,
+      "top_hits": 100,
+      "correct": 58,
+      "wrong": 1,
+      "actions": {
+        "ESCALATE": 51,
+        "CONFIRMED": 39,
+        "OOD": 20
+      }
+    },
+    "deduplicated": {
+      "n": 110,
+      "top_n": 100,
+      "top_hits": 98,
+      "correct": 56,
+      "wrong": 1,
+      "actions": {
+        "ESCALATE": 53,
+        "CONFIRMED": 37,
+        "OOD": 20
+      }
+    },
+    "expanded": {
+      "n": 110,
+      "top_n": 100,
+      "top_hits": 98,
+      "correct": 58,
+      "wrong": 1,
+      "actions": {
+        "ESCALATE": 51,
+        "CONFIRMED": 39,
+        "OOD": 20
+      }
+    },
+    "guarded": {
+      "n": 110,
+      "top_n": 100,
+      "top_hits": 98,
+      "correct": 58,
+      "wrong": 1,
+      "actions": {
+        "ESCALATE": 51,
+        "CONFIRMED": 39,
+        "OOD": 20
+      }
+    }
+  },
+  "training_top1": {
+    "original": {
+      "total": 727,
+      "hits": 649,
+      "by_domain": {
+        "意图生成体验保障": 244,
+        "算网助端(toC)": 150,
+        "端网意图节能": 187,
+        "域外": 68
+      }
+    },
+    "deduplicated": {
+      "total": 727,
+      "hits": 676,
+      "by_domain": {
+        "意图生成体验保障": 243,
+        "算网助端(toC)": 181,
+        "端网意图节能": 183,
+        "域外": 69
+      }
+    },
+    "expanded": {
+      "total": 727,
+      "hits": 704,
+      "by_domain": {
+        "意图生成体验保障": 247,
+        "算网助端(toC)": 201,
+        "端网意图节能": 187,
+        "域外": 69
+      }
+    },
+    "guarded": {
+      "total": 727,
+      "hits": 704,
+      "by_domain": {
+        "意图生成体验保障": 247,
+        "算网助端(toC)": 201,
+        "端网意图节能": 187,
+        "域外": 69
+      }
+    }
+  }
+}

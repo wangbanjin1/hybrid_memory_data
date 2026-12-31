@@ -1,0 +1,3982 @@
+{
+  "v3-routing-004": {
+    "Intent ID": "UE_v3-routing-004",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：抖音；业务：开直播；操作：保障；体验要求：分辨率用1080P",
+    "Object": "抖音 · 开直播",
+    "Constraint": "未指定时间或触发条件",
+    "target": "保障，分辨率用1080P"
+  },
+  "v3-routing-007": {
+    "Intent ID": "UE_v3-routing-007",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；操作：保障；方向：下行；时间：明天",
+    "Object": "百度网盘 · 传文件",
+    "Constraint": "下行，明天",
+    "target": "保障"
+  },
+  "v3-routing-013": {
+    "Intent ID": "UE_v3-routing-013",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：智能眼镜；能力：网侧语音识别；操作：生成实时字幕；首字时延：不超过300毫秒；日期：明天",
+    "Object": "智能眼镜 · 网侧语音识别",
+    "Constraint": "明天",
+    "target": "生成实时字幕，首字时延：不超过300毫秒"
+  },
+  "v3-routing-014": {
+    "Intent ID": "UE_v3-routing-014",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "算力服务：网内智能助手；处理对象：会议录音；操作：生成摘要；篇幅：约100字；日期：后天",
+    "Object": "网内智能助手 · 会议录音",
+    "Constraint": "后天",
+    "target": "生成摘要，篇幅：约100字"
+  },
+  "v3-routing-058": {
+    "Intent ID": "UE_v3-routing-058",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；操作：上行加速；条件：上行速率高于3兆",
+    "Object": "开直播",
+    "Constraint": "上行",
+    "target": "加速，上行速率高于3兆"
+  },
+  "v3-routing-061": {
+    "Intent ID": "UE_v3-routing-061",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机、网侧语音服务、回答问题、首包响应不超过600毫秒；时间：后天上午八点半起",
+    "Object": "智能耳机 · 网侧语音服务",
+    "Constraint": "后天，开始 上午八点半",
+    "target": "回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-067": {
+    "Intent ID": "UE_v3-routing-067",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：三角洲行动；业务：手游；操作：加速；方向：上行；时长：这次只需要两小时",
+    "Object": "三角洲行动 · 手游",
+    "Constraint": "上行，持续 两小时",
+    "target": "加速"
+  },
+  "v3-routing-069": {
+    "Intent ID": "UE_v3-routing-069",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时端侧小模型接管语音对话，耗时小于800毫秒；时间：下周一上午十一点至中午十二点",
+    "Object": "端侧小模型 · 语音对话",
+    "Constraint": "网络变差时，下周一，开始 上午十一点，结束 中午十二点",
+    "target": "接管，耗时小于800毫秒"
+  },
+  "v3-routing-072": {
+    "Intent ID": "UE_v3-routing-072",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：开启联网省电；微信消息额外延迟不超过2秒；时间：从周五上午八点半开始，持续半小时",
+    "Object": "平板",
+    "Constraint": "周五，开始 上午八点半，持续 半小时",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-073": {
+    "Intent ID": "UE_v3-routing-073",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒，来电提醒；设备：手机；需求：减少后台联网唤醒，工作群通知；二选一",
+    "Object": "平板\n手机",
+    "Constraint": "平板：息屏后\n手机：未指定时间或触发条件",
+    "target": "平板：减少非必要信令唤醒，保留 来电提醒\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-085": {
+    "Intent ID": "UE_v3-routing-085",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：钉钉；业务：视频会议；操作：加速；方向：上行；分辨率不要720P，分辨率改成360P；成功后才进行第二项。业务：网内字幕服务；设备：平板；需求：生成实时字幕；首字时延不超过300毫秒。",
+    "Object": "钉钉 · 视频会议\n网内字幕服务 · 平板",
+    "Constraint": "钉钉 · 视频会议：上行\n网内字幕服务 · 平板：未指定时间或触发条件",
+    "target": "钉钉 · 视频会议：加速，分辨率不要720P，分辨率改成360P\n网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-093": {
+    "Intent ID": "UE_v3-routing-093",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：虎牙直播；需求：开直播，上行加速，上行速率高于2兆，上行速率不超过6兆；成功后才进行视频通话保障，上下行时延不超过50毫秒",
+    "Object": "虎牙直播 · 开直播\n视频通话",
+    "Constraint": "虎牙直播 · 开直播：上行\n视频通话：上下行",
+    "target": "虎牙直播 · 开直播：加速，上行速率高于2兆，上行速率不超过6兆\n视频通话：保障，时延不超过50毫秒"
+  },
+  "v3-routing-099": {
+    "Intent ID": "UE_v3-routing-099",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；操作：开启联网省电；保留：微信消息；额外延迟不超过3秒；先设备：平板；操作：减少后台联网唤醒；保留：工作群通知",
+    "Object": "手机\n平板",
+    "Constraint": "手机：未指定时间或触发条件\n平板：未指定时间或触发条件",
+    "target": "手机：开启联网省电，保障 微信消息，额外延迟不超过3秒\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-104": {
+    "Intent ID": "UE_v3-routing-104",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：腾讯会议；业务：视频会议；保障：加速",
+    "Object": "腾讯会议 · 视频会议",
+    "Constraint": "未指定时间或触发条件",
+    "target": "加速"
+  },
+  "v3-routing-109": {
+    "Intent ID": "UE_v3-routing-109",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：王者荣耀 手游 加速，性能指标：上行方向 时延不超过50毫秒；业务：手机 减少后台联网唤醒，保障：微信消息；说明：两项业务使用时段有一部分重叠；限制：端网协同省电由终端与网络侧共同完成，网络侧配合节能。",
+    "Object": "王者荣耀 · 手游\n手机 · 网络侧",
+    "Constraint": "王者荣耀 · 手游：上行方向\n手机 · 网络侧：未指定时间或触发条件",
+    "target": "王者荣耀 · 手游：加速，时延不超过50毫秒\n手机 · 网络侧：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-110": {
+    "Intent ID": "UE_v3-routing-110",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过20%；操作：开启端网协同省电；保留：微信消息；截至下周一上午九点",
+    "Object": "平板",
+    "Constraint": "电量不超过20%，下周一，结束 上午九点",
+    "target": "开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-121": {
+    "Intent ID": "UE_v3-routing-121",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；操作：加速；方向：上行；上行速率：上行速率高于12兆；时间：到下周一上午十点结束，共一个半小时",
+    "Object": "百度网盘 · 传文件",
+    "Constraint": "上行，下周一，结束 上午十点，持续 一个半小时",
+    "target": "加速，上行速率高于12兆"
+  },
+  "v3-routing-130": {
+    "Intent ID": "UE_v3-routing-130",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：三角洲行动；业务：手游；操作：保障；方向：双向；时间：从周五晚上八点一刻开始",
+    "Object": "三角洲行动 · 手游",
+    "Constraint": "双向，周五，开始 晚上八点一刻",
+    "target": "保障"
+  },
+  "v3-routing-144": {
+    "Intent ID": "UE_v3-routing-144",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：看点播，保障分辨率不要1080P，分辨率改成720P；设备：平板，触发条件：电量不超过20%，需求：开启端网协同省电，微信消息；成功后才进行第二项。",
+    "Object": "看点播\n平板",
+    "Constraint": "看点播：未指定时间或触发条件\n平板：电量不超过20%",
+    "target": "看点播：保障，分辨率不要1080P，分辨率改成720P\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-147": {
+    "Intent ID": "UE_v3-routing-147",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：智能手表；业务：网侧语音服务；需求：回答问题，首包响应不超过800毫秒；设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒，保留重要来电；时间：从下周一早上七点至上午八点；两项互不影响。",
+    "Object": "智能手表 · 网侧语音服务\n平板",
+    "Constraint": "智能手表 · 网侧语音服务：下周一，开始 早上七点，结束 上午八点\n平板：息屏后，下周一，开始 早上七点，结束 上午八点",
+    "target": "智能手表 · 网侧语音服务：回答问题，首包响应不超过800毫秒\n平板：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-148": {
+    "Intent ID": "UE_v3-routing-148",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；操作：加速；时间：从明天上午十点一刻到上午十一点一刻，一共一小时",
+    "Object": "优酷 · 看点播",
+    "Constraint": "明天，开始 上午十点一刻，结束 上午十一点一刻，持续 一小时",
+    "target": "加速"
+  },
+  "v3-routing-153": {
+    "Intent ID": "UE_v3-routing-153",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网内字幕服务；设备：平板；操作：生成实时字幕；限制：首字时延不超过200毫秒；时间：明天早上七点起",
+    "Object": "网内字幕服务 · 平板",
+    "Constraint": "明天，开始 早上七点",
+    "target": "生成实时字幕，首字时延不超过200毫秒"
+  },
+  "v3-routing-157": {
+    "Intent ID": "UE_v3-routing-157",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先处理平板：息屏后减少非必要信令唤醒，保留来电提醒；再处理手机：减少后台联网唤醒，保留工作群通知。端网协同省电由终端与网络侧共同完成，网络侧配合节能。",
+    "Object": "平板\n手机",
+    "Constraint": "平板：息屏后\n手机：未指定时间或触发条件",
+    "target": "平板：减少非必要信令唤醒，保留 来电提醒\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-163": {
+    "Intent ID": "UE_v3-routing-163",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音助手会话，耗时小于1秒；需求：智能手表通过网侧语音服务回答问题，首包响应不超过500毫秒；周五上午十一点到中午十二点，共一小时；互不影响",
+    "Object": "本地小模型 · 语音助手会话\n智能手表 · 网侧语音服务",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时，周五，开始 上午十一点，结束 中午十二点，持续 一小时\n智能手表 · 网侧语音服务：周五，开始 上午十一点，结束 中午十二点，持续 一小时",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于1秒\n智能手表 · 网侧语音服务：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-168": {
+    "Intent ID": "UE_v3-routing-168",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：开直播；操作：上行加速；上行速率不超过3兆；第一项成功后才进行第二项；应用：微信；业务：视频通话；操作：保障；分辨率不要360P，分辨率改成720P。",
+    "Object": "B站 · 开直播\n微信 · 视频通话",
+    "Constraint": "B站 · 开直播：上行\n微信 · 视频通话：未指定时间或触发条件",
+    "target": "B站 · 开直播：加速，上行速率不超过3兆\n微信 · 视频通话：保障，分辨率不要360P，分辨率改成720P"
+  },
+  "v3-routing-173": {
+    "Intent ID": "UE_v3-routing-173",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒，来电提醒",
+    "Object": "平板",
+    "Constraint": "息屏后",
+    "target": "减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-175": {
+    "Intent ID": "UE_v3-routing-175",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先网侧语音识别：平板生成实时字幕，首字时延不超过250毫秒；再手机减少后台联网唤醒，保留工作群通知。",
+    "Object": "网侧语音识别 · 平板\n手机",
+    "Constraint": "网侧语音识别 · 平板：未指定时间或触发条件\n手机：未指定时间或触发条件",
+    "target": "网侧语音识别 · 平板：生成实时字幕，首字时延不超过250毫秒\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-180": {
+    "Intent ID": "UE_v3-routing-180",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "智能耳机：网内语音助手，回答问题，首包响应不超过800毫秒；期间平板：网侧语音识别，生成实时字幕，首字时延不超过200毫秒。",
+    "Object": "平板 · 网侧语音识别\n智能耳机 · 网内语音助手",
+    "Constraint": "平板 · 网侧语音识别：未指定时间或触发条件\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "平板 · 网侧语音识别：生成实时字幕，首字时延不超过200毫秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-195": {
+    "Intent ID": "UE_v3-routing-195",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；需求：看点播；操作：保障；成功后才进行下一项。设备：智能手表；需求：网侧语音服务回答问题，首包响应不超过800毫秒。",
+    "Object": "B站 · 看点播\n智能手表 · 网侧语音服务",
+    "Constraint": "B站 · 看点播：未指定时间或触发条件\n智能手表 · 网侧语音服务：未指定时间或触发条件",
+    "target": "B站 · 看点播：保障\n智能手表 · 网侧语音服务：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-199": {
+    "Intent ID": "UE_v3-routing-199",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网络变差时本地小模型接管语音对话，耗时小于800毫秒；时间：后天晚上七点半起。",
+    "Object": "本地小模型 · 语音对话",
+    "Constraint": "网络变差时，后天，开始 晚上七点半",
+    "target": "接管，耗时小于800毫秒"
+  },
+  "v3-routing-200": {
+    "Intent ID": "UE_v3-routing-200",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内字幕服务，设备：智能眼镜，生成实时字幕，首字时延不超过300毫秒；需求：网内语音助手，设备：智能耳机，回答问题，首包响应不超过500毫秒；时间：明天傍晚六点到晚上七点，同时开始",
+    "Object": "网内字幕服务 · 智能眼镜\n网内语音助手 · 智能耳机",
+    "Constraint": "网内字幕服务 · 智能眼镜：明天，开始 傍晚六点，结束 晚上七点\n网内语音助手 · 智能耳机：明天，开始 傍晚六点，结束 晚上七点",
+    "target": "网内字幕服务 · 智能眼镜：生成实时字幕，首字时延不超过300毫秒\n网内语音助手 · 智能耳机：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-201": {
+    "Intent ID": "UE_v3-routing-201",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：视频通话；操作：保障；需求：双向，分辨率不要360P，分辨率改成720P；优先。触发条件：息屏后；设备：手机；需求：减少非必要信令唤醒，来电提醒。时间：周五上午八点半到上午十点，一共一个半小时。",
+    "Object": "视频通话\n手机",
+    "Constraint": "视频通话：双向，周五，开始 上午八点半，结束 上午十点，持续 一个半小时\n手机：息屏后，周五，开始 上午八点半，结束 上午十点，持续 一个半小时",
+    "target": "视频通话：保障，分辨率不要360P，分辨率改成720P\n手机：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-202": {
+    "Intent ID": "UE_v3-routing-202",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：减少后台联网唤醒；保留：工作群通知。到周五下午五点为止。",
+    "Object": "平板",
+    "Constraint": "周五，结束 下午五点",
+    "target": "减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-205": {
+    "Intent ID": "UE_v3-routing-205",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：抖音；业务：开直播；操作：保障；上行；分辨率不要540P，分辨率改成720P；时间：一小时",
+    "Object": "抖音 · 开直播",
+    "Constraint": "上行，持续 一小时",
+    "target": "保障，分辨率不要540P，分辨率改成720P"
+  },
+  "v3-routing-219": {
+    "Intent ID": "UE_v3-routing-219",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：手机开启联网省电；保障：微信消息额外延迟不超过1秒",
+    "Object": "手机",
+    "Constraint": "未指定时间或触发条件",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-221": {
+    "Intent ID": "UE_v3-routing-221",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；操作：保障；时延低于50毫秒；时间：明天上午八点半起。",
+    "Object": "B站 · 看点播",
+    "Constraint": "明天，开始 上午八点半",
+    "target": "保障，时延低于50毫秒"
+  },
+  "v3-routing-222": {
+    "Intent ID": "UE_v3-routing-222",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：王者荣耀；业务：手游；操作：加速；期间；应用：B站；业务：开直播；保障：上行；上行速率低于2兆",
+    "Object": "B站 · 开直播\n王者荣耀 · 手游",
+    "Constraint": "B站 · 开直播：上行\n王者荣耀 · 手游：未指定时间或触发条件",
+    "target": "B站 · 开直播：保障，上行速率低于2兆\n王者荣耀 · 手游：加速"
+  },
+  "v3-routing-225": {
+    "Intent ID": "UE_v3-routing-225",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别，设备：智能眼镜，操作：生成实时字幕，首字时延不超过200毫秒；需求：智能耳机，业务：网侧语音服务，操作：回答问题，首包响应不超过800毫秒；时间：周五晚上八点一刻起，持续两小时；两组互不影响。",
+    "Object": "网侧语音识别 · 智能眼镜\n智能耳机 · 网侧语音服务",
+    "Constraint": "网侧语音识别 · 智能眼镜：周五，开始 晚上八点一刻，持续 两小时\n智能耳机 · 网侧语音服务：周五，开始 晚上八点一刻，持续 两小时",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒\n智能耳机 · 网侧语音服务：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-229": {
+    "Intent ID": "UE_v3-routing-229",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "下周一上午十点一刻起，方案一：设备：智能手表；业务：网侧语音服务；需求：回答问题；性能指标：首包响应不超过500毫秒；方案二：设备：手机；触发条件：电量不超过10%；操作：开启端网协同省电；保留消息：微信消息；两个方案二选一。",
+    "Object": "智能手表 · 网侧语音服务\n手机",
+    "Constraint": "智能手表 · 网侧语音服务：下周一，开始 上午十点一刻\n手机：下周一，开始 上午十点一刻，电量不超过10%",
+    "target": "智能手表 · 网侧语音服务：回答问题，首包响应不超过500毫秒\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-236": {
+    "Intent ID": "UE_v3-routing-236",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过15%；需求：开启端网协同省电，保留微信消息；设备：手机；需求：减少后台联网唤醒，保留工作群通知；说明：两项业务的使用时段有一部分重叠",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过15%\n手机：未指定时间或触发条件",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-245": {
+    "Intent ID": "UE_v3-routing-245",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；条件：电量不超过10%；操作：开启端网协同省电；保留：微信消息；优先；设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒；保留：重要来电",
+    "Object": "手机\n平板",
+    "Constraint": "手机：电量不超过10%\n平板：息屏后",
+    "target": "手机：开启端网协同省电，保留 微信消息\n平板：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-258": {
+    "Intent ID": "UE_v3-routing-258",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；操作：上行加速；条件：上行速率高于4兆、上行速率不超过5兆",
+    "Object": "开直播",
+    "Constraint": "上行",
+    "target": "加速，上行速率高于4兆，上行速率不超过5兆"
+  },
+  "v3-routing-259": {
+    "Intent ID": "UE_v3-routing-259",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "看点播：保障，分辨率不要480P，分辨率改成2160P；B站：开直播，上行加速，上行速率高于5兆；两小时；互不影响",
+    "Object": "看点播\nB站 · 开直播",
+    "Constraint": "看点播：持续 两小时\nB站 · 开直播：上行，持续 两小时",
+    "target": "看点播：保障，分辨率不要480P，分辨率改成2160P\nB站 · 开直播：加速，上行速率高于5兆"
+  },
+  "v3-routing-264": {
+    "Intent ID": "UE_v3-routing-264",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒；保障：来电提醒；共同要求：下周一晚上七点",
+    "Object": "平板",
+    "Constraint": "息屏后，下周一，结束 晚上七点",
+    "target": "减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-276": {
+    "Intent ID": "UE_v3-routing-276",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机使用网侧语音服务回答问题，首包响应不超过500毫秒；时间：明天早上七点到上午九点，共两小时",
+    "Object": "智能耳机 · 网侧语音服务",
+    "Constraint": "明天，开始 早上七点，结束 上午九点，持续 两小时",
+    "target": "回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-279": {
+    "Intent ID": "UE_v3-routing-279",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；操作：开启联网省电；保留消息：微信消息；额外延迟不超过1秒。",
+    "Object": "平板",
+    "Constraint": "未指定时间或触发条件",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-287": {
+    "Intent ID": "UE_v3-routing-287",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：电量不超过10%；操作：开启端网协同省电；消息：微信消息；时长：两小时",
+    "Object": "手机",
+    "Constraint": "电量不超过10%，持续 两小时",
+    "target": "开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-292": {
+    "Intent ID": "UE_v3-routing-292",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别，智能眼镜，生成实时字幕，首字时延不超过200毫秒；需求：网侧摘要服务，访谈录音，整理成摘要，约100字；说明：两项业务的使用时段有一部分重叠。",
+    "Object": "网侧语音识别 · 智能眼镜\n网侧摘要服务 · 访谈录音",
+    "Constraint": "网侧语音识别 · 智能眼镜：未指定时间或触发条件\n网侧摘要服务 · 访谈录音：未指定时间或触发条件",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒\n网侧摘要服务 · 访谈录音：整理成摘要，约100字"
+  },
+  "v3-routing-308": {
+    "Intent ID": "UE_v3-routing-308",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：腾讯会议；业务：视频会议；操作：加速；分辨率不要270P，分辨率改成720P；时间：这次只需要一个半小时",
+    "Object": "腾讯会议 · 视频会议",
+    "Constraint": "持续 一个半小时",
+    "target": "加速，分辨率不要270P，分辨率改成720P"
+  },
+  "v3-routing-332": {
+    "Intent ID": "UE_v3-routing-332",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：电量不超过15%；操作：开启端网协同省电；保留：微信消息；设备：平板；触发条件：息屏后；操作：减少非必要信令唤醒；保留：来电提醒；说明：两项业务的使用时段有一部分重叠",
+    "Object": "手机\n平板",
+    "Constraint": "手机：电量不超过15%\n平板：息屏后",
+    "target": "手机：开启端网协同省电，保留 微信消息\n平板：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-337": {
+    "Intent ID": "UE_v3-routing-337",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音对话，耗时小于1秒；时间：从下周一下午三点开始，持续两小时",
+    "Object": "本地小模型 · 语音对话",
+    "Constraint": "网络变差时，下周一，开始 下午三点，持续 两小时",
+    "target": "接管，耗时小于1秒"
+  },
+  "v3-routing-338": {
+    "Intent ID": "UE_v3-routing-338",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "优先：设备平板，需求网内字幕服务生成实时字幕，首字时延不超过200毫秒；其次：需求网内智能助手把会议录音整理成摘要，约150字。",
+    "Object": "平板 · 网内字幕服务\n网内智能助手 · 会议录音",
+    "Constraint": "平板 · 网内字幕服务：未指定时间或触发条件\n网内智能助手 · 会议录音：未指定时间或触发条件",
+    "target": "平板 · 网内字幕服务：生成实时字幕，首字时延不超过200毫秒\n网内智能助手 · 会议录音：整理成摘要，约150字"
+  },
+  "v3-routing-354": {
+    "Intent ID": "UE_v3-routing-354",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；操作：加速。应用：王者荣耀；业务：手游；操作：保障上下行。共同要求：到下周一中午十二点结束，共一小时，都时延低于40毫秒。",
+    "Object": "优酷 · 看点播\n王者荣耀 · 手游",
+    "Constraint": "优酷 · 看点播：下周一，结束 中午十二点，持续 一小时\n王者荣耀 · 手游：上下行，下周一，结束 中午十二点，持续 一小时",
+    "target": "优酷 · 看点播：加速，时延低于40毫秒\n王者荣耀 · 手游：保障，时延低于40毫秒"
+  },
+  "v3-routing-355": {
+    "Intent ID": "UE_v3-routing-355",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：微信；需求：视频通话保障上下行；设备：智能耳机；需求：网内语音助手回答问题首包响应不超过500毫秒；时间：周五早上七点起；说明：两组互不影响",
+    "Object": "微信 · 视频通话\n智能耳机 · 网内语音助手",
+    "Constraint": "微信 · 视频通话：上下行，周五，开始 早上七点\n智能耳机 · 网内语音助手：周五，开始 早上七点",
+    "target": "微信 · 视频通话：保障\n智能耳机 · 网内语音助手：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-367": {
+    "Intent ID": "UE_v3-routing-367",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；操作：保障；分辨率不要2160P；分辨率改成720P；优先。设备：平板；操作：开启联网省电；消息：微信消息；额外延迟不超过3秒。时间：明天晚上八点一刻；时长：两小时。",
+    "Object": "优酷 · 看点播\n平板",
+    "Constraint": "优酷 · 看点播：明天，开始 晚上八点一刻，持续 两小时\n平板：明天，开始 晚上八点一刻，持续 两小时",
+    "target": "优酷 · 看点播：保障，分辨率不要2160P，分辨率改成720P\n平板：开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-368": {
+    "Intent ID": "UE_v3-routing-368",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：减少后台联网唤醒；保留：工作群通知；端网协同省电由终端与网络侧共同完成，网络侧配合节能。",
+    "Object": "平板 · 网络侧",
+    "Constraint": "未指定时间或触发条件",
+    "target": "减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-369": {
+    "Intent ID": "UE_v3-routing-369",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过10%；需求：开启端网协同省电；保留：微信消息；设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒；保留：重要来电；时间：这次只需要两小时；关系：同时开始",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过10%，持续 两小时\n手机：息屏后，持续 两小时",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-370": {
+    "Intent ID": "UE_v3-routing-370",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先看第一项：网络变差时，端侧小模型接管语音助手会话，耗时小于800毫秒；再看第二项：平板开启联网省电，微信消息额外延迟不超过2秒。",
+    "Object": "端侧小模型 · 语音助手会话\n平板",
+    "Constraint": "端侧小模型 · 语音助手会话：网络变差时\n平板：未指定时间或触发条件",
+    "target": "端侧小模型 · 语音助手会话：接管，耗时小于800毫秒\n平板：开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-375": {
+    "Intent ID": "UE_v3-routing-375",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "网络变差时端侧小模型接管语音对话，耗时小于800毫秒；成功后才进行：智能手表网内语音助手回答问题，首包响应不超过500毫秒。",
+    "Object": "端侧小模型 · 语音对话\n智能手表 · 网内语音助手",
+    "Constraint": "端侧小模型 · 语音对话：网络变差时\n智能手表 · 网内语音助手：未指定时间或触发条件",
+    "target": "端侧小模型 · 语音对话：接管，耗时小于800毫秒\n智能手表 · 网内语音助手：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-379": {
+    "Intent ID": "UE_v3-routing-379",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；操作：加速；时间：后天早上七点到上午八点",
+    "Object": "B站 · 看点播",
+    "Constraint": "后天，开始 早上七点，结束 上午八点",
+    "target": "加速"
+  },
+  "v3-routing-385": {
+    "Intent ID": "UE_v3-routing-385",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "手机：开启联网省电，微信消息额外延迟不超过3秒；下周一上午九点，半小时",
+    "Object": "手机",
+    "Constraint": "下周一，结束 上午九点，持续 半小时",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-388": {
+    "Intent ID": "UE_v3-routing-388",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：钉钉；业务：视频会议；操作：加速；下行；分辨率不要270P；分辨率改成720P；周五晚上七点半到晚上九点，共一个半小时",
+    "Object": "钉钉 · 视频会议",
+    "Constraint": "下行，周五，开始 晚上七点半，结束 晚上九点，持续 一个半小时",
+    "target": "加速，分辨率不要270P，分辨率改成720P"
+  },
+  "v3-routing-390": {
+    "Intent ID": "UE_v3-routing-390",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：腾讯会议；业务：视频会议；操作：保障；现象：别人听我说话断断续续；需求：网侧语音识别；设备：智能眼镜；操作：生成实时字幕；指标：首字时延不超过200毫秒；时间：周五上午八点半起，持续一个半小时；说明：互不影响",
+    "Object": "腾讯会议 · 视频会议\n网侧语音识别 · 智能眼镜",
+    "Constraint": "腾讯会议 · 视频会议：别人听我说话断断续续，周五，开始 上午八点半，持续 一个半小时\n网侧语音识别 · 智能眼镜：周五，开始 上午八点半，持续 一个半小时",
+    "target": "腾讯会议 · 视频会议：保障\n网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒"
+  },
+  "v3-routing-393": {
+    "Intent ID": "UE_v3-routing-393",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网侧语音服务；设备：智能耳机；需求：回答问题，首包响应不超过800毫秒；时间：明天早上七点起",
+    "Object": "网侧语音服务 · 智能耳机",
+    "Constraint": "明天，开始 早上七点",
+    "target": "回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-395": {
+    "Intent ID": "UE_v3-routing-395",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；保障：上行，上行速率不低于5兆；设备：手机；触发条件：电量不超过15%；操作：开启端网协同省电；保留消息：微信消息；成功后才进行第二项",
+    "Object": "开直播\n手机",
+    "Constraint": "开直播：上行\n手机：电量不超过15%",
+    "target": "开直播：保障，上行速率不低于5兆\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-396": {
+    "Intent ID": "UE_v3-routing-396",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过20%；需求：开启端网协同省电；保留微信消息；时间：到周五中午十二点为止",
+    "Object": "平板",
+    "Constraint": "电量不超过20%，周五，结束 中午十二点",
+    "target": "开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-405": {
+    "Intent ID": "UE_v3-routing-405",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "优先：网络变差时，本地小模型接管语音对话，耗时小于500毫秒；平板电量不超过10%时，开启端网协同省电，保留微信消息。这次只需要一个半小时。",
+    "Object": "本地小模型 · 语音对话\n平板",
+    "Constraint": "本地小模型 · 语音对话：网络变差时，持续 一个半小时\n平板：电量不超过10%，持续 一个半小时",
+    "target": "本地小模型 · 语音对话：接管，耗时小于500毫秒\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-411": {
+    "Intent ID": "UE_v3-routing-411",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先处理三角洲行动手游保障：下行方向时延低于40毫秒；再处理平板开启联网省电：微信消息额外延迟不超过1秒。",
+    "Object": "三角洲行动 · 手游\n平板",
+    "Constraint": "三角洲行动 · 手游：下行方向\n平板：未指定时间或触发条件",
+    "target": "三角洲行动 · 手游：保障，时延低于40毫秒\n平板：开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-414": {
+    "Intent ID": "UE_v3-routing-414",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：抖音；业务：开直播；操作：保障；方向：上行；时间：后天早上七点起",
+    "Object": "抖音 · 开直播",
+    "Constraint": "上行，后天，开始 早上七点",
+    "target": "保障"
+  },
+  "v3-routing-416": {
+    "Intent ID": "UE_v3-routing-416",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：王者荣耀手游，保障：双向时延低于50毫秒，优先；业务：网侧语音识别，设备：智能眼镜，需求：生成实时字幕，首字时延不超过250毫秒；时间：从明天早上七点到上午九点，一共两小时",
+    "Object": "王者荣耀 · 手游\n网侧语音识别 · 智能眼镜",
+    "Constraint": "王者荣耀 · 手游：双向，明天，开始 早上七点，结束 上午九点，持续 两小时\n网侧语音识别 · 智能眼镜：明天，开始 早上七点，结束 上午九点，持续 两小时",
+    "target": "王者荣耀 · 手游：保障，时延低于50毫秒\n网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过250毫秒"
+  },
+  "v3-routing-423": {
+    "Intent ID": "UE_v3-routing-423",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：手游；保障：上行；时延低于50毫秒；时间：周五早上七点至上午八点",
+    "Object": "手游",
+    "Constraint": "上行，周五，开始 早上七点，结束 上午八点",
+    "target": "保障，时延低于50毫秒"
+  },
+  "v3-routing-426": {
+    "Intent ID": "UE_v3-routing-426",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时端侧小模型接管语音对话，耗时小于800毫秒；时间：后天上午八点半起，持续一个半小时",
+    "Object": "端侧小模型 · 语音对话",
+    "Constraint": "网络变差时，后天，开始 上午八点半，持续 一个半小时",
+    "target": "接管，耗时小于800毫秒"
+  },
+  "v3-routing-436": {
+    "Intent ID": "UE_v3-routing-436",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "视频通话：加速，上行方向，时延低于60毫秒；三角洲行动：手游，保障，上下行，沿用前一项的时延；两小时",
+    "Object": "视频通话\n三角洲行动 · 手游",
+    "Constraint": "视频通话：上行方向，持续 两小时\n三角洲行动 · 手游：上下行，前一项的时延，持续 两小时",
+    "target": "视频通话：加速，时延低于60毫秒\n三角洲行动 · 手游：保障"
+  },
+  "v3-routing-437": {
+    "Intent ID": "UE_v3-routing-437",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧摘要服务把访谈录音整理成摘要，约100字；时间：明天上午十点一刻起",
+    "Object": "网侧摘要服务 · 访谈录音",
+    "Constraint": "明天，开始 上午十点一刻",
+    "target": "整理成摘要，约100字"
+  },
+  "v3-routing-438": {
+    "Intent ID": "UE_v3-routing-438",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网络变差时本地小模型接管语音助手会话，耗时小于500毫秒；期间，业务：网内字幕服务，设备：平板，操作：生成实时字幕，首字时延不超过200毫秒。",
+    "Object": "网内字幕服务 · 平板\n本地小模型 · 语音助手会话",
+    "Constraint": "网内字幕服务 · 平板：未指定时间或触发条件\n本地小模型 · 语音助手会话：网络变差时",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过200毫秒\n本地小模型 · 语音助手会话：接管，耗时小于500毫秒"
+  },
+  "v3-routing-442": {
+    "Intent ID": "UE_v3-routing-442",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：腾讯会议；业务：视频会议；操作：加速；应用：王者荣耀；业务：手游；操作：保障；时间：明天晚上七点半起；约束：都时延低于50毫秒",
+    "Object": "腾讯会议 · 视频会议\n王者荣耀 · 手游",
+    "Constraint": "腾讯会议 · 视频会议：明天，开始 晚上七点半\n王者荣耀 · 手游：明天，开始 晚上七点半",
+    "target": "腾讯会议 · 视频会议：加速，时延低于50毫秒\n王者荣耀 · 手游：保障，时延低于50毫秒"
+  },
+  "v3-routing-443": {
+    "Intent ID": "UE_v3-routing-443",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别，设备：智能眼镜，生成实时字幕，首字时延不超过250毫秒；需求：网内语音助手，设备：智能手表，回答问题，首包响应不超过800毫秒；同时开始，截至明天下午五点",
+    "Object": "网侧语音识别 · 智能眼镜\n网内语音助手 · 智能手表",
+    "Constraint": "网侧语音识别 · 智能眼镜：明天，结束 下午五点\n网内语音助手 · 智能手表：明天，结束 下午五点",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过250毫秒\n网内语音助手 · 智能手表：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-448": {
+    "Intent ID": "UE_v3-routing-448",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，端侧小模型接管语音助手会话，耗时小于1秒；成功后才进行第二项，需求：网内智能助手把会议录音整理成摘要，约100字。",
+    "Object": "端侧小模型 · 语音助手会话\n网内智能助手 · 会议录音",
+    "Constraint": "端侧小模型 · 语音助手会话：网络变差时\n网内智能助手 · 会议录音：未指定时间或触发条件",
+    "target": "端侧小模型 · 语音助手会话：接管，耗时小于1秒\n网内智能助手 · 会议录音：整理成摘要，约100字"
+  },
+  "v3-routing-463": {
+    "Intent ID": "UE_v3-routing-463",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "端网协同省电：息屏后平板减少非必要信令唤醒，重要来电保留；到后天下午五点为止。",
+    "Object": "平板",
+    "Constraint": "息屏后，后天，结束 下午五点",
+    "target": "减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-474": {
+    "Intent ID": "UE_v3-routing-474",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "手机：减少后台联网唤醒，工作群通知；期间平板：网侧语音识别，生成实时字幕，首字时延不超过250毫秒",
+    "Object": "平板 · 网侧语音识别\n手机",
+    "Constraint": "平板 · 网侧语音识别：未指定时间或触发条件\n手机：未指定时间或触发条件",
+    "target": "平板 · 网侧语音识别：生成实时字幕，首字时延不超过250毫秒\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-476": {
+    "Intent ID": "UE_v3-routing-476",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "抖音：开直播，上行加速，上行速率高于5兆；视频通话：保障，分辨率不要360P，分辨率改成720P；从下周一上午十点一刻开始；两个方案二选一。",
+    "Object": "抖音 · 开直播\n视频通话",
+    "Constraint": "抖音 · 开直播：上行，下周一，开始 上午十点一刻\n视频通话：下周一，开始 上午十点一刻",
+    "target": "抖音 · 开直播：加速，上行速率高于5兆\n视频通话：保障，分辨率不要360P，分辨率改成720P"
+  },
+  "v3-routing-477": {
+    "Intent ID": "UE_v3-routing-477",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：虎牙直播 开直播 加速 上行；需求：智能耳机 网侧语音服务 回答问题 首包响应不超过800毫秒；成功后才进行第二项。",
+    "Object": "虎牙直播 · 开直播\n智能耳机 · 网侧语音服务",
+    "Constraint": "虎牙直播 · 开直播：上行\n智能耳机 · 网侧语音服务：未指定时间或触发条件",
+    "target": "虎牙直播 · 开直播：加速\n智能耳机 · 网侧语音服务：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-479": {
+    "Intent ID": "UE_v3-routing-479",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时端侧小模型接管语音对话耗时小于1秒；需求：智能耳机网侧语音服务回答问题首包响应不超过500毫秒；共同要求：截至后天中午十二点；两组互不影响",
+    "Object": "端侧小模型 · 语音对话\n智能耳机 · 网侧语音服务",
+    "Constraint": "端侧小模型 · 语音对话：网络变差时，后天，结束 中午十二点\n智能耳机 · 网侧语音服务：后天，结束 中午十二点",
+    "target": "端侧小模型 · 语音对话：接管，耗时小于1秒\n智能耳机 · 网侧语音服务：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-481": {
+    "Intent ID": "UE_v3-routing-481",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；操作：开启联网省电；保留：微信消息；额外延迟不超过2秒",
+    "Object": "平板",
+    "Constraint": "未指定时间或触发条件",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-483": {
+    "Intent ID": "UE_v3-routing-483",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：微信；业务：视频通话；操作：加速；参数：上行时延低于60毫秒；时间：从周五上午十点一刻开始",
+    "Object": "微信 · 视频通话",
+    "Constraint": "上行，周五，开始 上午十点一刻",
+    "target": "加速，时延低于60毫秒"
+  },
+  "v3-routing-491": {
+    "Intent ID": "UE_v3-routing-491",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：智能耳机；业务：网侧语音服务；需求：回答问题，首包响应不超过600毫秒；设备：平板；需求：减少后台联网唤醒，保留微信消息；共同要求：从后天晚上八点一刻开始；优先：第一项优先于第二项",
+    "Object": "智能耳机 · 网侧语音服务\n平板",
+    "Constraint": "智能耳机 · 网侧语音服务：后天，开始 晚上八点一刻\n平板：后天，开始 晚上八点一刻",
+    "target": "智能耳机 · 网侧语音服务：回答问题，首包响应不超过600毫秒\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-499": {
+    "Intent ID": "UE_v3-routing-499",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "平板：减少后台联网唤醒，工作群通知；期间手机：电量不超过10%，开启端网协同省电，微信消息",
+    "Object": "手机\n平板",
+    "Constraint": "手机：电量不超过10%\n平板：未指定时间或触发条件",
+    "target": "手机：开启端网协同省电，保留 微信消息\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-505": {
+    "Intent ID": "UE_v3-routing-505",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "百度网盘：传文件，上行加速，上行速率不低于40兆；三角洲行动：手游保障，时延低于35毫秒；两小时；两个方案二选一。",
+    "Object": "百度网盘 · 传文件\n三角洲行动 · 手游",
+    "Constraint": "百度网盘 · 传文件：上行，持续 两小时\n三角洲行动 · 手游：持续 两小时",
+    "target": "百度网盘 · 传文件：加速，上行速率不低于40兆\n三角洲行动 · 手游：保障，时延低于35毫秒"
+  },
+  "v3-routing-527": {
+    "Intent ID": "UE_v3-routing-527",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：开直播加速上行，分辨率改成1080P，分辨率不要540P；需求：平板减少后台联网唤醒，保留工作群通知；时间：明天上午八点半，持续一个半小时；优先：第一项优先于第二项",
+    "Object": "开直播\n平板",
+    "Constraint": "开直播：上行，明天，开始 上午八点半，持续 一个半小时\n平板：明天，开始 上午八点半，持续 一个半小时",
+    "target": "开直播：加速，分辨率改成1080P，分辨率不要540P\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-531": {
+    "Intent ID": "UE_v3-routing-531",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：王者荣耀；业务：手游；保障：时延低于60毫秒；时间：后天上午十点一刻起",
+    "Object": "王者荣耀 · 手游",
+    "Constraint": "后天，开始 上午十点一刻",
+    "target": "保障，时延低于60毫秒"
+  },
+  "v3-routing-532": {
+    "Intent ID": "UE_v3-routing-532",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；操作：加速；分辨率不要2160P，分辨率改成540P；成功后才进行下一项。应用：抖音；业务：开直播；操作：保障；传输方向：上行；上行速率低于4兆。",
+    "Object": "B站 · 看点播\n抖音 · 开直播",
+    "Constraint": "B站 · 看点播：未指定时间或触发条件\n抖音 · 开直播：上行",
+    "target": "B站 · 看点播：加速，分辨率不要2160P，分辨率改成540P\n抖音 · 开直播：保障，上行速率低于4兆"
+  },
+  "v3-routing-533": {
+    "Intent ID": "UE_v3-routing-533",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网络变差时本地小模型接管语音助手会话，耗时小于800毫秒；期间业务：虎牙直播开直播加速上行",
+    "Object": "虎牙直播 · 开直播\n本地小模型 · 语音助手会话",
+    "Constraint": "虎牙直播 · 开直播：上行\n本地小模型 · 语音助手会话：网络变差时",
+    "target": "虎牙直播 · 开直播：加速\n本地小模型 · 语音助手会话：接管，耗时小于800毫秒"
+  },
+  "v3-routing-536": {
+    "Intent ID": "UE_v3-routing-536",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先处理视频通话加速：对方听不清我说话，时延不超过35毫秒；再处理平板：电量不超过10%时开启端网协同省电，保留微信消息。",
+    "Object": "视频通话\n平板",
+    "Constraint": "视频通话：对方听不清我说话\n平板：电量不超过10%",
+    "target": "视频通话：加速，时延不超过35毫秒\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-540": {
+    "Intent ID": "UE_v3-routing-540",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；保障：时延低于50毫秒；时间：后天晚上八点一刻到晚上十点一刻",
+    "Object": "优酷 · 看点播",
+    "Constraint": "后天，开始 晚上八点一刻，结束 晚上十点一刻",
+    "target": "保障，时延低于50毫秒"
+  },
+  "v3-routing-543": {
+    "Intent ID": "UE_v3-routing-543",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：智能耳机、网内语音助手；需求：回答问题、首包响应不超过800毫秒；时间：周五下午三点起，持续两小时",
+    "Object": "智能耳机 · 网内语音助手",
+    "Constraint": "周五，开始 下午三点，持续 两小时",
+    "target": "回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-553": {
+    "Intent ID": "UE_v3-routing-553",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：视频会议；操作：加速；分辨率不要270P，分辨率改成360P；业务：网侧语音识别；设备：智能眼镜；需求：生成实时字幕，首字时延不超过300毫秒；两项业务的使用时段有一部分重叠。",
+    "Object": "视频会议\n网侧语音识别 · 智能眼镜",
+    "Constraint": "视频会议：未指定时间或触发条件\n网侧语音识别 · 智能眼镜：未指定时间或触发条件",
+    "target": "视频会议：加速，分辨率不要270P，分辨率改成360P\n网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-556": {
+    "Intent ID": "UE_v3-routing-556",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "方案一：应用B站，看点播，保障分辨率不要360P，分辨率改成720P；方案二：设备手机，触发条件电量不超过15%，开启端网协同省电，保留微信消息；两个方案二选一，时间从后天上午十一点到中午十二点，一共一小时。",
+    "Object": "B站 · 看点播\n手机",
+    "Constraint": "B站 · 看点播：后天，开始 上午十一点，结束 中午十二点，持续 一小时\n手机：电量不超过15%，后天，开始 上午十一点，结束 中午十二点，持续 一小时",
+    "target": "B站 · 看点播：保障，分辨率不要360P，分辨率改成720P\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-562": {
+    "Intent ID": "UE_v3-routing-562",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先腾讯会议：业务视频会议，操作保障，双向，分辨率不要720P、分辨率改成270P；网内字幕服务：设备平板，需求生成实时字幕，首字时延不超过250毫秒。",
+    "Object": "腾讯会议 · 视频会议\n网内字幕服务 · 平板",
+    "Constraint": "腾讯会议 · 视频会议：双向\n网内字幕服务 · 平板：未指定时间或触发条件",
+    "target": "腾讯会议 · 视频会议：保障，分辨率不要720P，分辨率改成270P\n网内字幕服务 · 平板：生成实时字幕，首字时延不超过250毫秒"
+  },
+  "v3-routing-568": {
+    "Intent ID": "UE_v3-routing-568",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：微信；业务：视频通话；保障：我听别人说话断断续续；时间：到明天上午十点结束，共一个半小时",
+    "Object": "微信 · 视频通话",
+    "Constraint": "我听别人说话断断续续，明天，结束 上午十点，持续 一个半小时",
+    "target": "保障"
+  },
+  "v3-routing-583": {
+    "Intent ID": "UE_v3-routing-583",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒，保留重要来电；设备：平板；需求：减少后台联网唤醒，保留工作群通知；优先：第一项优先于第二项；时间：总共两小时，到明天下午五点为止",
+    "Object": "手机\n平板",
+    "Constraint": "手机：息屏后，持续 两小时，明天，结束 下午五点\n平板：持续 两小时，明天，结束 下午五点",
+    "target": "手机：减少非必要信令唤醒，保留 重要来电\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-591": {
+    "Intent ID": "UE_v3-routing-591",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "手机：电量不超过20%，开启端网协同省电，保留微信消息；总共两小时，到明天下午五点为止。",
+    "Object": "手机",
+    "Constraint": "电量不超过20%，持续 两小时，明天，结束 下午五点",
+    "target": "开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-597": {
+    "Intent ID": "UE_v3-routing-597",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：开直播；操作：保障；上行",
+    "Object": "B站 · 开直播",
+    "Constraint": "上行",
+    "target": "保障"
+  },
+  "v3-routing-604": {
+    "Intent ID": "UE_v3-routing-604",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过15%；操作：开启端网协同省电；保留：微信消息；设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒；保留：来电提醒；同时开始；时间：周五早上七点，持续一小时",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过15%，周五，开始 早上七点，持续 一小时\n手机：息屏后，周五，开始 早上七点，持续 一小时",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-615": {
+    "Intent ID": "UE_v3-routing-615",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：虎牙直播；业务：开直播；操作：保障；上行；分辨率不要480P，分辨率改成1080P；需求：视频通话；操作：加速；我们两边听着都卡；时延不超过35毫秒；从明天上午十点一刻开始；互不影响",
+    "Object": "虎牙直播 · 开直播\n视频通话",
+    "Constraint": "虎牙直播 · 开直播：上行，明天，开始 上午十点一刻\n视频通话：我们两边听着都卡，明天，开始 上午十点一刻",
+    "target": "虎牙直播 · 开直播：保障，分辨率不要480P，分辨率改成1080P\n视频通话：加速，时延不超过35毫秒"
+  },
+  "v3-routing-621": {
+    "Intent ID": "UE_v3-routing-621",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：网侧语音识别生成实时字幕，首字时延不超过300毫秒；设备：手机；需求：减少后台联网唤醒，工作群通知；优先；到下周一晚上十点一刻结束，共两小时",
+    "Object": "平板 · 网侧语音识别\n手机",
+    "Constraint": "平板 · 网侧语音识别：下周一，结束 晚上十点一刻，持续 两小时\n手机：下周一，结束 晚上十点一刻，持续 两小时",
+    "target": "平板 · 网侧语音识别：生成实时字幕，首字时延不超过300毫秒\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-623": {
+    "Intent ID": "UE_v3-routing-623",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；操作：保障；方向：上行；条件：上行速率低于12兆；应用：王者荣耀；业务：手游；操作：加速；方向：双向；时间：从明天上午八点半至上午十点；要求：互不影响",
+    "Object": "百度网盘 · 传文件\n王者荣耀 · 手游",
+    "Constraint": "百度网盘 · 传文件：上行，明天，开始 上午八点半，结束 上午十点\n王者荣耀 · 手游：双向，明天，开始 上午八点半，结束 上午十点",
+    "target": "百度网盘 · 传文件：保障，上行速率低于12兆\n王者荣耀 · 手游：加速"
+  },
+  "v3-routing-628": {
+    "Intent ID": "UE_v3-routing-628",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：电量不超过10%；需求：开启端网协同省电；业务：微信消息；时间：一小时",
+    "Object": "手机",
+    "Constraint": "电量不超过10%，持续 一小时",
+    "target": "开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-631": {
+    "Intent ID": "UE_v3-routing-631",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：三角洲行动；业务：手游；保障：时延低于60毫秒；时间：后天上午八点半到上午九点",
+    "Object": "三角洲行动 · 手游",
+    "Constraint": "后天，开始 上午八点半，结束 上午九点",
+    "target": "保障，时延低于60毫秒"
+  },
+  "v3-routing-632": {
+    "Intent ID": "UE_v3-routing-632",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；操作：加速；方向：上行；应用：微信；业务：视频通话；操作：保障；方向：下行方向；分辨率：分辨率不要720P，分辨率改成360P；时间：从下周一下午三点到下午五点，一共两小时；关系：同时开始",
+    "Object": "百度网盘 · 传文件\n微信 · 视频通话",
+    "Constraint": "百度网盘 · 传文件：上行，下周一，开始 下午三点，结束 下午五点，持续 两小时\n微信 · 视频通话：下行方向，下周一，开始 下午三点，结束 下午五点，持续 两小时",
+    "target": "百度网盘 · 传文件：加速\n微信 · 视频通话：保障，分辨率不要720P，分辨率改成360P"
+  },
+  "v3-routing-633": {
+    "Intent ID": "UE_v3-routing-633",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：先传文件加速，方向为上行，上行速率不低于5兆且上行速率低于40兆；需求：网络变差时本地小模型接管语音对话，耗时小于1秒。",
+    "Object": "传文件\n本地小模型 · 语音对话",
+    "Constraint": "传文件：上行\n本地小模型 · 语音对话：网络变差时",
+    "target": "传文件：加速，上行速率不低于5兆，上行速率低于40兆\n本地小模型 · 语音对话：接管，耗时小于1秒"
+  },
+  "v3-routing-636": {
+    "Intent ID": "UE_v3-routing-636",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；需求：传文件；保障：上行加速，上行速率高于30兆；设备：平板；触发条件：电量不超过20%；需求：开启端网协同省电，保留微信消息；两项业务的使用时段有一部分重叠。",
+    "Object": "百度网盘 · 传文件\n平板",
+    "Constraint": "百度网盘 · 传文件：上行\n平板：电量不超过20%",
+    "target": "百度网盘 · 传文件：保障，上行速率高于30兆\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-638": {
+    "Intent ID": "UE_v3-routing-638",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "手机：电量不超过20%时开启端网协同省电，保留微信消息；成功后才进行平板：减少后台联网唤醒，保留工作群通知。",
+    "Object": "手机\n平板",
+    "Constraint": "手机：电量不超过20%\n平板：未指定时间或触发条件",
+    "target": "手机：开启端网协同省电，保留 微信消息\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-643": {
+    "Intent ID": "UE_v3-routing-643",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；操作：加速；方向：上行",
+    "Object": "开直播",
+    "Constraint": "上行",
+    "target": "加速"
+  },
+  "v3-routing-644": {
+    "Intent ID": "UE_v3-routing-644",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：钉钉；业务：视频会议；操作：加速；问题：我们两边听着都卡；时延低于40毫秒；应用：抖音；业务：开直播；操作：保障；方向：上行；上行速率高于2兆；上行速率不超过5兆；同时开始；这次持续两小时",
+    "Object": "钉钉 · 视频会议\n抖音 · 开直播",
+    "Constraint": "钉钉 · 视频会议：我们两边听着都卡，持续 两小时\n抖音 · 开直播：上行，持续 两小时",
+    "target": "钉钉 · 视频会议：加速，时延低于40毫秒\n抖音 · 开直播：保障，上行速率高于2兆，上行速率不超过5兆"
+  },
+  "v3-routing-658": {
+    "Intent ID": "UE_v3-routing-658",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：传文件；操作：保障；方向：上行；要求：上行速率不低于10兆，上行速率不超过30兆。",
+    "Object": "传文件",
+    "Constraint": "上行",
+    "target": "保障，上行速率不低于10兆，上行速率不超过30兆"
+  },
+  "v3-routing-663": {
+    "Intent ID": "UE_v3-routing-663",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "平板：减少后台联网唤醒，保留微信消息；期间王者荣耀：手游，上行方向，保障",
+    "Object": "王者荣耀 · 手游\n平板",
+    "Constraint": "王者荣耀 · 手游：上行方向\n平板：未指定时间或触发条件",
+    "target": "王者荣耀 · 手游：保障\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-666": {
+    "Intent ID": "UE_v3-routing-666",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：智能耳机；业务：网侧语音服务；需求：回答问题；性能：首包响应不超过600毫秒；优先。设备：平板；触发条件：电量不超过20%；需求：开启端网协同省电；保留：微信消息。",
+    "Object": "智能耳机 · 网侧语音服务\n平板",
+    "Constraint": "智能耳机 · 网侧语音服务：未指定时间或触发条件\n平板：电量不超过20%",
+    "target": "智能耳机 · 网侧语音服务：回答问题，首包响应不超过600毫秒\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-671": {
+    "Intent ID": "UE_v3-routing-671",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网内字幕服务；设备：平板；操作：生成实时字幕；首字时延不超过200毫秒；业务：语音助手会话；触发条件：网络变差时；执行方：端侧小模型；操作：接管；耗时小于800毫秒；时间：下周一早上七点到上午八点，共一小时；关系：互不影响",
+    "Object": "网内字幕服务 · 平板\n语音助手会话 · 端侧小模型",
+    "Constraint": "网内字幕服务 · 平板：下周一，开始 早上七点，结束 上午八点，持续 一小时\n语音助手会话 · 端侧小模型：网络变差时，下周一，开始 早上七点，结束 上午八点，持续 一小时",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过200毫秒\n语音助手会话 · 端侧小模型：接管，耗时小于800毫秒"
+  },
+  "v3-routing-675": {
+    "Intent ID": "UE_v3-routing-675",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时端侧小模型接管语音对话，耗时小于500毫秒；设备：手机，触发条件：电量不超过10%，需求：开启端网协同省电，保留微信消息，端网协同省电由终端与网络侧共同完成；两项业务的使用时段有一部分重叠。",
+    "Object": "端侧小模型 · 语音对话\n手机",
+    "Constraint": "端侧小模型 · 语音对话：网络变差时\n手机：电量不超过10%",
+    "target": "端侧小模型 · 语音对话：接管，耗时小于500毫秒\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-678": {
+    "Intent ID": "UE_v3-routing-678",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：传文件；操作：加速；方向：上行；上行速率高于12兆；优先；需求：网侧语音识别；设备：智能眼镜；功能：生成实时字幕；首字时延不超过300毫秒；时间：下周一下午三点到下午五点",
+    "Object": "传文件\n网侧语音识别 · 智能眼镜",
+    "Constraint": "传文件：上行，下周一，开始 下午三点，结束 下午五点\n网侧语音识别 · 智能眼镜：下周一，开始 下午三点，结束 下午五点",
+    "target": "传文件：加速，上行速率高于12兆\n网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-683": {
+    "Intent ID": "UE_v3-routing-683",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：三角洲行动；业务：手游；操作：保障；时延低于40毫秒；开始时间：周五上午十点一刻",
+    "Object": "三角洲行动 · 手游",
+    "Constraint": "周五，开始 上午十点一刻",
+    "target": "保障，时延低于40毫秒"
+  },
+  "v3-routing-686": {
+    "Intent ID": "UE_v3-routing-686",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：智能手表网侧语音服务回答问题，首包响应不超过500毫秒；截至明天晚上九点",
+    "Object": "智能手表 · 网侧语音服务",
+    "Constraint": "明天，结束 晚上九点",
+    "target": "回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-687": {
+    "Intent ID": "UE_v3-routing-687",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音对话，耗时小于500毫秒；需求：智能耳机网内语音助手回答问题，首包响应不超过800毫秒；时间：从下周一上午十一点开始，持续一小时；关系：同时开始",
+    "Object": "本地小模型 · 语音对话\n智能耳机 · 网内语音助手",
+    "Constraint": "本地小模型 · 语音对话：网络变差时，下周一，开始 上午十一点，持续 一小时\n智能耳机 · 网内语音助手：下周一，开始 上午十一点，持续 一小时",
+    "target": "本地小模型 · 语音对话：接管，耗时小于500毫秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-689": {
+    "Intent ID": "UE_v3-routing-689",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；需求：减少后台联网唤醒；业务：工作群通知；共同要求：一小时",
+    "Object": "手机",
+    "Constraint": "持续 一小时",
+    "target": "减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-691": {
+    "Intent ID": "UE_v3-routing-691",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内智能助手把会议录音整理成摘要，约150字；设备：手机，触发条件：息屏后，减少非必要信令唤醒，重要来电。两项互不影响，下周一傍晚六点起。",
+    "Object": "网内智能助手 · 会议录音\n手机",
+    "Constraint": "网内智能助手 · 会议录音：下周一，开始 傍晚六点\n手机：息屏后，下周一，开始 傍晚六点",
+    "target": "网内智能助手 · 会议录音：整理成摘要，约150字\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-692": {
+    "Intent ID": "UE_v3-routing-692",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：微信；业务：视频通话；操作：保障；问题：我听别人说话断断续续；时延不超过50毫秒；时间：从后天上午十一点至中午十二点",
+    "Object": "微信 · 视频通话",
+    "Constraint": "我听别人说话断断续续，后天，开始 上午十一点，结束 中午十二点",
+    "target": "保障，时延不超过50毫秒"
+  },
+  "v3-routing-693": {
+    "Intent ID": "UE_v3-routing-693",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；需求：传文件；保障：上行，上行速率高于5兆、上行速率低于12兆；触发条件：网络变差时；需求：端侧小模型接管语音助手会话，耗时小于800毫秒；时间：截至周五上午八点；关系：同时开始",
+    "Object": "百度网盘 · 传文件\n端侧小模型 · 语音助手会话",
+    "Constraint": "百度网盘 · 传文件：上行，周五，结束 上午八点\n端侧小模型 · 语音助手会话：网络变差时，周五，结束 上午八点",
+    "target": "百度网盘 · 传文件：保障，上行速率高于5兆，上行速率低于12兆\n端侧小模型 · 语音助手会话：接管，耗时小于800毫秒"
+  },
+  "v3-routing-695": {
+    "Intent ID": "UE_v3-routing-695",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别，设备：平板，生成实时字幕，首字时延不超过250毫秒；需求：网侧摘要服务，访谈录音整理成摘要，约200字；两个方案二选一。",
+    "Object": "网侧语音识别 · 平板\n网侧摘要服务 · 访谈录音",
+    "Constraint": "网侧语音识别 · 平板：未指定时间或触发条件\n网侧摘要服务 · 访谈录音：未指定时间或触发条件",
+    "target": "网侧语音识别 · 平板：生成实时字幕，首字时延不超过250毫秒\n网侧摘要服务 · 访谈录音：整理成摘要，约200字"
+  },
+  "v3-routing-696": {
+    "Intent ID": "UE_v3-routing-696",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "视频通话：保障上下行，分辨率不要270P，分辨率改成720P；平板：电量不超过20%时开启端网协同省电并保留微信消息；成功后才进行第二项",
+    "Object": "视频通话\n平板",
+    "Constraint": "视频通话：上下行\n平板：电量不超过20%",
+    "target": "视频通话：保障，分辨率不要270P，分辨率改成720P\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-697": {
+    "Intent ID": "UE_v3-routing-697",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：开启联网省电；微信消息：额外延迟不超过3秒；时间：到下周一中午十二点结束，共一小时",
+    "Object": "平板",
+    "Constraint": "下周一，结束 中午十二点，持续 一小时",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-704": {
+    "Intent ID": "UE_v3-routing-704",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：抖音；业务：开直播；操作：加速上行。需求：手游保障上下行，时延低于35毫秒。这次持续半小时，互不影响。",
+    "Object": "抖音 · 开直播\n手游",
+    "Constraint": "抖音 · 开直播：上行，持续 半小时\n手游：上下行，持续 半小时",
+    "target": "抖音 · 开直播：加速\n手游：保障，时延低于35毫秒"
+  },
+  "v3-routing-707": {
+    "Intent ID": "UE_v3-routing-707",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机使用网侧语音服务回答问题，首包响应不超过600毫秒；期间，智能眼镜使用网侧语音识别生成实时字幕，首字时延不超过200毫秒",
+    "Object": "智能眼镜 · 网侧语音识别\n智能耳机 · 网侧语音服务",
+    "Constraint": "智能眼镜 · 网侧语音识别：未指定时间或触发条件\n智能耳机 · 网侧语音服务：未指定时间或触发条件",
+    "target": "智能眼镜 · 网侧语音识别：生成实时字幕，首字时延不超过200毫秒\n智能耳机 · 网侧语音服务：回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-716": {
+    "Intent ID": "UE_v3-routing-716",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内字幕服务，设备：平板，生成实时字幕，首字时延不超过300毫秒；触发条件：网络变差时，端侧小模型接管语音对话，耗时小于1秒；时间：从明天上午十点一刻到上午十一点一刻，一共一小时；关系：同时开始",
+    "Object": "网内字幕服务 · 平板\n端侧小模型 · 语音对话",
+    "Constraint": "网内字幕服务 · 平板：明天，开始 上午十点一刻，结束 上午十一点一刻，持续 一小时\n端侧小模型 · 语音对话：网络变差时，明天，开始 上午十点一刻，结束 上午十一点一刻，持续 一小时",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒\n端侧小模型 · 语音对话：接管，耗时小于1秒"
+  },
+  "v3-routing-717": {
+    "Intent ID": "UE_v3-routing-717",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "开直播：保障，上行加速，上行速率高于4兆且上行速率低于5兆；手机：电量不超过15%时开启端网协同省电，保留微信消息；以上两个方案二选一，截至下周一上午八点。",
+    "Object": "开直播\n手机",
+    "Constraint": "开直播：上行，下周一，结束 上午八点\n手机：电量不超过15%，下周一，结束 上午八点",
+    "target": "开直播：保障，上行速率高于4兆，上行速率低于5兆\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-724": {
+    "Intent ID": "UE_v3-routing-724",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：智能手表网内语音助手回答问题，首包响应不超过600毫秒；期间，网络变差时端侧小模型接管语音对话，耗时小于1秒。",
+    "Object": "端侧小模型 · 语音对话\n智能手表 · 网内语音助手",
+    "Constraint": "端侧小模型 · 语音对话：网络变差时\n智能手表 · 网内语音助手：未指定时间或触发条件",
+    "target": "端侧小模型 · 语音对话：接管，耗时小于1秒\n智能手表 · 网内语音助手：回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-725": {
+    "Intent ID": "UE_v3-routing-725",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；条件：电量不超过20%；操作：开启端网协同省电；保留：微信消息",
+    "Object": "平板",
+    "Constraint": "电量不超过20%",
+    "target": "开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-733": {
+    "Intent ID": "UE_v3-routing-733",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：三角洲行动；业务：手游；操作：加速；方向：双向；优先：息屏后；设备：平板；操作：减少非必要信令唤醒；保障：来电提醒",
+    "Object": "三角洲行动 · 手游\n平板",
+    "Constraint": "三角洲行动 · 手游：双向\n平板：息屏后",
+    "target": "三角洲行动 · 手游：加速\n平板：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-736": {
+    "Intent ID": "UE_v3-routing-736",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：息屏后，平板减少非必要信令唤醒，重要来电；期间需求：网络变差时，端侧小模型接管语音对话，耗时小于500毫秒",
+    "Object": "端侧小模型 · 语音对话\n平板",
+    "Constraint": "端侧小模型 · 语音对话：网络变差时\n平板：息屏后",
+    "target": "端侧小模型 · 语音对话：接管，耗时小于500毫秒\n平板：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-744": {
+    "Intent ID": "UE_v3-routing-744",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内字幕服务，设备：智能眼镜，生成实时字幕，首字时延不超过200毫秒；设备：平板，开启联网省电，保留微信消息，额外延迟不超过2秒；优先第一项，周五上午十一点到中午十二点",
+    "Object": "网内字幕服务 · 智能眼镜\n平板",
+    "Constraint": "网内字幕服务 · 智能眼镜：周五，开始 上午十一点，结束 中午十二点\n平板：周五，开始 上午十一点，结束 中午十二点",
+    "target": "网内字幕服务 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒\n平板：开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-748": {
+    "Intent ID": "UE_v3-routing-748",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：钉钉；业务：视频会议；操作：加速；问题：我听别人说话断断续续",
+    "Object": "钉钉 · 视频会议",
+    "Constraint": "我听别人说话断断续续",
+    "target": "加速"
+  },
+  "v3-routing-763": {
+    "Intent ID": "UE_v3-routing-763",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "适用：平板；条件：电量不超过20%；操作：开启端网协同省电；保留：微信消息；适用：手机；条件：息屏后；操作：减少非必要信令唤醒；保留：来电提醒；二选一",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过20%\n手机：息屏后",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-767": {
+    "Intent ID": "UE_v3-routing-767",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：三角洲行动；业务：手游；操作：加速；指标：上下行；业务：网内字幕服务；设备：平板；操作：生成实时字幕；指标：首字时延不超过300毫秒；时间：明天上午八点半到上午十点；两个方案二选一",
+    "Object": "三角洲行动 · 手游\n网内字幕服务 · 平板",
+    "Constraint": "三角洲行动 · 手游：上下行，明天，开始 上午八点半，结束 上午十点\n网内字幕服务 · 平板：明天，开始 上午八点半，结束 上午十点",
+    "target": "三角洲行动 · 手游：加速\n网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-782": {
+    "Intent ID": "UE_v3-routing-782",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：虎牙直播；业务：开直播；保障：上行；分辨率不要540P，分辨率改成480P；时间：从下周一晚上八点一刻至晚上十点一刻。",
+    "Object": "虎牙直播 · 开直播",
+    "Constraint": "上行，下周一，开始 晚上八点一刻，结束 晚上十点一刻",
+    "target": "保障，分辨率不要540P，分辨率改成480P"
+  },
+  "v3-routing-787": {
+    "Intent ID": "UE_v3-routing-787",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：开启联网省电，保留微信消息，额外延迟不超过2秒；时间：总共一小时，到后天中午十二点为止",
+    "Object": "平板",
+    "Constraint": "持续 一小时，后天，结束 中午十二点",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-791": {
+    "Intent ID": "UE_v3-routing-791",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；保障：上行，上行速率高于20兆、上行速率低于40兆；应用：王者荣耀；业务：手游；操作：加速；下行方向，时延低于60毫秒；两项业务使用时段有一部分重叠。",
+    "Object": "百度网盘 · 传文件\n王者荣耀 · 手游",
+    "Constraint": "百度网盘 · 传文件：上行\n王者荣耀 · 手游：下行方向",
+    "target": "百度网盘 · 传文件：保障，上行速率高于20兆，上行速率低于40兆\n王者荣耀 · 手游：加速，时延低于60毫秒"
+  },
+  "v3-routing-804": {
+    "Intent ID": "UE_v3-routing-804",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时本地小模型接管语音助手会话，耗时小于500毫秒；时间：下周一晚上七点半到晚上九点",
+    "Object": "本地小模型 · 语音助手会话",
+    "Constraint": "网络变差时，下周一，开始 晚上七点半，结束 晚上九点",
+    "target": "接管，耗时小于500毫秒"
+  },
+  "v3-routing-805": {
+    "Intent ID": "UE_v3-routing-805",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别在平板上生成实时字幕，首字时延不超过250毫秒；先说明这一项，再说明网络变差时由本地小模型接管语音助手会话，耗时小于1秒。",
+    "Object": "网侧语音识别 · 平板\n本地小模型 · 语音助手会话",
+    "Constraint": "网侧语音识别 · 平板：未指定时间或触发条件\n本地小模型 · 语音助手会话：网络变差时",
+    "target": "网侧语音识别 · 平板：生成实时字幕，首字时延不超过250毫秒\n本地小模型 · 语音助手会话：接管，耗时小于1秒"
+  },
+  "v3-routing-809": {
+    "Intent ID": "UE_v3-routing-809",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时端侧小模型接管语音对话，耗时小于800毫秒；需求：平板开启联网省电，微信消息额外延迟不超过3秒；时长：一小时；关系：二选一",
+    "Object": "端侧小模型 · 语音对话\n平板",
+    "Constraint": "端侧小模型 · 语音对话：网络变差时，持续 一小时\n平板：持续 一小时",
+    "target": "端侧小模型 · 语音对话：接管，耗时小于800毫秒\n平板：开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-812": {
+    "Intent ID": "UE_v3-routing-812",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：虎牙直播开直播保障，上行，上行速率不低于4兆；需求：智能耳机网内语音助手回答问题，首包响应不超过600毫秒；说明：两项业务使用时段有一部分重叠。",
+    "Object": "虎牙直播 · 开直播\n智能耳机 · 网内语音助手",
+    "Constraint": "虎牙直播 · 开直播：上行\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "虎牙直播 · 开直播：保障，上行速率不低于4兆\n智能耳机 · 网内语音助手：回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-819": {
+    "Intent ID": "UE_v3-routing-819",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；操作：保障；时间：周五晚上七点半起",
+    "Object": "B站 · 看点播",
+    "Constraint": "周五，开始 晚上七点半",
+    "target": "保障"
+  },
+  "v3-routing-823": {
+    "Intent ID": "UE_v3-routing-823",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音助手会话，耗时小于800毫秒；需求：智能耳机通过网内语音助手回答问题，首包响应不超过500毫秒；说明：两项业务的使用时段有一部分重叠。",
+    "Object": "本地小模型 · 语音助手会话\n智能耳机 · 网内语音助手",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于800毫秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-826": {
+    "Intent ID": "UE_v3-routing-826",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：视频会议加速，双向，分辨率不要720P，分辨率改成270P；时间：后天上午十一点到中午十二点",
+    "Object": "视频会议",
+    "Constraint": "双向，后天，开始 上午十一点，结束 中午十二点",
+    "target": "加速，分辨率不要720P，分辨率改成270P"
+  },
+  "v3-routing-837": {
+    "Intent ID": "UE_v3-routing-837",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "网络变差时：端侧小模型接管语音对话，耗时小于800毫秒；期间：传文件，保障上行，上行速率不低于10兆",
+    "Object": "传文件\n端侧小模型 · 语音对话",
+    "Constraint": "传文件：上行\n端侧小模型 · 语音对话：网络变差时",
+    "target": "传文件：保障，上行速率不低于10兆\n端侧小模型 · 语音对话：接管，耗时小于800毫秒"
+  },
+  "v3-routing-844": {
+    "Intent ID": "UE_v3-routing-844",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "平板：电量不超过20%时开启端网协同省电，保留微信消息；手机：减少后台联网唤醒，保留工作群通知；两项业务的使用时段有一部分重叠。",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过20%\n手机：未指定时间或触发条件",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-849": {
+    "Intent ID": "UE_v3-routing-849",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网络变差时本地小模型接管语音对话，耗时小于500毫秒；业务：智能耳机网内语音助手回答问题，首包响应不超过800毫秒；两项业务使用时段有一部分重叠。",
+    "Object": "本地小模型 · 语音对话\n智能耳机 · 网内语音助手",
+    "Constraint": "本地小模型 · 语音对话：网络变差时\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "本地小模型 · 语音对话：接管，耗时小于500毫秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-859": {
+    "Intent ID": "UE_v3-routing-859",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：看点播 加速 时延低于35毫秒，这次只需要两小时；需求：手游 保障 沿用前一项的时延。",
+    "Object": "看点播\n手游",
+    "Constraint": "看点播：持续 两小时\n手游：持续 两小时，前一项的时延",
+    "target": "看点播：加速，时延低于35毫秒\n手游：保障"
+  },
+  "v3-routing-867": {
+    "Intent ID": "UE_v3-routing-867",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；操作：加速；分辨率不要720P，分辨率改成480P；时间：这次只需要一小时",
+    "Object": "B站 · 看点播",
+    "Constraint": "持续 一小时",
+    "target": "加速，分辨率不要720P，分辨率改成480P"
+  },
+  "v3-routing-874": {
+    "Intent ID": "UE_v3-routing-874",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "触发条件：网络变差时；执行：本地小模型接管语音助手会话，耗时小于1秒；成功后才进行第二项：平板电量不超过15%时开启端网协同省电，保留微信消息，端网协同省电由终端与网络侧共同完成，用户明确要求网络侧配合节能。",
+    "Object": "本地小模型 · 语音助手会话\n平板 · 网络侧",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时\n平板 · 网络侧：电量不超过15%",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于1秒\n平板 · 网络侧：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-887": {
+    "Intent ID": "UE_v3-routing-887",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时端侧小模型接管语音对话，耗时小于500毫秒；截至下周一中午十二点",
+    "Object": "端侧小模型 · 语音对话",
+    "Constraint": "网络变差时，下周一，结束 中午十二点",
+    "target": "接管，耗时小于500毫秒"
+  },
+  "v3-routing-889": {
+    "Intent ID": "UE_v3-routing-889",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：三角洲行动；业务：手游；操作：保障；方向：下行；时延：时延不超过60毫秒；设备：平板；触发条件：电量不超过10%；需求：开启端网协同省电；保留：微信消息；同时开始",
+    "Object": "三角洲行动 · 手游\n平板",
+    "Constraint": "三角洲行动 · 手游：下行\n平板：电量不超过10%",
+    "target": "三角洲行动 · 手游：保障，时延不超过60毫秒\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-905": {
+    "Intent ID": "UE_v3-routing-905",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；操作：上行加速；条件：上行速率不低于10兆；条件：上行速率低于12兆",
+    "Object": "百度网盘 · 传文件",
+    "Constraint": "上行",
+    "target": "加速，上行速率不低于10兆，上行速率低于12兆"
+  },
+  "v3-routing-906": {
+    "Intent ID": "UE_v3-routing-906",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；操作：保障；分辨率不要1080P，分辨率改成480P；成功后才进行第二项。需求：传文件加速；传输方向：上行；上行速率不低于30兆。",
+    "Object": "优酷 · 看点播\n传文件",
+    "Constraint": "优酷 · 看点播：未指定时间或触发条件\n传文件：上行",
+    "target": "优酷 · 看点播：保障，分辨率不要1080P，分辨率改成480P\n传文件：加速，上行速率不低于30兆"
+  },
+  "v3-routing-940": {
+    "Intent ID": "UE_v3-routing-940",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：传文件，保障，优先，上行，上行速率不超过30兆；需求：王者荣耀，手游加速，双向，时延不超过40毫秒；时间：周五早上七点到上午八点，共一小时",
+    "Object": "传文件\n王者荣耀 · 手游",
+    "Constraint": "传文件：上行，周五，开始 早上七点，结束 上午八点，持续 一小时\n王者荣耀 · 手游：双向，周五，开始 早上七点，结束 上午八点，持续 一小时",
+    "target": "传文件：保障，上行速率不超过30兆\n王者荣耀 · 手游：加速，时延不超过40毫秒"
+  },
+  "v3-routing-942": {
+    "Intent ID": "UE_v3-routing-942",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网络变差时端侧小模型接管语音对话，耗时小于1秒；时间：从下周一傍晚六点开始，持续一小时",
+    "Object": "端侧小模型 · 语音对话",
+    "Constraint": "网络变差时，下周一，开始 傍晚六点，持续 一小时",
+    "target": "接管，耗时小于1秒"
+  },
+  "v3-routing-951": {
+    "Intent ID": "UE_v3-routing-951",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：微信；业务：视频通话；保障：上行；应用：王者荣耀；业务：手游；加速：下行方向；这次持续两小时，时延不超过50毫秒，两个业务都适用。",
+    "Object": "微信 · 视频通话\n王者荣耀 · 手游",
+    "Constraint": "微信 · 视频通话：上行，持续 两小时\n王者荣耀 · 手游：下行方向，持续 两小时",
+    "target": "微信 · 视频通话：保障，时延不超过50毫秒\n王者荣耀 · 手游：加速，时延不超过50毫秒"
+  },
+  "v3-routing-954": {
+    "Intent ID": "UE_v3-routing-954",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别，设备：智能眼镜，功能：生成实时字幕，限制：首字时延不超过300毫秒；需求：网侧语音服务，设备：智能手表，功能：回答问题，限制：首包响应不超过800毫秒；时间：从后天傍晚六点至晚上七点；说明：互不影响。",
+    "Object": "网侧语音识别 · 智能眼镜\n网侧语音服务 · 智能手表",
+    "Constraint": "网侧语音识别 · 智能眼镜：后天，开始 傍晚六点，结束 晚上七点\n网侧语音服务 · 智能手表：后天，开始 傍晚六点，结束 晚上七点",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过300毫秒\n网侧语音服务 · 智能手表：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-956": {
+    "Intent ID": "UE_v3-routing-956",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；需求：开启联网省电，微信消息额外延迟不超过2秒；截至后天晚上七点；网络侧配合节能，保留指定的来电或消息",
+    "Object": "手机 · 网络侧",
+    "Constraint": "后天，结束 晚上七点",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-958": {
+    "Intent ID": "UE_v3-routing-958",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音助手会话，耗时小于500毫秒；设备：平板，需求：减少后台联网唤醒微信消息；两项业务的使用时段有一部分重叠。",
+    "Object": "本地小模型 · 语音助手会话\n平板",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时\n平板：未指定时间或触发条件",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于500毫秒\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-963": {
+    "Intent ID": "UE_v3-routing-963",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内字幕服务，设备：平板，生成实时字幕，首字时延不超过300毫秒；触发条件：网络变差时，端侧小模型，接管，语音对话，耗时小于800毫秒；时间：后天晚上八点一刻到晚上十点一刻，共两小时；优先：第一项优先于第二项",
+    "Object": "网内字幕服务 · 平板\n端侧小模型 · 语音对话",
+    "Constraint": "网内字幕服务 · 平板：后天，开始 晚上八点一刻，结束 晚上十点一刻，持续 两小时\n端侧小模型 · 语音对话：网络变差时，后天，开始 晚上八点一刻，结束 晚上十点一刻，持续 两小时",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒\n端侧小模型 · 语音对话：接管，耗时小于800毫秒"
+  },
+  "v3-routing-964": {
+    "Intent ID": "UE_v3-routing-964",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先处理虎牙直播：开直播，加速上行；再处理手机：减少后台联网唤醒，保留工作群通知。",
+    "Object": "虎牙直播 · 开直播\n手机",
+    "Constraint": "虎牙直播 · 开直播：上行\n手机：未指定时间或触发条件",
+    "target": "虎牙直播 · 开直播：加速\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-969": {
+    "Intent ID": "UE_v3-routing-969",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：三角洲行动手游加速，上行时延不超过50毫秒；需求：网侧语音识别智能眼镜生成实时字幕，首字时延不超过200毫秒；两项业务的使用时段有一部分重叠。",
+    "Object": "三角洲行动 · 手游\n网侧语音识别 · 智能眼镜",
+    "Constraint": "三角洲行动 · 手游：上行\n网侧语音识别 · 智能眼镜：未指定时间或触发条件",
+    "target": "三角洲行动 · 手游：加速，时延不超过50毫秒\n网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒"
+  },
+  "v3-routing-970": {
+    "Intent ID": "UE_v3-routing-970",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音助手会话，耗时小于1秒；时间：周五早上七点到上午九点，共两小时",
+    "Object": "本地小模型 · 语音助手会话",
+    "Constraint": "网络变差时，周五，开始 早上七点，结束 上午九点，持续 两小时",
+    "target": "接管，耗时小于1秒"
+  },
+  "v3-routing-979": {
+    "Intent ID": "UE_v3-routing-979",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别，设备：智能眼镜，操作：生成实时字幕，首字时延不超过200毫秒；截至明天上午九点",
+    "Object": "网侧语音识别 · 智能眼镜",
+    "Constraint": "明天，结束 上午九点",
+    "target": "生成实时字幕，首字时延不超过200毫秒"
+  },
+  "v3-routing-987": {
+    "Intent ID": "UE_v3-routing-987",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能手表网侧语音服务回答问题，首包响应不超过800毫秒；时间：从后天晚上七点半开始，持续一个半小时",
+    "Object": "智能手表 · 网侧语音服务",
+    "Constraint": "后天，开始 晚上七点半，持续 一个半小时",
+    "target": "回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-989": {
+    "Intent ID": "UE_v3-routing-989",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先应用：B站；业务：看点播；操作：保障。后设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒，保留重要来电。",
+    "Object": "B站 · 看点播\n平板",
+    "Constraint": "B站 · 看点播：未指定时间或触发条件\n平板：息屏后",
+    "target": "B站 · 看点播：保障\n平板：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-993": {
+    "Intent ID": "UE_v3-routing-993",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：传文件；操作：保障；方向：上行；条件：上行速率低于40兆；时间：周五早上七点到上午九点，共两小时",
+    "Object": "传文件",
+    "Constraint": "上行，周五，开始 早上七点，结束 上午九点，持续 两小时",
+    "target": "保障，上行速率低于40兆"
+  },
+  "v3-routing-999": {
+    "Intent ID": "UE_v3-routing-999",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内智能助手把会议录音整理成摘要，约150字；时间：周五早上七点起",
+    "Object": "网内智能助手 · 会议录音",
+    "Constraint": "周五，开始 早上七点",
+    "target": "整理成摘要，约150字"
+  },
+  "v3-routing-1000": {
+    "Intent ID": "UE_v3-routing-1000",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网络变差时端侧小模型接管语音助手会话，耗时小于1秒；业务：智能耳机网内语音助手回答问题，首包响应不超过800毫秒；时间：从周五上午八点半至上午九点；关系：同时开始",
+    "Object": "端侧小模型 · 语音助手会话\n智能耳机 · 网内语音助手",
+    "Constraint": "端侧小模型 · 语音助手会话：网络变差时，周五，开始 上午八点半，结束 上午九点\n智能耳机 · 网内语音助手：周五，开始 上午八点半，结束 上午九点",
+    "target": "端侧小模型 · 语音助手会话：接管，耗时小于1秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1002": {
+    "Intent ID": "UE_v3-routing-1002",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；操作：开启联网省电；保留：微信消息；额外延迟不超过2秒；共同要求：周五晚上十点一刻",
+    "Object": "手机",
+    "Constraint": "周五，结束 晚上十点一刻",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-1004": {
+    "Intent ID": "UE_v3-routing-1004",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网侧摘要服务；需求：先访谈录音整理成摘要约100字；设备：手机；操作：开启联网省电；需求：微信消息额外延迟不超过2秒",
+    "Object": "网侧摘要服务 · 访谈录音\n手机",
+    "Constraint": "网侧摘要服务 · 访谈录音：未指定时间或触发条件\n手机：未指定时间或触发条件",
+    "target": "网侧摘要服务 · 访谈录音：整理成摘要，约100字\n手机：开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-1007": {
+    "Intent ID": "UE_v3-routing-1007",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "时间：从周五上午八点半开始；优先：看点播，保障分辨率不要540P，分辨率改成360P；网络变差时，本地小模型接管语音对话，耗时小于500毫秒",
+    "Object": "看点播\n本地小模型 · 语音对话",
+    "Constraint": "看点播：周五，开始 上午八点半\n本地小模型 · 语音对话：周五，开始 上午八点半，网络变差时",
+    "target": "看点播：保障，分辨率不要540P，分辨率改成360P\n本地小模型 · 语音对话：接管，耗时小于500毫秒"
+  },
+  "v3-routing-1030": {
+    "Intent ID": "UE_v3-routing-1030",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "网络变差时端侧小模型接管语音助手会话，耗时小于800毫秒；时间：从周五傍晚六点开始，持续一小时",
+    "Object": "端侧小模型 · 语音助手会话",
+    "Constraint": "网络变差时，周五，开始 傍晚六点，持续 一小时",
+    "target": "接管，耗时小于800毫秒"
+  },
+  "v3-routing-1033": {
+    "Intent ID": "UE_v3-routing-1033",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：平板开启联网省电；保障：微信消息额外延迟不超过1秒；时间：后天下午五点结束，共两小时。",
+    "Object": "平板",
+    "Constraint": "后天，结束 下午五点，持续 两小时",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-1042": {
+    "Intent ID": "UE_v3-routing-1042",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别、智能眼镜、生成实时字幕、首字时延不超过200毫秒；成功后才进行需求：智能手表、网侧语音服务、回答问题、首包响应不超过600毫秒。",
+    "Object": "网侧语音识别 · 智能眼镜\n智能手表 · 网侧语音服务",
+    "Constraint": "网侧语音识别 · 智能眼镜：未指定时间或触发条件\n智能手表 · 网侧语音服务：未指定时间或触发条件",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒\n智能手表 · 网侧语音服务：回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-1044": {
+    "Intent ID": "UE_v3-routing-1044",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过20%；需求：开启端网协同省电，保留微信消息；先。设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒，保留重要来电。",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过20%\n手机：息屏后",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-1045": {
+    "Intent ID": "UE_v3-routing-1045",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网内字幕服务；设备：平板；需求：生成实时字幕，首字时延不超过300毫秒；业务：语音助手会话；触发条件：网络变差时；需求：本地小模型接管，耗时小于800毫秒；时间：下周一早上七点到上午九点，共两小时；两组同时开始。",
+    "Object": "网内字幕服务 · 平板\n语音助手会话 · 本地小模型",
+    "Constraint": "网内字幕服务 · 平板：下周一，开始 早上七点，结束 上午九点，持续 两小时\n语音助手会话 · 本地小模型：网络变差时，下周一，开始 早上七点，结束 上午九点，持续 两小时",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒\n语音助手会话 · 本地小模型：接管，耗时小于800毫秒"
+  },
+  "v3-routing-1046": {
+    "Intent ID": "UE_v3-routing-1046",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "息屏后：平板减少非必要信令唤醒，保留来电提醒；手机：开启联网省电，微信消息额外延迟不超过3秒；两组互不影响。",
+    "Object": "平板\n手机",
+    "Constraint": "平板：息屏后\n手机：未指定时间或触发条件",
+    "target": "平板：减少非必要信令唤醒，保留 来电提醒\n手机：开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-1061": {
+    "Intent ID": "UE_v3-routing-1061",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机网内语音助手回答问题，首包响应不超过800毫秒；时间：从下周一上午八点半开始",
+    "Object": "智能耳机 · 网内语音助手",
+    "Constraint": "下周一，开始 上午八点半",
+    "target": "回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1080": {
+    "Intent ID": "UE_v3-routing-1080",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：B站开直播，保障上行，分辨率不要1080P，分辨率改成480P；设备：平板，开启联网省电，微信消息额外延迟不超过2秒；从周五晚上七点半开始，持续一个半小时，同时开始。",
+    "Object": "B站 · 开直播\n平板",
+    "Constraint": "B站 · 开直播：上行，周五，开始 晚上七点半，持续 一个半小时\n平板：周五，开始 晚上七点半，持续 一个半小时",
+    "target": "B站 · 开直播：保障，分辨率不要1080P，分辨率改成480P\n平板：开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-1082": {
+    "Intent ID": "UE_v3-routing-1082",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒，保留重要来电；设备：手机；需求：减少后台联网唤醒，保留微信消息；共同要求：一小时；优先：第一项优先于第二项",
+    "Object": "平板\n手机",
+    "Constraint": "平板：息屏后，持续 一小时\n手机：持续 一小时",
+    "target": "平板：减少非必要信令唤醒，保留 重要来电\n手机：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1091": {
+    "Intent ID": "UE_v3-routing-1091",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；业务：网内字幕服务；需求：生成实时字幕，首字时延不超过250毫秒；时间：周五上午十点一刻起；设备：手机；触发条件：电量不超过15%；操作：开启端网协同省电，保留微信消息；优先",
+    "Object": "平板 · 网内字幕服务\n手机",
+    "Constraint": "平板 · 网内字幕服务：周五，开始 上午十点一刻\n手机：周五，开始 上午十点一刻，电量不超过15%",
+    "target": "平板 · 网内字幕服务：生成实时字幕，首字时延不超过250毫秒\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1103": {
+    "Intent ID": "UE_v3-routing-1103",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：钉钉；业务：视频会议；操作：加速",
+    "Object": "钉钉 · 视频会议",
+    "Constraint": "未指定时间或触发条件",
+    "target": "加速"
+  },
+  "v3-routing-1106": {
+    "Intent ID": "UE_v3-routing-1106",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网侧语音识别；设备：智能眼镜；需求：生成实时字幕，首字时延不超过300毫秒；时间：从明天晚上八点一刻开始",
+    "Object": "网侧语音识别 · 智能眼镜",
+    "Constraint": "明天，开始 晚上八点一刻",
+    "target": "生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-1114": {
+    "Intent ID": "UE_v3-routing-1114",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，端侧小模型接管语音对话，耗时小于500毫秒；时间：明天晚上七点半到晚上九点",
+    "Object": "端侧小模型 · 语音对话",
+    "Constraint": "网络变差时，明天，开始 晚上七点半，结束 晚上九点",
+    "target": "接管，耗时小于500毫秒"
+  },
+  "v3-routing-1116": {
+    "Intent ID": "UE_v3-routing-1116",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：手机开启联网省电，保留微信消息，额外延迟不超过1秒；时间：后天上午十点一刻，持续一小时",
+    "Object": "手机",
+    "Constraint": "后天，开始 上午十点一刻，持续 一小时",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-1119": {
+    "Intent ID": "UE_v3-routing-1119",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；保障：上行；分辨率不要480P，分辨率改成540P；时间：明天下午五点，总共两小时",
+    "Object": "开直播",
+    "Constraint": "上行，明天，结束 下午五点，持续 两小时",
+    "target": "保障，分辨率不要480P，分辨率改成540P"
+  },
+  "v3-routing-1134": {
+    "Intent ID": "UE_v3-routing-1134",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒；业务：来电提醒；共同要求：一小时；业务限制：端网协同省电由终端与网络侧共同完成",
+    "Object": "手机",
+    "Constraint": "息屏后，持续 一小时",
+    "target": "减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-1135": {
+    "Intent ID": "UE_v3-routing-1135",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网侧语音识别；设备：智能眼镜；需求：生成实时字幕，首字时延不超过250毫秒；成功后才进行下一项；设备：平板；触发条件：电量不超过20%；需求：开启端网协同省电，保留微信消息。",
+    "Object": "网侧语音识别 · 智能眼镜\n平板",
+    "Constraint": "网侧语音识别 · 智能眼镜：未指定时间或触发条件\n平板：电量不超过20%",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过250毫秒\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1150": {
+    "Intent ID": "UE_v3-routing-1150",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网内字幕服务；设备：平板；操作：生成实时字幕；限制：首字时延不超过200毫秒；期间进行腾讯会议视频会议保障，上下行分辨率不要360P，分辨率改成270P。",
+    "Object": "腾讯会议 · 视频会议\n网内字幕服务 · 平板",
+    "Constraint": "腾讯会议 · 视频会议：上下行\n网内字幕服务 · 平板：未指定时间或触发条件",
+    "target": "腾讯会议 · 视频会议：保障，分辨率不要360P，分辨率改成270P\n网内字幕服务 · 平板：生成实时字幕，首字时延不超过200毫秒"
+  },
+  "v3-routing-1152": {
+    "Intent ID": "UE_v3-routing-1152",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：先网络变差时本地小模型接管语音助手会话，耗时小于500毫秒；需求：智能耳机网内语音助手回答问题，首包响应不超过800毫秒",
+    "Object": "本地小模型 · 语音助手会话\n智能耳机 · 网内语音助手",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于500毫秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1155": {
+    "Intent ID": "UE_v3-routing-1155",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过15%；操作：开启端网协同省电；保留：微信消息。成功后才进行第二项。设备：手机；触发条件：息屏后；操作：减少非必要信令唤醒；保留：来电提醒。",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过15%\n手机：息屏后",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-1157": {
+    "Intent ID": "UE_v3-routing-1157",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：手游加速下行方向时延不超过40毫秒；时长：这次只需要两小时",
+    "Object": "手游",
+    "Constraint": "下行方向，持续 两小时",
+    "target": "加速，时延不超过40毫秒"
+  },
+  "v3-routing-1163": {
+    "Intent ID": "UE_v3-routing-1163",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：减少后台联网唤醒；保留：微信消息；时间：后天上午十一点起，持续一小时；说明：端网协同省电，网络侧配合节能",
+    "Object": "平板 · 网络侧",
+    "Constraint": "后天，开始 上午十一点，持续 一小时",
+    "target": "减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1169": {
+    "Intent ID": "UE_v3-routing-1169",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能手表网侧语音服务回答问题，首包响应不超过800毫秒；时间：从后天晚上七点半到晚上九点，一共一个半小时",
+    "Object": "智能手表 · 网侧语音服务",
+    "Constraint": "后天，开始 晚上七点半，结束 晚上九点，持续 一个半小时",
+    "target": "回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1171": {
+    "Intent ID": "UE_v3-routing-1171",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：钉钉；业务：视频会议；保障：上行方向；先处理这个。操作：减少后台联网唤醒；场景：工作群通知；终端：平板。",
+    "Object": "钉钉 · 视频会议\n平板",
+    "Constraint": "钉钉 · 视频会议：上行方向\n平板：未指定时间或触发条件",
+    "target": "钉钉 · 视频会议：保障\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-1175": {
+    "Intent ID": "UE_v3-routing-1175",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；操作：保障；方向：上行；上行速率高于2兆；期间业务：看点播；操作：加速；时延不超过50毫秒。",
+    "Object": "看点播\n开直播",
+    "Constraint": "看点播：未指定时间或触发条件\n开直播：上行",
+    "target": "看点播：加速，时延不超过50毫秒\n开直播：保障，上行速率高于2兆"
+  },
+  "v3-routing-1180": {
+    "Intent ID": "UE_v3-routing-1180",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒，保留来电提醒；设备：平板；需求：开启联网省电，保留微信消息，额外延迟不超过2秒；共同要求：周五上午十点结束，共一个半小时；互不影响",
+    "Object": "手机\n平板",
+    "Constraint": "手机：息屏后，周五，结束 上午十点，持续 一个半小时\n平板：周五，结束 上午十点，持续 一个半小时",
+    "target": "手机：减少非必要信令唤醒，保留 来电提醒\n平板：开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-1187": {
+    "Intent ID": "UE_v3-routing-1187",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；方向：上行；加速；上行速率不超过5兆；设备：手机；触发条件：电量不超过10%；操作：开启端网协同省电；保留：微信消息；两项业务使用时段有一部分重叠",
+    "Object": "开直播\n手机",
+    "Constraint": "开直播：上行\n手机：电量不超过10%",
+    "target": "开直播：加速，上行速率不超过5兆\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1198": {
+    "Intent ID": "UE_v3-routing-1198",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：平板通过网内字幕服务生成实时字幕，首字时延不超过300毫秒；先完成这一项，再让智能手表通过网侧语音服务回答问题，首包响应不超过600毫秒。",
+    "Object": "平板 · 网内字幕服务\n智能手表 · 网侧语音服务",
+    "Constraint": "平板 · 网内字幕服务：未指定时间或触发条件\n智能手表 · 网侧语音服务：未指定时间或触发条件",
+    "target": "平板 · 网内字幕服务：生成实时字幕，首字时延不超过300毫秒\n智能手表 · 网侧语音服务：回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-1201": {
+    "Intent ID": "UE_v3-routing-1201",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "第一项：设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒，重要来电；第二项：设备：手机；需求：减少后台联网唤醒，微信消息；成功后才进行第二项",
+    "Object": "平板\n手机",
+    "Constraint": "平板：息屏后\n手机：未指定时间或触发条件",
+    "target": "平板：减少非必要信令唤醒，保留 重要来电\n手机：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1202": {
+    "Intent ID": "UE_v3-routing-1202",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：三角洲行动手游保障双向时延低于35毫秒；时间：这次只需要两小时",
+    "Object": "三角洲行动 · 手游",
+    "Constraint": "双向，持续 两小时",
+    "target": "保障，时延低于35毫秒"
+  },
+  "v3-routing-1215": {
+    "Intent ID": "UE_v3-routing-1215",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，端侧小模型接管语音助手会话，耗时小于800毫秒；需求：智能耳机，网内语音助手回答问题，首包响应不超过500毫秒；二选一；截至下周一上午九点",
+    "Object": "端侧小模型 · 语音助手会话\n智能耳机 · 网内语音助手",
+    "Constraint": "端侧小模型 · 语音助手会话：网络变差时，下周一，结束 上午九点\n智能耳机 · 网内语音助手：下周一，结束 上午九点",
+    "target": "端侧小模型 · 语音助手会话：接管，耗时小于800毫秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-1218": {
+    "Intent ID": "UE_v3-routing-1218",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "适用对象：手机；触发条件：息屏后；操作：减少非必要信令唤醒；保留：重要来电；期间；适用对象：平板；触发条件：电量不超过20%；操作：开启端网协同省电；保留：微信消息",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过20%\n手机：息屏后",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-1224": {
+    "Intent ID": "UE_v3-routing-1224",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "智能耳机：网内语音助手，回答问题，首包响应不超过600毫秒；期间，平板：网内字幕服务，生成实时字幕，首字时延不超过200毫秒。",
+    "Object": "平板 · 网内字幕服务\n智能耳机 · 网内语音助手",
+    "Constraint": "平板 · 网内字幕服务：未指定时间或触发条件\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "平板 · 网内字幕服务：生成实时字幕，首字时延不超过200毫秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-1226": {
+    "Intent ID": "UE_v3-routing-1226",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒；保留：来电提醒；业务限制：端网协同省电由终端与网络侧共同完成，用户明确要求网络侧配合节能；时间：两小时",
+    "Object": "平板 · 网络侧",
+    "Constraint": "息屏后，持续 两小时",
+    "target": "减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-1231": {
+    "Intent ID": "UE_v3-routing-1231",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别、智能眼镜、生成实时字幕、首字时延不超过250毫秒；时间：从明天早上七点开始，持续一小时",
+    "Object": "网侧语音识别 · 智能眼镜",
+    "Constraint": "明天，开始 早上七点，持续 一小时",
+    "target": "生成实时字幕，首字时延不超过250毫秒"
+  },
+  "v3-routing-1236": {
+    "Intent ID": "UE_v3-routing-1236",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；操作：加速；时间：后天上午十点一刻到上午十一点一刻，共一小时",
+    "Object": "优酷 · 看点播",
+    "Constraint": "后天，开始 上午十点一刻，结束 上午十一点一刻，持续 一小时",
+    "target": "加速"
+  },
+  "v3-routing-1238": {
+    "Intent ID": "UE_v3-routing-1238",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先视频会议：加速，下行方向；后智能手表：网侧语音服务，回答问题，首包响应不超过500毫秒",
+    "Object": "视频会议\n智能手表 · 网侧语音服务",
+    "Constraint": "视频会议：下行方向\n智能手表 · 网侧语音服务：未指定时间或触发条件",
+    "target": "视频会议：加速\n智能手表 · 网侧语音服务：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-1243": {
+    "Intent ID": "UE_v3-routing-1243",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过20%；需求：开启端网协同省电，保留微信消息；设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒，保留重要来电；两项业务的使用时段有一部分重叠",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过20%\n手机：息屏后",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-1244": {
+    "Intent ID": "UE_v3-routing-1244",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，端侧小模型接管语音对话，耗时小于1秒；设备：平板，触发条件：电量不超过10%，操作：开启端网协同省电，保留：微信消息；优先",
+    "Object": "端侧小模型 · 语音对话\n平板",
+    "Constraint": "端侧小模型 · 语音对话：网络变差时\n平板：电量不超过10%",
+    "target": "端侧小模型 · 语音对话：接管，耗时小于1秒\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1249": {
+    "Intent ID": "UE_v3-routing-1249",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网内字幕服务；设备：平板；需求：生成实时字幕，首字时延不超过200毫秒；业务：网内语音助手；设备：智能耳机；需求：回答问题，首包响应不超过500毫秒；说明：两项业务的使用时段有一部分重叠。",
+    "Object": "网内字幕服务 · 平板\n网内语音助手 · 智能耳机",
+    "Constraint": "网内字幕服务 · 平板：未指定时间或触发条件\n网内语音助手 · 智能耳机：未指定时间或触发条件",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过200毫秒\n网内语音助手 · 智能耳机：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-1261": {
+    "Intent ID": "UE_v3-routing-1261",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音助手会话，耗时小于500毫秒；时间：从明天早上七点开始",
+    "Object": "本地小模型 · 语音助手会话",
+    "Constraint": "网络变差时，明天，开始 早上七点",
+    "target": "接管，耗时小于500毫秒"
+  },
+  "v3-routing-1264": {
+    "Intent ID": "UE_v3-routing-1264",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "手机：开启联网省电，保留微信消息，额外延迟不超过1秒；截至下周一上午十点",
+    "Object": "手机",
+    "Constraint": "下周一，结束 上午十点",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-1265": {
+    "Intent ID": "UE_v3-routing-1265",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒，保留来电提醒；同时开始；设备：平板；需求：减少后台联网唤醒，保留微信消息；时间：明天早上七点起，持续一小时",
+    "Object": "手机\n平板",
+    "Constraint": "手机：息屏后，明天，开始 早上七点，持续 一小时\n平板：明天，开始 早上七点，持续 一小时",
+    "target": "手机：减少非必要信令唤醒，保留 来电提醒\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1274": {
+    "Intent ID": "UE_v3-routing-1274",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "手机：开启联网省电，保留微信消息，额外延迟不超过2秒；平板：减少后台联网唤醒，保留工作群通知；两个方案二选一。",
+    "Object": "手机\n平板",
+    "Constraint": "手机：未指定时间或触发条件\n平板：未指定时间或触发条件",
+    "target": "手机：开启联网省电，保障 微信消息，额外延迟不超过2秒\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-1281": {
+    "Intent ID": "UE_v3-routing-1281",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "平板：电量不超过20%时开启端网协同省电，保留微信消息；手机：减少后台联网唤醒，保留工作群通知；两组同时开始，这次持续一小时。",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过20%，持续 一小时\n手机：持续 一小时",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-1284": {
+    "Intent ID": "UE_v3-routing-1284",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "方案一：应用王者荣耀，业务手游，操作加速，方向双向；方案二：应用网侧语音识别，设备智能眼镜，操作生成实时字幕，保障首字时延不超过200毫秒；两个方案二选一；时间从后天上午十一点到中午十二点，一共一小时。",
+    "Object": "王者荣耀 · 手游\n网侧语音识别 · 智能眼镜",
+    "Constraint": "王者荣耀 · 手游：双向，后天，开始 上午十一点，结束 中午十二点，持续 一小时\n网侧语音识别 · 智能眼镜：后天，开始 上午十一点，结束 中午十二点，持续 一小时",
+    "target": "王者荣耀 · 手游：加速\n网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒"
+  },
+  "v3-routing-1289": {
+    "Intent ID": "UE_v3-routing-1289",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过15%；操作：开启端网协同省电；保留：微信消息；设备：手机；触发条件：息屏后；操作：减少非必要信令唤醒；保留：重要来电；优先：第一项优先于第二项；时间：到下周一上午十点结束，共一个半小时",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过15%，下周一，结束 上午十点，持续 一个半小时\n手机：息屏后，下周一，结束 上午十点，持续 一个半小时",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-1291": {
+    "Intent ID": "UE_v3-routing-1291",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：微信；业务：视频通话；操作：加速；保障：我听不清对方说话；时间：周五晚上七点半到晚上九点",
+    "Object": "微信 · 视频通话",
+    "Constraint": "我听不清对方说话，周五，开始 晚上七点半，结束 晚上九点",
+    "target": "加速"
+  },
+  "v3-routing-1292": {
+    "Intent ID": "UE_v3-routing-1292",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；操作：加速；应用：三角洲行动；业务：手游；操作：保障；共同要求：从周五上午八点半到上午九点，一共半小时，两个业务都时延不超过50毫秒",
+    "Object": "优酷 · 看点播\n三角洲行动 · 手游",
+    "Constraint": "优酷 · 看点播：周五，开始 上午八点半，结束 上午九点，持续 半小时\n三角洲行动 · 手游：周五，开始 上午八点半，结束 上午九点，持续 半小时",
+    "target": "优酷 · 看点播：加速，时延不超过50毫秒\n三角洲行动 · 手游：保障，时延不超过50毫秒"
+  },
+  "v3-routing-1294": {
+    "Intent ID": "UE_v3-routing-1294",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网侧语音识别；设备：智能眼镜；需求：生成实时字幕；约束：首字时延不超过250毫秒；时间：下周一上午八点半起，持续半小时",
+    "Object": "网侧语音识别 · 智能眼镜",
+    "Constraint": "下周一，开始 上午八点半，持续 半小时",
+    "target": "生成实时字幕，首字时延不超过250毫秒"
+  },
+  "v3-routing-1296": {
+    "Intent ID": "UE_v3-routing-1296",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：虎牙直播；业务：开直播；操作：加速；方向：上行；分辨率不要1080P；分辨率改成720P；同时开始。设备：平板；触发条件：息屏后；操作：减少非必要信令唤醒；保障：来电提醒；同时开始。共同要求：一个半小时。",
+    "Object": "虎牙直播 · 开直播\n平板",
+    "Constraint": "虎牙直播 · 开直播：上行，持续 一个半小时\n平板：息屏后，持续 一个半小时",
+    "target": "虎牙直播 · 开直播：加速，分辨率不要1080P，分辨率改成720P\n平板：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-1300": {
+    "Intent ID": "UE_v3-routing-1300",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：钉钉视频会议加速；需求：手游保障下行方向；都截至下周一晚上七点时延低于50毫秒",
+    "Object": "钉钉 · 视频会议\n手游",
+    "Constraint": "钉钉 · 视频会议：下周一，结束 晚上七点\n手游：下行方向，下周一，结束 晚上七点",
+    "target": "钉钉 · 视频会议：加速，时延低于50毫秒\n手游：保障，时延低于50毫秒"
+  },
+  "v3-routing-1306": {
+    "Intent ID": "UE_v3-routing-1306",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先网侧语音识别：智能眼镜生成实时字幕，首字时延不超过200毫秒；再智能耳机：网内语音助手回答问题，首包响应不超过600毫秒。",
+    "Object": "网侧语音识别 · 智能眼镜\n智能耳机 · 网内语音助手",
+    "Constraint": "网侧语音识别 · 智能眼镜：未指定时间或触发条件\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-1307": {
+    "Intent ID": "UE_v3-routing-1307",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：开直播时加速上行；设备：手机，减少后台联网唤醒但保留工作群通知；两项业务的使用时段有一部分重叠。",
+    "Object": "开直播\n手机",
+    "Constraint": "开直播：上行\n手机：未指定时间或触发条件",
+    "target": "开直播：加速\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-1314": {
+    "Intent ID": "UE_v3-routing-1314",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，端侧小模型接管语音对话，耗时小于1秒；时间：下周一早上七点到上午八点",
+    "Object": "端侧小模型 · 语音对话",
+    "Constraint": "网络变差时，下周一，开始 早上七点，结束 上午八点",
+    "target": "接管，耗时小于1秒"
+  },
+  "v3-routing-1317": {
+    "Intent ID": "UE_v3-routing-1317",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：减少后台联网唤醒；保留：工作群通知；时间：明天上午八点半起，持续半小时",
+    "Object": "平板",
+    "Constraint": "明天，开始 上午八点半，持续 半小时",
+    "target": "减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-1318": {
+    "Intent ID": "UE_v3-routing-1318",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒，保留重要来电；设备：手机；需求：开启联网省电，保留微信消息且额外延迟不超过3秒；成功后才进行第二项",
+    "Object": "平板\n手机",
+    "Constraint": "平板：息屏后\n手机：未指定时间或触发条件",
+    "target": "平板：减少非必要信令唤醒，保留 重要来电\n手机：开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-1327": {
+    "Intent ID": "UE_v3-routing-1327",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：智能手表网侧语音服务回答问题，首包响应不超过500毫秒；设备：手机，触发条件：息屏后，需求：减少非必要信令唤醒，保留重要来电；两项业务的使用时段有一部分重叠。",
+    "Object": "智能手表 · 网侧语音服务\n手机",
+    "Constraint": "智能手表 · 网侧语音服务：未指定时间或触发条件\n手机：息屏后",
+    "target": "智能手表 · 网侧语音服务：回答问题，首包响应不超过500毫秒\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-1344": {
+    "Intent ID": "UE_v3-routing-1344",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "视频通话：保障上行方向，分辨率不要360P，分辨率改成720P；网络变差时：端侧小模型接管语音助手会话，耗时小于1秒；从明天早上七点开始，持续两小时；两项业务互不影响。",
+    "Object": "视频通话\n端侧小模型 · 语音助手会话",
+    "Constraint": "视频通话：上行方向，明天，开始 早上七点，持续 两小时\n端侧小模型 · 语音助手会话：网络变差时，明天，开始 早上七点，持续 两小时",
+    "target": "视频通话：保障，分辨率不要360P，分辨率改成720P\n端侧小模型 · 语音助手会话：接管，耗时小于1秒"
+  },
+  "v3-routing-1348": {
+    "Intent ID": "UE_v3-routing-1348",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网侧语音识别；设备：智能眼镜；需求：生成实时字幕，首字时延不超过250毫秒；时间：后天早上七点起",
+    "Object": "网侧语音识别 · 智能眼镜",
+    "Constraint": "后天，开始 早上七点",
+    "target": "生成实时字幕，首字时延不超过250毫秒"
+  },
+  "v3-routing-1353": {
+    "Intent ID": "UE_v3-routing-1353",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机通过网侧语音服务回答问题，首包响应不超过500毫秒；需求：手机电量不超过10%时开启端网协同省电，保留微信消息，两者互不影响",
+    "Object": "智能耳机 · 网侧语音服务\n手机",
+    "Constraint": "智能耳机 · 网侧语音服务：未指定时间或触发条件\n手机：电量不超过10%",
+    "target": "智能耳机 · 网侧语音服务：回答问题，首包响应不超过500毫秒\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1356": {
+    "Intent ID": "UE_v3-routing-1356",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；需求：加速上行；设备：智能手表；业务：网内语音助手；需求：回答问题，首包响应不超过800毫秒；时间：从下周一下午三点开始；关系：同时开始",
+    "Object": "百度网盘 · 传文件\n智能手表 · 网内语音助手",
+    "Constraint": "百度网盘 · 传文件：上行，下周一，开始 下午三点\n智能手表 · 网内语音助手：下周一，开始 下午三点",
+    "target": "百度网盘 · 传文件：加速\n智能手表 · 网内语音助手：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1357": {
+    "Intent ID": "UE_v3-routing-1357",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "触发条件：网络变差时；需求：本地小模型接管语音对话，耗时小于500毫秒；时间：下周一傍晚六点到晚上七点",
+    "Object": "本地小模型 · 语音对话",
+    "Constraint": "网络变差时，下周一，开始 傍晚六点，结束 晚上七点",
+    "target": "接管，耗时小于500毫秒"
+  },
+  "v3-routing-1361": {
+    "Intent ID": "UE_v3-routing-1361",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：手游；操作：保障；方向：下行方向；时延低于50毫秒；时间：到后天上午九点结束，共两小时",
+    "Object": "手游",
+    "Constraint": "下行方向，后天，结束 上午九点，持续 两小时",
+    "target": "保障，时延低于50毫秒"
+  },
+  "v3-routing-1369": {
+    "Intent ID": "UE_v3-routing-1369",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：抖音；业务：开直播；保障：上行加速，上行速率不低于3兆；时间：明天早上七点起",
+    "Object": "抖音 · 开直播",
+    "Constraint": "上行，明天，开始 早上七点",
+    "target": "保障，上行速率不低于3兆"
+  },
+  "v3-routing-1374": {
+    "Intent ID": "UE_v3-routing-1374",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "触发条件：息屏后；设备：手机；需求：减少非必要信令唤醒，保留重要来电；期间，应用：腾讯会议；业务：视频会议；需求：加速，对方听不清我说话。",
+    "Object": "腾讯会议 · 视频会议\n手机",
+    "Constraint": "腾讯会议 · 视频会议：对方听不清我说话\n手机：息屏后",
+    "target": "腾讯会议 · 视频会议：加速\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-1375": {
+    "Intent ID": "UE_v3-routing-1375",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：减少后台联网唤醒，微信消息；共同要求：一小时",
+    "Object": "平板",
+    "Constraint": "持续 一小时",
+    "target": "减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1379": {
+    "Intent ID": "UE_v3-routing-1379",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；操作：加速；方向：上行；上行速率不低于12兆；上行速率不超过40兆；业务：视频通话；操作：保障；问题：我听别人说话断断续续；时间：从周五上午十点一刻到上午十一点一刻，一共一小时；同时开始",
+    "Object": "百度网盘 · 传文件\n视频通话",
+    "Constraint": "百度网盘 · 传文件：上行，周五，开始 上午十点一刻，结束 上午十一点一刻，持续 一小时\n视频通话：我听别人说话断断续续，周五，开始 上午十点一刻，结束 上午十一点一刻，持续 一小时",
+    "target": "百度网盘 · 传文件：加速，上行速率不低于12兆，上行速率不超过40兆\n视频通话：保障"
+  },
+  "v3-routing-1380": {
+    "Intent ID": "UE_v3-routing-1380",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先应用：B站；业务：开直播；保障：上行；分辨率不要1080P；分辨率改成720P；条件：网络变差时；操作：端侧小模型接管语音助手会话；耗时小于1秒",
+    "Object": "B站 · 开直播\n端侧小模型 · 语音助手会话",
+    "Constraint": "B站 · 开直播：上行\n端侧小模型 · 语音助手会话：网络变差时",
+    "target": "B站 · 开直播：保障，分辨率不要1080P，分辨率改成720P\n端侧小模型 · 语音助手会话：接管，耗时小于1秒"
+  },
+  "v3-routing-1387": {
+    "Intent ID": "UE_v3-routing-1387",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：看点播；操作：保障；分辨率不要2160P；分辨率改成360P；时间：从下周一上午八点半到上午九点，一共半小时",
+    "Object": "看点播",
+    "Constraint": "下周一，开始 上午八点半，结束 上午九点，持续 半小时",
+    "target": "保障，分辨率不要2160P，分辨率改成360P"
+  },
+  "v3-routing-1392": {
+    "Intent ID": "UE_v3-routing-1392",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别在智能眼镜上生成实时字幕，首字时延不超过200毫秒；时间：从明天早上七点开始",
+    "Object": "网侧语音识别 · 智能眼镜",
+    "Constraint": "明天，开始 早上七点",
+    "target": "生成实时字幕，首字时延不超过200毫秒"
+  },
+  "v3-routing-1400": {
+    "Intent ID": "UE_v3-routing-1400",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：智能耳机网侧语音服务回答问题，首包响应不超过600毫秒；时间：从明天早上七点至上午八点",
+    "Object": "智能耳机 · 网侧语音服务",
+    "Constraint": "明天，开始 早上七点，结束 上午八点",
+    "target": "回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-1404": {
+    "Intent ID": "UE_v3-routing-1404",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：减少后台联网唤醒微信消息；期间，设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒来电提醒",
+    "Object": "手机\n平板",
+    "Constraint": "手机：息屏后\n平板：未指定时间或触发条件",
+    "target": "手机：减少非必要信令唤醒，保留 来电提醒\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1405": {
+    "Intent ID": "UE_v3-routing-1405",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能手表网内语音助手回答问题，首包响应不超过600毫秒，成功后才进行手机减少后台联网唤醒，工作群通知；端网协同省电由终端与网络侧共同完成，网络侧配合节能，保留指定的来电或消息。",
+    "Object": "智能手表 · 网内语音助手\n手机 · 网络侧",
+    "Constraint": "智能手表 · 网内语音助手：未指定时间或触发条件\n手机 · 网络侧：未指定时间或触发条件",
+    "target": "智能手表 · 网内语音助手：回答问题，首包响应不超过600毫秒\n手机 · 网络侧：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-1406": {
+    "Intent ID": "UE_v3-routing-1406",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：抖音；业务：开直播；操作：加速；方向：上行；共同要求：总共两小时，到明天下午五点为止",
+    "Object": "抖音 · 开直播",
+    "Constraint": "上行，持续 两小时，明天，结束 下午五点",
+    "target": "加速"
+  },
+  "v3-routing-1410": {
+    "Intent ID": "UE_v3-routing-1410",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；保障：时延低于60毫秒；设备：平板；触发条件：息屏后；操作：减少非必要信令唤醒；保留：重要来电；共同要求：下周一早上七点起，持续两小时；互不影响",
+    "Object": "B站 · 看点播\n平板",
+    "Constraint": "B站 · 看点播：下周一，开始 早上七点，持续 两小时\n平板：息屏后，下周一，开始 早上七点，持续 两小时",
+    "target": "B站 · 看点播：保障，时延低于60毫秒\n平板：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-1411": {
+    "Intent ID": "UE_v3-routing-1411",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先网侧语音识别：智能眼镜生成实时字幕，首字时延不超过300毫秒；再平板开启联网省电，微信消息额外延迟不超过1秒。",
+    "Object": "网侧语音识别 · 智能眼镜\n平板",
+    "Constraint": "网侧语音识别 · 智能眼镜：未指定时间或触发条件\n平板：未指定时间或触发条件",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过300毫秒\n平板：开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-1415": {
+    "Intent ID": "UE_v3-routing-1415",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；需求：看点播加速；设备：平板；操作：开启联网省电；保留：微信消息；额外延迟不超过1秒；同时开始",
+    "Object": "B站 · 看点播\n平板",
+    "Constraint": "B站 · 看点播：未指定时间或触发条件\n平板：未指定时间或触发条件",
+    "target": "B站 · 看点播：加速\n平板：开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-1421": {
+    "Intent ID": "UE_v3-routing-1421",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；操作：保障；方向：上行；上行速率不低于4兆；上行速率不超过5兆；需求：网侧语音识别，智能眼镜，生成实时字幕，首字时延不超过250毫秒；先第一项后第二项",
+    "Object": "开直播\n网侧语音识别 · 智能眼镜",
+    "Constraint": "开直播：上行\n网侧语音识别 · 智能眼镜：未指定时间或触发条件",
+    "target": "开直播：保障，上行速率不低于4兆，上行速率不超过5兆\n网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过250毫秒"
+  },
+  "v3-routing-1423": {
+    "Intent ID": "UE_v3-routing-1423",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网内字幕服务；设备：平板；需求：生成实时字幕，首字时延不超过200毫秒；业务：网侧摘要服务；需求：访谈录音整理成摘要，约150字；说明：两项业务的使用时段有一部分重叠",
+    "Object": "网内字幕服务 · 平板\n网侧摘要服务 · 访谈录音",
+    "Constraint": "网内字幕服务 · 平板：未指定时间或触发条件\n网侧摘要服务 · 访谈录音：未指定时间或触发条件",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过200毫秒\n网侧摘要服务 · 访谈录音：整理成摘要，约150字"
+  },
+  "v3-routing-1434": {
+    "Intent ID": "UE_v3-routing-1434",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "网络变差时：本地小模型接管语音对话，耗时小于800毫秒；从后天早上七点开始。",
+    "Object": "本地小模型 · 语音对话",
+    "Constraint": "网络变差时，后天，开始 早上七点",
+    "target": "接管，耗时小于800毫秒"
+  },
+  "v3-routing-1442": {
+    "Intent ID": "UE_v3-routing-1442",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "网内字幕服务：平板，生成实时字幕，首字时延不超过300毫秒；时间：从周五上午十点一刻至上午十一点一刻",
+    "Object": "网内字幕服务 · 平板",
+    "Constraint": "周五，开始 上午十点一刻，结束 上午十一点一刻",
+    "target": "生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-1463": {
+    "Intent ID": "UE_v3-routing-1463",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过10%；需求：开启端网协同省电，保留微信消息；期间业务：开直播；需求：上行加速，上行速率不低于3兆，上行速率低于4兆",
+    "Object": "开直播\n平板",
+    "Constraint": "开直播：上行\n平板：电量不超过10%",
+    "target": "开直播：加速，上行速率不低于3兆，上行速率低于4兆\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1470": {
+    "Intent ID": "UE_v3-routing-1470",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机网内语音助手回答问题，首包响应不超过600毫秒；时间：下周一早上七点到上午九点",
+    "Object": "智能耳机 · 网内语音助手",
+    "Constraint": "下周一，开始 早上七点，结束 上午九点",
+    "target": "回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-1472": {
+    "Intent ID": "UE_v3-routing-1472",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：腾讯会议；业务：视频会议；操作：加速；方向：上行；分辨率不要270P；分辨率改成720P；设备：平板；操作：减少后台联网唤醒；保留：微信消息；说明：两项业务的使用时段有一部分重叠",
+    "Object": "腾讯会议 · 视频会议\n平板",
+    "Constraint": "腾讯会议 · 视频会议：上行\n平板：未指定时间或触发条件",
+    "target": "腾讯会议 · 视频会议：加速，分辨率不要270P，分辨率改成720P\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1476": {
+    "Intent ID": "UE_v3-routing-1476",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：三角洲行动 手游 加速 上行；时间：总共一个半小时，到后天晚上九点为止",
+    "Object": "三角洲行动 · 手游",
+    "Constraint": "上行，持续 一个半小时，后天，结束 晚上九点",
+    "target": "加速"
+  },
+  "v3-routing-1479": {
+    "Intent ID": "UE_v3-routing-1479",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内字幕服务，设备：平板，生成实时字幕，首字时延不超过300毫秒；时间：从后天下午三点到下午五点，一共两小时",
+    "Object": "网内字幕服务 · 平板",
+    "Constraint": "后天，开始 下午三点，结束 下午五点，持续 两小时",
+    "target": "生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-1482": {
+    "Intent ID": "UE_v3-routing-1482",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；操作：开启联网省电；保留：微信消息；额外延迟不超过2秒",
+    "Object": "手机",
+    "Constraint": "未指定时间或触发条件",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-1485": {
+    "Intent ID": "UE_v3-routing-1485",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：微信；业务：视频通话；保障：我们两边听着都卡，时延不超过60毫秒；时间：周五傍晚六点起",
+    "Object": "微信 · 视频通话",
+    "Constraint": "我们两边听着都卡，周五，开始 傍晚六点",
+    "target": "保障，时延不超过60毫秒"
+  },
+  "v3-routing-1486": {
+    "Intent ID": "UE_v3-routing-1486",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：视频会议，加速，双向；需求：B站，看点播，保障；时间：明天上午十点一刻到上午十一点一刻；约束：时延低于50毫秒，都。",
+    "Object": "视频会议\nB站 · 看点播",
+    "Constraint": "视频会议：双向，明天，开始 上午十点一刻，结束 上午十一点一刻\nB站 · 看点播：明天，开始 上午十点一刻，结束 上午十一点一刻",
+    "target": "视频会议：加速，时延低于50毫秒\nB站 · 看点播：保障，时延低于50毫秒"
+  },
+  "v3-routing-1491": {
+    "Intent ID": "UE_v3-routing-1491",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过20%；操作：开启端网协同省电；保留：微信消息；时间：半小时",
+    "Object": "平板",
+    "Constraint": "电量不超过20%，持续 半小时",
+    "target": "开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1502": {
+    "Intent ID": "UE_v3-routing-1502",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；操作：加速；分辨率不要360P，分辨率改成2160P；时间：从明天上午八点半到上午十点，一共一个半小时",
+    "Object": "B站 · 看点播",
+    "Constraint": "明天，开始 上午八点半，结束 上午十点，持续 一个半小时",
+    "target": "加速，分辨率不要360P，分辨率改成2160P"
+  },
+  "v3-routing-1511": {
+    "Intent ID": "UE_v3-routing-1511",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：减少后台联网唤醒；保留：微信消息；共同要求：截至明天晚上九点",
+    "Object": "平板",
+    "Constraint": "明天，结束 晚上九点",
+    "target": "减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1520": {
+    "Intent ID": "UE_v3-routing-1520",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：智能耳机；需求：网内语音助手回答问题，首包响应不超过600毫秒；设备：平板；需求：减少后台联网唤醒，保留微信消息；共同要求：持续半小时，优先第一项。",
+    "Object": "智能耳机 · 网内语音助手\n平板",
+    "Constraint": "智能耳机 · 网内语音助手：持续 半小时\n平板：持续 半小时",
+    "target": "智能耳机 · 网内语音助手：回答问题，首包响应不超过600毫秒\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1521": {
+    "Intent ID": "UE_v3-routing-1521",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：手游；操作：加速；方向：上行方向；共同要求：总共一个半小时，到明天晚上九点为止",
+    "Object": "手游",
+    "Constraint": "上行方向，持续 一个半小时，明天，结束 晚上九点",
+    "target": "加速"
+  },
+  "v3-routing-1530": {
+    "Intent ID": "UE_v3-routing-1530",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；操作：上行加速；条件：上行速率低于20兆；时间：明天晚上七点半起",
+    "Object": "百度网盘 · 传文件",
+    "Constraint": "上行，明天，开始 晚上七点半",
+    "target": "加速，上行速率低于20兆"
+  },
+  "v3-routing-1540": {
+    "Intent ID": "UE_v3-routing-1540",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "腾讯会议视频会议保障：上下行分辨率不要720P，分辨率改成360P；网络变差时本地小模型接管语音对话，耗时小于500毫秒；两项业务的使用时段有一部分重叠。",
+    "Object": "腾讯会议 · 视频会议\n本地小模型 · 语音对话",
+    "Constraint": "腾讯会议 · 视频会议：上下行\n本地小模型 · 语音对话：网络变差时",
+    "target": "腾讯会议 · 视频会议：保障，分辨率不要720P，分辨率改成360P\n本地小模型 · 语音对话：接管，耗时小于500毫秒"
+  },
+  "v3-routing-1554": {
+    "Intent ID": "UE_v3-routing-1554",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时端侧小模型接管语音助手会话，耗时小于1秒；需求：智能手表网侧语音服务回答问题，首包响应不超过800毫秒；两项业务的使用时段有一部分重叠。",
+    "Object": "端侧小模型 · 语音助手会话\n智能手表 · 网侧语音服务",
+    "Constraint": "端侧小模型 · 语音助手会话：网络变差时\n智能手表 · 网侧语音服务：未指定时间或触发条件",
+    "target": "端侧小模型 · 语音助手会话：接管，耗时小于1秒\n智能手表 · 网侧语音服务：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1573": {
+    "Intent ID": "UE_v3-routing-1573",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "智能耳机：网内语音助手，回答问题，首包响应不超过800毫秒；先手机：电量不超过15%，开启端网协同省电，保留微信消息。",
+    "Object": "智能耳机 · 网内语音助手\n手机",
+    "Constraint": "智能耳机 · 网内语音助手：未指定时间或触发条件\n手机：电量不超过15%",
+    "target": "智能耳机 · 网内语音助手：回答问题，首包响应不超过800毫秒\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1574": {
+    "Intent ID": "UE_v3-routing-1574",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：手游加速上下行；时间：从下周一下午三点开始",
+    "Object": "手游",
+    "Constraint": "上下行，下周一，开始 下午三点",
+    "target": "加速"
+  },
+  "v3-routing-1576": {
+    "Intent ID": "UE_v3-routing-1576",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：视频通话加速，对方听不清我说话；需求：网侧语音识别，智能眼镜生成实时字幕，首字时延不超过200毫秒；时间：明天晚上八点一刻到晚上十点一刻，共两小时；关系：同时开始",
+    "Object": "视频通话\n网侧语音识别 · 智能眼镜",
+    "Constraint": "视频通话：对方听不清我说话，明天，开始 晚上八点一刻，结束 晚上十点一刻，持续 两小时\n网侧语音识别 · 智能眼镜：明天，开始 晚上八点一刻，结束 晚上十点一刻，持续 两小时",
+    "target": "视频通话：加速\n网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒"
+  },
+  "v3-routing-1578": {
+    "Intent ID": "UE_v3-routing-1578",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "场景：网络变差时；动作：端侧小模型接管语音助手会话；指标：耗时小于1秒；优先；场景：智能耳机网内语音助手回答问题；指标：首包响应不超过800毫秒；时间：后天晚上八点一刻开始，持续两小时",
+    "Object": "端侧小模型 · 语音助手会话\n智能耳机 · 网内语音助手",
+    "Constraint": "端侧小模型 · 语音助手会话：网络变差时，后天，开始 晚上八点一刻，持续 两小时\n智能耳机 · 网内语音助手：后天，开始 晚上八点一刻，持续 两小时",
+    "target": "端侧小模型 · 语音助手会话：接管，耗时小于1秒\n智能耳机 · 网内语音助手：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1583": {
+    "Intent ID": "UE_v3-routing-1583",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：传文件加速上行；成功后才需求：微信视频通话保障上下行，分辨率不要720P，分辨率改成270P",
+    "Object": "传文件\n微信 · 视频通话",
+    "Constraint": "传文件：上行\n微信 · 视频通话：上下行",
+    "target": "传文件：加速\n微信 · 视频通话：保障，分辨率不要720P，分辨率改成270P"
+  },
+  "v3-routing-1586": {
+    "Intent ID": "UE_v3-routing-1586",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网侧语音识别；设备：智能眼镜；操作：生成实时字幕；首字时延不超过300毫秒；业务：端侧小模型；触发条件：网络变差时；操作：接管语音助手会话；耗时小于800毫秒；两项业务的使用时段有一部分重叠",
+    "Object": "网侧语音识别 · 智能眼镜\n端侧小模型 · 语音助手会话",
+    "Constraint": "网侧语音识别 · 智能眼镜：未指定时间或触发条件\n端侧小模型 · 语音助手会话：网络变差时",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过300毫秒\n端侧小模型 · 语音助手会话：接管，耗时小于800毫秒"
+  },
+  "v3-routing-1587": {
+    "Intent ID": "UE_v3-routing-1587",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先处理视频会议加速：双方都听不清对方说话，时延低于60毫秒；再处理平板：电量不超过20%时开启端网协同省电，保留微信消息。",
+    "Object": "视频会议\n平板",
+    "Constraint": "视频会议：双方都听不清对方说话\n平板：电量不超过20%",
+    "target": "视频会议：加速，时延低于60毫秒\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1594": {
+    "Intent ID": "UE_v3-routing-1594",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：王者荣耀；业务：手游；保障：上行方向时延低于40毫秒",
+    "Object": "王者荣耀 · 手游",
+    "Constraint": "上行方向",
+    "target": "保障，时延低于40毫秒"
+  },
+  "v3-routing-1595": {
+    "Intent ID": "UE_v3-routing-1595",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：微信；业务：视频通话；操作：加速；分辨率不要360P，分辨率改成720P；设备：智能手表；业务：网侧语音服务；操作：回答问题；首包响应不超过800毫秒；互不影响；总共一个半小时，到周五上午十点为止",
+    "Object": "微信 · 视频通话\n智能手表 · 网侧语音服务",
+    "Constraint": "微信 · 视频通话：持续 一个半小时，周五，结束 上午十点\n智能手表 · 网侧语音服务：持续 一个半小时，周五，结束 上午十点",
+    "target": "微信 · 视频通话：加速，分辨率不要360P，分辨率改成720P\n智能手表 · 网侧语音服务：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1611": {
+    "Intent ID": "UE_v3-routing-1611",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；保障：上行；分辨率不要540P，分辨率改成480P；业务：视频通话；加速：时延不超过60毫秒；时间：明天下午三点；关系：同时开始",
+    "Object": "开直播\n视频通话",
+    "Constraint": "开直播：上行，明天，开始 下午三点\n视频通话：明天，开始 下午三点",
+    "target": "开直播：保障，分辨率不要540P，分辨率改成480P\n视频通话：加速，时延不超过60毫秒"
+  },
+  "v3-routing-1613": {
+    "Intent ID": "UE_v3-routing-1613",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音对话，耗时小于500毫秒；时间：后天上午八点半到上午九点，共半小时",
+    "Object": "本地小模型 · 语音对话",
+    "Constraint": "网络变差时，后天，开始 上午八点半，结束 上午九点，持续 半小时",
+    "target": "接管，耗时小于500毫秒"
+  },
+  "v3-routing-1622": {
+    "Intent ID": "UE_v3-routing-1622",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：王者荣耀；业务：手游；操作：保障；方向：双向；同时开始；设备：平板；条件：电量不超过10%；操作：开启端网协同省电；保留：微信消息",
+    "Object": "王者荣耀 · 手游\n平板",
+    "Constraint": "王者荣耀 · 手游：双向\n平板：电量不超过10%",
+    "target": "王者荣耀 · 手游：保障\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1624": {
+    "Intent ID": "UE_v3-routing-1624",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过15%；需求：开启端网协同省电并保留微信消息；优先；设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒并保留来电提醒；时间：到下周一上午十点结束，共一个半小时",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过15%，下周一，结束 上午十点，持续 一个半小时\n手机：息屏后，下周一，结束 上午十点，持续 一个半小时",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-1631": {
+    "Intent ID": "UE_v3-routing-1631",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先视频会议保障：别人听我说话断断续续；手机电量不超过20%时开启端网协同省电，保留微信消息。",
+    "Object": "视频会议\n手机",
+    "Constraint": "视频会议：别人听我说话断断续续\n手机：电量不超过20%",
+    "target": "视频会议：保障\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1634": {
+    "Intent ID": "UE_v3-routing-1634",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：抖音；业务：开直播；操作：加速；方向：上行；时间：周五上午十点一刻到上午十一点一刻，共一小时",
+    "Object": "抖音 · 开直播",
+    "Constraint": "上行，周五，开始 上午十点一刻，结束 上午十一点一刻，持续 一小时",
+    "target": "加速"
+  },
+  "v3-routing-1637": {
+    "Intent ID": "UE_v3-routing-1637",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：开直播；保障：上行；上行速率高于2兆",
+    "Object": "B站 · 开直播",
+    "Constraint": "上行",
+    "target": "保障，上行速率高于2兆"
+  },
+  "v3-routing-1641": {
+    "Intent ID": "UE_v3-routing-1641",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别，设备：智能眼镜，操作：生成实时字幕，首字时延不超过250毫秒；需求：网内语音助手，设备：智能耳机，操作：回答问题，首包响应不超过800毫秒；优先：第一项优先于第二项；时间：明天早上七点到上午九点",
+    "Object": "网侧语音识别 · 智能眼镜\n网内语音助手 · 智能耳机",
+    "Constraint": "网侧语音识别 · 智能眼镜：明天，开始 早上七点，结束 上午九点\n网内语音助手 · 智能耳机：明天，开始 早上七点，结束 上午九点",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过250毫秒\n网内语音助手 · 智能耳机：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1647": {
+    "Intent ID": "UE_v3-routing-1647",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；保障：时延不超过35毫秒；应用：微信；业务：视频通话；加速：我听别人说话断断续续，沿用前一项的时延；周五早上七点开始",
+    "Object": "B站 · 看点播\n微信 · 视频通话",
+    "Constraint": "B站 · 看点播：周五，开始 早上七点\n微信 · 视频通话：我听别人说话断断续续，前一项的时延，周五，开始 早上七点",
+    "target": "B站 · 看点播：保障，时延不超过35毫秒\n微信 · 视频通话：加速"
+  },
+  "v3-routing-1666": {
+    "Intent ID": "UE_v3-routing-1666",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内智能助手将访谈录音整理成摘要，约100字；设备：平板，触发条件：电量不超过20%，需求：开启端网协同省电以保留微信消息；同时开始",
+    "Object": "网内智能助手 · 访谈录音\n平板",
+    "Constraint": "网内智能助手 · 访谈录音：未指定时间或触发条件\n平板：电量不超过20%",
+    "target": "网内智能助手 · 访谈录音：整理成摘要，约100字\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1672": {
+    "Intent ID": "UE_v3-routing-1672",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：开启联网省电，保留微信消息，额外延迟不超过1秒；时间：周五上午十一点起，持续一小时",
+    "Object": "平板",
+    "Constraint": "周五，开始 上午十一点，持续 一小时",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-1683": {
+    "Intent ID": "UE_v3-routing-1683",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒，保留来电提醒；期间设备：智能耳机；业务：网内语音助手；需求：回答问题，首包响应不超过500毫秒",
+    "Object": "智能耳机 · 网内语音助手\n平板",
+    "Constraint": "智能耳机 · 网内语音助手：未指定时间或触发条件\n平板：息屏后",
+    "target": "智能耳机 · 网内语音助手：回答问题，首包响应不超过500毫秒\n平板：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-1684": {
+    "Intent ID": "UE_v3-routing-1684",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：三角洲行动；业务：手游；保障：时延不超过35毫秒；明天晚上七点半起",
+    "Object": "三角洲行动 · 手游",
+    "Constraint": "明天，开始 晚上七点半",
+    "target": "保障，时延不超过35毫秒"
+  },
+  "v3-routing-1687": {
+    "Intent ID": "UE_v3-routing-1687",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "截至下周一上午九点；业务：网内字幕服务；设备：平板；操作：生成实时字幕；指标：首字时延不超过300毫秒",
+    "Object": "网内字幕服务 · 平板",
+    "Constraint": "下周一，结束 上午九点",
+    "target": "生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-1698": {
+    "Intent ID": "UE_v3-routing-1698",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：手游；操作：保障；方向：上行方向；业务：工作群通知；设备：手机；需求：减少后台联网唤醒；时间：一小时；两组互不影响",
+    "Object": "手游\n手机",
+    "Constraint": "手游：上行方向，持续 一小时\n手机：持续 一小时",
+    "target": "手游：保障\n手机：保留 工作群通知，减少后台联网唤醒"
+  },
+  "v3-routing-1710": {
+    "Intent ID": "UE_v3-routing-1710",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：手机开启联网省电，微信消息额外延迟不超过1秒；时间：到周五下午五点为止",
+    "Object": "手机",
+    "Constraint": "周五，结束 下午五点",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-1711": {
+    "Intent ID": "UE_v3-routing-1711",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机网内语音助手回答问题，首包响应不超过500毫秒，优先；需求：手机开启联网省电，微信消息额外延迟不超过2秒。",
+    "Object": "智能耳机 · 网内语音助手\n手机",
+    "Constraint": "智能耳机 · 网内语音助手：未指定时间或触发条件\n手机：未指定时间或触发条件",
+    "target": "智能耳机 · 网内语音助手：回答问题，首包响应不超过500毫秒\n手机：开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-1723": {
+    "Intent ID": "UE_v3-routing-1723",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：手游保障上行；触发条件：网络变差时；需求：本地小模型接管语音对话，耗时小于800毫秒；时间：后天上午八点半到上午九点；优先：第一项优先于第二项。",
+    "Object": "手游\n本地小模型 · 语音对话",
+    "Constraint": "手游：上行，后天，开始 上午八点半，结束 上午九点\n本地小模型 · 语音对话：网络变差时，后天，开始 上午八点半，结束 上午九点",
+    "target": "手游：保障\n本地小模型 · 语音对话：接管，耗时小于800毫秒"
+  },
+  "v3-routing-1724": {
+    "Intent ID": "UE_v3-routing-1724",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别，智能眼镜，生成实时字幕，首字时延不超过300毫秒；时间：从下周一晚上八点一刻到晚上十点一刻，一共两小时",
+    "Object": "网侧语音识别 · 智能眼镜",
+    "Constraint": "下周一，开始 晚上八点一刻，结束 晚上十点一刻，持续 两小时",
+    "target": "生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-1732": {
+    "Intent ID": "UE_v3-routing-1732",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音对话，耗时小于1秒；截止时间：到下周一上午十点为止",
+    "Object": "本地小模型 · 语音对话",
+    "Constraint": "网络变差时，下周一，结束 上午十点",
+    "target": "接管，耗时小于1秒"
+  },
+  "v3-routing-1737": {
+    "Intent ID": "UE_v3-routing-1737",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；操作：保障；应用：王者荣耀；业务：手游；操作：加速；方向：下行；都安排在后天下午三点到下午五点，共两小时，时延不超过60毫秒。",
+    "Object": "B站 · 看点播\n王者荣耀 · 手游",
+    "Constraint": "B站 · 看点播：后天，开始 下午三点，结束 下午五点，持续 两小时\n王者荣耀 · 手游：下行，后天，开始 下午三点，结束 下午五点，持续 两小时",
+    "target": "B站 · 看点播：保障，时延不超过60毫秒\n王者荣耀 · 手游：加速，时延不超过60毫秒"
+  },
+  "v3-routing-1744": {
+    "Intent ID": "UE_v3-routing-1744",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，端侧小模型接管语音助手会话，耗时小于500毫秒；设备：平板，开启联网省电，微信消息额外延迟不超过1秒；时间：明天上午十一点至中午十二点；二选一。",
+    "Object": "端侧小模型 · 语音助手会话\n平板",
+    "Constraint": "端侧小模型 · 语音助手会话：网络变差时，明天，开始 上午十一点，结束 中午十二点\n平板：明天，开始 上午十一点，结束 中午十二点",
+    "target": "端侧小模型 · 语音助手会话：接管，耗时小于500毫秒\n平板：开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-1745": {
+    "Intent ID": "UE_v3-routing-1745",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：微信；业务：视频通话；保障：上行方向；分辨率不要270P；分辨率改成720P；时间：从周五早上七点到上午八点，一共一小时",
+    "Object": "微信 · 视频通话",
+    "Constraint": "上行方向，周五，开始 早上七点，结束 上午八点，持续 一小时",
+    "target": "保障，分辨率不要270P，分辨率改成720P"
+  },
+  "v3-routing-1750": {
+    "Intent ID": "UE_v3-routing-1750",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网络变差时端侧小模型接管语音助手会话，耗时小于800毫秒；期间业务：百度网盘传文件，上行加速，上行速率不超过40兆",
+    "Object": "百度网盘 · 传文件\n端侧小模型 · 语音助手会话",
+    "Constraint": "百度网盘 · 传文件：上行\n端侧小模型 · 语音助手会话：网络变差时",
+    "target": "百度网盘 · 传文件：加速，上行速率不超过40兆\n端侧小模型 · 语音助手会话：接管，耗时小于800毫秒"
+  },
+  "v3-routing-1765": {
+    "Intent ID": "UE_v3-routing-1765",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：息屏后手机减少非必要信令唤醒，保留重要来电；期间需求：智能手表网侧语音服务回答问题，首包响应不超过600毫秒。",
+    "Object": "智能手表 · 网侧语音服务\n手机",
+    "Constraint": "智能手表 · 网侧语音服务：未指定时间或触发条件\n手机：息屏后",
+    "target": "智能手表 · 网侧语音服务：回答问题，首包响应不超过600毫秒\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-1775": {
+    "Intent ID": "UE_v3-routing-1775",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：百度网盘传文件，上行加速，上行速率低于5兆；业务：视频通话保障，分辨率不要720P，分辨率改成270P；优先：第一项优先于第二项；时间：下周一下午三点到下午五点",
+    "Object": "百度网盘 · 传文件\n视频通话",
+    "Constraint": "百度网盘 · 传文件：上行，下周一，开始 下午三点，结束 下午五点\n视频通话：下周一，开始 下午三点，结束 下午五点",
+    "target": "百度网盘 · 传文件：加速，上行速率低于5兆\n视频通话：保障，分辨率不要720P，分辨率改成270P"
+  },
+  "v3-routing-1779": {
+    "Intent ID": "UE_v3-routing-1779",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "抖音：开直播，保障上行；平板：减少后台联网唤醒，微信消息；同时开始",
+    "Object": "抖音 · 开直播\n平板",
+    "Constraint": "抖音 · 开直播：上行\n平板：未指定时间或触发条件",
+    "target": "抖音 · 开直播：保障\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1782": {
+    "Intent ID": "UE_v3-routing-1782",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；保障：周五晚上八点一刻到晚上十点一刻",
+    "Object": "优酷 · 看点播",
+    "Constraint": "周五，开始 晚上八点一刻，结束 晚上十点一刻",
+    "target": "保障"
+  },
+  "v3-routing-1786": {
+    "Intent ID": "UE_v3-routing-1786",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧摘要服务将访谈录音整理成摘要，约200字；需求：智能耳机通过网内语音助手回答问题，首包响应不超过600毫秒；成功后才进行第二项。",
+    "Object": "网侧摘要服务 · 访谈录音\n智能耳机 · 网内语音助手",
+    "Constraint": "网侧摘要服务 · 访谈录音：未指定时间或触发条件\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "网侧摘要服务 · 访谈录音：整理成摘要，约200字\n智能耳机 · 网内语音助手：回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-1790": {
+    "Intent ID": "UE_v3-routing-1790",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音对话，耗时小于500毫秒；设备：平板，开启联网省电，微信消息额外延迟不超过3秒；两项业务的使用时段有一部分重叠。",
+    "Object": "本地小模型 · 语音对话\n平板",
+    "Constraint": "本地小模型 · 语音对话：网络变差时\n平板：未指定时间或触发条件",
+    "target": "本地小模型 · 语音对话：接管，耗时小于500毫秒\n平板：开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-1793": {
+    "Intent ID": "UE_v3-routing-1793",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网络变差时端侧小模型接管语音助手会话，耗时小于1秒；期间操作：王者荣耀手游保障下行方向时延低于35毫秒",
+    "Object": "王者荣耀 · 手游\n端侧小模型 · 语音助手会话",
+    "Constraint": "王者荣耀 · 手游：下行方向\n端侧小模型 · 语音助手会话：网络变差时",
+    "target": "王者荣耀 · 手游：保障，时延低于35毫秒\n端侧小模型 · 语音助手会话：接管，耗时小于1秒"
+  },
+  "v3-routing-1799": {
+    "Intent ID": "UE_v3-routing-1799",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "平板：电量不超过20%，开启端网协同省电，微信消息；期间进行传文件：上行加速，上行速率不低于12兆。",
+    "Object": "传文件\n平板",
+    "Constraint": "传文件：上行\n平板：电量不超过20%",
+    "target": "传文件：加速，上行速率不低于12兆\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1800": {
+    "Intent ID": "UE_v3-routing-1800",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "手机：开启联网省电，微信消息额外延迟不超过2秒；周五上午十点前完成",
+    "Object": "手机",
+    "Constraint": "周五，结束 上午十点",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-1821": {
+    "Intent ID": "UE_v3-routing-1821",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机网内语音助手回答问题，首包响应不超过500毫秒；时间：到后天上午八点为止",
+    "Object": "智能耳机 · 网内语音助手",
+    "Constraint": "后天，结束 上午八点",
+    "target": "回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-1823": {
+    "Intent ID": "UE_v3-routing-1823",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：优酷看点播加速；设备：平板，需求：开启联网省电并保留微信消息，额外延迟不超过1秒；说明：两项业务的使用时段有一部分重叠。",
+    "Object": "优酷 · 看点播\n平板",
+    "Constraint": "优酷 · 看点播：未指定时间或触发条件\n平板：未指定时间或触发条件",
+    "target": "优酷 · 看点播：加速\n平板：开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  },
+  "v3-routing-1827": {
+    "Intent ID": "UE_v3-routing-1827",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：虎牙直播；业务：开直播；操作：加速；方向：上行；条件：上行速率不低于4兆、上行速率低于6兆；时间：从后天下午三点至下午五点",
+    "Object": "虎牙直播 · 开直播",
+    "Constraint": "上行，后天，开始 下午三点，结束 下午五点",
+    "target": "加速，上行速率不低于4兆，上行速率低于6兆"
+  },
+  "v3-routing-1841": {
+    "Intent ID": "UE_v3-routing-1841",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内字幕服务，设备：平板，生成实时字幕，首字时延不超过300毫秒；需求：网侧语音服务，设备：智能手表，回答问题，首包响应不超过800毫秒；使用时段有一部分重叠",
+    "Object": "网内字幕服务 · 平板\n网侧语音服务 · 智能手表",
+    "Constraint": "网内字幕服务 · 平板：未指定时间或触发条件\n网侧语音服务 · 智能手表：未指定时间或触发条件",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒\n网侧语音服务 · 智能手表：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-1843": {
+    "Intent ID": "UE_v3-routing-1843",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：电量不超过15%；操作：开启端网协同省电；保障：微信消息；先；设备：平板；触发条件：息屏后；操作：减少非必要信令唤醒；保障：来电提醒",
+    "Object": "手机\n平板",
+    "Constraint": "手机：电量不超过15%\n平板：息屏后",
+    "target": "手机：开启端网协同省电，保留 微信消息\n平板：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-1865": {
+    "Intent ID": "UE_v3-routing-1865",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒，保留重要来电；设备：平板；需求：减少后台联网唤醒，保留工作群通知；时间：明天晚上七点半起，持续一个半小时；关系：互不影响",
+    "Object": "手机\n平板",
+    "Constraint": "手机：息屏后，明天，开始 晚上七点半，持续 一个半小时\n平板：明天，开始 晚上七点半，持续 一个半小时",
+    "target": "手机：减少非必要信令唤醒，保留 重要来电\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-1873": {
+    "Intent ID": "UE_v3-routing-1873",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "时间：从明天上午八点半开始，持续半小时；业务：手机开启联网省电；消息：微信消息；延迟：额外延迟不超过3秒",
+    "Object": "手机",
+    "Constraint": "明天，开始 上午八点半，持续 半小时",
+    "target": "开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-1876": {
+    "Intent ID": "UE_v3-routing-1876",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：虎牙直播；业务：开直播；操作：加速；方向：上行；上行速率不超过6兆；共同要求：总共两小时，到后天晚上十点一刻为止",
+    "Object": "虎牙直播 · 开直播",
+    "Constraint": "上行，持续 两小时，后天，结束 晚上十点一刻",
+    "target": "加速，上行速率不超过6兆"
+  },
+  "v3-routing-1877": {
+    "Intent ID": "UE_v3-routing-1877",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；操作：保障；时延低于50毫秒；时间：后天上午八点半起；应用：王者荣耀；业务：手游；操作：加速；方向：下行方向；时延：沿用前一项的时延",
+    "Object": "优酷 · 看点播\n王者荣耀 · 手游",
+    "Constraint": "优酷 · 看点播：后天，开始 上午八点半\n王者荣耀 · 手游：后天，开始 上午八点半，下行方向，前一项的时延",
+    "target": "优酷 · 看点播：保障，时延低于50毫秒\n王者荣耀 · 手游：加速"
+  },
+  "v3-routing-1878": {
+    "Intent ID": "UE_v3-routing-1878",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：钉钉视频会议；操作：保障；问题：对方听不清我说话；业务：智能耳机网内语音助手；需求：回答问题；条件：首包响应不超过500毫秒；时段：两项业务使用时段有一部分重叠",
+    "Object": "钉钉 · 视频会议\n智能耳机 · 网内语音助手",
+    "Constraint": "钉钉 · 视频会议：对方听不清我说话\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "钉钉 · 视频会议：保障\n智能耳机 · 网内语音助手：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-1879": {
+    "Intent ID": "UE_v3-routing-1879",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能手表网侧语音服务回答问题，首包响应不超过600毫秒；时间：从后天上午十一点到中午十二点，一共一小时",
+    "Object": "智能手表 · 网侧语音服务",
+    "Constraint": "后天，开始 上午十一点，结束 中午十二点，持续 一小时",
+    "target": "回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-1882": {
+    "Intent ID": "UE_v3-routing-1882",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过10%；需求：开启端网协同省电；保留：微信消息；设备：手机；需求：减少后台联网唤醒；保留：工作群通知；时间：这次只需要一小时；关系：同时开始",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过10%，持续 一小时\n手机：持续 一小时",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-1891": {
+    "Intent ID": "UE_v3-routing-1891",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时本地小模型接管语音对话，耗时小于1秒；需求：平板电量不超过20%时开启端网协同省电，保留微信消息；优先：第一项优先于第二项；时间：明天上午八点半起",
+    "Object": "本地小模型 · 语音对话\n平板",
+    "Constraint": "本地小模型 · 语音对话：网络变差时，明天，开始 上午八点半\n平板：电量不超过20%，明天，开始 上午八点半",
+    "target": "本地小模型 · 语音对话：接管，耗时小于1秒\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-1909": {
+    "Intent ID": "UE_v3-routing-1909",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：开直播，保障上行，上行速率高于5兆，上行速率不超过6兆；成功后才进行第二项：触发条件：息屏后，设备：手机，减少非必要信令唤醒，来电提醒",
+    "Object": "开直播\n手机",
+    "Constraint": "开直播：上行\n手机：息屏后",
+    "target": "开直播：保障，上行速率高于5兆，上行速率不超过6兆\n手机：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-1915": {
+    "Intent ID": "UE_v3-routing-1915",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机网内语音助手回答问题，首包响应不超过500毫秒；时间：明天下午三点到下午五点。",
+    "Object": "智能耳机 · 网内语音助手",
+    "Constraint": "明天，开始 下午三点，结束 下午五点",
+    "target": "回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-1920": {
+    "Intent ID": "UE_v3-routing-1920",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：智能手表；业务：网内语音助手；需求：回答问题，首包响应不超过800毫秒；设备：手机；业务：开启联网省电；需求：微信消息，额外延迟不超过2秒；说明：两项业务的使用时段有一部分重叠",
+    "Object": "智能手表 · 网内语音助手\n手机",
+    "Constraint": "智能手表 · 网内语音助手：未指定时间或触发条件\n手机：未指定时间或触发条件",
+    "target": "智能手表 · 网内语音助手：回答问题，首包响应不超过800毫秒\n手机：开启联网省电，保障 微信消息，额外延迟不超过2秒"
+  },
+  "v3-routing-1935": {
+    "Intent ID": "UE_v3-routing-1935",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "网络变差时，本地小模型接管语音助手会话，耗时小于500毫秒；成功后才进行第二项：平板开启联网省电，微信消息额外延迟不超过3秒。",
+    "Object": "本地小模型 · 语音助手会话\n平板",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时\n平板：未指定时间或触发条件",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于500毫秒\n平板：开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-1937": {
+    "Intent ID": "UE_v3-routing-1937",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：B站；业务：看点播；操作：保障；应用：虎牙直播；业务：开直播；操作：加速；方向：上行；说明：两项业务的使用时段有一部分重叠",
+    "Object": "B站 · 看点播\n虎牙直播 · 开直播",
+    "Constraint": "B站 · 看点播：未指定时间或触发条件\n虎牙直播 · 开直播：上行",
+    "target": "B站 · 看点播：保障\n虎牙直播 · 开直播：加速"
+  },
+  "v3-routing-1939": {
+    "Intent ID": "UE_v3-routing-1939",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机网侧语音服务回答问题，首包响应不超过600毫秒；时间：从后天晚上八点一刻开始，持续两小时",
+    "Object": "智能耳机 · 网侧语音服务",
+    "Constraint": "后天，开始 晚上八点一刻，持续 两小时",
+    "target": "回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-1942": {
+    "Intent ID": "UE_v3-routing-1942",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒，保留来电提醒；设备：平板；需求：开启联网省电，保留微信消息，额外延迟不超过3秒；时间：从周五上午八点半开始；端网协同省电由终端与网络侧共同完成，用户明确要求网络侧配合节能；优先第一项。",
+    "Object": "手机\n平板",
+    "Constraint": "手机：息屏后，周五，开始 上午八点半\n平板：周五，开始 上午八点半",
+    "target": "手机：减少非必要信令唤醒，保留 来电提醒\n平板：开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-1953": {
+    "Intent ID": "UE_v3-routing-1953",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；需求：减少后台联网唤醒；保留：工作群通知；共同要求：到下周一上午十点为止",
+    "Object": "手机",
+    "Constraint": "下周一，结束 上午十点",
+    "target": "减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-1956": {
+    "Intent ID": "UE_v3-routing-1956",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；保障：上行，上行速率不低于2兆，上行速率低于6兆；时间：两小时",
+    "Object": "开直播",
+    "Constraint": "上行，持续 两小时",
+    "target": "保障，上行速率不低于2兆，上行速率低于6兆"
+  },
+  "v3-routing-1958": {
+    "Intent ID": "UE_v3-routing-1958",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：王者荣耀；业务：手游；操作：加速；指标：下行时延不超过50毫秒；成功后才进行第二项：触发条件：网络变差时；需求：本地小模型接管语音对话，耗时小于500毫秒",
+    "Object": "王者荣耀 · 手游\n本地小模型 · 语音对话",
+    "Constraint": "王者荣耀 · 手游：下行\n本地小模型 · 语音对话：网络变差时",
+    "target": "王者荣耀 · 手游：加速，时延不超过50毫秒\n本地小模型 · 语音对话：接管，耗时小于500毫秒"
+  },
+  "v3-routing-1963": {
+    "Intent ID": "UE_v3-routing-1963",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；触发条件：电量不超过20%；操作：开启端网协同省电；保留：微信消息；设备：手机；触发条件：息屏后；操作：减少非必要信令唤醒；保留：来电提醒；关系：同时开始",
+    "Object": "平板\n手机",
+    "Constraint": "平板：电量不超过20%\n手机：息屏后",
+    "target": "平板：开启端网协同省电，保留 微信消息\n手机：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-1965": {
+    "Intent ID": "UE_v3-routing-1965",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：视频通话；问题：我听不清对方说话；操作：加速；指标：时延低于60毫秒；时间：到后天晚上十点一刻结束，共两小时",
+    "Object": "视频通话",
+    "Constraint": "我听不清对方说话，后天，结束 晚上十点一刻，持续 两小时",
+    "target": "加速，时延低于60毫秒"
+  },
+  "v3-routing-1973": {
+    "Intent ID": "UE_v3-routing-1973",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；操作：保障；传输方向：上行；上行速率不低于30兆；上行速率低于40兆；时间：从下周一早上七点开始",
+    "Object": "百度网盘 · 传文件",
+    "Constraint": "上行，下周一，开始 早上七点",
+    "target": "保障，上行速率不低于30兆，上行速率低于40兆"
+  },
+  "v3-routing-1977": {
+    "Intent ID": "UE_v3-routing-1977",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "平板：减少后台联网唤醒，保留微信消息；期间钉钉：视频会议加速，下行方向，分辨率不要360P，分辨率改成720P",
+    "Object": "钉钉 · 视频会议\n平板",
+    "Constraint": "钉钉 · 视频会议：下行方向\n平板：未指定时间或触发条件",
+    "target": "钉钉 · 视频会议：加速，分辨率不要360P，分辨率改成720P\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-1990": {
+    "Intent ID": "UE_v3-routing-1990",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：看点播，保障；业务：开直播，加速，上行，上行速率不低于5兆；同时开始；截至后天晚上七点",
+    "Object": "看点播\n开直播",
+    "Constraint": "看点播：后天，结束 晚上七点\n开直播：上行，后天，结束 晚上七点",
+    "target": "看点播：保障\n开直播：加速，上行速率不低于5兆"
+  },
+  "v3-routing-1992": {
+    "Intent ID": "UE_v3-routing-1992",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：腾讯会议；业务：视频会议；操作：保障；分辨率不要720P；分辨率改成360P",
+    "Object": "腾讯会议 · 视频会议",
+    "Constraint": "未指定时间或触发条件",
+    "target": "保障，分辨率不要720P，分辨率改成360P"
+  },
+  "v3-routing-1999": {
+    "Intent ID": "UE_v3-routing-1999",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：开启联网省电，保留微信消息，额外延迟不超过2秒；设备：手机；需求：减少后台联网唤醒，保留工作群通知；时间：下周一；下午三点；两小时；互不影响",
+    "Object": "平板\n手机",
+    "Constraint": "平板：下周一，开始 下午三点，持续 两小时\n手机：下周一，开始 下午三点，持续 两小时",
+    "target": "平板：开启联网省电，保障 微信消息，额外延迟不超过2秒\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-2000": {
+    "Intent ID": "UE_v3-routing-2000",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网内智能助手；需求：访谈录音整理成摘要，约200字；设备：平板；触发条件：电量不超过15%；需求：开启端网协同省电，保留微信消息；优先：第一项优先于第二项。",
+    "Object": "网内智能助手 · 访谈录音\n平板",
+    "Constraint": "网内智能助手 · 访谈录音：未指定时间或触发条件\n平板：电量不超过15%",
+    "target": "网内智能助手 · 访谈录音：整理成摘要，约200字\n平板：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-2008": {
+    "Intent ID": "UE_v3-routing-2008",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "手机：电量不超过20%时，优先开启端网协同省电，保留微信消息；平板：优先减少后台联网唤醒，保留工作群通知。",
+    "Object": "手机\n平板",
+    "Constraint": "手机：电量不超过20%\n平板：未指定时间或触发条件",
+    "target": "手机：开启端网协同省电，保留 微信消息\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-2012": {
+    "Intent ID": "UE_v3-routing-2012",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；需求：加速、上行、分辨率不要720P、分辨率改成480P；业务：网内字幕服务；设备：平板；需求：生成实时字幕、首字时延不超过300毫秒；说明：两项业务的使用时段有一部分重叠。",
+    "Object": "开直播\n网内字幕服务 · 平板",
+    "Constraint": "开直播：上行\n网内字幕服务 · 平板：未指定时间或触发条件",
+    "target": "开直播：加速，分辨率不要720P，分辨率改成480P\n网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-2013": {
+    "Intent ID": "UE_v3-routing-2013",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "下周一上午十点一刻到上午十一点一刻，共一小时；网侧语音识别：智能眼镜，生成实时字幕，首字时延不超过250毫秒",
+    "Object": "网侧语音识别 · 智能眼镜",
+    "Constraint": "下周一，开始 上午十点一刻，结束 上午十一点一刻，持续 一小时",
+    "target": "生成实时字幕，首字时延不超过250毫秒"
+  },
+  "v3-routing-2014": {
+    "Intent ID": "UE_v3-routing-2014",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "方案一：网络变差时，端侧小模型接管语音对话，耗时小于1秒；方案二：智能手表，网侧语音服务回答问题，首包响应不超过500毫秒；两个方案二选一；截至明天中午十二点。",
+    "Object": "端侧小模型 · 语音对话\n智能手表 · 网侧语音服务",
+    "Constraint": "端侧小模型 · 语音对话：网络变差时，明天，结束 中午十二点\n智能手表 · 网侧语音服务：明天，结束 中午十二点",
+    "target": "端侧小模型 · 语音对话：接管，耗时小于1秒\n智能手表 · 网侧语音服务：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-2025": {
+    "Intent ID": "UE_v3-routing-2025",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：减少后台联网唤醒；保留：微信消息；时间：一个半小时",
+    "Object": "平板",
+    "Constraint": "持续 一个半小时",
+    "target": "减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-2032": {
+    "Intent ID": "UE_v3-routing-2032",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：百度网盘；业务：传文件；操作：保障；方向：上行；上行速率高于5兆；上行速率低于30兆；先；设备：平板；操作：减少后台联网唤醒；保留：微信消息",
+    "Object": "百度网盘 · 传文件\n平板",
+    "Constraint": "百度网盘 · 传文件：上行\n平板：未指定时间或触发条件",
+    "target": "百度网盘 · 传文件：保障，上行速率高于5兆，上行速率低于30兆\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-2041": {
+    "Intent ID": "UE_v3-routing-2041",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：B站看点播保障；需求：智能手表网内语音助手回答问题，首包响应不超过500毫秒；两项业务的使用时段有一部分重叠。",
+    "Object": "B站 · 看点播\n智能手表 · 网内语音助手",
+    "Constraint": "B站 · 看点播：未指定时间或触发条件\n智能手表 · 网内语音助手：未指定时间或触发条件",
+    "target": "B站 · 看点播：保障\n智能手表 · 网内语音助手：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-2044": {
+    "Intent ID": "UE_v3-routing-2044",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：开启联网省电，微信消息额外延迟不超过1秒；设备：手机；需求：减少后台联网唤醒，工作群通知；共同要求：周五上午八点半起，持续一个半小时；互不影响",
+    "Object": "平板\n手机",
+    "Constraint": "平板：周五，开始 上午八点半，持续 一个半小时\n手机：周五，开始 上午八点半，持续 一个半小时",
+    "target": "平板：开启联网省电，保障 微信消息，额外延迟不超过1秒\n手机：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-2058": {
+    "Intent ID": "UE_v3-routing-2058",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：开直播；操作：加速；方向：上行；条件：上行速率高于2兆、上行速率低于3兆",
+    "Object": "开直播",
+    "Constraint": "上行",
+    "target": "加速，上行速率高于2兆，上行速率低于3兆"
+  },
+  "v3-routing-2068": {
+    "Intent ID": "UE_v3-routing-2068",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "触发条件：网络变差时；需求：本地小模型接管语音助手会话，耗时小于1秒；时间：下周一傍晚六点到晚上七点",
+    "Object": "本地小模型 · 语音助手会话",
+    "Constraint": "网络变差时，下周一，开始 傍晚六点，结束 晚上七点",
+    "target": "接管，耗时小于1秒"
+  },
+  "v3-routing-2073": {
+    "Intent ID": "UE_v3-routing-2073",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网侧语音识别；设备：智能眼镜；操作：生成实时字幕；需求：首字时延不超过200毫秒；优先于手机减少后台联网唤醒、保留微信消息；这次只需要一个半小时。",
+    "Object": "网侧语音识别 · 智能眼镜\n手机",
+    "Constraint": "网侧语音识别 · 智能眼镜：持续 一个半小时\n手机：持续 一个半小时",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过200毫秒\n手机：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-2075": {
+    "Intent ID": "UE_v3-routing-2075",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：腾讯会议视频会议保障；下行：分辨率不要720P，分辨率改成360P；业务：传文件加速；上行：上行速率不低于20兆，上行速率低于40兆；时间：下周一上午十点一刻起；两个方案二选一。",
+    "Object": "腾讯会议 · 视频会议\n传文件",
+    "Constraint": "腾讯会议 · 视频会议：下行，下周一，开始 上午十点一刻\n传文件：上行，下周一，开始 上午十点一刻",
+    "target": "腾讯会议 · 视频会议：保障，分辨率不要720P，分辨率改成360P\n传文件：加速，上行速率不低于20兆，上行速率低于40兆"
+  },
+  "v3-routing-2078": {
+    "Intent ID": "UE_v3-routing-2078",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网络变差时，本地小模型接管语音助手会话，耗时小于800毫秒；需求：智能手表，网侧语音服务回答问题，首包响应不超过800毫秒；同时开始，到下周一上午十点为止。",
+    "Object": "本地小模型 · 语音助手会话\n智能手表 · 网侧语音服务",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时，下周一，结束 上午十点\n智能手表 · 网侧语音服务：下周一，结束 上午十点",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于800毫秒\n智能手表 · 网侧语音服务：回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-2079": {
+    "Intent ID": "UE_v3-routing-2079",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：腾讯会议；业务：视频会议；操作：加速；问题：我们两边听着都卡；时延不超过50毫秒；优先；设备：手机；触发条件：电量不超过10%；操作：开启端网协同省电；保留：微信消息；端网协同省电由终端与网络侧共同完成；时间：后天下午三点，持续两小时",
+    "Object": "腾讯会议 · 视频会议\n手机",
+    "Constraint": "腾讯会议 · 视频会议：我们两边听着都卡，后天，开始 下午三点，持续 两小时\n手机：电量不超过10%，后天，开始 下午三点，持续 两小时",
+    "target": "腾讯会议 · 视频会议：加速，时延不超过50毫秒\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-2084": {
+    "Intent ID": "UE_v3-routing-2084",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能手表网内语音助手回答问题，首包响应不超过800毫秒；时间：到后天晚上九点为止",
+    "Object": "智能手表 · 网内语音助手",
+    "Constraint": "后天，结束 晚上九点",
+    "target": "回答问题，首包响应不超过800毫秒"
+  },
+  "v3-routing-2090": {
+    "Intent ID": "UE_v3-routing-2090",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：看点播加速；触发条件：网络变差时，本地小模型接管语音助手会话，耗时小于1秒；时间：到周五上午八点为止，同时开始",
+    "Object": "看点播\n本地小模型 · 语音助手会话",
+    "Constraint": "看点播：周五，结束 上午八点\n本地小模型 · 语音助手会话：网络变差时，周五，结束 上午八点",
+    "target": "看点播：加速\n本地小模型 · 语音助手会话：接管，耗时小于1秒"
+  },
+  "v3-routing-2101": {
+    "Intent ID": "UE_v3-routing-2101",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷，业务：看点播，操作：加速；业务：手游，操作：保障，方向：下行方向；都：一小时，时延低于35毫秒",
+    "Object": "优酷 · 看点播\n手游",
+    "Constraint": "优酷 · 看点播：持续 一小时\n手游：下行方向，持续 一小时",
+    "target": "优酷 · 看点播：加速，时延低于35毫秒\n手游：保障，时延低于35毫秒"
+  },
+  "v3-routing-2106": {
+    "Intent ID": "UE_v3-routing-2106",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "手机：电量不超过20%时开启端网协同省电，保留微信消息；截至后天上午九点。",
+    "Object": "手机",
+    "Constraint": "电量不超过20%，后天，结束 上午九点",
+    "target": "开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-2107": {
+    "Intent ID": "UE_v3-routing-2107",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：智能眼镜；需求：网侧语音识别生成实时字幕，首字时延不超过250毫秒；设备：平板；需求：减少后台联网唤醒，保留工作群通知；说明：两项业务的使用时段有一部分重叠。",
+    "Object": "智能眼镜 · 网侧语音识别\n平板",
+    "Constraint": "智能眼镜 · 网侧语音识别：未指定时间或触发条件\n平板：未指定时间或触发条件",
+    "target": "智能眼镜 · 网侧语音识别：生成实时字幕，首字时延不超过250毫秒\n平板：减少后台联网唤醒，保留 工作群通知"
+  },
+  "v3-routing-2113": {
+    "Intent ID": "UE_v3-routing-2113",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：手游保障上下行时延不超过60毫秒；需求：息屏后手机减少非必要信令唤醒，保留重要来电；两个方案二选一，截至后天晚上十点一刻。",
+    "Object": "手游\n手机",
+    "Constraint": "手游：上下行，后天，结束 晚上十点一刻\n手机：息屏后，后天，结束 晚上十点一刻",
+    "target": "手游：保障，时延不超过60毫秒\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-2115": {
+    "Intent ID": "UE_v3-routing-2115",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：智能耳机网内语音助手回答问题，首包响应不超过800毫秒；需求：息屏后手机减少非必要信令唤醒，保留重要来电；两项互不影响；这次只需要一小时",
+    "Object": "智能耳机 · 网内语音助手\n手机",
+    "Constraint": "智能耳机 · 网内语音助手：持续 一小时\n手机：息屏后，持续 一小时",
+    "target": "智能耳机 · 网内语音助手：回答问题，首包响应不超过800毫秒\n手机：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-2136": {
+    "Intent ID": "UE_v3-routing-2136",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "先：应用=B站；业务=看点播；操作=保障；后：触发条件=息屏后；设备=平板；操作=减少非必要信令唤醒；保留=来电提醒",
+    "Object": "B站 · 看点播\n平板",
+    "Constraint": "B站 · 看点播：未指定时间或触发条件\n平板：息屏后",
+    "target": "B站 · 看点播：保障\n平板：减少非必要信令唤醒，保留 来电提醒"
+  },
+  "v3-routing-2140": {
+    "Intent ID": "UE_v3-routing-2140",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：百度网盘传文件保障上行；期间需求：看点播加速，分辨率不要2160P，分辨率改成540P",
+    "Object": "看点播\n百度网盘 · 传文件",
+    "Constraint": "看点播：未指定时间或触发条件\n百度网盘 · 传文件：上行",
+    "target": "看点播：加速，分辨率不要2160P，分辨率改成540P\n百度网盘 · 传文件：保障"
+  },
+  "v3-routing-2144": {
+    "Intent ID": "UE_v3-routing-2144",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "方案一：业务B站；需求看点播；操作保障。方案二：业务网内字幕服务；设备平板；需求生成实时字幕，首字时延不超过300毫秒。两个方案二选一；到周五晚上九点结束，共一个半小时。",
+    "Object": "B站 · 看点播\n网内字幕服务 · 平板",
+    "Constraint": "B站 · 看点播：周五，结束 晚上九点，持续 一个半小时\n网内字幕服务 · 平板：周五，结束 晚上九点，持续 一个半小时",
+    "target": "B站 · 看点播：保障\n网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒"
+  },
+  "v3-routing-2152": {
+    "Intent ID": "UE_v3-routing-2152",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：虎牙直播；业务：开直播；操作：保障；传输方向：上行；上行速率不低于2兆；应用：王者荣耀；业务：手游；操作：加速；传输方向：下行；优先；到周五上午十一点一刻结束，共一小时",
+    "Object": "虎牙直播 · 开直播\n王者荣耀 · 手游",
+    "Constraint": "虎牙直播 · 开直播：上行，周五，结束 上午十一点一刻，持续 一小时\n王者荣耀 · 手游：下行，周五，结束 上午十一点一刻，持续 一小时",
+    "target": "虎牙直播 · 开直播：保障，上行速率不低于2兆\n王者荣耀 · 手游：加速"
+  },
+  "v3-routing-2155": {
+    "Intent ID": "UE_v3-routing-2155",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网侧语音识别，智能眼镜，生成实时字幕，首字时延不超过250毫秒；需求：网络变差时，本地小模型，接管，语音助手会话，耗时小于800毫秒；两项业务的使用时段有一部分重叠。",
+    "Object": "网侧语音识别 · 智能眼镜\n本地小模型 · 语音助手会话",
+    "Constraint": "网侧语音识别 · 智能眼镜：未指定时间或触发条件\n本地小模型 · 语音助手会话：网络变差时",
+    "target": "网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过250毫秒\n本地小模型 · 语音助手会话：接管，耗时小于800毫秒"
+  },
+  "v3-routing-2159": {
+    "Intent ID": "UE_v3-routing-2159",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：智能手表；业务：网侧语音服务；需求：回答问题，首包响应不超过500毫秒；设备：平板；触发条件：息屏后；需求：减少非必要信令唤醒，重要来电；时间：半小时；两个方案二选一。",
+    "Object": "智能手表 · 网侧语音服务\n平板",
+    "Constraint": "智能手表 · 网侧语音服务：持续 半小时\n平板：息屏后，持续 半小时",
+    "target": "智能手表 · 网侧语音服务：回答问题，首包响应不超过500毫秒\n平板：减少非必要信令唤醒，保留 重要来电"
+  },
+  "v3-routing-2172": {
+    "Intent ID": "UE_v3-routing-2172",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "触发条件：网络变差时；需求：本地小模型接管语音助手会话，耗时小于1秒；设备：智能手表；需求：网侧语音服务回答问题，首包响应不超过500毫秒；时间：后天早上七点；时长：两小时；关系：同时开始",
+    "Object": "本地小模型 · 语音助手会话\n智能手表 · 网侧语音服务",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时，后天，开始 早上七点，持续 两小时\n智能手表 · 网侧语音服务：后天，开始 早上七点，持续 两小时",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于1秒\n智能手表 · 网侧语音服务：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-2175": {
+    "Intent ID": "UE_v3-routing-2175",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒，保留来电提醒；设备：平板；需求：减少后台联网唤醒，保留微信消息；使用时段有一部分重叠；端网协同省电由终端与网络侧共同完成，用户明确要求网络侧配合节能。",
+    "Object": "手机\n平板",
+    "Constraint": "手机：息屏后\n平板：未指定时间或触发条件",
+    "target": "手机：减少非必要信令唤醒，保留 来电提醒\n平板：减少后台联网唤醒，保留 微信消息"
+  },
+  "v3-routing-2176": {
+    "Intent ID": "UE_v3-routing-2176",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：平板；需求：开启联网省电，微信消息额外延迟不超过3秒；期间，业务：网侧摘要服务；需求：会议录音整理成摘要，约200字",
+    "Object": "网侧摘要服务 · 会议录音\n平板",
+    "Constraint": "网侧摘要服务 · 会议录音：未指定时间或触发条件\n平板：未指定时间或触发条件",
+    "target": "网侧摘要服务 · 会议录音：整理成摘要，约200字\n平板：开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-2189": {
+    "Intent ID": "UE_v3-routing-2189",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：传文件；保障：上行；上行速率不超过40兆；期间业务：钉钉视频会议；加速：双向",
+    "Object": "钉钉 · 视频会议\n传文件",
+    "Constraint": "钉钉 · 视频会议：双向\n传文件：上行",
+    "target": "钉钉 · 视频会议：加速\n传文件：保障，上行速率不超过40兆"
+  },
+  "v3-routing-2213": {
+    "Intent ID": "UE_v3-routing-2213",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "优先网内字幕服务：平板生成实时字幕，首字时延不超过300毫秒；手机电量不超过15%时开启端网协同省电，保留微信消息；到明天上午十点结束，共一个半小时。",
+    "Object": "网内字幕服务 · 平板\n手机",
+    "Constraint": "网内字幕服务 · 平板：明天，结束 上午十点，持续 一个半小时\n手机：电量不超过15%，明天，结束 上午十点，持续 一个半小时",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒\n手机：开启端网协同省电，保留 微信消息"
+  },
+  "v3-routing-2215": {
+    "Intent ID": "UE_v3-routing-2215",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：王者荣耀；业务：手游；操作：加速；时延不超过60毫秒；期间应用：百度网盘；业务：传文件；操作：保障；方向：上行；上行速率不低于20兆；上行速率不超过30兆",
+    "Object": "百度网盘 · 传文件\n王者荣耀 · 手游",
+    "Constraint": "百度网盘 · 传文件：上行\n王者荣耀 · 手游：未指定时间或触发条件",
+    "target": "百度网盘 · 传文件：保障，上行速率不低于20兆，上行速率不超过30兆\n王者荣耀 · 手游：加速，时延不超过60毫秒"
+  },
+  "v3-routing-2216": {
+    "Intent ID": "UE_v3-routing-2216",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：手游；操作：加速；方向：上行方向；依赖：成功后才进行下一项。业务：网侧语音识别；设备：智能眼镜；操作：生成实时字幕；要求：首字时延不超过250毫秒。",
+    "Object": "手游\n网侧语音识别 · 智能眼镜",
+    "Constraint": "手游：上行方向\n网侧语音识别 · 智能眼镜：未指定时间或触发条件",
+    "target": "手游：加速\n网侧语音识别 · 智能眼镜：生成实时字幕，首字时延不超过250毫秒"
+  },
+  "v3-routing-2224": {
+    "Intent ID": "UE_v3-routing-2224",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：优酷；业务：看点播；保障：时延不超过50毫秒；触发条件：网络变差时；操作：本地小模型接管语音助手会话；参数：耗时小于1秒；说明：两项业务使用时段有一部分重叠",
+    "Object": "优酷 · 看点播\n本地小模型 · 语音助手会话",
+    "Constraint": "优酷 · 看点播：未指定时间或触发条件\n本地小模型 · 语音助手会话：网络变差时",
+    "target": "优酷 · 看点播：保障，时延不超过50毫秒\n本地小模型 · 语音助手会话：接管，耗时小于1秒"
+  },
+  "v3-routing-2236": {
+    "Intent ID": "UE_v3-routing-2236",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "智能耳机：网内语音助手回答问题，首包响应不超过600毫秒；期间百度网盘：传文件，上行加速，上行速率不低于40兆。",
+    "Object": "百度网盘 · 传文件\n智能耳机 · 网内语音助手",
+    "Constraint": "百度网盘 · 传文件：上行\n智能耳机 · 网内语音助手：未指定时间或触发条件",
+    "target": "百度网盘 · 传文件：加速，上行速率不低于40兆\n智能耳机 · 网内语音助手：回答问题，首包响应不超过600毫秒"
+  },
+  "v3-routing-2244": {
+    "Intent ID": "UE_v3-routing-2244",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "下周一晚上八点一刻起：三角洲行动；手游；保障；上行；时延不超过40毫秒，优先；网侧摘要服务；会议录音；整理成摘要；约150字",
+    "Object": "三角洲行动 · 手游\n网侧摘要服务 · 会议录音",
+    "Constraint": "三角洲行动 · 手游：下周一，开始 晚上八点一刻，上行\n网侧摘要服务 · 会议录音：下周一，开始 晚上八点一刻",
+    "target": "三角洲行动 · 手游：保障，时延不超过40毫秒\n网侧摘要服务 · 会议录音：整理成摘要，约150字"
+  },
+  "v3-routing-2249": {
+    "Intent ID": "UE_v3-routing-2249",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网络变差时本地小模型接管语音助手会话，耗时小于1秒；设备：手机，需求：开启联网省电，微信消息额外延迟不超过3秒；时间：一个半小时；关系：同时开始。",
+    "Object": "本地小模型 · 语音助手会话\n手机",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时，持续 一个半小时\n手机：持续 一个半小时",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于1秒\n手机：开启联网省电，保障 微信消息，额外延迟不超过3秒"
+  },
+  "v3-routing-2251": {
+    "Intent ID": "UE_v3-routing-2251",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "应用：腾讯会议；业务：视频会议；操作：加速；方向：下行方向；分辨率不要720P；分辨率改成360P；应用：虎牙直播；业务：开直播；操作：保障；方向：上行；上行速率低于5兆；明天早上七点起；互不影响",
+    "Object": "腾讯会议 · 视频会议\n虎牙直播 · 开直播",
+    "Constraint": "腾讯会议 · 视频会议：下行方向，明天，开始 早上七点\n虎牙直播 · 开直播：上行，明天，开始 早上七点",
+    "target": "腾讯会议 · 视频会议：加速，分辨率不要720P，分辨率改成360P\n虎牙直播 · 开直播：保障，上行速率低于5兆"
+  },
+  "v3-routing-2272": {
+    "Intent ID": "UE_v3-routing-2272",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网内字幕服务；设备：平板；操作：生成实时字幕；首字时延不超过300毫秒；关系：优先；业务：来电提醒；触发条件：息屏后；设备：手机；操作：减少非必要信令唤醒；时间：从明天早上七点至上午九点",
+    "Object": "网内字幕服务 · 平板\n手机",
+    "Constraint": "网内字幕服务 · 平板：明天，开始 早上七点，结束 上午九点\n手机：息屏后，明天，开始 早上七点，结束 上午九点",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒\n手机：保留 来电提醒，减少非必要信令唤醒"
+  },
+  "v3-routing-2274": {
+    "Intent ID": "UE_v3-routing-2274",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：先B站看点播加速，分辨率不要360P，分辨率改成480P；需求：传文件保障上行，上行速率不超过12兆",
+    "Object": "B站 · 看点播\n传文件",
+    "Constraint": "B站 · 看点播：未指定时间或触发条件\n传文件：上行",
+    "target": "B站 · 看点播：加速，分辨率不要360P，分辨率改成480P\n传文件：保障，上行速率不超过12兆"
+  },
+  "v3-routing-2296": {
+    "Intent ID": "UE_v3-routing-2296",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "触发条件：网络变差时；需求：本地小模型接管语音助手会话，耗时小于800毫秒；设备：智能耳机；需求：网侧语音服务回答问题，首包响应不超过500毫秒；共同要求：到下周一晚上九点为止；关系：二选一",
+    "Object": "本地小模型 · 语音助手会话\n智能耳机 · 网侧语音服务",
+    "Constraint": "本地小模型 · 语音助手会话：网络变差时，下周一，结束 晚上九点\n智能耳机 · 网侧语音服务：下周一，结束 晚上九点",
+    "target": "本地小模型 · 语音助手会话：接管，耗时小于800毫秒\n智能耳机 · 网侧语音服务：回答问题，首包响应不超过500毫秒"
+  },
+  "v3-routing-2304": {
+    "Intent ID": "UE_v3-routing-2304",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内字幕服务，设备：平板，生成实时字幕，首字时延不超过250毫秒；优先；触发条件：网络变差时，端侧小模型接管语音对话，耗时小于1秒；时间：后天早上七点，持续一小时",
+    "Object": "网内字幕服务 · 平板\n端侧小模型 · 语音对话",
+    "Constraint": "网内字幕服务 · 平板：后天，开始 早上七点，持续 一小时\n端侧小模型 · 语音对话：网络变差时，后天，开始 早上七点，持续 一小时",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过250毫秒\n端侧小模型 · 语音对话：接管，耗时小于1秒"
+  },
+  "v3-routing-2312": {
+    "Intent ID": "UE_v3-routing-2312",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "需求：网内字幕服务，设备：平板，生成实时字幕，首字时延不超过250毫秒；需求：网侧摘要服务，会议录音，整理成摘要，约200字；使用时段：两项业务的使用时段有一部分重叠。",
+    "Object": "网内字幕服务 · 平板\n网侧摘要服务 · 会议录音",
+    "Constraint": "网内字幕服务 · 平板：未指定时间或触发条件\n网侧摘要服务 · 会议录音：未指定时间或触发条件",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过250毫秒\n网侧摘要服务 · 会议录音：整理成摘要，约200字"
+  },
+  "v3-routing-2331": {
+    "Intent ID": "UE_v3-routing-2331",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "业务：网内字幕服务；设备：平板；操作：生成实时字幕；要求：首字时延不超过300毫秒；业务：语音助手会话；触发条件：网络变差时；执行者：本地小模型；操作：接管；要求：耗时小于1秒；说明：两项业务的使用时段有一部分重叠",
+    "Object": "网内字幕服务 · 平板\n语音助手会话 · 本地小模型",
+    "Constraint": "网内字幕服务 · 平板：未指定时间或触发条件\n语音助手会话 · 本地小模型：网络变差时",
+    "target": "网内字幕服务 · 平板：生成实时字幕，首字时延不超过300毫秒\n语音助手会话 · 本地小模型：接管，耗时小于1秒"
+  },
+  "v3-routing-2342": {
+    "Intent ID": "UE_v3-routing-2342",
+    "Issuer/Owner": "个人用户",
+    "Intent Priority": "常规",
+    "Intent type": "用户服务请求",
+    "Intent Description": "设备：手机；触发条件：息屏后；需求：减少非必要信令唤醒，保留来电提醒；设备：平板；需求：开启联网省电，微信消息额外延迟不超过1秒；共同要求：一小时；互不影响",
+    "Object": "手机\n平板",
+    "Constraint": "手机：息屏后，持续 一小时\n平板：持续 一小时",
+    "target": "手机：减少非必要信令唤醒，保留 来电提醒\n平板：开启联网省电，保障 微信消息，额外延迟不超过1秒"
+  }
+}

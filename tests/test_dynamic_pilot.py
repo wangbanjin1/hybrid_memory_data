@@ -17,7 +17,7 @@ def pick(name):
 
 def test_tree_scope():
     idx = a.INDEX
-    assert (len(idx), sum(not v["子项"] for v in idx.values())) == (921, 622)
+    assert (len(idx), sum(not v["子项"] for v in idx.values())) == (948, 644)
     assert Counter(p.count(a.SEP) for p in idx)[1] == 16
     assert len([p for p in idx if a.SEP not in p]) == 4
     rows = [a.scope(p, v) for p, v in idx.items()]

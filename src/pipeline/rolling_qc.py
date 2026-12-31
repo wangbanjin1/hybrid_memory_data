@@ -104,6 +104,8 @@ def run_gate1_deterministic(rows: list[dict[str, Any]]) -> dict[str, Any]:
                         errors.append(f"DUPLICATE_TICKET_RECORD_ID:{nid}:{rid}")
                     else:
                         seen_record_ids.add(rid)
+                        if uid and uid != "<unknown>" and f"_{uid}_" not in rid:
+                            errors.append(f"TICKET_RECORD_ID_NOT_SCOPED:{nid}:{rid}")
                 if ev.get("dialogue_turns"):
                     errors.append(f"TICKET_HAS_DIALOGUE:{nid}")
                 if ev.get("venue"):

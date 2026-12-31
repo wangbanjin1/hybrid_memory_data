@@ -221,6 +221,34 @@ def _validate_probe_output(
                     mentioned = {int(m) for m in RES_MENTION_RE.findall(sim_rule)}
                     if mentioned and int(gold_res) not in mentioned:
                         issues.append(f"reply_rule mentioned resolutions {sorted(mentioned)} without gold {gold_res}P")
+    if (
+        modality == "natural_language"
+        and not case.get("requires_memory")
+        and isinstance(gold, dict)
+        and (
+            case.get("expected_interaction_mode") in ("I1.1", "I1.2")
+            or (
+                not (case.get("expected_gt") or {}).get("expected_action")
+                and "SINGLE_EXACT" in str(case.get("task_id") or "")
+            )
+        )
+    ):
+        intents = gold.get("multi_intents") or [gold]
+        norm_txt = re.sub(r"\s+", "", txt)
+        missing_targets = [
+            g.get("app_cn") or g.get("sub_service")
+            for g in intents
+            if (g.get("app_cn") or "")
+            and re.sub(r"\s+", "", str(g.get("app_cn") or "")) not in norm_txt
+            and (not g.get("sub_service") or re.sub(r"\s+", "", str(g.get("sub_service") or "")) not in norm_txt)
+        ]
+        if missing_targets:
+            issues.append(f"必须明确提及目标应用或业务：{'、'.join(str(x) for x in missing_targets)}")
+        if not re.search(r"保障|同时保|保一|保住|稳住|稳一下|帮我保|要保|加速|优化|开通|流畅|不卡|别卡", norm_txt):
+            issues.append("必须明确表达网络保障/加速/不卡诉求")
+        if not re.search(r"\d+:\d+|点|小时|分钟|今晚|今天|明天|现在|下午|上午|晚上|早上", norm_txt):
+            issues.append("必须明确包含时间表达（如今天/今晚/具体时刻或时长）")
+
     return issues
 
 
@@ -409,11 +437,24 @@ def realize_samples_with_llm(
                 "probe_spec": case["probe_spec"],
                 "style_rules": style_rules,
             }
+            extra_guidance: list[str] = []
             if not is_semi_b:
-                payload['意图表达'] = case['expression_plan'] = expression_plan(case['case_id'],s.get('factor_paths',[]))
+                ep = expression_plan(case['case_id'], s.get('factor_paths', []))
+                payload['意图表达'] = case['expression_plan'] = ep
+                for req in ep.get('表达要求') or []:
+                    if req:
+                        extra_guidance.append(str(req))
             if case.get('direction_plan'):
-                payload['方向要求'] = ('表单方向由程序填入，不额外写方向，不新增字段。' if is_semi_b
-                                       else eval_direction.instruction(case['direction_plan']))
+                dir_note = ('表单方向由程序填入，不额外写方向，不新增字段。' if is_semi_b
+                            else eval_direction.instruction(case['direction_plan']))
+                payload['方向要求'] = dir_note
+                if not is_semi_b:
+                    extra_guidance.append(dir_note)
+            if extra_guidance and isinstance(payload.get("probe_spec"), dict):
+                ps_copy = dict(payload["probe_spec"])
+                base_g = str(ps_copy.get("expression_guidance") or "").strip()
+                ps_copy["expression_guidance"] = " ".join([base_g, *extra_guidance]).strip()
+                payload["probe_spec"] = ps_copy
             probe_jobs.append((s, case, payload))
 
     probe_reqs = [
@@ -427,7 +468,8 @@ def realize_samples_with_llm(
         sim_rule = str(res.get("simulator_reply_rule") or "").strip()
         issues = _validate_probe_output(q_text, sim_rule, case) + expression_errors(pl.get("意图表达"),q_text)
         attempt = 0
-        while issues and attempt < max_retries:
+        probe_max_retries = max(max_retries, 4)
+        while issues and attempt < probe_max_retries:
             attempt += 1
             telemetry["feedback_retries"] += 1
             retry_pl = {**pl, "previous_errors_to_fix": issues}

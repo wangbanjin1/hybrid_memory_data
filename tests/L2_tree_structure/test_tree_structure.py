@@ -74,12 +74,12 @@ def test_subtree(case):
 
 @cases(ELEMENTS)
 def test_tree_totals(case):
-    assert len(INDEX) == len(NODES) == len(ROUTER.nodes) == 921
-    assert len(ROUTER.leaves) == 622
+    assert len(INDEX) == len(NODES) == len(ROUTER.nodes) == 948
+    assert len(ROUTER.leaves) == 644
     check_node(ROOTS[case], [])
     items = list(walk(ROOTS[case]))
     assert (len(items), sum(not n["子项"] for n in items)) == {
-        "故事线": (343, 219), "场景任务": (213, 149), "交互过程": (75, 54), "意图表达": (290, 200)
+        "故事线": (343, 219), "场景任务": (218, 153), "交互过程": (75, 54), "意图表达": (312, 218)
     }[case]
 
 

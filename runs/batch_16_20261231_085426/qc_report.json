@@ -1,0 +1,2090 @@
+{
+  "all_passed": true,
+  "total_deterministic_errors": 0,
+  "per_sample": [
+    {
+      "persona_id": "R186",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8333,
+      "stage_a_count": 18,
+      "stage_b_count": 9,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "R187",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8519,
+      "stage_a_count": 27,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "R188",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.0,
+      "stage_a_count": 0,
+      "stage_b_count": 5,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "R189",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.0,
+      "stage_a_count": 0,
+      "stage_b_count": 5,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "R190",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.881,
+      "stage_a_count": 42,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "R191",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8276,
+      "stage_a_count": 29,
+      "stage_b_count": 1,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "R192",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.7857,
+      "stage_a_count": 14,
+      "stage_b_count": 1,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "R193",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8387,
+      "stage_a_count": 31,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "R194",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8261,
+      "stage_a_count": 23,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    },
+    {
+      "persona_id": "R195",
+      "partition": "Eval",
+      "passed": true,
+      "ticket_ratio": 0.8571,
+      "stage_a_count": 35,
+      "stage_b_count": 10,
+      "error_count": 0,
+      "failed_case_ids": [],
+      "errors": []
+    }
+  ],
+  "three_granularity": {
+    "granularity_1_dimensions": {
+      "enabled_count": 9,
+      "matrix": [
+        {
+          "code": "M1",
+          "name": "记忆形成（提取）",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "cross_cutting": false,
+          "primary_pos": 6,
+          "primary_neg": 6,
+          "primary_total": 12,
+          "expanded_total": 12
+        },
+        {
+          "code": "M2",
+          "name": "记忆演进（更新）",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "cross_cutting": false,
+          "primary_pos": 4,
+          "primary_neg": 3,
+          "primary_total": 7,
+          "expanded_total": 7
+        },
+        {
+          "code": "F1",
+          "name": "情景记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "cross_cutting": false,
+          "primary_pos": 6,
+          "primary_neg": 1,
+          "primary_total": 7,
+          "expanded_total": 7
+        },
+        {
+          "code": "F2",
+          "name": "语义记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "cross_cutting": false,
+          "primary_pos": 9,
+          "primary_neg": 0,
+          "primary_total": 9,
+          "expanded_total": 9
+        },
+        {
+          "code": "F3",
+          "name": "程序记忆",
+          "module": "二、长期记忆功能 （内容落地）",
+          "cross_cutting": false,
+          "primary_pos": 2,
+          "primary_neg": 0,
+          "primary_total": 2,
+          "expanded_total": 2
+        },
+        {
+          "code": "I1",
+          "name": "要素抽取与复杂句法",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "cross_cutting": false,
+          "primary_pos": 3,
+          "primary_neg": 7,
+          "primary_total": 10,
+          "expanded_total": 10
+        },
+        {
+          "code": "I2",
+          "name": "语用边界与快慢路由",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "cross_cutting": false,
+          "primary_pos": 8,
+          "primary_neg": 8,
+          "primary_total": 16,
+          "expanded_total": 16
+        },
+        {
+          "code": "I3",
+          "name": "违规驳回、域外与多轮收敛",
+          "module": "三、意图闭环 （对齐原表 3 4–6）",
+          "cross_cutting": false,
+          "primary_pos": 0,
+          "primary_neg": 8,
+          "primary_total": 8,
+          "expanded_total": 8
+        },
+        {
+          "code": "E4",
+          "name": "记忆积累后的留出新任务增益（新增）",
+          "module": "四、端到端整体效能 （对齐原表 3 7.1–7.4）",
+          "cross_cutting": false,
+          "primary_pos": 0,
+          "primary_neg": 0,
+          "primary_total": 0,
+          "expanded_total": 0
+        },
+        {
+          "code": "M3",
+          "name": "记忆检索",
+          "module": "一、记忆生命周期 （过程白盒）",
+          "cross_cutting": true,
+          "primary_pos": 0,
+          "primary_neg": 0,
+          "primary_total": 0,
+          "retrieval_pos_count": 31,
+          "retrieval_neg_count": 40,
+          "expanded_total": 71
+        }
+      ],
+      "gaps": [
+        {
+          "code": "F2",
+          "polarity": "negative",
+          "reason": "zero_primary_negative"
+        },
+        {
+          "code": "F3",
+          "polarity": "negative",
+          "reason": "zero_primary_negative"
+        },
+        {
+          "code": "I3",
+          "polarity": "positive",
+          "reason": "zero_primary_positive"
+        },
+        {
+          "code": "E4",
+          "polarity": "positive",
+          "reason": "zero_primary_positive"
+        },
+        {
+          "code": "E4",
+          "polarity": "negative",
+          "reason": "zero_primary_negative"
+        }
+      ]
+    },
+    "granularity_2_sessions": {
+      "total_unique_sessions": 71,
+      "actual_ratios": {
+        "requires_memory_ratio": 0.4366,
+        "positive_ratio": 0.5352,
+        "composite_ratio": 0.0,
+        "semi_structured_3gpp_opt1_ratio": 0.0845,
+        "natural_language_ratio": 0.9155
+      },
+      "target_ratios": {
+        "requires_memory_ratio": 0.5,
+        "positive_ratio": 0.6,
+        "composite_ratio": 0.55,
+        "semi_structured_3gpp_opt1_ratio": 0.3,
+        "natural_language_ratio": 0.7
+      },
+      "input_modality_counts": {
+        "semi_structured_3gpp_opt1": 6,
+        "natural_language": 65
+      },
+      "frequency_band_counts": {
+        "high_freq_fastpath": 27,
+        "cold_start": 40,
+        "weak_confirm": 4
+      },
+      "complexity_by_split": {
+        "Eval": {
+          "rule": 18,
+          "small_model": 20,
+          "large_model": 33
+        }
+      },
+      "target_complexity_by_split": {
+        "Dev": {
+          "rule": 0.2,
+          "small_model": 0.4,
+          "large_model": 0.4
+        },
+        "Eval": {
+          "rule": 0.2,
+          "small_model": 0.4,
+          "large_model": 0.4
+        },
+        "Held-out": {
+          "rule": 0.1,
+          "small_model": 0.35,
+          "large_model": 0.55
+        }
+      },
+      "interaction_mode_counts": {
+        "I1.3": 27,
+        "I2.1": 14,
+        "I1.5": 8,
+        "I1.1": 10,
+        "I1.4": 8,
+        "I3.2": 1,
+        "I2.9": 1,
+        "I2.2": 1,
+        "I2.5": 1
+      },
+      "covered_modes_count": 9,
+      "total_registry_modes": 21
+    },
+    "granularity_3_storylines": {
+      "total_unique_personas": 10,
+      "unique_seed_ids": 10,
+      "split_user_counts": {
+        "Eval": 10
+      },
+      "e4_user_count": 0,
+      "avg_ticket_ratio": 0.6701,
+      "min_ticket_ratio": 0.0,
+      "stage_a_semi_structured_ratio": 0.0,
+      "split_zero_overlap": true,
+      "overlap_errors": []
+    }
+  },
+  "rolling_qc": {
+    "gate1_deterministic": {
+      "passed": true,
+      "error_count": 0,
+      "errors": [],
+      "evidence_consistency": [
+        {
+          "case_id": "R186_T01_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法",
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T02_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T03_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "形成来源",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据6，门槛4，缺少映射"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R186_T04_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "信息呈现",
+            "参照方式",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T05_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T06_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T07_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T08_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T09_I1_POS_SINGLE_EXACT",
+          "task_id": "I1_POS_SINGLE_EXACT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T01_M2_POS_IMPLICIT_MIGRATION",
+          "task_id": "M2_POS_IMPLICIT_MIGRATION",
+          "规划缺口": [
+            "事件执行状态",
+            "变化轨迹",
+            "子业务类型",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T02_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T03_M2_NEG_UNMODIFIED_PRESERVE",
+          "task_id": "M2_NEG_UNMODIFIED_PRESERVE",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [
+            "缺不同范围的配置对照"
+          ],
+          "事实": [],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R187_T04_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法",
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T05_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "事件执行状态",
+            "偏好生命周期",
+            "形成来源",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据6，门槛4，映射一致"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R187_T06_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "参照方式",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T07_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T08_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T09_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T10_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T01_I2_POS_INDIRECT_COMPLAINT",
+          "task_id": "I2_POS_INDIRECT_COMPLAINT",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T02_I1_POS_SINGLE_EXACT",
+          "task_id": "I1_POS_SINGLE_EXACT",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T03_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T04_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T05_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T01_I1_POS_SINGLE_EXACT",
+          "task_id": "I1_POS_SINGLE_EXACT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T02_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T03_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T04_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T05_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T01_F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+          "task_id": "F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+          "规划缺口": [
+            "会议用途",
+            "历史方法",
+            "处理经验生命周期"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T02_F1_NEG_SAME_DAY_AMBIGUOUS",
+          "task_id": "F1_NEG_SAME_DAY_AMBIGUOUS",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T03_M2_POS_IMPLICIT_MIGRATION",
+          "task_id": "M2_POS_IMPLICIT_MIGRATION",
+          "规划缺口": [
+            "事件执行状态",
+            "变化轨迹",
+            "有效重复次数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T04_F2_POS_PERIODIC_RESTORE",
+          "task_id": "F2_POS_PERIODIC_RESTORE",
+          "规划缺口": [
+            "事件执行状态",
+            "周期粒度",
+            "有效重复次数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [
+            "周一至周五时窗内有4天，声明4次"
+          ],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T05_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法",
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T06_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T07_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "事件执行状态",
+            "偏好生命周期",
+            "形成来源",
+            "有效重复次数",
+            "重复关系"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据9，门槛7，映射一致"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R190_T08_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T09_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T10_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R191_T01_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R192_T01_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T01_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "信息呈现",
+            "参照方式",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T02_M2_NEG_WEAK_FREQ",
+          "task_id": "M2_NEG_WEAK_FREQ",
+          "规划缺口": [
+            "偏好生命周期",
+            "形成来源"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T03_M1_POS_CHITCHAT_CLUE",
+          "task_id": "M1_POS_CHITCHAT_CLUE",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T04_M2_POS_AFTER_TTL_OR_UPDATE",
+          "task_id": "M2_POS_AFTER_TTL_OR_UPDATE",
+          "规划缺口": [
+            "变化轨迹",
+            "变更期限",
+            "观察窗口"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T05_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T06_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T07_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T08_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T09_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T10_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T01_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "参照方式",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T02_F2_POS_PERIODIC_RESTORE",
+          "task_id": "F2_POS_PERIODIC_RESTORE",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "周期粒度"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [
+            "周一至周五时窗内有4天，声明4次"
+          ],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T03_M2_POS_AFTER_TTL_OR_UPDATE",
+          "task_id": "M2_POS_AFTER_TTL_OR_UPDATE",
+          "规划缺口": [
+            "变化轨迹",
+            "变更期限",
+            "观察窗口"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T04_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法",
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T05_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T06_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据6，门槛4，缺少映射"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R194_T07_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T08_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T09_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T10_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T01_F3_POS_EXP_HOLIDAY_POSTPONE",
+          "task_id": "F3_POS_EXP_HOLIDAY_POSTPONE",
+          "规划缺口": [
+            "会议用途",
+            "历史方法",
+            "节假日"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T02_M2_NEG_WEAK_FREQ",
+          "task_id": "M2_NEG_WEAK_FREQ",
+          "规划缺口": [
+            "偏好生命周期",
+            "形成来源",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T03_F2_POS_PERIODIC_RESTORE",
+          "task_id": "F2_POS_PERIODIC_RESTORE",
+          "规划缺口": [
+            "周期粒度",
+            "有效重复次数",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [
+            "周一至周五时窗内有4天，声明4次"
+          ],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T04_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T05_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T06_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "有效重复次数",
+            "配置选择方式",
+            "重复关系"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据7，门槛5，映射一致"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R195_T07_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "参照方式"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T08_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T09_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T10_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        }
+      ]
+    },
+    "gate2_semantic_audit": {
+      "judge_model": "qwen3.8-flash",
+      "total_cases": 71,
+      "passed_cases": 71,
+      "pass_rate": 1.0,
+      "issues": []
+    },
+    "gate3_embedding_dedup": {
+      "embedding_model": "text-embedding-v4",
+      "checked_cases": 71,
+      "threshold": 0.96,
+      "max_cosine": 0.9392,
+      "near_duplicate_count": 0,
+      "near_duplicate_pairs": []
+    },
+    "gate1_after_rewrite": {
+      "passed": true,
+      "error_count": 0,
+      "errors": [],
+      "evidence_consistency": [
+        {
+          "case_id": "R186_T01_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法",
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T02_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T03_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "形成来源",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据6，门槛4，缺少映射"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R186_T04_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "信息呈现",
+            "参照方式",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T05_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T06_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T07_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T08_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R186_T09_I1_POS_SINGLE_EXACT",
+          "task_id": "I1_POS_SINGLE_EXACT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T01_M2_POS_IMPLICIT_MIGRATION",
+          "task_id": "M2_POS_IMPLICIT_MIGRATION",
+          "规划缺口": [
+            "事件执行状态",
+            "变化轨迹",
+            "子业务类型",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T02_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T03_M2_NEG_UNMODIFIED_PRESERVE",
+          "task_id": "M2_NEG_UNMODIFIED_PRESERVE",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [
+            "缺不同范围的配置对照"
+          ],
+          "事实": [],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R187_T04_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法",
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T05_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "事件执行状态",
+            "偏好生命周期",
+            "形成来源",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据6，门槛4，映射一致"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R187_T06_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "参照方式",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T07_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T08_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T09_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R187_T10_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T01_I2_POS_INDIRECT_COMPLAINT",
+          "task_id": "I2_POS_INDIRECT_COMPLAINT",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T02_I1_POS_SINGLE_EXACT",
+          "task_id": "I1_POS_SINGLE_EXACT",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T03_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T04_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R188_T05_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T01_I1_POS_SINGLE_EXACT",
+          "task_id": "I1_POS_SINGLE_EXACT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T02_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T03_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T04_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R189_T05_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T01_F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+          "task_id": "F3_POS_EXP_FORMAL_ROADSHOW_FILTER_SHORT",
+          "规划缺口": [
+            "会议用途",
+            "历史方法",
+            "处理经验生命周期"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T02_F1_NEG_SAME_DAY_AMBIGUOUS",
+          "task_id": "F1_NEG_SAME_DAY_AMBIGUOUS",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T03_M2_POS_IMPLICIT_MIGRATION",
+          "task_id": "M2_POS_IMPLICIT_MIGRATION",
+          "规划缺口": [
+            "事件执行状态",
+            "变化轨迹",
+            "有效重复次数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T04_F2_POS_PERIODIC_RESTORE",
+          "task_id": "F2_POS_PERIODIC_RESTORE",
+          "规划缺口": [
+            "事件执行状态",
+            "周期粒度",
+            "有效重复次数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [
+            "周一至周五时窗内有4天，声明4次"
+          ],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T05_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法",
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T06_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T07_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "事件执行状态",
+            "偏好生命周期",
+            "形成来源",
+            "有效重复次数",
+            "重复关系"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据9，门槛7，映射一致"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R190_T08_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T09_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R190_T10_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R191_T01_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R192_T01_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T01_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "信息呈现",
+            "参照方式",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T02_M2_NEG_WEAK_FREQ",
+          "task_id": "M2_NEG_WEAK_FREQ",
+          "规划缺口": [
+            "偏好生命周期",
+            "形成来源"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T03_M1_POS_CHITCHAT_CLUE",
+          "task_id": "M1_POS_CHITCHAT_CLUE",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T04_M2_POS_AFTER_TTL_OR_UPDATE",
+          "task_id": "M2_POS_AFTER_TTL_OR_UPDATE",
+          "规划缺口": [
+            "变化轨迹",
+            "变更期限",
+            "观察窗口"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T05_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T06_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T07_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T08_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T09_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R193_T10_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T01_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "参照方式",
+            "目标时段覆盖"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T02_F2_POS_PERIODIC_RESTORE",
+          "task_id": "F2_POS_PERIODIC_RESTORE",
+          "规划缺口": [
+            "事件执行状态",
+            "信息呈现",
+            "周期粒度"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [
+            "周一至周五时窗内有4天，声明4次"
+          ],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T03_M2_POS_AFTER_TTL_OR_UPDATE",
+          "task_id": "M2_POS_AFTER_TTL_OR_UPDATE",
+          "规划缺口": [
+            "变化轨迹",
+            "变更期限",
+            "观察窗口"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T04_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "私有叫法",
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T05_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T06_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据6，门槛4，缺少映射"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R194_T07_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T08_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T09_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R194_T10_I3_NEG_OOD_REFUSAL",
+          "task_id": "I3_NEG_OOD_REFUSAL",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T01_F3_POS_EXP_HOLIDAY_POSTPONE",
+          "task_id": "F3_POS_EXP_HOLIDAY_POSTPONE",
+          "规划缺口": [
+            "会议用途",
+            "历史方法",
+            "节假日"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T02_M2_NEG_WEAK_FREQ",
+          "task_id": "M2_NEG_WEAK_FREQ",
+          "规划缺口": [
+            "偏好生命周期",
+            "形成来源",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T03_F2_POS_PERIODIC_RESTORE",
+          "task_id": "F2_POS_PERIODIC_RESTORE",
+          "规划缺口": [
+            "周期粒度",
+            "有效重复次数",
+            "配置选择方式"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [
+            "周一至周五时窗内有4天，声明4次"
+          ],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T04_F2_POS_ALIAS_SCOPED",
+          "task_id": "F2_POS_ALIAS_SCOPED",
+          "规划缺口": [
+            "简称对应对象数"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T05_M1_NEG_CONSULT_REJECT",
+          "task_id": "M1_NEG_CONSULT_REJECT",
+          "规划缺口": [
+            "事件执行状态"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T06_M1_POS_FREQ_HABIT",
+          "task_id": "M1_POS_FREQ_HABIT",
+          "规划缺口": [
+            "有效重复次数",
+            "配置选择方式",
+            "重复关系"
+          ],
+          "冲突": [],
+          "待核": [
+            "缺逐单自主选择来源"
+          ],
+          "事实": [
+            "目标单据7，门槛5，映射一致"
+          ],
+          "结论": "待核"
+        },
+        {
+          "case_id": "R195_T07_F1_POS_QUALITY_FILTER",
+          "task_id": "F1_POS_QUALITY_FILTER",
+          "规划缺口": [
+            "参照方式"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T08_I1_NEG_PROTECT_UNTOUCHED",
+          "task_id": "I1_NEG_PROTECT_UNTOUCHED",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T09_I2_POS_CLARIFY_MISSING",
+          "task_id": "I2_POS_CLARIFY_MISSING",
+          "规划缺口": [
+            "信息呈现"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        },
+        {
+          "case_id": "R195_T10_I2_NEG_HYPOTHETICAL_CONSULT",
+          "task_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+          "规划缺口": [
+            "诉求主干"
+          ],
+          "冲突": [],
+          "待核": [],
+          "事实": [],
+          "结论": "结构检查通过"
+        }
+      ]
+    },
+    "direction_counts": [
+      {
+        "下行优先": 3,
+        "双向均衡": 4
+      },
+      {
+        "双向均衡": 4,
+        "下行优先": 3,
+        "上行优先": 1
+      },
+      {
+        "双向均衡": 1,
+        "下行优先": 1,
+        "上行优先": 1
+      },
+      {
+        "上行优先": 2,
+        "双向均衡": 1
+      },
+      {
+        "双向均衡": 3,
+        "下行优先": 6
+      },
+      {},
+      {},
+      {
+        "下行优先": 4,
+        "双向均衡": 3,
+        "上行优先": 1
+      },
+      {
+        "下行优先": 5,
+        "双向均衡": 3
+      },
+      {
+        "双向均衡": 6,
+        "下行优先": 2,
+        "上行优先": 1
+      }
+    ]
+  },
+  "reload_isolation_errors": []
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
@@ -108,6 +109,39 @@ def create_app(settings: WebSettings | None = None) -> FastAPI:
         return {"status": "ok", "service": "evalbench-studio"}
 
     training_store = IntentTrainingStore(cfg.repo_root)
+
+    def context_batch(batch: str):
+        if not re.fullmatch(r"batch_\d{8}_\d{6}", batch):
+            raise HTTPException(422, "路由对照批次编号无效")
+        folder = cfg.repo_root / "data" / "routing_context" / batch
+        try:
+            meta = json.loads((folder / "manifest.json").read_bytes())
+            content = (folder / "samples.jsonl").read_bytes()
+        except FileNotFoundError:
+            raise HTTPException(404, "路由对照批次尚未生成")
+        if hashlib.sha256(content).hexdigest() != meta["samples_hash"]:
+            raise HTTPException(409, "样本与批次清单不一致")
+        return meta, [json.loads(line) for line in content.splitlines()]
+
+    @app.get("/api/intent-training/context")
+    def routing_context():
+        configs = cfg.repo_root / "configs"
+        config = configs / "routing_context.json"
+        if not config.is_file():
+            raise HTTPException(404, "尚未配置路由对照批次")
+        batch = json.loads(config.read_bytes())["batch_id"]
+        meta, rows = context_batch(batch)
+        increment = configs / "routing_context_increment.json"
+        if increment.is_file():
+            next_id = json.loads(increment.read_bytes())["batch_id"]
+            child, more = context_batch(next_id)
+            if child["parent"] != batch or child["source_hash"] != meta["source_hash"]:
+                raise HTTPException(409, "增量来源与原批次不一致")
+            batch = next_id
+            rows.extend(more)
+        return JSONResponse({"batch": batch, "source_batch": meta["source_batch"],
+                             "initial_count": meta["total"], "rows": rows},
+                            headers={"Cache-Control": "no-store"})
 
     @app.get("/api/intent-training")
     def intent_training(request: Request, batch: str = "network"):

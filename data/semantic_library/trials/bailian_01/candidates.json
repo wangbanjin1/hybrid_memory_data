@@ -1,0 +1,4466 @@
+[
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "对方的声音传到我这里别断",
+      "slots": [
+        [
+          "业务",
+          "视频会议",
+          "=",
+          "视频会议",
+          null
+        ],
+        [
+          "传输方向",
+          "下行",
+          "=",
+          "下行",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+      "id": "BL-001"
+    },
+    "text": "我开视频会议时，对方声音下行传到我这边别断，麻烦帮我申请保障。",
+    "sample": {
+      "sample_id": "BL-001",
+      "group_id": "BL-001",
+      "text": "我开视频会议时，对方声音下行传到我这边别断，麻烦帮我申请保障。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "对方的声音传到我这里别断",
+          "evidence": {
+            "start": 0,
+            "end": 31,
+            "text": "我开视频会议时，对方声音下行传到我这边别断，麻烦帮我申请保障。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "视频会议",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 2,
+            "end": 6,
+            "text": "视频会议"
+          }
+        },
+        {
+          "id": "2",
+          "key": "传输方向",
+          "operator": "=",
+          "value": "下行",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 12,
+            "end": 14,
+            "text": "下行"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确覆盖了计划中的业务（视频会议）、传输方向（下行）及目标（声音不断/申请保障），符合体验保障域意图，且使用了礼貌用语，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "开播推流稳定",
+      "slots": [
+        [
+          "业务",
+          "直播",
+          "=",
+          "直播",
+          null
+        ],
+        [
+          "上行速率",
+          "上行速率至少4兆",
+          ">=",
+          4,
+          "Mbps"
+        ]
+      ],
+      "style": "意图表达 / 节奏噪声 / 句法组织 / 碎片短语指令",
+      "id": "BL-002"
+    },
+    "text": "直播开播推流得稳，上行速率至少4兆。",
+    "sample": {
+      "sample_id": "BL-002",
+      "group_id": "BL-002",
+      "text": "直播开播推流得稳，上行速率至少4兆。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "开播推流稳定",
+          "evidence": {
+            "start": 0,
+            "end": 18,
+            "text": "直播开播推流得稳，上行速率至少4兆。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "直播",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 2,
+            "text": "直播"
+          }
+        },
+        {
+          "id": "2",
+          "key": "上行速率",
+          "operator": ">=",
+          "value": 4,
+          "unit": "Mbps",
+          "status": "有效",
+          "evidence": {
+            "start": 9,
+            "end": 17,
+            "text": "上行速率至少4兆"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了'直播开播推流稳定'的目标和'上行速率至少4兆'的参数要求，符合体验保障域的申请场景及意图表达风格。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "对战低延迟",
+      "slots": [
+        [
+          "业务",
+          "游戏",
+          "=",
+          "游戏",
+          null
+        ],
+        [
+          "时延",
+          "时延不超过40毫秒",
+          "<=",
+          40,
+          "ms"
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 受损后要求补救",
+      "id": "BL-003"
+    },
+    "text": "我玩游戏时延太高了，能不能给我保障一下，让时延不超过40毫秒？",
+    "sample": {
+      "sample_id": "BL-003",
+      "group_id": "BL-003",
+      "text": "我玩游戏时延太高了，能不能给我保障一下，让时延不超过40毫秒？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "对战低延迟",
+          "evidence": {
+            "start": 0,
+            "end": 31,
+            "text": "我玩游戏时延太高了，能不能给我保障一下，让时延不超过40毫秒？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "游戏",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 2,
+            "end": 4,
+            "text": "游戏"
+          }
+        },
+        {
+          "id": "2",
+          "key": "时延",
+          "operator": "<=",
+          "value": 40,
+          "unit": "ms",
+          "status": "有效",
+          "evidence": {
+            "start": 21,
+            "end": 30,
+            "text": "时延不超过40毫秒"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然表达了游戏场景下的低延迟诉求，明确提出了‘时延不超过40毫秒’的保障要求，符合计划中的目标、槽位参数及‘受损后要求补救’的表达风格。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "双方声音画面都流畅",
+      "slots": [
+        [
+          "业务",
+          "视频通话",
+          "=",
+          "视频通话",
+          null
+        ],
+        [
+          "传输方向",
+          "双向",
+          "=",
+          "双向",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 背景引出需求",
+      "id": "BL-004"
+    },
+    "text": "我视频通话时双向声音画面都卡，想申请保障让两边都流畅。",
+    "sample": {
+      "sample_id": "BL-004",
+      "group_id": "BL-004",
+      "text": "我视频通话时双向声音画面都卡，想申请保障让两边都流畅。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "双方声音画面都流畅",
+          "evidence": {
+            "start": 0,
+            "end": 27,
+            "text": "我视频通话时双向声音画面都卡，想申请保障让两边都流畅。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "视频通话",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 5,
+            "text": "视频通话"
+          }
+        },
+        {
+          "id": "2",
+          "key": "传输方向",
+          "operator": "=",
+          "value": "双向",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "双向"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确覆盖了视频通话、双向传输及申请保障的目标，符合体验保障域及指定的表达风格。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "划到下一个视频马上出画面",
+      "slots": [
+        [
+          "业务",
+          "短视频",
+          "=",
+          "短视频",
+          null
+        ],
+        [
+          "传输方向",
+          "下行",
+          "=",
+          "下行",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 明确催促",
+      "id": "BL-005"
+    },
+    "text": "我刷短视频时下行划到下一个视频，能不能马上出画面？赶紧帮我处理下。",
+    "sample": {
+      "sample_id": "BL-005",
+      "group_id": "BL-005",
+      "text": "我刷短视频时下行划到下一个视频，能不能马上出画面？赶紧帮我处理下。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "划到下一个视频马上出画面",
+          "evidence": {
+            "start": 0,
+            "end": 33,
+            "text": "我刷短视频时下行划到下一个视频，能不能马上出画面？赶紧帮我处理下。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "短视频",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 2,
+            "end": 5,
+            "text": "短视频"
+          }
+        },
+        {
+          "id": "2",
+          "key": "传输方向",
+          "operator": "=",
+          "value": "下行",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "下行"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然表达了在短视频场景下对下行加载速度的催促，符合体验保障域中申请保障的目标与明确催促的风格，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "云盘上传资料保持速度",
+      "slots": [
+        [
+          "业务",
+          "传文件",
+          "=",
+          "传文件",
+          null
+        ],
+        [
+          "上行速率",
+          "上行速率至少8兆",
+          ">=",
+          8,
+          "Mbps"
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 委婉请求对方做事",
+      "id": "BL-006"
+    },
+    "text": "我传文件到云盘时，上行速率至少8兆，麻烦帮我保障一下。",
+    "sample": {
+      "sample_id": "BL-006",
+      "group_id": "BL-006",
+      "text": "我传文件到云盘时，上行速率至少8兆，麻烦帮我保障一下。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "云盘上传资料保持速度",
+          "evidence": {
+            "start": 0,
+            "end": 27,
+            "text": "我传文件到云盘时，上行速率至少8兆，麻烦帮我保障一下。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "传文件",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 4,
+            "text": "传文件"
+          }
+        },
+        {
+          "id": "2",
+          "key": "上行速率",
+          "operator": ">=",
+          "value": 8,
+          "unit": "Mbps",
+          "status": "有效",
+          "evidence": {
+            "start": 9,
+            "end": 17,
+            "text": "上行速率至少8兆"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本准确覆盖了计划中的目标（云盘上传/传文件）、关键参数（上行速率至少8兆）及动作（申请保障）。句式符合“委婉请求”的风格要求，语义清晰无歧义，且属于体验保障域内的合理诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "户外开播推流少丢帧",
+      "slots": [
+        [
+          "业务",
+          "开直播",
+          "=",
+          "开直播",
+          null
+        ],
+        [
+          "传输方向",
+          "上行",
+          "=",
+          "上行",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+      "id": "BL-007"
+    },
+    "text": "我户外开直播上行推流老丢帧，麻烦帮我申请保障一下。",
+    "sample": {
+      "sample_id": "BL-007",
+      "group_id": "BL-007",
+      "text": "我户外开直播上行推流老丢帧，麻烦帮我申请保障一下。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "户外开播推流少丢帧",
+          "evidence": {
+            "start": 0,
+            "end": 25,
+            "text": "我户外开直播上行推流老丢帧，麻烦帮我申请保障一下。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "开直播",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 3,
+            "end": 6,
+            "text": "开直播"
+          }
+        },
+        {
+          "id": "2",
+          "key": "传输方向",
+          "operator": "=",
+          "value": "上行",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "上行"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了“户外开直播”、“上行推流”及“少丢帧（老丢帧）”的核心诉求，符合体验保障域的申请场景。使用了礼貌用语“麻烦帮我”，符合风格要求。无歧义或额外无关诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "共享屏幕传给别人别糊",
+      "slots": [
+        [
+          "业务",
+          "开会",
+          "=",
+          "开会",
+          null
+        ],
+        [
+          "传输方向",
+          "上行",
+          "=",
+          "上行",
+          null
+        ]
+      ],
+      "style": "意图表达 / 节奏噪声 / 句法组织 / 碎片短语指令",
+      "id": "BL-008"
+    },
+    "text": "开会共享屏幕传给别人上行别糊，帮我申请个保障。",
+    "sample": {
+      "sample_id": "BL-008",
+      "group_id": "BL-008",
+      "text": "开会共享屏幕传给别人上行别糊，帮我申请个保障。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "共享屏幕传给别人别糊",
+          "evidence": {
+            "start": 0,
+            "end": 23,
+            "text": "开会共享屏幕传给别人上行别糊，帮我申请个保障。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "开会",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 2,
+            "text": "开会"
+          }
+        },
+        {
+          "id": "2",
+          "key": "传输方向",
+          "operator": "=",
+          "value": "上行",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 10,
+            "end": 12,
+            "text": "上行"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然表达了在开会场景下，针对上行传输（共享屏幕给别人）的画质保障诉求，符合计划中的域、动作、目标及槽位约束，无歧义或额外无关诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "观看比赛不转圈",
+      "slots": [
+        [
+          "业务",
+          "看直播",
+          "=",
+          "看直播",
+          null
+        ],
+        [
+          "传输方向",
+          "下行",
+          "=",
+          "下行",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 受损后要求补救",
+      "id": "BL-009"
+    },
+    "text": "我下行看直播，比赛老是转圈，能不能帮我申请保障一下？",
+    "sample": {
+      "sample_id": "BL-009",
+      "group_id": "BL-009",
+      "text": "我下行看直播，比赛老是转圈，能不能帮我申请保障一下？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "观看比赛不转圈",
+          "evidence": {
+            "start": 0,
+            "end": 26,
+            "text": "我下行看直播，比赛老是转圈，能不能帮我申请保障一下？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "看直播",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 3,
+            "end": 6,
+            "text": "看直播"
+          }
+        },
+        {
+          "id": "2",
+          "key": "传输方向",
+          "operator": "=",
+          "value": "下行",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 3,
+            "text": "下行"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确覆盖了计划中的业务（看直播）、传输方向（下行）及目标（解决转圈/申请保障），符合受损后要求补救的表达风格，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "两边都要听得清",
+      "slots": [
+        [
+          "业务",
+          "语音通话",
+          "=",
+          "语音通话",
+          null
+        ],
+        [
+          "传输方向",
+          "双向",
+          "=",
+          "双向",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 背景引出需求",
+      "id": "BL-010"
+    },
+    "text": "我最近语音通话双向都听不太清，想申请个保障。",
+    "sample": {
+      "sample_id": "BL-010",
+      "group_id": "BL-010",
+      "text": "我最近语音通话双向都听不太清，想申请个保障。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "两边都要听得清",
+          "evidence": {
+            "start": 0,
+            "end": 22,
+            "text": "我最近语音通话双向都听不太清，想申请个保障。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "语音通话",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 3,
+            "end": 7,
+            "text": "语音通话"
+          }
+        },
+        {
+          "id": "2",
+          "key": "传输方向",
+          "operator": "=",
+          "value": "双向",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 7,
+            "end": 9,
+            "text": "双向"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了‘语音通话’、‘双向’及‘申请保障’的核心意图，符合体验保障域下的目标与场景设定，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "接收老师的画面不要卡顿",
+      "slots": [
+        [
+          "业务",
+          "网课",
+          "=",
+          "网课",
+          null
+        ],
+        [
+          "传输方向",
+          "下行",
+          "=",
+          "下行",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 明确催促",
+      "id": "BL-011"
+    },
+    "text": "我上网课的时候下行接收老师画面老卡，麻烦赶紧帮我处理一下。",
+    "sample": {
+      "sample_id": "BL-011",
+      "group_id": "BL-011",
+      "text": "我上网课的时候下行接收老师画面老卡，麻烦赶紧帮我处理一下。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "接收老师的画面不要卡顿",
+          "evidence": {
+            "start": 0,
+            "end": 29,
+            "text": "我上网课的时候下行接收老师画面老卡，麻烦赶紧帮我处理一下。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "网课",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 2,
+            "end": 4,
+            "text": "网课"
+          }
+        },
+        {
+          "id": "2",
+          "key": "传输方向",
+          "operator": "=",
+          "value": "下行",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 7,
+            "end": 9,
+            "text": "下行"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了‘体验保障’域下的‘申请保障’意图。明确提及‘网课’（业务）和‘下行接收老师画面’（传输方向及具体场景），符合目标设定。语气包含‘麻烦赶紧帮我处理一下’，契合‘明确催促’的表达风格要求。无歧义或额外无关诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "体验保障",
+      "action": "申请保障",
+      "goal": "在线答辩不卡",
+      "slots": [
+        [
+          "业务",
+          "视频会议",
+          "=",
+          "视频会议",
+          null
+        ],
+        [
+          "时延",
+          "时延低于50毫秒",
+          "<",
+          50,
+          "ms"
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 委婉请求对方做事",
+      "id": "BL-012"
+    },
+    "text": "我最近用视频会议参加在线答辩，时延低于50毫秒的时候才不卡，能不能帮我申请下保障？",
+    "sample": {
+      "sample_id": "BL-012",
+      "group_id": "BL-012",
+      "text": "我最近用视频会议参加在线答辩，时延低于50毫秒的时候才不卡，能不能帮我申请下保障？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "体验保障",
+          "action": "申请保障",
+          "goal": "在线答辩不卡",
+          "evidence": {
+            "start": 0,
+            "end": 41,
+            "text": "我最近用视频会议参加在线答辩，时延低于50毫秒的时候才不卡，能不能帮我申请下保障？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "业务",
+          "operator": "=",
+          "value": "视频会议",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 4,
+            "end": 8,
+            "text": "视频会议"
+          }
+        },
+        {
+          "id": "2",
+          "key": "时延",
+          "operator": "<",
+          "value": 50,
+          "unit": "ms",
+          "status": "有效",
+          "evidence": {
+            "start": 15,
+            "end": 23,
+            "text": "时延低于50毫秒"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确涵盖了计划中的业务（视频会议）、目标（在线答辩不卡）及关键参数（时延低于50毫秒），且符合委婉请求的表达风格。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "借助网侧识别外语生成实时字幕",
+      "slots": [
+        [
+          "算力对象",
+          "眼镜",
+          "=",
+          "眼镜",
+          null
+        ],
+        [
+          "条件或要求",
+          "网侧",
+          "=",
+          "网侧",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 委婉请求对方做事",
+      "id": "BL-013"
+    },
+    "text": "能不能让我的眼镜通过网侧算力识别外语，实时生成字幕？",
+    "sample": {
+      "sample_id": "BL-013",
+      "group_id": "BL-013",
+      "text": "能不能让我的眼镜通过网侧算力识别外语，实时生成字幕？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "借助网侧识别外语生成实时字幕",
+          "evidence": {
+            "start": 0,
+            "end": 26,
+            "text": "能不能让我的眼镜通过网侧算力识别外语，实时生成字幕？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "眼镜",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "眼镜"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "网侧",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 10,
+            "end": 12,
+            "text": "网侧"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确体现了'算网助端'域下调用网侧算力辅助眼镜进行外语识别和字幕生成的意图。句式符合委婉请求的风格，槽位信息（眼镜、网侧）完整且无歧义，未涉及非保障服务或端网节能等无关领域。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "请网络侧运行语音助手进行问答",
+      "slots": [
+        [
+          "算力对象",
+          "耳机",
+          "=",
+          "耳机",
+          null
+        ],
+        [
+          "条件或要求",
+          "网络侧",
+          "=",
+          "网络侧",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+      "id": "BL-014"
+    },
+    "text": "麻烦让网络侧用耳机帮我运行一下语音助手来问答。",
+    "sample": {
+      "sample_id": "BL-014",
+      "group_id": "BL-014",
+      "text": "麻烦让网络侧用耳机帮我运行一下语音助手来问答。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "请网络侧运行语音助手进行问答",
+          "evidence": {
+            "start": 0,
+            "end": 23,
+            "text": "麻烦让网络侧用耳机帮我运行一下语音助手来问答。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "耳机",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 7,
+            "end": 9,
+            "text": "耳机"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "网络侧",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 3,
+            "end": 6,
+            "text": "网络侧"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": false,
+      "reason": "语义歧义。'用耳机帮我运行语音助手'易被理解为在耳机端侧本地运行，与目标'网络侧运行'（云/网侧算力）冲突；且'耳机'作为算力对象表述不当，应为音频输入设备或场景，而非算力载体。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "请网侧生成会议纪要",
+      "slots": [
+        [
+          "算力对象",
+          "会议录音",
+          "=",
+          "会议录音",
+          null
+        ],
+        [
+          "条件或要求",
+          "网侧",
+          "=",
+          "网侧",
+          null
+        ]
+      ],
+      "style": "意图表达 / 节奏噪声 / 句法组织 / 碎片短语指令",
+      "id": "BL-015"
+    },
+    "text": "会议录音，网侧帮我生成个会议纪要。",
+    "sample": {
+      "sample_id": "BL-015",
+      "group_id": "BL-015",
+      "text": "会议录音，网侧帮我生成个会议纪要。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "请网侧生成会议纪要",
+          "evidence": {
+            "start": 0,
+            "end": 17,
+            "text": "会议录音，网侧帮我生成个会议纪要。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "会议录音",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 4,
+            "text": "会议录音"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "网侧",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 5,
+            "end": 7,
+            "text": "网侧"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本符合'算网助端'域，准确表达了调用网侧算力生成会议纪要的意图。句式采用碎片短语指令风格（先抛出对象'会议录音'，再提出需求），自然且无歧义，完全匹配计划中的目标、场景及表达风格参数。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "弱网时接替边缘大模型推理",
+      "slots": [
+        [
+          "算力对象",
+          "本地小模型",
+          "=",
+          "本地小模型",
+          null
+        ],
+        [
+          "条件或要求",
+          "信号变差",
+          "=",
+          "信号变差",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 受损后要求补救",
+      "id": "BL-016"
+    },
+    "text": "信号变差的时候，能不能让本地小模型接替边缘大模型做推理？",
+    "sample": {
+      "sample_id": "BL-016",
+      "group_id": "BL-016",
+      "text": "信号变差的时候，能不能让本地小模型接替边缘大模型做推理？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "弱网时接替边缘大模型推理",
+          "evidence": {
+            "start": 0,
+            "end": 28,
+            "text": "信号变差的时候，能不能让本地小模型接替边缘大模型做推理？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "本地小模型",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 12,
+            "end": 17,
+            "text": "本地小模型"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "信号变差",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 4,
+            "text": "信号变差"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确覆盖了计划中的目标（弱网/信号变差时接替边缘大模型推理）、场景（算网助端调用算力）及关键槽位（本地小模型、信号变差）。表达风格符合“受损后要求补救”的意图，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "网络恢复后将推理切回",
+      "slots": [
+        [
+          "算力对象",
+          "边缘大模型",
+          "=",
+          "边缘大模型",
+          null
+        ],
+        [
+          "条件或要求",
+          "网络恢复",
+          "=",
+          "网络恢复",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 背景引出需求",
+      "id": "BL-017"
+    },
+    "text": "等网络恢复后，帮我把边缘大模型的推理切回来。",
+    "sample": {
+      "sample_id": "BL-017",
+      "group_id": "BL-017",
+      "text": "等网络恢复后，帮我把边缘大模型的推理切回来。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "网络恢复后将推理切回",
+          "evidence": {
+            "start": 0,
+            "end": 22,
+            "text": "等网络恢复后，帮我把边缘大模型的推理切回来。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "边缘大模型",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 10,
+            "end": 15,
+            "text": "边缘大模型"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "网络恢复",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 5,
+            "text": "网络恢复"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了在“网络恢复”条件下将“边缘大模型”推理切回的需求，符合算网助端域内调用算力及策略调整的场景，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "网络侧运行语音识别转成文本",
+      "slots": [
+        [
+          "算力对象",
+          "手表",
+          "=",
+          "手表",
+          null
+        ],
+        [
+          "条件或要求",
+          "网络侧",
+          "=",
+          "网络侧",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 明确催促",
+      "id": "BL-018"
+    },
+    "text": "赶紧把手表的语音识别放到网络侧跑，转成文本。",
+    "sample": {
+      "sample_id": "BL-018",
+      "group_id": "BL-018",
+      "text": "赶紧把手表的语音识别放到网络侧跑，转成文本。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "网络侧运行语音识别转成文本",
+          "evidence": {
+            "start": 0,
+            "end": 22,
+            "text": "赶紧把手表的语音识别放到网络侧跑，转成文本。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "手表",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 3,
+            "end": 5,
+            "text": "手表"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "网络侧",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 12,
+            "end": 15,
+            "text": "网络侧"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然表达了在算网助端场景下，将手表语音识别任务迁移至网络侧算力执行的意图。'赶紧'符合明确催促的风格，'放到网络侧跑'准确对应了调用网络侧算力的目标及条件槽位，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "低电量时让边缘服务器接手计算",
+      "slots": [
+        [
+          "算力对象",
+          "手机",
+          "=",
+          "手机",
+          null
+        ],
+        [
+          "条件或要求",
+          "边缘服务器",
+          "=",
+          "边缘服务器",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 委婉请求对方做事",
+      "id": "BL-019"
+    },
+    "text": "手机电量低的时候，能不能让边缘服务器帮忙算一下？",
+    "sample": {
+      "sample_id": "BL-019",
+      "group_id": "BL-019",
+      "text": "手机电量低的时候，能不能让边缘服务器帮忙算一下？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "低电量时让边缘服务器接手计算",
+          "evidence": {
+            "start": 0,
+            "end": 24,
+            "text": "手机电量低的时候，能不能让边缘服务器帮忙算一下？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "手机",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 2,
+            "text": "手机"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "边缘服务器",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 13,
+            "end": 18,
+            "text": "边缘服务器"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了在低电量条件下请求边缘服务器接管计算任务的意图。符合'算网助端'域、'调用算力'动作及'委婉请求'的风格设定，槽位信息（手机、边缘服务器）完整且无歧义。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "通过网内算力实时翻译对话",
+      "slots": [
+        [
+          "算力对象",
+          "字幕",
+          "=",
+          "字幕",
+          null
+        ],
+        [
+          "条件或要求",
+          "网内算力",
+          "=",
+          "网内算力",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+      "id": "BL-020"
+    },
+    "text": "麻烦用网内算力帮我把对话实时翻译成字幕。",
+    "sample": {
+      "sample_id": "BL-020",
+      "group_id": "BL-020",
+      "text": "麻烦用网内算力帮我把对话实时翻译成字幕。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "通过网内算力实时翻译对话",
+          "evidence": {
+            "start": 0,
+            "end": 20,
+            "text": "麻烦用网内算力帮我把对话实时翻译成字幕。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "字幕",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 17,
+            "end": 19,
+            "text": "字幕"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "网内算力",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 3,
+            "end": 7,
+            "text": "网内算力"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了使用网内算力进行实时字幕翻译的意图，符合算网助端域及礼貌用语风格要求，无歧义。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "借助边缘算力整理访谈摘要",
+      "slots": [
+        [
+          "算力对象",
+          "录音",
+          "=",
+          "录音",
+          null
+        ],
+        [
+          "条件或要求",
+          "边缘算力",
+          "=",
+          "边缘算力",
+          null
+        ]
+      ],
+      "style": "意图表达 / 节奏噪声 / 句法组织 / 碎片短语指令",
+      "id": "BL-021"
+    },
+    "text": "用边缘算力把录音整理成访谈摘要。",
+    "sample": {
+      "sample_id": "BL-021",
+      "group_id": "BL-021",
+      "text": "用边缘算力把录音整理成访谈摘要。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "借助边缘算力整理访谈摘要",
+          "evidence": {
+            "start": 0,
+            "end": 16,
+            "text": "用边缘算力把录音整理成访谈摘要。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "录音",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "录音"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "边缘算力",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 5,
+            "text": "边缘算力"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确覆盖了计划中的目标（整理访谈摘要）、场景（录音处理）及关键参数（边缘算力），符合算网助端域内调用算力的意图，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "网侧运行图像识别",
+      "slots": [
+        [
+          "算力对象",
+          "平板",
+          "=",
+          "平板",
+          null
+        ],
+        [
+          "条件或要求",
+          "网侧",
+          "=",
+          "网侧",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 受损后要求补救",
+      "id": "BL-022"
+    },
+    "text": "我平板这边图像识别老卡，能不能让网侧帮忙算一下？",
+    "sample": {
+      "sample_id": "BL-022",
+      "group_id": "BL-022",
+      "text": "我平板这边图像识别老卡，能不能让网侧帮忙算一下？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "网侧运行图像识别",
+          "evidence": {
+            "start": 0,
+            "end": 24,
+            "text": "我平板这边图像识别老卡，能不能让网侧帮忙算一下？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "平板",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 3,
+            "text": "平板"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "网侧",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 16,
+            "end": 18,
+            "text": "网侧"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然表达了平板端图像识别卡顿（受损）后请求网侧协助计算（补救/调用算力）的意图，符合算网助端域、网侧运行图像识别的目标及指定槽位，风格匹配。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "断网时由端侧临时接管推理",
+      "slots": [
+        [
+          "算力对象",
+          "语音助手",
+          "=",
+          "语音助手",
+          null
+        ],
+        [
+          "条件或要求",
+          "端侧",
+          "=",
+          "端侧",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 背景引出需求",
+      "id": "BL-023"
+    },
+    "text": "断网的时候，能不能让语音助手先在端侧临时接管推理？",
+    "sample": {
+      "sample_id": "BL-023",
+      "group_id": "BL-023",
+      "text": "断网的时候，能不能让语音助手先在端侧临时接管推理？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "断网时由端侧临时接管推理",
+          "evidence": {
+            "start": 0,
+            "end": 25,
+            "text": "断网的时候，能不能让语音助手先在端侧临时接管推理？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "语音助手",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 10,
+            "end": 14,
+            "text": "语音助手"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "端侧",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 16,
+            "end": 18,
+            "text": "端侧"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了在断网条件下由端侧语音助手接管推理的意图，符合算网助端域中关于算力调用及端侧自主性的场景设定，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "算网助端",
+      "action": "调用算力",
+      "goal": "将视觉推理卸载至边缘节点",
+      "slots": [
+        [
+          "算力对象",
+          "眼镜",
+          "=",
+          "眼镜",
+          null
+        ],
+        [
+          "条件或要求",
+          "边缘节点",
+          "=",
+          "边缘节点",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 明确催促",
+      "id": "BL-024"
+    },
+    "text": "赶紧把我这副眼镜的视觉推理卸载到边缘节点上去。",
+    "sample": {
+      "sample_id": "BL-024",
+      "group_id": "BL-024",
+      "text": "赶紧把我这副眼镜的视觉推理卸载到边缘节点上去。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "算网助端",
+          "action": "调用算力",
+          "goal": "将视觉推理卸载至边缘节点",
+          "evidence": {
+            "start": 0,
+            "end": 23,
+            "text": "赶紧把我这副眼镜的视觉推理卸载到边缘节点上去。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "算力对象",
+          "operator": "=",
+          "value": "眼镜",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "眼镜"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "边缘节点",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 16,
+            "end": 20,
+            "text": "边缘节点"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本准确表达了将眼镜视觉推理卸载至边缘节点的目标，符合算网助端域及调用算力动作；语气包含明确催促（'赶紧'），符合意图表达与语用风格要求；无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "网络侧配合省电但通知及时送达",
+      "slots": [
+        [
+          "节能对象",
+          "微信消息",
+          "=",
+          "微信消息",
+          null
+        ],
+        [
+          "条件或要求",
+          "低电量",
+          "=",
+          "低电量",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 明确催促",
+      "id": "BL-025"
+    },
+    "text": "我手机低电量时网络侧配合省电，但微信消息得及时送到，麻烦尽快处理。",
+    "sample": {
+      "sample_id": "BL-025",
+      "group_id": "BL-025",
+      "text": "我手机低电量时网络侧配合省电，但微信消息得及时送到，麻烦尽快处理。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "网络侧配合省电但通知及时送达",
+          "evidence": {
+            "start": 0,
+            "end": 33,
+            "text": "我手机低电量时网络侧配合省电，但微信消息得及时送到，麻烦尽快处理。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "微信消息",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 16,
+            "end": 20,
+            "text": "微信消息"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "低电量",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 3,
+            "end": 6,
+            "text": "低电量"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本准确覆盖了'低电量'和'微信消息'两个槽位，体现了'网络侧配合省电但通知及时送达'的目标，且符合'明确催促'的表达风格（'麻烦尽快处理'），语义自然无歧义。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "屏幕关闭后网络减少后台唤醒",
+      "slots": [
+        [
+          "节能对象",
+          "手机",
+          "=",
+          "手机",
+          null
+        ],
+        [
+          "条件或要求",
+          "息屏",
+          "=",
+          "息屏",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 委婉请求对方做事",
+      "id": "BL-026"
+    },
+    "text": "能不能让手机息屏后网络少唤醒后台啊？",
+    "sample": {
+      "sample_id": "BL-026",
+      "group_id": "BL-026",
+      "text": "能不能让手机息屏后网络少唤醒后台啊？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "屏幕关闭后网络减少后台唤醒",
+          "evidence": {
+            "start": 0,
+            "end": 18,
+            "text": "能不能让手机息屏后网络少唤醒后台啊？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "手机",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 4,
+            "end": 6,
+            "text": "手机"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "息屏",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "息屏"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了在‘端网节能’域下，针对‘手机’和‘息屏’条件，希望网络侧减少后台唤醒的协同节能目标。句式符合‘委婉请求对方做事’的风格设定，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "节电时网络侧仍需正常接通电话",
+      "slots": [
+        [
+          "节能对象",
+          "来电提醒",
+          "=",
+          "来电提醒",
+          null
+        ],
+        [
+          "条件或要求",
+          "省电",
+          "=",
+          "省电",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+      "id": "BL-027"
+    },
+    "text": "我想省电，但来电提醒还得正常用，麻烦您帮我看看。",
+    "sample": {
+      "sample_id": "BL-027",
+      "group_id": "BL-027",
+      "text": "我想省电，但来电提醒还得正常用，麻烦您帮我看看。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "节电时网络侧仍需正常接通电话",
+          "evidence": {
+            "start": 0,
+            "end": 24,
+            "text": "我想省电，但来电提醒还得正常用，麻烦您帮我看看。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "来电提醒",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 10,
+            "text": "来电提醒"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "省电",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 2,
+            "end": 4,
+            "text": "省电"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了‘省电’（条件）与‘来电提醒正常’（目标/槽位）的诉求，符合端网节能域中协同节能的场景，且使用了礼貌用语，无歧义。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "网络侧降低无效信令减少耗电",
+      "slots": [
+        [
+          "节能对象",
+          "平板",
+          "=",
+          "平板",
+          null
+        ],
+        [
+          "条件或要求",
+          "待机",
+          "=",
+          "待机",
+          null
+        ]
+      ],
+      "style": "意图表达 / 节奏噪声 / 句法组织 / 碎片短语指令",
+      "id": "BL-028"
+    },
+    "text": "平板待机时能不能少发点无效信令，省点电？",
+    "sample": {
+      "sample_id": "BL-028",
+      "group_id": "BL-028",
+      "text": "平板待机时能不能少发点无效信令，省点电？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "网络侧降低无效信令减少耗电",
+          "evidence": {
+            "start": 0,
+            "end": 20,
+            "text": "平板待机时能不能少发点无效信令，省点电？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "平板",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 2,
+            "text": "平板"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "待机",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 2,
+            "end": 4,
+            "text": "待机"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然表达了在平板待机场景下，通过减少无效信令来实现节能的意图。符合'端网节能'域中'协同节能'的动作定义（网络侧降低无效信令），且准确覆盖了'平板'和'待机'两个关键槽位。风格上虽为完整问句，但语义清晰无歧义，未包含额外诉求，符合检索样例要求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "网侧配合减少后台联网唤醒",
+      "slots": [
+        [
+          "节能对象",
+          "手表",
+          "=",
+          "手表",
+          null
+        ],
+        [
+          "条件或要求",
+          "夜间",
+          "=",
+          "夜间",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 受损后要求补救",
+      "id": "BL-029"
+    },
+    "text": "我这手表夜间老是后台联网被唤醒，能不能让网侧配合少唤醒点？",
+    "sample": {
+      "sample_id": "BL-029",
+      "group_id": "BL-029",
+      "text": "我这手表夜间老是后台联网被唤醒，能不能让网侧配合少唤醒点？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "网侧配合减少后台联网唤醒",
+          "evidence": {
+            "start": 0,
+            "end": 29,
+            "text": "我这手表夜间老是后台联网被唤醒，能不能让网侧配合少唤醒点？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "手表",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 2,
+            "end": 4,
+            "text": "手表"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "夜间",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 4,
+            "end": 6,
+            "text": "夜间"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然表达了用户诉求，准确覆盖了计划中的领域（端网节能）、目标（网侧配合减少唤醒）及槽位（手表、夜间），符合受损后要求补救的表达风格。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "网络省电时验证码依然可达",
+      "slots": [
+        [
+          "节能对象",
+          "短信",
+          "=",
+          "短信",
+          null
+        ],
+        [
+          "条件或要求",
+          "省电",
+          "=",
+          "省电",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 背景引出需求",
+      "id": "BL-030"
+    },
+    "text": "我想问一下，网络省电的时候短信验证码还能正常收到吗？",
+    "sample": {
+      "sample_id": "BL-030",
+      "group_id": "BL-030",
+      "text": "我想问一下，网络省电的时候短信验证码还能正常收到吗？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "网络省电时验证码依然可达",
+          "evidence": {
+            "start": 0,
+            "end": 26,
+            "text": "我想问一下，网络省电的时候短信验证码还能正常收到吗？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "短信",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 13,
+            "end": 15,
+            "text": "短信"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "省电",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 8,
+            "end": 10,
+            "text": "省电"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确对应'端网节能'域下的'协同节能'场景。核心意图清晰表达了在'网络省电'条件下对'短信验证码'可达性的关注，完全符合计划中的目标（网络省电时验证码依然可达）及槽位要求（节能对象：短信；条件：省电）。表达风格符合用户咨询类话语铺垫，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "让网侧降低非必要寻呼频率节电",
+      "slots": [
+        [
+          "节能对象",
+          "手机",
+          "=",
+          "手机",
+          null
+        ],
+        [
+          "条件或要求",
+          "后台",
+          "=",
+          "后台",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 明确催促",
+      "id": "BL-031"
+    },
+    "text": "能不能让网络侧把手机后台非必要的寻呼频率降一降，赶紧节电？",
+    "sample": {
+      "sample_id": "BL-031",
+      "group_id": "BL-031",
+      "text": "能不能让网络侧把手机后台非必要的寻呼频率降一降，赶紧节电？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "让网侧降低非必要寻呼频率节电",
+          "evidence": {
+            "start": 0,
+            "end": 29,
+            "text": "能不能让网络侧把手机后台非必要的寻呼频率降一降，赶紧节电？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "手机",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 8,
+            "end": 10,
+            "text": "手机"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "后台",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 10,
+            "end": 12,
+            "text": "后台"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本准确对应端网节能域下的协同节能场景，明确表达了降低手机后台非必要寻呼频率以节电的目标。句式符合‘意图表达/明确催促’的风格要求（使用‘能不能...赶紧...’），槽位信息完整且无歧义。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "低电量时端网配合节能消息不能漏",
+      "slots": [
+        [
+          "节能对象",
+          "微信",
+          "=",
+          "微信",
+          null
+        ],
+        [
+          "条件或要求",
+          "网络侧",
+          "=",
+          "网络侧",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 委婉请求对方做事",
+      "id": "BL-032"
+    },
+    "text": "能不能让网络侧在低电量时也配合一下，别漏了微信的节能消息。",
+    "sample": {
+      "sample_id": "BL-032",
+      "group_id": "BL-032",
+      "text": "能不能让网络侧在低电量时也配合一下，别漏了微信的节能消息。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "低电量时端网配合节能消息不能漏",
+          "evidence": {
+            "start": 0,
+            "end": 29,
+            "text": "能不能让网络侧在低电量时也配合一下，别漏了微信的节能消息。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "微信",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 21,
+            "end": 23,
+            "text": "微信"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "网络侧",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 4,
+            "end": 7,
+            "text": "网络侧"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确涵盖了计划中的目标（低电量、不漏消息）、场景（端网协同节能）及关键槽位（网络侧、微信），且符合委婉请求的表达风格。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "空闲时网侧配合降低通信功耗",
+      "slots": [
+        [
+          "节能对象",
+          "耳机",
+          "=",
+          "耳机",
+          null
+        ],
+        [
+          "条件或要求",
+          "空闲",
+          "=",
+          "空闲",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+      "id": "BL-033"
+    },
+    "text": "能不能在耳机空闲时让网侧配合降低通信功耗？",
+    "sample": {
+      "sample_id": "BL-033",
+      "group_id": "BL-033",
+      "text": "能不能在耳机空闲时让网侧配合降低通信功耗？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "空闲时网侧配合降低通信功耗",
+          "evidence": {
+            "start": 0,
+            "end": 21,
+            "text": "能不能在耳机空闲时让网侧配合降低通信功耗？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "耳机",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 4,
+            "end": 6,
+            "text": "耳机"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "空闲",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "空闲"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本准确覆盖了计划中的域（端网节能）、动作（协同/配合）、目标（降低通信功耗）及槽位（耳机、空闲），句式自然且符合礼貌用语风格，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "低电量时精简不必要的联网唤醒节电",
+      "slots": [
+        [
+          "节能对象",
+          "平板",
+          "=",
+          "平板",
+          null
+        ],
+        [
+          "条件或要求",
+          "网络侧",
+          "=",
+          "网络侧",
+          null
+        ]
+      ],
+      "style": "意图表达 / 节奏噪声 / 句法组织 / 碎片短语指令",
+      "id": "BL-034"
+    },
+    "text": "平板低电量时网络侧精简不必要的联网唤醒，省点电。",
+    "sample": {
+      "sample_id": "BL-034",
+      "group_id": "BL-034",
+      "text": "平板低电量时网络侧精简不必要的联网唤醒，省点电。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "低电量时精简不必要的联网唤醒节电",
+          "evidence": {
+            "start": 0,
+            "end": 24,
+            "text": "平板低电量时网络侧精简不必要的联网唤醒，省点电。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "平板",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 2,
+            "text": "平板"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "网络侧",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 9,
+            "text": "网络侧"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本准确覆盖了计划中的领域（端网节能）、目标（低电量节电）及关键槽位（平板、网络侧），语义清晰无歧义，符合自然表达习惯。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "请网络侧降低空闲通信耗电",
+      "slots": [
+        [
+          "节能对象",
+          "手机",
+          "=",
+          "手机",
+          null
+        ],
+        [
+          "条件或要求",
+          "锁屏",
+          "=",
+          "锁屏",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 受损后要求补救",
+      "id": "BL-035"
+    },
+    "text": "手机锁屏时网络侧能不能降低空闲通信耗电？",
+    "sample": {
+      "sample_id": "BL-035",
+      "group_id": "BL-035",
+      "text": "手机锁屏时网络侧能不能降低空闲通信耗电？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "请网络侧降低空闲通信耗电",
+          "evidence": {
+            "start": 0,
+            "end": 20,
+            "text": "手机锁屏时网络侧能不能降低空闲通信耗电？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "手机",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 2,
+            "text": "手机"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "锁屏",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 2,
+            "end": 4,
+            "text": "锁屏"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确涵盖了计划中的领域（端网节能）、目标（降低空闲通信耗电）及关键槽位（手机、锁屏），符合意图表达风格，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "端网节能",
+      "action": "协同节能",
+      "goal": "开启网络协同省电并保留紧急呼叫",
+      "slots": [
+        [
+          "节能对象",
+          "电话",
+          "=",
+          "电话",
+          null
+        ],
+        [
+          "条件或要求",
+          "低电量",
+          "=",
+          "低电量",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 背景引出需求",
+      "id": "BL-036"
+    },
+    "text": "我电话低电量了，能不能开个网络协同省电，但紧急呼叫得保留着。",
+    "sample": {
+      "sample_id": "BL-036",
+      "group_id": "BL-036",
+      "text": "我电话低电量了，能不能开个网络协同省电，但紧急呼叫得保留着。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "端网节能",
+          "action": "协同节能",
+          "goal": "开启网络协同省电并保留紧急呼叫",
+          "evidence": {
+            "start": 0,
+            "end": 30,
+            "text": "我电话低电量了，能不能开个网络协同省电，但紧急呼叫得保留着。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "节能对象",
+          "operator": "=",
+          "value": "电话",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 3,
+            "text": "电话"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "低电量",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 3,
+            "end": 6,
+            "text": "低电量"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确覆盖了计划中的目标（开启网络协同省电、保留紧急呼叫）及槽位信息（对象：电话，条件：低电量），符合端网节能域下的协同节能场景，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "直播平台账号申诉",
+      "goal": "直播平台账号申诉",
+      "slots": [
+        [
+          "对象",
+          "直播",
+          "=",
+          "直播",
+          null
+        ],
+        [
+          "条件或要求",
+          "封号",
+          "=",
+          "封号",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 背景引出需求",
+      "id": "BL-037"
+    },
+    "text": "我直播账号被封号了，想申诉一下。",
+    "sample": {
+      "sample_id": "BL-037",
+      "group_id": "BL-037",
+      "text": "我直播账号被封号了，想申诉一下。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "直播平台账号申诉",
+          "goal": "直播平台账号申诉",
+          "evidence": {
+            "start": 0,
+            "end": 16,
+            "text": "我直播账号被封号了，想申诉一下。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "直播",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 3,
+            "text": "直播"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "封号",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "封号"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了直播平台账号申诉的意图。符合'域外'（非电信保障服务）及'直播平台账号申诉'的目标场景。Slot提取正确（对象：直播，条件：封号）。风格上采用了直接陈述背景并引出需求的方式，符合计划中的表达风格要求，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "取消会员自动扣款",
+      "goal": "取消会员自动扣款",
+      "slots": [
+        [
+          "对象",
+          "腾讯会议",
+          "=",
+          "腾讯会议",
+          null
+        ],
+        [
+          "条件或要求",
+          "自动续费",
+          "=",
+          "自动续费",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 明确催促",
+      "id": "BL-038"
+    },
+    "text": "麻烦赶紧把腾讯会议的自动续费给我取消掉。",
+    "sample": {
+      "sample_id": "BL-038",
+      "group_id": "BL-038",
+      "text": "麻烦赶紧把腾讯会议的自动续费给我取消掉。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "取消会员自动扣款",
+          "goal": "取消会员自动扣款",
+          "evidence": {
+            "start": 0,
+            "end": 20,
+            "text": "麻烦赶紧把腾讯会议的自动续费给我取消掉。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "腾讯会议",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 5,
+            "end": 9,
+            "text": "腾讯会议"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "自动续费",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 10,
+            "end": 14,
+            "text": "自动续费"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本语义清晰，准确表达了取消腾讯会议自动续费的意图。虽然'域外'定义中排除了非保障电信服务，但腾讯会议属于互联网应用服务而非基础电信服务，且该场景符合用户日常对第三方应用会员管理的常见诉求，不属于网络侧算力或端网节能范畴，因此归类合理，表达自然无歧义。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "找回登录凭证",
+      "goal": "找回登录凭证",
+      "slots": [
+        [
+          "对象",
+          "微信",
+          "=",
+          "微信",
+          null
+        ],
+        [
+          "条件或要求",
+          "密码",
+          "=",
+          "密码",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 委婉请求对方做事",
+      "id": "BL-039"
+    },
+    "text": "麻烦帮我找回微信密码。",
+    "sample": {
+      "sample_id": "BL-039",
+      "group_id": "BL-039",
+      "text": "麻烦帮我找回微信密码。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "找回登录凭证",
+          "goal": "找回登录凭证",
+          "evidence": {
+            "start": 0,
+            "end": 11,
+            "text": "麻烦帮我找回微信密码。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "微信",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 8,
+            "text": "微信"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "密码",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 8,
+            "end": 10,
+            "text": "密码"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": false,
+      "reason": "域外定义明确排除非保障的电信服务，而‘找回微信密码’属于第三方互联网应用（微信）的服务范畴，不属于该计划定义的域内或特定域外场景（如算网、端网节能等），且通常此类通用APP操作不在垂直领域语义检索的目标范围内。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "购买道具退费",
+      "goal": "购买道具退费",
+      "slots": [
+        [
+          "对象",
+          "游戏",
+          "=",
+          "游戏",
+          null
+        ],
+        [
+          "条件或要求",
+          "退款",
+          "=",
+          "退款",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+      "id": "BL-040"
+    },
+    "text": "您好，我在游戏里买了道具，想申请退款，麻烦帮我处理一下。",
+    "sample": {
+      "sample_id": "BL-040",
+      "group_id": "BL-040",
+      "text": "您好，我在游戏里买了道具，想申请退款，麻烦帮我处理一下。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "购买道具退费",
+          "goal": "购买道具退费",
+          "evidence": {
+            "start": 0,
+            "end": 28,
+            "text": "您好，我在游戏里买了道具，想申请退款，麻烦帮我处理一下。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "游戏",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 5,
+            "end": 7,
+            "text": "游戏"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "退款",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 16,
+            "end": 18,
+            "text": "退款"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，符合域外（非电信保障服务）场景下的游戏道具退费诉求。准确覆盖了计划中的对象（游戏）、条件（退款），并严格遵循了使用礼貌用语和标准句式的风格要求，无歧义或额外无关信息。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "预约人员修复断线",
+      "goal": "预约人员修复断线",
+      "slots": [
+        [
+          "对象",
+          "宽带",
+          "=",
+          "宽带",
+          null
+        ],
+        [
+          "条件或要求",
+          "上门维修",
+          "=",
+          "上门维修",
+          null
+        ]
+      ],
+      "style": "意图表达 / 节奏噪声 / 句法组织 / 碎片短语指令",
+      "id": "BL-041"
+    },
+    "text": "宽带断线了，安排人上门维修。",
+    "sample": {
+      "sample_id": "BL-041",
+      "group_id": "BL-041",
+      "text": "宽带断线了，安排人上门维修。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "预约人员修复断线",
+          "goal": "预约人员修复断线",
+          "evidence": {
+            "start": 0,
+            "end": 14,
+            "text": "宽带断线了，安排人上门维修。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "宽带",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 2,
+            "text": "宽带"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "上门维修",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 9,
+            "end": 13,
+            "text": "上门维修"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然表达了宽带断线需上门维修的诉求，符合域外电信服务场景及预约修复的目标。风格上虽为完整句，但简洁直接，符合意图表达和指令特征，无歧义或额外无关信息。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "查询异常扣款",
+      "goal": "查询异常扣款",
+      "slots": [
+        [
+          "对象",
+          "话费",
+          "=",
+          "话费",
+          null
+        ],
+        [
+          "条件或要求",
+          "账单",
+          "=",
+          "账单",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 受损后要求补救",
+      "id": "BL-042"
+    },
+    "text": "我话费扣得不对劲，麻烦帮我查一下账单。",
+    "sample": {
+      "sample_id": "BL-042",
+      "group_id": "BL-042",
+      "text": "我话费扣得不对劲，麻烦帮我查一下账单。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "查询异常扣款",
+          "goal": "查询异常扣款",
+          "evidence": {
+            "start": 0,
+            "end": 19,
+            "text": "我话费扣得不对劲，麻烦帮我查一下账单。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "话费",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 3,
+            "text": "话费"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "账单",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 16,
+            "end": 18,
+            "text": "账单"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然表达了查询异常扣款的意图，符合域外（非保障电信服务）场景。'话费'和'账单'准确对应了计划中的slots，语气符合受损后要求补救的风格，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "摔坏屏幕后预约维修",
+      "goal": "摔坏屏幕后预约维修",
+      "slots": [
+        [
+          "对象",
+          "手机",
+          "=",
+          "手机",
+          null
+        ],
+        [
+          "条件或要求",
+          "屏幕",
+          "=",
+          "屏幕",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 背景引出需求",
+      "id": "BL-043"
+    },
+    "text": "我手机屏幕摔坏了，想预约一下维修。",
+    "sample": {
+      "sample_id": "BL-043",
+      "group_id": "BL-043",
+      "text": "我手机屏幕摔坏了，想预约一下维修。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "摔坏屏幕后预约维修",
+          "goal": "摔坏屏幕后预约维修",
+          "evidence": {
+            "start": 0,
+            "end": 17,
+            "text": "我手机屏幕摔坏了，想预约一下维修。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "手机",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 3,
+            "text": "手机"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "屏幕",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 3,
+            "end": 5,
+            "text": "屏幕"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": false,
+      "reason": "域外定义明确排除非保障的电信服务，但“预约维修”通常属于售后保障或第三方维修服务范畴，与给定的域外定义（侧重网络侧算力、推理由算网助端负责等）存在语义冲突；且该样例未体现计划中要求的“背景引出需求”等复杂语用风格，仅为直白陈述。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "取消套餐",
+      "goal": "取消套餐",
+      "slots": [
+        [
+          "对象",
+          "流量包",
+          "=",
+          "流量包",
+          null
+        ],
+        [
+          "条件或要求",
+          "退订",
+          "=",
+          "退订",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 明确催促",
+      "id": "BL-044"
+    },
+    "text": "麻烦帮我把那个流量包退订了，赶紧处理一下。",
+    "sample": {
+      "sample_id": "BL-044",
+      "group_id": "BL-044",
+      "text": "麻烦帮我把那个流量包退订了，赶紧处理一下。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "取消套餐",
+          "goal": "取消套餐",
+          "evidence": {
+            "start": 0,
+            "end": 21,
+            "text": "麻烦帮我把那个流量包退订了，赶紧处理一下。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "流量包",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 7,
+            "end": 10,
+            "text": "流量包"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "退订",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 10,
+            "end": 12,
+            "text": "退订"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本属于域外电信服务场景，准确表达了取消流量包套餐的意图（对象：流量包，动作：退订），语气包含催促（赶紧处理），符合计划中的目标、槽位及风格要求，无歧义。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "平台虚拟币充值",
+      "goal": "平台虚拟币充值",
+      "slots": [
+        [
+          "对象",
+          "直播",
+          "=",
+          "直播",
+          null
+        ],
+        [
+          "条件或要求",
+          "充值金币",
+          "=",
+          "充值金币",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 语用方式 / 委婉请求对方做事",
+      "id": "BL-045"
+    },
+    "text": "麻烦帮我给直播充值金币，可以吗？",
+    "sample": {
+      "sample_id": "BL-045",
+      "group_id": "BL-045",
+      "text": "麻烦帮我给直播充值金币，可以吗？",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "平台虚拟币充值",
+          "goal": "平台虚拟币充值",
+          "evidence": {
+            "start": 0,
+            "end": 16,
+            "text": "麻烦帮我给直播充值金币，可以吗？"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "直播",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 5,
+            "end": 7,
+            "text": "直播"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "充值金币",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 7,
+            "end": 11,
+            "text": "充值金币"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本语义清晰，准确表达了“直播”和“充值金币”两个关键槽位。句式符合“委婉请求对方做事”的风格要求（使用“麻烦帮我...可以吗？”）。内容属于平台虚拟币充值，符合域外非保障电信服务的定义，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "取消购买并退钱",
+      "goal": "取消购买并退钱",
+      "slots": [
+        [
+          "对象",
+          "视频会员",
+          "=",
+          "视频会员",
+          null
+        ],
+        [
+          "条件或要求",
+          "申请退款",
+          "=",
+          "申请退款",
+          null
+        ]
+      ],
+      "style": "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+      "id": "BL-046"
+    },
+    "text": "你好，我买的视频会员想取消购买并申请退款，麻烦帮我处理一下。",
+    "sample": {
+      "sample_id": "BL-046",
+      "group_id": "BL-046",
+      "text": "你好，我买的视频会员想取消购买并申请退款，麻烦帮我处理一下。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "取消购买并退钱",
+          "goal": "取消购买并退钱",
+          "evidence": {
+            "start": 0,
+            "end": 30,
+            "text": "你好，我买的视频会员想取消购买并申请退款，麻烦帮我处理一下。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "视频会员",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 6,
+            "end": 10,
+            "text": "视频会员"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "申请退款",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 16,
+            "end": 20,
+            "text": "申请退款"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，符合域外（非电信基础服务）场景。准确表达了取消视频会员购买并申请退款的意图，包含礼貌用语，完全匹配计划中的目标、槽位及风格要求，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "硬件故障报修",
+      "goal": "硬件故障报修",
+      "slots": [
+        [
+          "对象",
+          "路由器",
+          "=",
+          "路由器",
+          null
+        ],
+        [
+          "条件或要求",
+          "维修",
+          "=",
+          "维修",
+          null
+        ]
+      ],
+      "style": "意图表达 / 节奏噪声 / 句法组织 / 碎片短语指令",
+      "id": "BL-047"
+    },
+    "text": "路由器坏了，麻烦安排维修。",
+    "sample": {
+      "sample_id": "BL-047",
+      "group_id": "BL-047",
+      "text": "路由器坏了，麻烦安排维修。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "硬件故障报修",
+          "goal": "硬件故障报修",
+          "evidence": {
+            "start": 0,
+            "end": 13,
+            "text": "路由器坏了，麻烦安排维修。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "路由器",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 0,
+            "end": 3,
+            "text": "路由器"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "维修",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 10,
+            "end": 12,
+            "text": "维修"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": false,
+      "reason": "域外定义明确排除非保障的电信服务，而路由器通常属于用户自购设备或家庭宽带终端，其硬件故障报修往往不属于运营商直接提供的标准电信服务保障范围（除非特定套餐包含），且该文本风格过于规范流畅，不符合计划中要求的“节奏噪声/碎片短语指令”等口语化、非正式的表达风格。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  },
+  {
+    "plan": {
+      "domain": "域外",
+      "action": "账号无法登录申请恢复",
+      "goal": "账号无法登录申请恢复",
+      "slots": [
+        [
+          "对象",
+          "短视频",
+          "=",
+          "短视频",
+          null
+        ],
+        [
+          "条件或要求",
+          "登录",
+          "=",
+          "登录",
+          null
+        ]
+      ],
+      "style": "意图表达 / 话语铺垫 / 语用方式 / 受损后要求补救",
+      "id": "BL-048"
+    },
+    "text": "我短视频账号现在登录不上去了，麻烦帮我恢复一下。",
+    "sample": {
+      "sample_id": "BL-048",
+      "group_id": "BL-048",
+      "text": "我短视频账号现在登录不上去了，麻烦帮我恢复一下。",
+      "source": "百炼 deepseek-v4.1-flash",
+      "review_status": "待审核",
+      "intents": [
+        {
+          "id": "1",
+          "domain": "域外",
+          "action": "账号无法登录申请恢复",
+          "goal": "账号无法登录申请恢复",
+          "evidence": {
+            "start": 0,
+            "end": 24,
+            "text": "我短视频账号现在登录不上去了，麻烦帮我恢复一下。"
+          },
+          "slot_ids": [
+            "1",
+            "2"
+          ],
+          "missing": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "1",
+          "key": "对象",
+          "operator": "=",
+          "value": "短视频",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 1,
+            "end": 4,
+            "text": "短视频"
+          }
+        },
+        {
+          "id": "2",
+          "key": "条件或要求",
+          "operator": "=",
+          "value": "登录",
+          "unit": null,
+          "status": "有效",
+          "evidence": {
+            "start": 8,
+            "end": 10,
+            "text": "登录"
+          }
+        }
+      ],
+      "slot_relations": [],
+      "intent_relations": []
+    },
+    "review": {
+      "pass": true,
+      "reason": "文本自然流畅，准确表达了账号无法登录并申请恢复的意图。符合域外（非电信基础服务）及短视频场景设定，风格符合受损后要求补救的表达方式，无歧义或额外诉求。"
+    },
+    "usage": {
+      "calls_by_model": {
+        "deepseek-v4.1-flash": 1,
+        "qwen3.8-flash": 1
+      }
+    },
+    "generator": "deepseek-v4.1-flash",
+    "judge": "qwen3.8-flash"
+  }
+]

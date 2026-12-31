@@ -51,9 +51,10 @@ function readInitialUrlParams(): { run: string; tab: NavTab; caseId: string } {
 export function App() {
   const initialParams = readInitialUrlParams();
   const [tab, setTab] = useState<NavTab>(initialParams.tab);
-  const [trainingPage, setTrainingPage] = useState<'routing' | 'understanding'>(() =>
-    new URLSearchParams(window.location.search).get('training') === 'understanding' ? 'understanding' : 'routing'
-  );
+  const [trainingPage, setTrainingPage] = useState<'routing' | 'understanding'>(() => {
+    const page = new URLSearchParams(window.location.search).get('training');
+    return page === 'understanding' ? page : 'routing';
+  });
   const [theme, setTheme] = useState<'parchment' | 'github'>('github');
   const [authUser, setAuthUser] = useState<AuthUser | null>(() => {
     try {

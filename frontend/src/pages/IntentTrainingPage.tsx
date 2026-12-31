@@ -1,3 +1,6 @@
+import { RequestPreview, withForm } from '../components/TrainingForm';
+import { Card as ContextCard, useRoutingContext, downloadContexts, type Row as ContextRow } from './RoutingContext';
+import { IntentUnderstandingPage } from './IntentUnderstandingPage';
 import { TrainingSemantics, TrainingPositions } from '../components/TrainingSemantics';
 import { useEffect, useState } from 'react';
 import { Download, Search, Workflow, ScanText } from 'lucide-react';
@@ -38,7 +41,8 @@ async function exportSelected(ids:string[],release?:string){
     body:JSON.stringify({batch:'network',ids}),
   });
   if(!resp.ok)return;
-  const blob=await resp.blob();
+  const lines=(await resp.text()).trim().split(/\r?\n/).filter(Boolean);
+  const blob=new Blob([lines.map(line=>JSON.stringify(withForm(JSON.parse(line)))).join('\n')+'\n'],{type:'application/x-ndjson'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=(release??'intent-train')+'_'+ids.length+'.jsonl';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -61,26 +65,21 @@ export function IntentTrainingPage({page, onChange}: {
   return <div className="space-y-4 max-w-[1500px] mx-auto">
     <h1 className="text-xl font-bold">训练集</h1>
     <nav aria-label="训练集类型" className="flex gap-4 border-b" style={{borderColor:'var(--border)'}}>
-      {trainingPages.map(([key, label, Icon]) =>
-        <button key={key} type="button" aria-current={page === key ? 'page' : undefined}
+      {trainingPages.map(([key, label, Icon]) => {
+        const active = page === key;
+        return (
+        <button key={key} type="button" aria-current={active ? 'page' : undefined}
           onClick={() => onChange(key)}
           className="flex gap-1.5 items-center text-sm font-semibold px-1 pb-2.5 border-b-2 cursor-pointer"
-          style={{color:page === key ? 'var(--accent)' : 'var(--muted)',
-            borderColor:page === key ? 'var(--accent)' : 'transparent'}}>
+          style={{color:active ? 'var(--accent)' : 'var(--muted)',
+            borderColor:active ? 'var(--accent)' : 'transparent'}}>
           <Icon size={16} aria-hidden="true"/>{label}
-        </button>)}
+        </button>);})}
     </nav>
     {(routingVisited || page === 'routing') &&
       <div hidden={page !== 'routing'}><IntentRoutingPage /></div>}
     {page === 'understanding' && <IntentUnderstandingPage />}
   </div>;
-}
-
-function IntentUnderstandingPage(){
-  return <section aria-label="分级意图理解" className="surface-card flex flex-col items-center py-16 gap-3">
-    <ScanText size={30} style={{color:'var(--muted)'}} aria-hidden="true"/>
-    <h2 className="text-base font-semibold">暂无分级意图理解训练样本</h2>
-  </section>;
 }
 
 function IntentRoutingPage(){
@@ -101,17 +100,40 @@ function IntentRoutingPage(){
   useEffect(()=>{fetch('/api/intent-training/index').then(r=>{if(!r.ok)throw Error();return r.json()})
     .then(r=>{if(!r.samples)throw Error();setData(r)}).catch(()=>setError(true))},[]);
 
+  const context=useRoutingContext();
+  const [evidence,setEvidence]=useState('');
+  const [choice,setChoice]=useState('');
   const samples=data?.samples??[];
+  const [incrementOnly,setIncrementOnly]=useState(false);
+  const byRequest=new Map<string,ContextRow[]>();
+  const batch=context.data;
+  if(batch && batch.source_batch===data?.batch_id){
+    for(const item of batch.rows.slice(incrementOnly?batch.initial_count:0)){
+      const group=byRequest.get(item.group_id)??[];
+      group.push(item);
+      byRequest.set(item.group_id,group);
+    }
+  }
+  function variants(s:LightSample,mode=evidence){
+    return (byRequest.get(s.id)??[]).filter(r=>r.input.text===s.text &&
+      (!mode || mode==='全部对照' || mode===r.variant ||
+        (mode==='带历史' && r.input.history_candidates?.length) ||
+        (mode==='带检索' && r.input.rag)));
+  }
   const scope=samples.filter(r=>(!structure||r.structure===structure)&&(!domain||r.domains.includes(domain)));
   const qLower=query.trim().toLowerCase();
-  const shown=scope.filter(r=>(!pattern||r.pattern===pattern)&&(!count||count===r.intent_count)&&(!filter||r.relation_labels.includes(filter))&&(!qLower||r.search_text.includes(qLower)));
+  const filtered=scope.filter(r=>(!pattern||r.pattern===pattern)&&(!count||count===r.intent_count)&&(!filter||r.relation_labels.includes(filter))&&(!qLower||r.search_text.includes(qLower)));
+  const shown=evidence?filtered.filter(s=>variants(s).length):filtered;
+  const matched=shown.flatMap(s=>variants(s));
   const activeLight=shown.find(r=>r.id===id)??shown[0];
   const activeId=activeLight?.id??'';
+  const options=activeLight?variants(activeLight):[];
+  const selected=options.find(v=>v.id===choice)??(evidence?options[0]:undefined);
   const row=activeId?detailCache[activeId]:undefined;
 
   useEffect(()=>{
     setVisibleCount(80);
-  },[structure,domain,pattern,count,filter,query]);
+  },[structure,domain,pattern,count,filter,query,evidence]);
 
   useEffect(()=>{
     if(!activeId||detailCache[activeId])return;
@@ -140,7 +162,7 @@ function IntentRoutingPage(){
     <div className="flex justify-between items-center gap-3 flex-wrap pt-2">
       <div><h2 className="text-base font-semibold">路由训练样本 <span className="pill pill-ok">双层 BIO · {data.stage}</span></h2>
         <p className="text-xs mt-1" style={{color:'var(--muted)'}}>场景任务 × 意图表达 · {data.model} · {data.tokenizer} · 不计入评测批次</p></div>
-      <button className="btn-accent flex gap-2 items-center" disabled={!shown.length||exporting} onClick={async()=>{setExporting(true);try{await exportSelected(shown.map(s=>s.id),data.batch_id)}finally{setExporting(false)}}}><Download size={15}/>{exporting?'正在导出…':`导出 ${shown.length} 条 JSONL`}</button>
+      <button className="btn-accent flex gap-2 items-center" disabled={!shown.length||exporting} onClick={async()=>{setExporting(true);try{if(evidence&&batch)downloadContexts(matched,batch.batch);else await exportSelected(shown.map(s=>s.id),data.batch_id)}finally{setExporting(false)}}}><Download size={15}/>{exporting?'正在导出…':`导出 ${evidence?matched.length:shown.length} 条${evidence?'对照':''} JSONL`}</button>
     </div>
     {data.batch_id && <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs">训练批次</span><strong className="font-mono">{data.batch_id}</strong>
@@ -164,6 +186,19 @@ function IntentRoutingPage(){
       <select className="inp-soft" aria-label="意图数量" value={count} onChange={e=>setCount(Number(e.target.value))}>{[0,1,2,3].map(n=><option key={n} value={n}>{n?n+' 个意图':'全部意图数量'}</option>)}</select>
       <span className="text-xs" style={{color:'var(--muted)'}}>同一一级场景下的不同业务仍计为单场景</span>
     </div>
+    {context.error&&<p role="alert">历史关联与 RAG 暂不可用，仍可查看原始请求。</p>}
+    {!!byRequest.size && <div className="flex flex-wrap gap-2 items-center">
+      <span className="text-xs font-semibold">输入信息</span>
+      {batch && batch.initial_count<batch.rows.length && <select aria-label="对照批次" className="inp-soft" value={incrementOnly?'more':'all'}
+        onChange={e=>{setIncrementOnly(e.target.value==='more');setEvidence('全部对照');setId('');setChoice('')}}>
+        <option value="all">全部对照批次 · {batch.rows.length} 条</option>
+        <option value="more">{batch.batch} · 新增 {batch.rows.length-batch.initial_count} 条</option>
+      </select>}
+      {Object.entries({'':'全部请求','全部对照':'有对照样本','带历史':'历史关联','带检索':'RAG','历史与检索':'历史关联 + RAG'}).map(([key,label])=>
+        <button key={key} aria-pressed={key===evidence} className={key===evidence?'btn-accent':'btn-soft'}
+          onClick={()=>{setEvidence(key);if(!key)setIncrementOnly(false);setChoice('');setId('')}}>{label} {key?filtered.filter(s=>variants(s,key).length).length:filtered.length}</button>)}
+      <small className="text-[var(--muted)]">{evidence?shown.length+' 条请求 · '+matched.length+' 条对照输入':'按原始请求计数，标记表示有对应的对照输入'}</small>
+    </div>}
     <div className="surface-sub p-3 text-xs leading-5">
       <strong>仅用于训练</strong>　每个意图分别标注业务与应用、时间、体验参数。参数是用户请求的目标，不代表系统承诺。
       与 {check.reference_count} 段评测首轮的最高字面相似度为 {pct(check.max_similarity['评测集'])}，未验证语义隔离。
@@ -172,19 +207,31 @@ function IntentRoutingPage(){
     <div className="grid lg:grid-cols-[280px_minmax(0,1fr)] gap-3 items-start">
       <aside className="surface-card overflow-hidden">
         <label className="flex gap-2 items-center p-3"><Search size={15}/><input className="min-w-0 flex-1" placeholder="搜索应用、意图、槽位…" value={query} onChange={e=>setQuery(e.target.value)}/><small>{shown.length} 条</small></label>
-        <div className="overflow-y-auto max-h-60 lg:max-h-[65vh]">{visibleShown.map(s=><button key={s.id} onClick={()=>setId(s.id)}
+        <div className="overflow-y-auto max-h-60 lg:max-h-[65vh]">{visibleShown.map(s=><button key={s.id} onClick={()=>{setId(s.id);setChoice('')}}
           className="block p-3 w-full text-left cursor-pointer border-t" style={{borderColor:'var(--border)',background:s.id===activeId?'var(--accent-soft)':'transparent'}}>
-          <span className="flex items-center gap-2 flex-wrap text-xs"><Category name={s.structure}/>{s.negative_layer??s.pattern} · {s.intent_count} 意图</span><p className="mt-1 text-xs leading-5">{s.text}</p><small style={{color:'var(--muted)'}}>{s.id}</small></button>)}
+          <span className="flex items-center gap-2 flex-wrap text-xs"><Category name={s.structure}/>{s.negative_layer??s.pattern} · {s.intent_count} 意图
+            {!!variants(s,'带历史').length&&<span className="pill pill-ok">历史关联</span>}
+            {!!variants(s,'带检索').length&&<span className="pill pill-blue">RAG</span>}
+          </span><RequestPreview id={s.id} text={s.text}/><small style={{color:'var(--muted)'}}>{s.id}</small></button>)}
           {visibleShown.length < shown.length && <button type="button" className="w-full py-2.5 text-xs font-semibold border-t cursor-pointer" style={{borderColor:'var(--border)',color:'var(--accent)'}} onClick={()=>setVisibleCount(c=>c+100)}>加载更多（剩余 {shown.length - visibleShown.length} 条）</button>}
         </div>
       </aside>
-      {!activeLight?<button className="btn-soft" onClick={()=>{setStructure('');setDomain('');setPattern('');setFilter('');setCount(0);setQuery('')}}>没有匹配样本，重置筛选</button>:!row?<article className="surface-card p-6 text-xs" style={{color:'var(--muted)'}}>{detailLoading?'正在加载样本详情…':'正在读取样本…'}</article>:
+      {!activeLight?<button className="btn-soft" onClick={()=>{setStructure('');setDomain('');setPattern('');setFilter('');setCount(0);setQuery('');setEvidence('');setIncrementOnly(false);setChoice('')}}>没有匹配样本，重置筛选</button>:!row?<article className="surface-card p-6 text-xs" style={{color:'var(--muted)'}}>{detailLoading?'正在加载样本详情…':'正在读取样本…'}</article>:
       <article className="surface-card p-4 space-y-4 min-w-0">
         <div><div className="flex flex-wrap gap-2 items-center text-xs"><Category name={row.structure}/><b>{row.id} · {row.pattern}</b><span>{row.intent_count} 个意图实例 · {row.intent_labels.length} 种意图类别 · {row.slots.length} 个槽位</span></div>
         <div className="mt-3 flex gap-2 flex-wrap">{row.domains.map(d=><span className="pill pill-blue" key={d}>{d}</span>)}</div>
         <small>渲染来源 · {row.render_source}</small>
         </div>
-        {row.input?.previous && <div className="surface-sub p-3 text-xs leading-6">
+        {!!options.length && <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {!evidence&&<button className={!selected?'btn-accent':'btn-soft'} onClick={()=>setChoice('')}>原始样本</button>}
+            {options.map(v=><button key={v.id} className={selected===v?'btn-accent':'btn-soft'}
+              onClick={()=>setChoice(v.id)}>{v.variant==='请求'?'仅当前请求':v.variant.replace('历史','历史关联').replace('与',' + ').replace('检索','RAG')}
+                {v.input.history_candidates && options.length>4 && ' · '+v.input.history_candidates[0].scope+' · '+v.target.routing.reason}</button>)}
+          </div>
+          {selected&&<ContextCard key={selected.id} row={selected}/>}
+        </div>}
+        {!selected && row.input?.previous && <div className="surface-sub p-3 text-xs leading-6">
           <b>修改前</b>　{Object.entries(row.input.previous).map(([k,v])=>k+' '+String(v)+(k==='持续时间'?' 分钟':k==='时延'?' 毫秒':'')).join(' · ')}
           {row.understanding?.flatMap(g=>g.state_change).map(c=><div key={c.field}><b>本轮变更</b>　{c.field}　{String(c.before)} → {c.after==null?'解除限制':String(c.after)}　{c.operation}</div>)}
         </div>}

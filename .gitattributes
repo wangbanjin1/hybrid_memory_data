@@ -1,0 +1,7 @@
+# Preserve the byte representation used by the published training manifests.
+configs/routing_context.json text eol=crlf
+configs/routing_context_increment.json text eol=lf
+data/intent_training/batch_20261231_083744/network.json text eol=crlf
+data/semantic_library/trials/bailian_01/guarded.json text eol=crlf
+data/routing_context/*/samples.jsonl text eol=lf
+data/intent_understanding/*/samples.jsonl text eol=lf

@@ -136,6 +136,8 @@ def validate_sample_deterministic(
     # 2) Stage A chronological, carrier, zero-venue-leak, MOS baseline, short duration, evening scope, non-overlap, dialogue quality
     prev_ts = ""
     last_app_end: dict[str, str] = {}
+    seen_record_ids: set[str] = set()
+    uid = str(sample.get("persona_id") or "")
     for e in events:
         if prev_ts and e["timestamp"] < prev_ts:
             errors.append(f"NON_MONOTONIC_STAGE_A:{e['node_id']}")
@@ -145,6 +147,15 @@ def validate_sample_deterministic(
 
         if e["carrier"] == "ticket":
             tp = e.get("ticket_payload") or {}
+            rid = str(tp.get("record_id") or "").strip()
+            if not rid:
+                errors.append(f"TICKET_MISSING_RECORD_ID:{e['node_id']}")
+            elif rid in seen_record_ids:
+                errors.append(f"DUPLICATE_TICKET_RECORD_ID:{e['node_id']}:{rid}")
+            else:
+                seen_record_ids.add(rid)
+                if uid and f"_{uid}_" not in rid:
+                    errors.append(f"TICKET_RECORD_ID_NOT_SCOPED:{e['node_id']}:{rid}")
             app_id = str(tp.get("app_id") or e.get("app") or "")
             t_start = str(tp.get("start_time") or e.get("timestamp") or "")
             t_end = str(tp.get("end_time") or "")

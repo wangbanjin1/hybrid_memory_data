@@ -206,8 +206,9 @@ def render_errors(cue,text,items=None):
         for item,segment in zip(items,scoped,strict=True):
             target = cue[item['app_cn']] if isinstance(cue,dict) else cue
             hits = evidence(segment,item['business_id'])
+            explicit_dir = target in ('上行','下行','双向','上传','下载')
             if (target=='未指定' and hits) or (target!='未指定' and
-                    (target not in segment or not hits or WORDS[hits[0][1]]!=WORDS[target])):
+                    (not hits or WORDS[hits[0][1]]!=WORDS[target] or (not explicit_dir and target not in segment))):
                 return [instruction(cue)]
     except (ValueError,KeyError) as exc:
         return [str(exc)]

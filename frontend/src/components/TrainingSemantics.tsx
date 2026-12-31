@@ -1,3 +1,4 @@
+import { TrainingForm, trainingForm } from './TrainingForm';
 import {useState} from 'react'
 import type {Sample} from '../pages/IntentTrainingPage'
 
@@ -53,7 +54,9 @@ export function TrainingSemantics({row}:{row:Sample}){
   })
   const pick=(next:number[])=>setIds(next.join()===ids.join()?[]:next)
   return <>
-    <h2 className="text-lg font-semibold leading-8">{sentence}{chars.slice(cursor).join('')}</h2>
+    {trainingForm(row.id,row.text)
+      ? <TrainingForm id={row.id} text={row.text} highlight={ids.length?<>{sentence}{chars.slice(cursor).join('')}</>:undefined}/>
+      : <h2 className="text-lg font-semibold leading-8">{sentence}{chars.slice(cursor).join('')}</h2>}
     <FactorView row={row}/>
     {row.slot_relations.length>0&&<section className="space-y-2">
       <div className="flex items-center gap-2 flex-wrap"><b>槽位关系与约束</b><small style={muted}>点击连线，在原句中定位两端</small>

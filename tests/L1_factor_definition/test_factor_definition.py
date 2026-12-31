@@ -52,7 +52,7 @@ def test_domain_status(case):
     assert domains()[case] == (case == "意图生成体验保障")
     node = INDEX["场景任务 / 业务与应用 / " + case]
     if domains()[case]:
-        assert {n["名称"] for n in node["子项"]} == {"业务类型", "目标应用", "子业务类型", "场景上下文"}
+        assert {n["名称"] for n in node["子项"]} == {"业务类型", "目标应用", "子业务类型", "场景上下文", "传输方向"}
     else:
         assert node["状态"] == "意图占位" and not node["子项"]
 
