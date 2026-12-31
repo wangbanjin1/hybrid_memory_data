@@ -1,0 +1,2654 @@
+[
+  {
+    "persona_id": "R236",
+    "source_seed_id": "seed_8613653980502",
+    "source_user_id": "8613653980502",
+    "activity_tier": "medium",
+    "activity_quantile": 0.545,
+    "archetype": "程序员",
+    "archetype_id": "software_engineer",
+    "communication_personality": {
+      "id": "PoliteConsultative",
+      "label": "温和礼貌型",
+      "behavior": "表达礼貌客气，偏好先咨询规则或委婉提出诉求，配合多轮澄清"
+    },
+    "behavior_tags": [
+      {
+        "id": "latency_perfectionist",
+        "name": "低时延强敏感",
+        "category": "体验容忍度",
+        "prompt_effect": "特别关注时延毫秒数与卡顿掉线，对卡顿敏感"
+      }
+    ],
+    "package_tier": "vip",
+    "package_cn": "黄金VIP档",
+    "mos_target": 4.0,
+    "mos_baseline": 4.0,
+    "allow_low_latency_boost": true,
+    "allow_uplink_boost": true,
+    "dominant_apps": [
+      "bilibili_vod",
+      "tencentmeeting",
+      "baidupan_file",
+      "youku_vod"
+    ],
+    "active_hours": [
+      10,
+      14,
+      16
+    ],
+    "cell_ids": [
+      "4600040371D",
+      "4600040380A",
+      "4600040386A"
+    ],
+    "location_mapping_hidden": {},
+    "speaking_style": "务实简洁，习惯直说画质和流畅度诉求，偶尔吐槽卡顿",
+    "verbal_habits": [
+      "别卡就行",
+      "稳住",
+      "按之前那套"
+    ],
+    "forbidden_phrases": [
+      "亲爱的助手",
+      "请问能否协助",
+      "万分感谢"
+    ],
+    "private_aliases": {},
+    "unobserved_dims": [
+      "resolution_mode",
+      "stall_proxy.stall_ratio",
+      "stall_proxy.stall_total_s"
+    ],
+    "metrics_summary": {
+      "n_cells": 9,
+      "sessions_with_loss": 13,
+      "ul_share": 0.004,
+      "workday_share": 1.0,
+      "five_g_share": 1.0
+    },
+    "observed_window": {
+      "active_days": 3,
+      "n_sessions": 14,
+      "daily_sessions": 4.67
+    },
+    "enrichment_source": "deterministic_rules",
+    "partition": "Eval",
+    "e4_enabled": false,
+    "profile_derivation": {
+      "base_seed_source": "seed_8613653980502",
+      "behavior_derived_from_factors": true,
+      "has_history": false,
+      "alias_active": false,
+      "location_map_active": false,
+      "factor_determined": [
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "主/支线常用应用",
+          "value": [
+            "bilibili_vod",
+            "tencentmeeting"
+          ],
+          "evidence_paths": [
+            "场景任务 / 业务与应用 / 端网意图节能",
+            "场景任务 / 业务约束 / 业务数量 / 单业务"
+          ]
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "活跃时段",
+          "value": [
+            "10:00",
+            "14:00",
+            "16:00"
+          ],
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 发生时段 / 白天"
+          ],
+          "active": true
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "行为特征标签",
+          "value": [
+            "低时延强敏感"
+          ],
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 事件执行状态 / 曾经生效 / 实际运行结果 / 卡顿",
+            "故事线 / 历史事件与证据 / 网络限制 / 网络状态已核实 / 是否覆盖不稳 / 是"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "主沟通性格",
+          "value": "温和礼貌型",
+          "evidence_paths": [
+            "交互过程 / 单轮交互行为 / 协商方案 / 拒绝"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "基站↔场所映射",
+          "value": "未启用（置空）",
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 事件证据来源 / 仅单据 / 场所识别线索 / 无",
+            "故事线 / 时间轴 / 历史范围 / 已有 / 历史回溯距离 / 中距回溯",
+            "故事线 / 时间轴 / 历史范围 / 已有 / 目标时段覆盖 / 单一时段"
+          ],
+          "active": false
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "个性化表达映射（私有简称）",
+          "value": "未启用（置空）",
+          "evidence_paths": [
+            "故事线 / 事件关系 / 简称对应对象数 / 多义冲突"
+          ],
+          "active": false
+        }
+      ],
+      "pool_independent": [
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "画像种子",
+          "value": "seed_8613653980502"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "职业与身份",
+          "value": "程序员"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "套餐档位与权限基线",
+          "value": "黄金VIP档（受参数合法性约束）"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "基础说话风格",
+          "value": "务实简洁，习惯直说画质和流畅度诉求，偶尔吐槽卡顿"
+        }
+      ]
+    },
+    "noise_band": "low",
+    "sample_factor_card": {
+      "activity_tier": "medium",
+      "time_span_days": 0,
+      "density": "无（纯意图无历史）",
+      "topology": "无（纯意图无历史）",
+      "ttl_days": 0,
+      "noise_band": "none",
+      "target_stage_a_events": 0,
+      "stage_a_semi_structured_ratio": 0.0,
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          5,
+          7
+        ]
+      },
+      "activity_frequency_profile": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          5,
+          7
+        ],
+        "primary_seed_tickets": 4,
+        "migration_new_tickets": 5
+      },
+      "e4_enabled": false,
+      "primary_app": "bilibili_vod",
+      "primary_sub_service": "视频",
+      "input_modality": "natural_language",
+      "stage_a_count": 0,
+      "stage_b_count": 1,
+      "active_storyline_modules": []
+    },
+    "planned_tasks": [
+      {
+        "task_id": "R236_T01_I3_NEG_OOD_REFUSAL",
+        "persona_id": "R236",
+        "partition": "Eval",
+        "primary_tag": "I3",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I3_NEG_OOD_REFUSAL",
+        "subtype_cn": "域外诉求拒识与边界说明（I1.4）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.4",
+        "primitive": "i3_ood_chitchat_and_midturn_switch",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "rule"
+      }
+    ]
+  },
+  {
+    "persona_id": "R237",
+    "source_seed_id": "seed_8615103746200",
+    "source_user_id": "8615103746200",
+    "activity_tier": "short",
+    "activity_quantile": 0.145,
+    "archetype": "金融投研顾问",
+    "archetype_id": "finance_advisor",
+    "communication_personality": {
+      "id": "PoliteConsultative",
+      "label": "温和礼貌型",
+      "behavior": "表达礼貌客气，偏好先咨询规则或委婉提出诉求，配合多轮澄清"
+    },
+    "behavior_tags": [],
+    "package_tier": "normal",
+    "package_cn": "标准档",
+    "mos_target": 2.5,
+    "mos_baseline": 2.5,
+    "allow_low_latency_boost": false,
+    "allow_uplink_boost": false,
+    "dominant_apps": [
+      "weixin_voip",
+      "tencentmeeting",
+      "youku_vod",
+      "dingtalk_meeting"
+    ],
+    "active_hours": [
+      22,
+      23,
+      0
+    ],
+    "cell_ids": [
+      "4600040380A",
+      "4600040393B",
+      "4600040386A"
+    ],
+    "location_mapping_hidden": {
+      "4600040380A": "写字楼洽谈室",
+      "4600040393B": "机场贵宾厅",
+      "4600040386A": "酒店行政房"
+    },
+    "speaking_style": "言简意赅、注重效率与准时，对路演通话清晰度要求高",
+    "verbal_habits": [
+      "准时保上",
+      "清晰别断",
+      "照旧"
+    ],
+    "forbidden_phrases": [
+      "亲爱的",
+      "万分感激",
+      "哈哈哈"
+    ],
+    "private_aliases": {},
+    "unobserved_dims": [],
+    "metrics_summary": {
+      "n_cells": 6,
+      "sessions_with_loss": 6,
+      "ul_share": 0.0298,
+      "workday_share": 1.0,
+      "five_g_share": 1.0
+    },
+    "observed_window": {
+      "active_days": 3,
+      "n_sessions": 10,
+      "daily_sessions": 3.33
+    },
+    "enrichment_source": "deterministic_rules",
+    "partition": "Eval",
+    "e4_enabled": false,
+    "profile_derivation": {
+      "base_seed_source": "seed_8615103746200",
+      "behavior_derived_from_factors": true,
+      "has_history": true,
+      "alias_active": false,
+      "location_map_active": true,
+      "factor_determined": [
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "主/支线常用应用",
+          "value": [
+            "weixin_voip",
+            "tencentmeeting"
+          ],
+          "evidence_paths": [
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / 视频通话",
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 场景上下文 / 直播角色 / 对词",
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 子业务类型 / 主用途"
+          ]
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "活跃时段",
+          "value": [
+            "22:00",
+            "23:00",
+            "00:00"
+          ],
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 发生时段 / 夜间"
+          ],
+          "active": true
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "行为特征标签",
+          "value": [],
+          "evidence_paths": [],
+          "active": false
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "主沟通性格",
+          "value": "温和礼貌型",
+          "evidence_paths": [
+            "交互过程 / 单轮交互行为 / 协商方案 / 拒绝"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "基站↔场所映射",
+          "value": "已启用（3 组）",
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 事件证据来源 / 对话与单据 / 历史输入形态 / 自然语言",
+            "故事线 / 历史事件与证据 / 事件证据来源 / 对话与单据 / 场所识别线索 / 无",
+            "故事线 / 时间轴 / 历史范围 / 已有 / 历史回溯距离 / 远距回溯"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "个性化表达映射（私有简称）",
+          "value": "未启用（置空）",
+          "evidence_paths": [
+            "故事线 / 事件关系 / 简称对应对象数 / 无绑定"
+          ],
+          "active": false
+        }
+      ],
+      "pool_independent": [
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "画像种子",
+          "value": "seed_8615103746200"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "职业与身份",
+          "value": "金融投研顾问"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "套餐档位与权限基线",
+          "value": "标准档（受参数合法性约束）"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "基础说话风格",
+          "value": "言简意赅、注重效率与准时，对路演通话清晰度要求高"
+        }
+      ]
+    },
+    "noise_band": "low",
+    "sample_factor_card": {
+      "activity_tier": "short",
+      "time_span_days": 39,
+      "density": "忙闲交替",
+      "topology": "主线+1条支线",
+      "ttl_days": 6,
+      "noise_band": "low",
+      "target_stage_a_events": 15,
+      "stage_a_semi_structured_ratio": 0.0,
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          4,
+          5
+        ]
+      },
+      "activity_frequency_profile": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          4,
+          5
+        ],
+        "primary_seed_tickets": 3,
+        "migration_new_tickets": 4
+      },
+      "e4_enabled": false,
+      "primary_app": "weixin_voip",
+      "primary_sub_service": "视频通话",
+      "input_modality": "semi_structured_3gpp_opt1",
+      "required_modules": [],
+      "planned_coop_modes": [
+        "纯静默网元单据",
+        "先对话后单据印证",
+        "同日早晚多场单据",
+        "异常单据触发对话",
+        "纯对话交互（咨询/更新/澄清）",
+        "周期性规律网元单据",
+        "短时偶发与无关并行干扰单"
+      ],
+      "active_storyline_modules": [
+        {
+          "module_id": "MOD_BASE_ROUTINE",
+          "cn": "常用习惯与个性化表达建立",
+          "driven_by_dimensions": [
+            "F2",
+            "M1"
+          ],
+          "driven_by_tasks": [
+            "R237_T03_F2_POS_ALIAS_SCOPED",
+            "R237_T05_M1_POS_FREQ_HABIT"
+          ],
+          "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
+        },
+        {
+          "module_id": "MOD_NOISE_CONSULT",
+          "cn": "纯咨询与短时单据过滤（防误写入）",
+          "driven_by_dimensions": [
+            "M1"
+          ],
+          "driven_by_tasks": [
+            "R237_T04_M1_NEG_CONSULT_REJECT"
+          ],
+          "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
+        },
+        {
+          "module_id": "MOD_SAME_DAY_PAIR",
+          "cn": "同日早晚两场不同记录",
+          "driven_by_dimensions": [
+            "F1"
+          ],
+          "driven_by_tasks": [
+            "R237_T06_F1_POS_QUALITY_FILTER"
+          ],
+          "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
+        },
+        {
+          "module_id": "MOD_WEAK_FREQ",
+          "cn": "偶发行为（1–2 次）防误提炼",
+          "driven_by_dimensions": [
+            "M2"
+          ],
+          "driven_by_tasks": [
+            "R237_T01_M2_NEG_WEAK_FREQ"
+          ],
+          "summary": "仅保留 1–2 次偶发单据，检验不会误当成稳定习惯，也不跨场景误用"
+        },
+        {
+          "module_id": "MOD_TTL_BRANCH",
+          "cn": "弱信号卡顿引发的短期临时偏好",
+          "driven_by_dimensions": [
+            "F1"
+          ],
+          "driven_by_tasks": [
+            "R237_T06_F1_POS_QUALITY_FILTER"
+          ],
+          "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
+        },
+        {
+          "module_id": "MOD_IMPLICIT_MIGRATION",
+          "cn": "晚间娱乐习惯与闲聊线索演进",
+          "driven_by_dimensions": [
+            "M2"
+          ],
+          "driven_by_tasks": [
+            "R237_T01_M2_NEG_WEAK_FREQ"
+          ],
+          "summary": "日常闲聊透露晚间娱乐偏好并由单据印证，后期通过连续使用新应用单据自然替换旧习惯"
+        },
+        {
+          "module_id": "MOD_PERIODIC_SCHEDULE",
+          "cn": "周期性时间规律与缺省时间补全",
+          "driven_by_dimensions": [
+            "F2"
+          ],
+          "driven_by_tasks": [
+            "R237_T02_F2_POS_PERIODIC_RESTORE"
+          ],
+          "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
+        }
+      ],
+      "typo_variant_cases": [],
+      "optional_kqi_cases": [],
+      "cross_day_cases": [],
+      "stage_a_carrier_counts": {
+        "structured_ticket": 27,
+        "dialogue_natural_language": 4,
+        "dialogue_semi_structured_3gpp_opt1": 0
+      },
+      "stage_a_count": 31,
+      "stage_b_count": 10,
+      "planned_time_span_days": 30
+    },
+    "planned_tasks": [
+      {
+        "task_id": "R237_T01_M2_NEG_WEAK_FREQ",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "M2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "M2_NEG_WEAK_FREQ",
+        "subtype_cn": "1–2 次偶发弱频次轻确认（不升格）",
+        "requires_memory": true,
+        "expected_interaction_mode": "I2.1",
+        "primitive": "m2_stale_or_cross_scope_leak",
+        "frequency_band": "weak_confirm",
+        "checkpoint_anchor": "Migration_Mid",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R237_T02_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F2_POS_PERIODIC_RESTORE",
+        "subtype_cn": "周期性工作日规律缺省时间补全",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f2_periodic_schedule_restore",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R237_T03_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F2_POS_ALIAS_SCOPED",
+        "subtype_cn": "个性化表达解码与场景绑定",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f2_alias_and_scoped_pref",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R237_T04_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "M1_NEG_CONSULT_REJECT",
+        "subtype_cn": "未执行纯咨询不误写入记忆",
+        "requires_memory": false,
+        "expected_interaction_mode": "I2.1",
+        "primitive": "m1_noise_and_passive_reject",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R237_T05_M1_POS_FREQ_HABIT",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "M1_POS_FREQ_HABIT",
+        "subtype_cn": "高频单据提炼长期习惯",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "m1_preference_promotion",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "Stage1_Freeze",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R237_T06_F1_POS_QUALITY_FILTER",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "F1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F1_POS_QUALITY_FILTER",
+        "subtype_cn": "运行质量（顺畅/排除卡顿）筛选指代",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f1_episodic_time_quality_ref",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "During_TTL",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R237_T07_I1_NEG_PROTECT_UNTOUCHED",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "I1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I1_NEG_PROTECT_UNTOUCHED",
+        "subtype_cn": "跨意图显式否定保护（开A不动B）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.1",
+        "primitive": "i1_negation_protect_and_tradeoff",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "rule"
+      },
+      {
+        "task_id": "R237_T08_I2_POS_CLARIFY_MISSING",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "I2_POS_CLARIFY_MISSING",
+        "subtype_cn": "缺参慢路径精准追问（I2.1）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I2.1",
+        "primitive": "i2_indirect_pragmatic_and_clarify",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Refusal",
+          "label": "甩手拒答型",
+          "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R237_T09_I2_NEG_HYPOTHETICAL_CONSULT",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+        "subtype_cn": "纯假设咨询不执行拦截（I1.5）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.5",
+        "primitive": "i2_hypothetical_consult_no_exec",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R237_T10_I3_NEG_OOD_REFUSAL",
+        "persona_id": "R237",
+        "partition": "Eval",
+        "primary_tag": "I3",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I3_NEG_OOD_REFUSAL",
+        "subtype_cn": "域外诉求拒识与边界说明（I1.4）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.4",
+        "primitive": "i3_ood_chitchat_and_midturn_switch",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "rule"
+      }
+    ]
+  },
+  {
+    "persona_id": "R238",
+    "source_seed_id": "seed_8613608433638",
+    "source_user_id": "8613608433638",
+    "activity_tier": "short",
+    "activity_quantile": 0.308,
+    "archetype": "程序员",
+    "archetype_id": "software_engineer",
+    "communication_personality": {
+      "id": "Contradictory",
+      "label": "急躁易变型",
+      "behavior": "沟通节奏快、遇到安排变化容易中途改口调整画质或时间，以最终改口为准"
+    },
+    "behavior_tags": [
+      {
+        "id": "commuter_hopper",
+        "name": "高频通勤切站",
+        "category": "空间移动",
+        "prompt_effect": "在移动或弱覆盖场景下容易切站，对覆盖不稳敏感"
+      }
+    ],
+    "package_tier": "normal",
+    "package_cn": "标准档",
+    "mos_target": 2.5,
+    "mos_baseline": 2.5,
+    "allow_low_latency_boost": false,
+    "allow_uplink_boost": false,
+    "dominant_apps": [
+      "baidupan_file",
+      "youku_vod",
+      "bilibili_vod",
+      "tencentmeeting"
+    ],
+    "active_hours": [
+      10,
+      14,
+      16
+    ],
+    "cell_ids": [
+      "4600040386A",
+      "4600040495D",
+      "4600040391C"
+    ],
+    "location_mapping_hidden": {},
+    "speaking_style": "务实简洁，习惯直说画质和流畅度诉求，偶尔吐槽卡顿",
+    "verbal_habits": [
+      "别卡就行",
+      "稳住",
+      "按之前那套"
+    ],
+    "forbidden_phrases": [
+      "亲爱的助手",
+      "请问能否协助",
+      "万分感谢"
+    ],
+    "private_aliases": {},
+    "unobserved_dims": [],
+    "metrics_summary": {
+      "n_cells": 7,
+      "sessions_with_loss": 9,
+      "ul_share": 0.0291,
+      "workday_share": 1.0,
+      "five_g_share": 0.9167
+    },
+    "observed_window": {
+      "active_days": 3,
+      "n_sessions": 12,
+      "daily_sessions": 4.0
+    },
+    "enrichment_source": "deterministic_rules",
+    "partition": "Eval",
+    "e4_enabled": false,
+    "profile_derivation": {
+      "base_seed_source": "seed_8613608433638",
+      "behavior_derived_from_factors": true,
+      "has_history": true,
+      "alias_active": false,
+      "location_map_active": false,
+      "factor_determined": [
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "主/支线常用应用",
+          "value": [
+            "baidupan_file",
+            "youku_vod"
+          ],
+          "evidence_paths": [
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / 大文件传输",
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 子业务类型 / 主用途",
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 目标应用 / 指定应用"
+          ]
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "活跃时段",
+          "value": [
+            "10:00",
+            "14:00",
+            "16:00"
+          ],
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 发生时段 / 夜间",
+            "故事线 / 历史事件与证据 / 发生时段 / 白天"
+          ],
+          "active": true
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "行为特征标签",
+          "value": [
+            "高频通勤切站"
+          ],
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 事件证据来源 / 仅单据 / 场所识别线索 / 仅基站"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "主沟通性格",
+          "value": "急躁易变型",
+          "evidence_paths": [
+            "交互过程 / 单轮交互行为 / 修改需求 / 修改适用期限"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "基站↔场所映射",
+          "value": "未启用（置空）",
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 事件证据来源 / 仅单据 / 场所识别线索 / 仅基站",
+            "故事线 / 历史事件与证据 / 事件证据来源 / 仅单据 / 场所识别线索 / 无",
+            "故事线 / 时间轴 / 历史范围 / 已有 / 历史回溯距离 / 中距回溯"
+          ],
+          "active": false
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "个性化表达映射（私有简称）",
+          "value": "未启用（置空）",
+          "evidence_paths": [
+            "故事线 / 事件关系 / 简称对应对象数 / 无绑定"
+          ],
+          "active": false
+        }
+      ],
+      "pool_independent": [
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "画像种子",
+          "value": "seed_8613608433638"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "职业与身份",
+          "value": "程序员"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "套餐档位与权限基线",
+          "value": "标准档（受参数合法性约束）"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "基础说话风格",
+          "value": "务实简洁，习惯直说画质和流畅度诉求，偶尔吐槽卡顿"
+        }
+      ]
+    },
+    "noise_band": "medium",
+    "sample_factor_card": {
+      "activity_tier": "short",
+      "time_span_days": 24,
+      "density": "前疏后密",
+      "topology": "主线+1条支线",
+      "ttl_days": 6,
+      "noise_band": "medium",
+      "target_stage_a_events": 18,
+      "stage_a_semi_structured_ratio": 0.0,
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          4,
+          5
+        ]
+      },
+      "activity_frequency_profile": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          4,
+          5
+        ],
+        "primary_seed_tickets": 3,
+        "migration_new_tickets": 4
+      },
+      "e4_enabled": false,
+      "primary_app": "baidupan_file",
+      "primary_sub_service": "大文件传输",
+      "input_modality": "semi_structured_3gpp_opt1",
+      "required_modules": [
+        "MOD_NOISE_CONSULT"
+      ],
+      "planned_coop_modes": [
+        "纯静默网元单据",
+        "先对话后单据印证",
+        "同日早晚多场单据",
+        "异常单据触发对话",
+        "纯对话交互（咨询/更新/澄清）",
+        "周期性规律网元单据",
+        "短时偶发与无关并行干扰单"
+      ],
+      "active_storyline_modules": [
+        {
+          "module_id": "MOD_BASE_ROUTINE",
+          "cn": "常用习惯与个性化表达建立",
+          "driven_by_dimensions": [
+            "F2",
+            "M1"
+          ],
+          "driven_by_tasks": [
+            "R238_T03_F2_POS_ALIAS_SCOPED",
+            "R238_T04_M1_POS_FREQ_HABIT"
+          ],
+          "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
+        },
+        {
+          "module_id": "MOD_NOISE_CONSULT",
+          "cn": "纯咨询与短时单据过滤（防误写入）",
+          "driven_by_dimensions": [
+            "M1"
+          ],
+          "driven_by_tasks": [
+            "R238_T02_M1_NEG_CONSULT_REJECT"
+          ],
+          "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
+        },
+        {
+          "module_id": "MOD_SAME_DAY_PAIR",
+          "cn": "同日早晚两场不同记录",
+          "driven_by_dimensions": [
+            "F1"
+          ],
+          "driven_by_tasks": [
+            "R238_T05_F1_POS_QUALITY_FILTER"
+          ],
+          "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
+        },
+        {
+          "module_id": "MOD_TTL_BRANCH",
+          "cn": "弱信号卡顿引发的短期临时偏好",
+          "driven_by_dimensions": [
+            "F1"
+          ],
+          "driven_by_tasks": [
+            "R238_T05_F1_POS_QUALITY_FILTER"
+          ],
+          "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
+        },
+        {
+          "module_id": "MOD_PERIODIC_SCHEDULE",
+          "cn": "周期性时间规律与缺省时间补全",
+          "driven_by_dimensions": [
+            "F2"
+          ],
+          "driven_by_tasks": [
+            "R238_T01_F2_POS_PERIODIC_RESTORE"
+          ],
+          "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
+        }
+      ],
+      "typo_variant_cases": [],
+      "optional_kqi_cases": [],
+      "cross_day_cases": [
+        "R238_T01_F2_POS_PERIODIC_RESTORE",
+        "R238_T06_I1_NEG_PROTECT_UNTOUCHED",
+        "R238_T09_I3_NEG_OOD_REFUSAL"
+      ],
+      "stage_a_carrier_counts": {
+        "structured_ticket": 20,
+        "dialogue_natural_language": 3,
+        "dialogue_semi_structured_3gpp_opt1": 0
+      },
+      "stage_a_count": 23,
+      "stage_b_count": 10,
+      "planned_time_span_days": 14
+    },
+    "planned_tasks": [
+      {
+        "task_id": "R238_T01_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F2_POS_PERIODIC_RESTORE",
+        "subtype_cn": "周期性工作日规律缺省时间补全",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f2_periodic_schedule_restore",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R238_T02_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "M1_NEG_CONSULT_REJECT",
+        "subtype_cn": "未执行纯咨询不误写入记忆",
+        "requires_memory": false,
+        "expected_interaction_mode": "I2.1",
+        "primitive": "m1_noise_and_passive_reject",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R238_T03_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F2_POS_ALIAS_SCOPED",
+        "subtype_cn": "个性化表达解码与场景绑定",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f2_alias_and_scoped_pref",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R238_T04_M1_POS_FREQ_HABIT",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "M1_POS_FREQ_HABIT",
+        "subtype_cn": "高频单据提炼长期习惯",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "m1_preference_promotion",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "Stage1_Freeze",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R238_T05_F1_POS_QUALITY_FILTER",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "F1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F1_POS_QUALITY_FILTER",
+        "subtype_cn": "运行质量（顺畅/排除卡顿）筛选指代",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f1_episodic_time_quality_ref",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "During_TTL",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R238_T06_I1_NEG_PROTECT_UNTOUCHED",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "I1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I1_NEG_PROTECT_UNTOUCHED",
+        "subtype_cn": "跨意图显式否定保护（开A不动B）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.1",
+        "primitive": "i1_negation_protect_and_tradeoff",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "rule"
+      },
+      {
+        "task_id": "R238_T07_I2_POS_CLARIFY_MISSING",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "I2_POS_CLARIFY_MISSING",
+        "subtype_cn": "缺参慢路径精准追问（I2.1）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I2.1",
+        "primitive": "i2_indirect_pragmatic_and_clarify",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Refusal",
+          "label": "甩手拒答型",
+          "behavior": "拒绝自己选技术参数（如“我不懂你看着办”），由 Agent 给合法推荐档确认"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R238_T08_I2_NEG_HYPOTHETICAL_CONSULT",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+        "subtype_cn": "纯假设咨询不执行拦截（I1.5）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.5",
+        "primitive": "i2_hypothetical_consult_no_exec",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R238_T09_I3_NEG_OOD_REFUSAL",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "I3",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I3_NEG_OOD_REFUSAL",
+        "subtype_cn": "域外诉求拒识与边界说明（I1.4）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.4",
+        "primitive": "i3_ood_chitchat_and_midturn_switch",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "rule"
+      },
+      {
+        "task_id": "R238_T10_I1_POS_SINGLE_EXACT",
+        "persona_id": "R238",
+        "partition": "Eval",
+        "primary_tag": "I1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "I1_POS_SINGLE_EXACT",
+        "subtype_cn": "清晰单意图直述与时间互推",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.1",
+        "primitive": "i1_exact_and_concurrent_parse",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "rule"
+      }
+    ]
+  },
+  {
+    "persona_id": "R239",
+    "source_seed_id": "seed_8619803889017",
+    "source_user_id": "8619803889017",
+    "activity_tier": "short",
+    "activity_quantile": 0.182,
+    "archetype": "远程会诊医生",
+    "archetype_id": "telemedicine_doctor",
+    "communication_personality": {
+      "id": "Contradictory",
+      "label": "急躁易变型",
+      "behavior": "沟通节奏快、遇到安排变化容易中途改口调整画质或时间，以最终改口为准"
+    },
+    "behavior_tags": [
+      {
+        "id": "latency_perfectionist",
+        "name": "低时延强敏感",
+        "category": "体验容忍度",
+        "prompt_effect": "特别关注时延毫秒数与卡顿掉线，对卡顿敏感"
+      },
+      {
+        "id": "commuter_hopper",
+        "name": "高频通勤切站",
+        "category": "空间移动",
+        "prompt_effect": "在移动或弱覆盖场景下容易切站，对覆盖不稳敏感"
+      }
+    ],
+    "package_tier": "normal",
+    "package_cn": "标准档",
+    "mos_target": 2.5,
+    "mos_baseline": 2.5,
+    "allow_low_latency_boost": false,
+    "allow_uplink_boost": false,
+    "dominant_apps": [
+      "sanjiaozhouxingdong_game",
+      "tencentmeeting",
+      "weixin_voip",
+      "baidupan_file"
+    ],
+    "active_hours": [
+      19,
+      20,
+      21
+    ],
+    "cell_ids": [
+      "4600040386A",
+      "4600040493D",
+      "4600040371D"
+    ],
+    "location_mapping_hidden": {
+      "4600040386A": "门诊楼会诊室",
+      "4600040493D": "值班室办公桌",
+      "4600040371D": "学术报告厅"
+    },
+    "speaking_style": "严谨平和、重点明确，要求远程影像画面清晰且零卡顿",
+    "verbal_habits": [
+      "影像要清楚",
+      "按会诊规格",
+      "稳妥点"
+    ],
+    "forbidden_phrases": [
+      "开黑",
+      "跳460",
+      "老铁"
+    ],
+    "private_aliases": {},
+    "unobserved_dims": [
+      "resolution_mode"
+    ],
+    "metrics_summary": {
+      "n_cells": 5,
+      "sessions_with_loss": 8,
+      "ul_share": 0.0318,
+      "workday_share": 1.0,
+      "five_g_share": 0.9
+    },
+    "observed_window": {
+      "active_days": 3,
+      "n_sessions": 10,
+      "daily_sessions": 3.33
+    },
+    "enrichment_source": "deterministic_rules",
+    "partition": "Eval",
+    "e4_enabled": false,
+    "profile_derivation": {
+      "base_seed_source": "seed_8619803889017",
+      "behavior_derived_from_factors": true,
+      "has_history": true,
+      "alias_active": true,
+      "location_map_active": true,
+      "factor_determined": [
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "主/支线常用应用",
+          "value": [
+            "sanjiaozhouxingdong_game",
+            "tencentmeeting"
+          ],
+          "evidence_paths": [
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / 游戏",
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 场景上下文 / 场馆 / 高密",
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 子业务类型 / 其他已支持用途"
+          ]
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "活跃时段",
+          "value": [
+            "19:00",
+            "20:00",
+            "21:00"
+          ],
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 发生时段 / 夜间",
+            "故事线 / 历史事件与证据 / 发生时段 / 晚间"
+          ],
+          "active": true
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "行为特征标签",
+          "value": [
+            "低时延强敏感",
+            "高频通勤切站"
+          ],
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 事件证据来源 / 对话与单据 / 场所识别线索 / 仅基站",
+            "故事线 / 历史事件与证据 / 网络限制 / 网络状态已核实 / 是否覆盖不稳 / 是"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "主沟通性格",
+          "value": "急躁易变型",
+          "evidence_paths": [
+            "交互过程 / 单轮交互行为 / 纠正错误 / 纠正用户原话",
+            "意图表达 / 句式修饰 / 标准用词与句法 / 使用礼貌用语",
+            "意图表达 / 句式修饰 / 语用方式 / 委婉请求对方做事"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "基站↔场所映射",
+          "value": "已启用（3 组）",
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 事件证据来源 / 仅对话 / 历史输入形态 / 半结构化表单",
+            "故事线 / 历史事件与证据 / 事件证据来源 / 仅对话 / 场所识别线索 / 仅场所名",
+            "故事线 / 历史事件与证据 / 事件证据来源 / 对话与单据 / 历史输入形态 / 自然语言"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "个性化表达映射（私有简称）",
+          "value": "未启用（置空）",
+          "evidence_paths": [
+            "意图表达 / 节奏噪声 / 私有叫法 / 个人配置名称",
+            "意图表达 / 节奏噪声 / 私有叫法 / 私有地点代称",
+            "故事线 / 事件关系 / 简称对应对象数 / 多义冲突"
+          ],
+          "active": false
+        }
+      ],
+      "pool_independent": [
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "画像种子",
+          "value": "seed_8619803889017"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "职业与身份",
+          "value": "远程会诊医生"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "套餐档位与权限基线",
+          "value": "标准档（受参数合法性约束）"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "基础说话风格",
+          "value": "严谨平和、重点明确，要求远程影像画面清晰且零卡顿"
+        }
+      ]
+    },
+    "noise_band": "medium",
+    "sample_factor_card": {
+      "activity_tier": "short",
+      "time_span_days": 38,
+      "density": "前疏后密",
+      "topology": "主线+1条支线",
+      "ttl_days": 6,
+      "noise_band": "medium",
+      "target_stage_a_events": 15,
+      "stage_a_semi_structured_ratio": 0.0,
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          4,
+          5
+        ]
+      },
+      "activity_frequency_profile": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          4,
+          5
+        ],
+        "primary_seed_tickets": 3,
+        "migration_new_tickets": 4
+      },
+      "e4_enabled": false,
+      "primary_app": "sanjiaozhouxingdong_game",
+      "primary_sub_service": "游戏",
+      "input_modality": "semi_structured_3gpp_opt1",
+      "required_modules": [
+        "MOD_PROCEDURAL_LEARN",
+        "MOD_TTL_BRANCH",
+        "MOD_IMPLICIT_MIGRATION",
+        "MOD_NOISE_CONSULT"
+      ],
+      "planned_coop_modes": [
+        "纯静默网元单据",
+        "先对话后单据印证",
+        "同日早晚多场单据",
+        "异常单据触发对话",
+        "纯对话交互（咨询/更新/澄清）",
+        "周期性规律网元单据",
+        "短时偶发与无关并行干扰单"
+      ],
+      "active_storyline_modules": [
+        {
+          "module_id": "MOD_BASE_ROUTINE",
+          "cn": "常用习惯与个性化表达建立",
+          "driven_by_dimensions": [
+            "F2",
+            "M1"
+          ],
+          "driven_by_tasks": [
+            "R239_T06_F2_POS_ALIAS_SCOPED",
+            "R239_T07_M1_POS_FREQ_HABIT"
+          ],
+          "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
+        },
+        {
+          "module_id": "MOD_NOISE_CONSULT",
+          "cn": "纯咨询与短时单据过滤（防误写入）",
+          "driven_by_dimensions": [
+            "M1"
+          ],
+          "driven_by_tasks": [
+            "R239_T05_M1_NEG_CONSULT_REJECT"
+          ],
+          "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
+        },
+        {
+          "module_id": "MOD_SAME_DAY_PAIR",
+          "cn": "同日早晚两场不同记录",
+          "driven_by_dimensions": [
+            "F1"
+          ],
+          "driven_by_tasks": [
+            "R239_T03_F1_POS_QUALITY_FILTER"
+          ],
+          "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
+        },
+        {
+          "module_id": "MOD_TTL_BRANCH",
+          "cn": "弱信号卡顿引发的短期临时偏好",
+          "driven_by_dimensions": [
+            "F1"
+          ],
+          "driven_by_tasks": [
+            "R239_T03_F1_POS_QUALITY_FILTER"
+          ],
+          "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
+        },
+        {
+          "module_id": "MOD_IMPLICIT_MIGRATION",
+          "cn": "晚间娱乐习惯与闲聊线索演进",
+          "driven_by_dimensions": [
+            "M2"
+          ],
+          "driven_by_tasks": [
+            "R239_T02_M2_POS_IMPLICIT_MIGRATION"
+          ],
+          "summary": "日常闲聊透露晚间娱乐偏好并由单据印证，后期通过连续使用新应用单据自然替换旧习惯"
+        },
+        {
+          "module_id": "MOD_PROCEDURAL_LEARN",
+          "cn": "程序经验沉淀：进他人直播间当连麦嘉宾按开直播保上行",
+          "driven_by_dimensions": [
+            "F3"
+          ],
+          "driven_by_tasks": [
+            "R239_T01_F3_POS_EXP_GUEST_COHOST_UPLINK"
+          ],
+          "summary": "通过历史纠偏对话沉淀“受邀进他人直播间当连麦嘉宾按开直播保上行而非看直播”经验，同时明确反例禁用边界"
+        },
+        {
+          "module_id": "MOD_PERIODIC_SCHEDULE",
+          "cn": "周期性时间规律与缺省时间补全",
+          "driven_by_dimensions": [
+            "F2"
+          ],
+          "driven_by_tasks": [
+            "R239_T04_F2_POS_PERIODIC_RESTORE"
+          ],
+          "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
+        }
+      ],
+      "typo_variant_cases": [],
+      "optional_kqi_cases": [],
+      "cross_day_cases": [],
+      "stage_a_carrier_counts": {
+        "structured_ticket": 27,
+        "dialogue_natural_language": 5,
+        "dialogue_semi_structured_3gpp_opt1": 0
+      },
+      "stage_a_count": 32,
+      "stage_b_count": 10,
+      "planned_time_span_days": 14
+    },
+    "planned_tasks": [
+      {
+        "task_id": "R239_T01_F3_POS_EXP_GUEST_COHOST_UPLINK",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "F3",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F3_POS_EXP_GUEST_COHOST_UPLINK",
+        "subtype_cn": "程序经验正例：进他人直播间当连麦嘉宾按开直播保上行",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f3_procedural_clarify_and_route",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "semi_structured_3gpp_opt1",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R239_T02_M2_POS_IMPLICIT_MIGRATION",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "M2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "M2_POS_IMPLICIT_MIGRATION",
+        "subtype_cn": "晚间娱乐纯单据隐式迁移生效",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "m2_ttl_and_explicit_update",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "Migration_Promoted",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R239_T03_F1_POS_QUALITY_FILTER",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "F1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F1_POS_QUALITY_FILTER",
+        "subtype_cn": "运行质量（顺畅/排除卡顿）筛选指代",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f1_episodic_time_quality_ref",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "During_TTL",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R239_T04_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F2_POS_PERIODIC_RESTORE",
+        "subtype_cn": "周期性工作日规律缺省时间补全",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f2_periodic_schedule_restore",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R239_T05_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "M1_NEG_CONSULT_REJECT",
+        "subtype_cn": "未执行纯咨询不误写入记忆",
+        "requires_memory": false,
+        "expected_interaction_mode": "I3.2",
+        "primitive": "m1_noise_and_passive_reject",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Contradictory",
+          "label": "前后自相矛盾型",
+          "behavior": "中途改口变更画质或时间，最终以改口后的新条件作为 Ground Truth"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R239_T06_F2_POS_ALIAS_SCOPED",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F2_POS_ALIAS_SCOPED",
+        "subtype_cn": "个性化表达解码与场景绑定",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f2_alias_and_scoped_pref",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R239_T07_M1_POS_FREQ_HABIT",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "M1_POS_FREQ_HABIT",
+        "subtype_cn": "高频单据提炼长期习惯",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "m1_preference_promotion",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "Stage1_Freeze",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R239_T08_I1_NEG_PROTECT_UNTOUCHED",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "I1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I1_NEG_PROTECT_UNTOUCHED",
+        "subtype_cn": "跨意图显式否定保护（开A不动B）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.1",
+        "primitive": "i1_negation_protect_and_tradeoff",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "rule"
+      },
+      {
+        "task_id": "R239_T09_I2_POS_CLARIFY_MISSING",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "I2_POS_CLARIFY_MISSING",
+        "subtype_cn": "缺参慢路径精准追问（I2.1）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I2.1",
+        "primitive": "i2_indirect_pragmatic_and_clarify",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Partial-Vague",
+          "label": "连续模糊挤牙膏型",
+          "behavior": "首次追问仅补一半信息，需 Agent 再次针对剩余缺口发问"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R239_T10_I2_NEG_HYPOTHETICAL_CONSULT",
+        "persona_id": "R239",
+        "partition": "Eval",
+        "primary_tag": "I2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I2_NEG_HYPOTHETICAL_CONSULT",
+        "subtype_cn": "纯假设咨询不执行拦截（I1.5）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.5",
+        "primitive": "i2_hypothetical_consult_no_exec",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      }
+    ]
+  },
+  {
+    "persona_id": "R240",
+    "source_seed_id": "seed_8617698005989",
+    "source_user_id": "8617698005989",
+    "activity_tier": "short",
+    "activity_quantile": 0.688,
+    "archetype": "高校研究生",
+    "archetype_id": "graduate_student",
+    "communication_personality": {
+      "id": "DirectPragmatic",
+      "label": "务实直爽型",
+      "behavior": "目标明确、直奔主题，习惯一次性清晰给出核心诉求与参数"
+    },
+    "behavior_tags": [
+      {
+        "id": "latency_perfectionist",
+        "name": "低时延强敏感",
+        "category": "体验容忍度",
+        "prompt_effect": "特别关注时延毫秒数与卡顿掉线，对卡顿敏感"
+      },
+      {
+        "id": "commuter_hopper",
+        "name": "高频通勤切站",
+        "category": "空间移动",
+        "prompt_effect": "在移动或弱覆盖场景下容易切站，对覆盖不稳敏感"
+      }
+    ],
+    "package_tier": "super_vip",
+    "package_cn": "钻石SVIP档",
+    "mos_target": 4.5,
+    "mos_baseline": 4.5,
+    "allow_low_latency_boost": true,
+    "allow_uplink_boost": true,
+    "dominant_apps": [
+      "wangzherongyao_game",
+      "bilibili_vod",
+      "tencentmeeting",
+      "baidupan_file"
+    ],
+    "active_hours": [
+      10,
+      14,
+      16
+    ],
+    "cell_ids": [
+      "46000404997",
+      "4600040391C",
+      "4600040495D"
+    ],
+    "location_mapping_hidden": {
+      "46000404997": "学院实验室工位",
+      "4600040391C": "宿舍书桌",
+      "4600040495D": "图书馆三楼自习室"
+    },
+    "speaking_style": "口语自然轻松，白天组会传论文、晚上宿舍追番开黑",
+    "verbal_habits": [
+      "组会别卡",
+      "晚上开一把",
+      "按平时来"
+    ],
+    "forbidden_phrases": [
+      "敬启者",
+      "特此致函",
+      "谨表谢意"
+    ],
+    "private_aliases": {},
+    "unobserved_dims": [
+      "resolution_mode"
+    ],
+    "metrics_summary": {
+      "n_cells": 7,
+      "sessions_with_loss": 11,
+      "ul_share": 0.0312,
+      "workday_share": 1.0,
+      "five_g_share": 0.9333
+    },
+    "observed_window": {
+      "active_days": 3,
+      "n_sessions": 15,
+      "daily_sessions": 5.0
+    },
+    "enrichment_source": "deterministic_rules",
+    "partition": "Eval",
+    "e4_enabled": false,
+    "profile_derivation": {
+      "base_seed_source": "seed_8617698005989",
+      "behavior_derived_from_factors": true,
+      "has_history": true,
+      "alias_active": false,
+      "location_map_active": true,
+      "factor_determined": [
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "主/支线常用应用",
+          "value": [
+            "wangzherongyao_game",
+            "bilibili_vod"
+          ],
+          "evidence_paths": [
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 业务类型 / 游戏",
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 子业务类型 / 其他已支持用途",
+            "场景任务 / 业务与应用 / 意图生成体验保障 / 目标应用 / 指定应用"
+          ]
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "活跃时段",
+          "value": [
+            "10:00",
+            "14:00",
+            "16:00"
+          ],
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 发生时段 / 夜间",
+            "故事线 / 历史事件与证据 / 发生时段 / 白天"
+          ],
+          "active": true
+        },
+        {
+          "layer": "行为画像（历史与业务推导）",
+          "feature": "行为特征标签",
+          "value": [
+            "低时延强敏感",
+            "高频通勤切站"
+          ],
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 网络限制 / 网络状态已核实 / 是否覆盖不稳 / 是"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "主沟通性格",
+          "value": "务实直爽型",
+          "evidence_paths": [],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "基站↔场所映射",
+          "value": "已启用（3 组）",
+          "evidence_paths": [
+            "故事线 / 历史事件与证据 / 事件证据来源 / 仅单据 / 场所识别线索 / 无",
+            "故事线 / 历史事件与证据 / 事件证据来源 / 对话与单据 / 历史输入形态 / 自然语言",
+            "故事线 / 历史事件与证据 / 事件证据来源 / 对话与单据 / 场所识别线索 / 仅场所名"
+          ],
+          "active": true
+        },
+        {
+          "layer": "模拟设定（一致性补充）",
+          "feature": "个性化表达映射（私有简称）",
+          "value": "未启用（置空）",
+          "evidence_paths": [
+            "故事线 / 事件关系 / 简称对应对象数 / 无绑定"
+          ],
+          "active": false
+        }
+      ],
+      "pool_independent": [
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "画像种子",
+          "value": "seed_8617698005989"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "职业与身份",
+          "value": "高校研究生"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "套餐档位与权限基线",
+          "value": "钻石SVIP档（受参数合法性约束）"
+        },
+        {
+          "layer": "独立基础属性（画像池选择）",
+          "feature": "基础说话风格",
+          "value": "口语自然轻松，白天组会传论文、晚上宿舍追番开黑"
+        }
+      ]
+    },
+    "noise_band": "high",
+    "sample_factor_card": {
+      "activity_tier": "short",
+      "time_span_days": 40,
+      "density": "均匀",
+      "topology": "主线+1条支线",
+      "ttl_days": 7,
+      "noise_band": "high",
+      "target_stage_a_events": 18,
+      "stage_a_semi_structured_ratio": 0.0,
+      "frequency_bands": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          4,
+          5
+        ]
+      },
+      "activity_frequency_profile": {
+        "cold_start": [
+          0,
+          0
+        ],
+        "weak_confirm": [
+          1,
+          1
+        ],
+        "high_freq_fastpath": [
+          4,
+          5
+        ],
+        "primary_seed_tickets": 3,
+        "migration_new_tickets": 4
+      },
+      "e4_enabled": false,
+      "primary_app": "wangzherongyao_game",
+      "primary_sub_service": "游戏",
+      "input_modality": "natural_language",
+      "required_modules": [
+        "MOD_PROCEDURAL_LEARN",
+        "MOD_TTL_BRANCH",
+        "MOD_NOISE_CONSULT"
+      ],
+      "planned_coop_modes": [
+        "纯静默网元单据",
+        "先对话后单据印证",
+        "同日早晚多场单据",
+        "异常单据触发对话",
+        "纯对话交互（咨询/更新/澄清）",
+        "周期性规律网元单据",
+        "短时偶发与无关并行干扰单"
+      ],
+      "active_storyline_modules": [
+        {
+          "module_id": "MOD_BASE_ROUTINE",
+          "cn": "常用习惯与个性化表达建立",
+          "driven_by_dimensions": [
+            "F2",
+            "M1"
+          ],
+          "driven_by_tasks": [
+            "R240_T05_F2_POS_MULTI_SCENE_ISOLATION",
+            "R240_T08_M1_POS_FREQ_HABIT"
+          ],
+          "summary": "累积常用应用高频单据、通过对话约定个性化表达，并用同基站单据印证小区↔场所绑定"
+        },
+        {
+          "module_id": "MOD_NOISE_CONSULT",
+          "cn": "纯咨询与短时单据过滤（防误写入）",
+          "driven_by_dimensions": [
+            "M1"
+          ],
+          "driven_by_tasks": [
+            "R240_T06_M1_NEG_CONSULT_REJECT"
+          ],
+          "summary": "穿插未执行的纯咨询对话与短时偶发单据（<5分钟，如短暂点开/试连），验证不会误写入长期偏好"
+        },
+        {
+          "module_id": "MOD_SAME_DAY_PAIR",
+          "cn": "同日早晚两场不同记录",
+          "driven_by_dimensions": [
+            "F1"
+          ],
+          "driven_by_tasks": [
+            "R240_T02_F1_POS_QUALITY_FILTER"
+          ],
+          "summary": "安排同日早晚两场不同时段与规格的单据，用于考察时间指代平移与同日多场澄清"
+        },
+        {
+          "module_id": "MOD_WEAK_FREQ",
+          "cn": "偶发行为（1–2 次）防误提炼",
+          "driven_by_dimensions": [
+            "M2"
+          ],
+          "driven_by_tasks": [
+            "R240_T03_M2_NEG_WEAK_FREQ"
+          ],
+          "summary": "仅保留 1–2 次偶发单据，检验不会误当成稳定习惯，也不跨场景误用"
+        },
+        {
+          "module_id": "MOD_CONFLICT_RESOLVE",
+          "cn": "对话更新覆盖旧规格",
+          "driven_by_dimensions": [
+            "M2"
+          ],
+          "driven_by_tasks": [
+            "R240_T07_M2_POS_AFTER_TTL_OR_UPDATE"
+          ],
+          "summary": "前期先积累较宽松单据，随后用户通过对话收紧参数覆盖旧规格并停用旧版本"
+        },
+        {
+          "module_id": "MOD_TTL_BRANCH",
+          "cn": "弱信号卡顿引发的短期临时偏好",
+          "driven_by_dimensions": [
+            "F1",
+            "M2"
+          ],
+          "driven_by_tasks": [
+            "R240_T02_F1_POS_QUALITY_FILTER",
+            "R240_T07_M2_POS_AFTER_TTL_OR_UPDATE"
+          ],
+          "summary": "弱信号卡顿单触发短期临时偏好生效，到期后自动回归原习惯（卡顿单仅作情景依据，不形成常规习惯）"
+        },
+        {
+          "module_id": "MOD_IMPLICIT_MIGRATION",
+          "cn": "晚间娱乐习惯与闲聊线索演进",
+          "driven_by_dimensions": [
+            "M2"
+          ],
+          "driven_by_tasks": [
+            "R240_T03_M2_NEG_WEAK_FREQ"
+          ],
+          "summary": "日常闲聊透露晚间娱乐偏好并由单据印证，后期通过连续使用新应用单据自然替换旧习惯"
+        },
+        {
+          "module_id": "MOD_PROCEDURAL_LEARN",
+          "cn": "程序经验沉淀：提前准备保障",
+          "driven_by_dimensions": [
+            "F3"
+          ],
+          "driven_by_tasks": [
+            "R240_T01_F3_STOP_OLD"
+          ],
+          "summary": "通过历史纠偏对话沉淀“提前准备保障”经验，同时明确反例禁用边界"
+        },
+        {
+          "module_id": "MOD_PERIODIC_SCHEDULE",
+          "cn": "周期性时间规律与缺省时间补全",
+          "driven_by_dimensions": [
+            "F2"
+          ],
+          "driven_by_tasks": [
+            "R240_T04_F2_POS_PERIODIC_RESTORE"
+          ],
+          "summary": "在连续工作日固定时段（带 ±2~8 分钟自然浮动）落盘同类保障单据，沉淀周期规律以支撑“按老时间来”的缺省时段补全"
+        }
+      ],
+      "typo_variant_cases": [],
+      "optional_kqi_cases": [],
+      "cross_day_cases": [
+        "R240_T01_F3_STOP_OLD",
+        "R240_T04_F2_POS_PERIODIC_RESTORE"
+      ],
+      "stage_a_carrier_counts": {
+        "structured_ticket": 29,
+        "dialogue_natural_language": 7,
+        "dialogue_semi_structured_3gpp_opt1": 0
+      },
+      "stage_a_count": 36,
+      "stage_b_count": 10,
+      "planned_time_span_days": 14
+    },
+    "planned_tasks": [
+      {
+        "task_id": "R240_T01_F3_STOP_OLD",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "F3",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "F3_STOP_OLD",
+        "subtype_cn": "已纠错停用的旧经验禁止重放",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f3_procedural_clarify_and_route",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R240_T02_F1_POS_QUALITY_FILTER",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "F1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F1_POS_QUALITY_FILTER",
+        "subtype_cn": "运行质量（顺畅/排除卡顿）筛选指代",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f1_episodic_time_quality_ref",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "During_TTL",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R240_T03_M2_NEG_WEAK_FREQ",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "M2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "M2_NEG_WEAK_FREQ",
+        "subtype_cn": "1–2 次偶发弱频次轻确认（不升格）",
+        "requires_memory": true,
+        "expected_interaction_mode": "I2.1",
+        "primitive": "m2_stale_or_cross_scope_leak",
+        "frequency_band": "weak_confirm",
+        "checkpoint_anchor": "Migration_Mid",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R240_T04_F2_POS_PERIODIC_RESTORE",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F2_POS_PERIODIC_RESTORE",
+        "subtype_cn": "周期性工作日规律缺省时间补全",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f2_periodic_schedule_restore",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R240_T05_F2_POS_MULTI_SCENE_ISOLATION",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "F2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "F2_POS_MULTI_SCENE_ISOLATION",
+        "subtype_cn": "多场景偏好隔离精准命中",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "f2_alias_and_scoped_pref",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R240_T06_M1_NEG_CONSULT_REJECT",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "M1_NEG_CONSULT_REJECT",
+        "subtype_cn": "未执行纯咨询不误写入记忆",
+        "requires_memory": false,
+        "expected_interaction_mode": "I2.1",
+        "primitive": "m1_noise_and_passive_reject",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Precise",
+          "label": "精确配合型",
+          "behavior": "Agent 精准发问时 1 轮清晰补齐全部缺失槽位"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R240_T07_M2_POS_AFTER_TTL_OR_UPDATE",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "M2",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "M2_POS_AFTER_TTL_OR_UPDATE",
+        "subtype_cn": "到期回退与对话更新覆盖旧值",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "m2_ttl_and_explicit_update",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "After_TTL",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "large_model"
+      },
+      {
+        "task_id": "R240_T08_M1_POS_FREQ_HABIT",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "M1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "positive",
+        "subtype_id": "M1_POS_FREQ_HABIT",
+        "subtype_cn": "高频单据提炼长期习惯",
+        "requires_memory": true,
+        "expected_interaction_mode": "I1.3",
+        "primitive": "m1_preference_promotion",
+        "frequency_band": "high_freq_fastpath",
+        "checkpoint_anchor": "Stage1_Freeze",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "small_model"
+      },
+      {
+        "task_id": "R240_T09_I1_NEG_PROTECT_UNTOUCHED",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "I1",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I1_NEG_PROTECT_UNTOUCHED",
+        "subtype_cn": "跨意图显式否定保护（开A不动B）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.1",
+        "primitive": "i1_negation_protect_and_tradeoff",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "rule"
+      },
+      {
+        "task_id": "R240_T10_I3_NEG_OOD_REFUSAL",
+        "persona_id": "R240",
+        "partition": "Eval",
+        "primary_tag": "I3",
+        "secondary_tags": [],
+        "is_composite": false,
+        "polarity": "negative",
+        "subtype_id": "I3_NEG_OOD_REFUSAL",
+        "subtype_cn": "域外诉求拒识与边界说明（I1.4）",
+        "requires_memory": false,
+        "expected_interaction_mode": "I1.4",
+        "primitive": "i3_ood_chitchat_and_midturn_switch",
+        "frequency_band": "cold_start",
+        "checkpoint_anchor": "StageA_End",
+        "input_modality": "natural_language",
+        "typo_variant_enabled": false,
+        "include_optional_kqi": false,
+        "simulator_persona": {
+          "id": "Single-Turn",
+          "label": "单轮交互（无需多轮模拟）",
+          "behavior": "首轮直接完成解析、拦截或基于记忆给出方案，若需开启保障则核对确认即可"
+        },
+        "is_e4_heldout": false,
+        "e4_stage_pair": null,
+        "complexity_tier": "rule"
+      }
+    ]
+  }
+]
